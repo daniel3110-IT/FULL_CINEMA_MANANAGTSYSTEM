@@ -1,0 +1,15 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Lokale Schriftarten (Rev. 8, Phase 3.3)
+   Open Sans (Variables Font, SIL Open Font License 1.1) – lokal unter
+   assets/fonts/ eingebunden. KEINE externen Requests (kein Google-Fonts-CDN).
+   Quelle: https://github.com/google/fonts (Pfad: ofl/opensans),
+   Lizenzdatei: assets/fonts/OFL.txt.
+   =========================================================================== */
+
+@font-face {
+  font-family: 'Open Sans';
+  src: url('../fonts/OpenSans.ttf') format('truetype');
+  font-weight: 300 800;   /* variable Gewichtsachse der TrueType-Datei */
+  font-style: normal;
+  font-display: swap;
+}

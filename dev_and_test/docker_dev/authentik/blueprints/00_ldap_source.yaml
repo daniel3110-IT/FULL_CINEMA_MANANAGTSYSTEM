@@ -1,0 +1,50 @@
+# =============================================================================
+# CINEHAUS – Authentik Blueprint: LDAP User Source (zero-touch provisioning)
+#
+# Connects Authentik directly to the existing OpenLDAP container (service `ldap`
+# on the internal ch_integration network) as the user/group federation source.
+# Users and the role groups (admins, theater_management, …) are synced, so the
+# Authentik directory stays identical to the CINEHAUS/LDAP IAM truth.
+#
+# Applied automatically by bin/authentik-provision.sh on first boot.
+# Secrets: the bind password is resolved from the container env (never inline).
+# =============================================================================
+version: 1
+metadata:
+  name: CINEHAUS LDAP user source
+entries:
+  - model: authentik_core.source_ldap
+    identifiers:
+      slug: cinehaus-ldap
+    attrs:
+      name: CINEHAUS LDAP
+      slug: cinehaus-ldap
+      enabled: true
+      # Internal compose DNS: service `ldap` (profile identity) on ch_integration.
+      server_uri: "ldap://ldap:389"
+      bind_cn: "cn=svc_webapp,ou=services,dc=cinehaus,dc=local"
+      bind_password: !Env [LDAP_BIND_PASS, ""]
+      base_dn: "dc=cinehaus,dc=local"
+      # Only inetOrgPerson accounts under ou=people are synced.
+      user_object_filter: "(objectClass=inetOrgPerson)"
+      additional_user_dn: "ou=people"
+      additional_group_dn: "ou=groups"
+      object_class: "inetOrgPerson"
+      username_field: "uid"
+      user_path_template: "users"
+      group_object_filter: "(objectClass=groupOfUniqueNames)"
+      group_membership_field: "uniqueMember"
+      # Sync on schedule so new LDAP accounts/groups appear automatically.
+      sync_groups: true
+      sync_parent_group: ""
+      # The property mappings ship with Authentik; only the defaults are used.
+      user_property_mappings: []
+      group_property_mappings: []
+  # Default source property mapping (uid/email/name → Authentik User).
+  - model: authentik_sources_ldap.ldapsourcepropertymapping
+    identifiers:
+      name: CINEHAUS LDAP user mapping
+    attrs:
+      name: CINEHAUS LDAP user mapping
+      ldap_attribute: "mail"
+      saml_attribute: "email"

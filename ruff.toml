@@ -1,0 +1,14 @@
+# CINEHAUS – ruff configuration (Rev. 39).
+# Scope: tools/ + tests/ (stdlib + customtkinter only, see code style guide).
+# Usage: ruff check tools tests  ·  ruff format --check tools tests
+line-length = 120
+target-version = "py311"
+indent-width = 4
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]           # length handled by line-length above
+exclude = ["tools/cinehaus_control_gui.rev38.bak"]
+
+[lint.per-file-ignores]
+"tools/code_audit.py" = ["S101"]   # the analyzer scans patterns, not runtime code

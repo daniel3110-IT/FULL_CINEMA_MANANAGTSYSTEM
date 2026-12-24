@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" width="640" height="128" role="img">
+  <title>CINEHAUS</title>
+  <!-- Wortmarke + Iconmarke (Filmspule) für die dunkle Webseite -->
+  <g>
+    <!-- Badge -->
+    <rect x="8" y="16" width="96" height="96" rx="22" fill="#e50914"/>
+    <!-- Spule: weiße Scheibe, fünf Löcher in Badge-Rot, Nabe -->
+    <circle cx="56" cy="64" r="32" fill="#ffffff"/>
+    <circle cx="56" cy="42" r="7" fill="#e50914"/>
+    <circle cx="76.9" cy="57.2" r="7" fill="#e50914"/>
+    <circle cx="68.9" cy="81.8" r="7" fill="#e50914"/>
+    <circle cx="43.1" cy="81.8" r="7" fill="#e50914"/>
+    <circle cx="35.1" cy="57.2" r="7" fill="#e50914"/>
+    <circle cx="56" cy="64" r="7" fill="#e50914"/>
+  </g>
+  <!-- Schriftzug (Text bleibt Text; System-Fallbacks für Portabilität) -->
+  <text x="128" y="84" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
+        font-size="56" font-weight="700" letter-spacing="4" fill="#f2f2f5">CINEHAUS</text>
+</svg>

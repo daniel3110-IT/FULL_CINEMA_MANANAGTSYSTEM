@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Mitternachtszug nach Marseille">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c121a"/><stop offset="1" stop-color="#0a3444"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb040" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="572" cy="456" r="346" fill="url(#glow)"/>
+<circle cx="572" cy="456" r="206" fill="#ffb040" fill-opacity="0.30" stroke="#ffb040" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="572" cy="456" r="240" fill="none" stroke="#ffb040" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="572" cy="456" r="274" fill="none" stroke="#ffb040" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="75" y1="560" x2="-105" y2="1200" stroke="#ffb040" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="335" y1="560" x2="155" y2="1200" stroke="#ffb040" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="595" y1="560" x2="415" y2="1200" stroke="#ffb040" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="302" cy="439" r="1" fill="#ffffff" opacity="0.35"/>
+<circle cx="601" cy="55" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="561" cy="127" r="1" fill="#ffffff" opacity="0.71"/>
+<circle cx="176" cy="233" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="648" cy="73" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="31" cy="189" r="2" fill="#ffffff" opacity="0.77"/>
+<circle cx="606" cy="295" r="2" fill="#ffffff" opacity="0.85"/>
+<circle cx="343" cy="454" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="48" cy="254" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="678" cy="120" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="234" cy="339" r="2" fill="#ffffff" opacity="0.5"/>
+<circle cx="630" cy="33" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="508" cy="545" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="347" cy="515" r="2" fill="#ffffff" opacity="0.68"/>
+<circle cx="196" cy="226" r="2" fill="#ffffff" opacity="0.53"/>
+<circle cx="305" cy="62" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="111" cy="343" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="88" cy="356" r="1" fill="#ffffff" opacity="0.58"/>
+<circle cx="518" cy="173" r="2" fill="#ffffff" opacity="0.4"/>
+<circle cx="721" cy="63" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="497" cy="89" r="1" fill="#ffffff" opacity="0.31"/>
+<circle cx="641" cy="200" r="2" fill="#ffffff" opacity="0.82"/>
+<circle cx="671" cy="182" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="548" cy="304" r="1" fill="#ffffff" opacity="0.54"/>
+<circle cx="440" cy="240" r="2" fill="#ffffff" opacity="0.48"/>
+<circle cx="256" cy="135" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="541" cy="200" r="1" fill="#ffffff" opacity="0.48"/>
+<circle cx="380" cy="473" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="174" cy="216" r="1" fill="#ffffff" opacity="0.44"/>
+<circle cx="588" cy="185" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="307" cy="418" r="2" fill="#ffffff" opacity="0.55"/>
+<circle cx="237" cy="395" r="2" fill="#ffffff" opacity="0.68"/>
+<circle cx="366" cy="110" r="1" fill="#ffffff" opacity="0.49"/>
+<circle cx="381" cy="305" r="2" fill="#ffffff" opacity="0.71"/>
+<circle cx="393" cy="423" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="318" cy="62" r="1" fill="#ffffff" opacity="0.58"/>
+<circle cx="314" cy="313" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="136" cy="345" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="189" cy="142" r="2" fill="#ffffff" opacity="0.45"/>
+<circle cx="324" cy="353" r="1" fill="#ffffff" opacity="0.35"/>
+<circle cx="442" cy="188" r="2" fill="#ffffff" opacity="0.68"/>
+<circle cx="628" cy="264" r="2" fill="#ffffff" opacity="0.42"/>
+<circle cx="171" cy="478" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="706" cy="319" r="1" fill="#ffffff" opacity="0.53"/>
+<circle cx="605" cy="173" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="756" cy="429" r="1" fill="#ffffff" opacity="0.4"/>
+<circle cx="675" cy="265" r="1" fill="#ffffff" opacity="0.66"/>
+<circle cx="660" cy="504" r="1" fill="#ffffff" opacity="0.54"/>
+<circle cx="202" cy="211" r="1" fill="#ffffff" opacity="0.43"/>
+<circle cx="243" cy="266" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="662" cy="546" r="1" fill="#ffffff" opacity="0.72"/>
+<circle cx="89" cy="519" r="1" fill="#ffffff" opacity="0.59"/>
+<circle cx="605" cy="87" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="267" cy="303" r="2" fill="#ffffff" opacity="0.4"/>
+<circle cx="477" cy="312" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="66" cy="162" r="1" fill="#ffffff" opacity="0.85"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c0392b"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 16</text>
+<text x="400" y="590" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" letter-spacing="5" fill="#ffb040">PREMIERE 2027.02.18</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Mitternachtszug</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Mitternachtszug</text>
+<text x="403" y="879" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">nach Marseille</text>
+<text x="400" y="876" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">nach Marseille</text>
+<text x="400" y="978" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">2027 · Claire Dubois</text>
+<text x="400" y="1014" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">THRILLER, DRAMA</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">DE</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

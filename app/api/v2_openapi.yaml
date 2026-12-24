@@ -1,0 +1,398 @@
+openapi: 3.0.3
+info:
+  title: CINEHAUS Member API v2
+  version: 2.0.0
+  description: |
+    Rev. 63 session-authenticated member API (contract-first; implementation:
+    `app/api/v2.php`). Auth = session cookie `CINEHAUSSESS` (logged-in member);
+    every POST/DELETE additionally requires the session CSRF token in the
+    `X-CSRF-Token` header (or JSON body field `csrf_token` for POST).
+    Ownership rule: `{id}` MUST equal the session user (403 otherwise).
+    Routing: `/app/api/v2.php/members/2001/loyalty` (PATH_INFO) or
+    `/app/api/v2.php?pfad=members/2001/loyalty`.
+    Errors use the envelope `{ "error": { "code", "message" } }`.
+    Existing v1 (token API, app/api/index.php) stays unchanged.
+servers:
+  - url: /app/api/v2.php
+    description: PATH_INFO style (also supports ?pfad=...)
+tags:
+  - name: member
+  - name: loyalty
+  - name: group
+security:
+  - cookieAuth: []
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: CINEHAUSSESS
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string }
+      description: Session CSRF token (same value as csrf_token() on web pages)
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: action_failed }
+            message: { type: string }
+    LoyaltyOverview:
+      type: object
+      properties:
+        tier: { type: string, enum: [bronze, silver, gold, platinum] }
+        bezeichnung: { type: string }
+        vorteile: { type: array, items: { type: string } }
+        punkte: { type: integer }
+        naechste_stufe:
+          type: object
+          nullable: true
+          properties:
+            schluessel: { type: string }
+            bezeichnung: { type: string }
+            fehlend: { type: integer }
+        praemien:
+          type: array
+          items:
+            type: object
+            properties:
+              ID_Praemie: { type: integer }
+              Name: { type: string }
+              Beschreibung: { type: string }
+              PunkteKosten: { type: integer }
+              Typ: { type: string }
+              Wert: { type: number }
+        vouchers:
+          type: array
+          items:
+            type: object
+            properties:
+              Code: { type: string, example: CH-LOY-1A2B3C4D }
+              Name: { type: string }
+              Status: { type: string }
+              GueltigBis: { type: string, format: date }
+        historie:
+          type: array
+          items: { type: object }
+    GroupDetails:
+      type: object
+      properties:
+        gruppe:
+          type: object
+          properties:
+            ID_Gruppe: { type: integer }
+            ID_Ersteller: { type: integer }
+            ID_Auffuehrung: { type: integer }
+            Code: { type: string, example: GRP-1A2B3C }
+            Titel: { type: string }
+            Status: { type: string, enum: [offen, reserviert, bezahlt, storniert] }
+            GesamtBetrag: { type: number }
+            Datum: { type: string, format: date }
+            Uhrzeit: { type: string }
+            SaalName: { type: string }
+            FilmTitel: { type: string }
+        teilnehmer: { type: array, items: { type: object } }
+        sitze: { type: array, items: { type: object } }
+        anzahl: { type: integer }
+        bezahlt: { type: integer }
+        aller_bezahlt: { type: boolean }
+        offen_betrag: { type: number }
+paths:
+  /health:
+    get:
+      summary: Health check (no auth)
+      security: []
+      responses:
+        '200': { description: 'OK — status/version/zeit' }
+
+  /members/{id}/loyalty:
+    get:
+      tags: [loyalty]
+      summary: Loyalty overview (tier, points, next tier, rewards, vouchers, history)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: LoyaltyOverview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoyaltyOverview' }
+        '401': { description: Not logged in }
+        '403': { description: Foreign member id }
+
+  /members/{id}/loyalty/redeem:
+    post:
+      tags: [loyalty]
+      summary: Redeem points for a reward (transactional; atomic balance check)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_praemie]
+              properties:
+                id_praemie: { type: integer }
+      responses:
+        '200': { description: '{ok, msg, code (CH-LOY-XXXXXXXX)}' }
+        '400': { description: Action failed (not enough points / unknown reward) }
+        '403': { description: CSRF failed / foreign id }
+
+  /members/{id}/tier:
+    get:
+      tags: [loyalty]
+      summary: Current tier + perks + next tier progress
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{schluessel, bezeichnung, vorteile, punkte, naechste_stufe}' }
+
+  /members/{id}/profile:
+    post:
+      tags: [member]
+      summary: Update extended master data (validated; 422 on invalid enum/PLZ)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sprach_praeferenz: { type: string, enum: [DE, OV, OmU, Dubbed] }
+                land: { type: string }
+                favoriten_genres: { type: array, items: { type: string } }
+                bevorzugter_saal: { type: integer }
+                newsletter_optin: { type: integer }
+                push_optin: { type: integer }
+                plz: { type: string }
+      responses:
+        '200': { description: '{ok, msg}' }
+        '422': { description: Validation failed (invalid enum / PLZ not numeric) }
+
+  /members/{id}/digital-pass:
+    get:
+      tags: [member]
+      summary: CinePass payload (MitgliederID + signed QR hash + tier + validity)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{mitglieder_id, qr_code, tier, mitgliedschaft, gueltig_bis}' }
+
+  /members/{id}/watchlist:
+    get:
+      tags: [member]
+      summary: Watchlist films of the member
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{watchlist: [...]}' }
+
+  /members/{id}/watchlist/{filmId}:
+    post:
+      tags: [member]
+      summary: Add a film to the watchlist (idempotent)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: filmId, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg}' }
+    delete:
+      tags: [member]
+      summary: Remove a film from the watchlist (CSRF required)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: filmId, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg}' }
+
+  /members/{id}/seat-preferences:
+    get:
+      tags: [member]
+      summary: Saved seat preferences per hall
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{seat_preferences: [...]}' }
+    post:
+      tags: [member]
+      summary: Save / update a seat preference (validates seat exists in hall)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_saal, reihe, spalte]
+              properties:
+                id_saal: { type: integer }
+                reihe: { type: integer }
+                spalte: { type: integer }
+                notiz: { type: string }
+      responses:
+        '200': { description: '{ok, msg}' }
+
+  /members/{id}/seat-preferences/{prefId}:
+    delete:
+      tags: [member]
+      summary: Delete a saved seat preference (owner only, Rev. 67)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: prefId, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg}' }
+
+  /members/{id}/journal:
+    get:
+      tags: [member]
+      summary: Personal movie journal (newest first, max 50)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{journal: [...]}' }
+
+  /members/{id}/journal/{filmId}:
+    post:
+      tags: [member]
+      summary: Add a journal entry (private rating 1..5 validated)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: filmId, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                besucht_am: { type: string, format: date }
+                bewertung: { type: integer, nullable: true, minimum: 1, maximum: 5 }
+                notiz: { type: string }
+      responses:
+        '200': { description: '{ok, msg}' }
+        '400': { description: Action failed (future date / rating out of range) }
+
+  /members/{id}/stats:
+    get:
+      tags: [member]
+      summary: Compact stats (filme, bewertung_schnitt, top_genre, merkliste, punkte, tier)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Stats object }
+
+  /members/{id}/recommendations:
+    get:
+      tags: [member]
+      summary: Genre-based recommendations (never journal-watched films)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{empfehlungen: [...]}' }
+
+  /members/{id}/release-alerts:
+    get:
+      tags: [member]
+      summary: Upcoming films on the watchlist or matching genre prefs
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: '{alerts: [...]}' }
+
+  /group-bookings:
+    post:
+      tags: [group]
+      summary: Create a group booking (creator joins, open slots invited)
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_auffuehrung, anzahl]
+              properties:
+                id_auffuehrung: { type: integer }
+                anzahl: { type: integer, minimum: 2, maximum: 8 }
+                titel: { type: string }
+      responses:
+        '200': { description: '{ok, msg, code (GRP-XXXXXX), anteil, gesamt}' }
+        '400': { description: Action failed (invalid count/screening) }
+
+  /group-bookings/{code}:
+    get:
+      tags: [group]
+      summary: Group details (booking, participants, seat block, status)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: GroupDetails
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupDetails' }
+        '404': { description: Group not found }
+
+  /group-bookings/{code}/status:
+    get:
+      tags: [group]
+      summary: Collective payment status
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: '{code, status, anzahl, bezahlt, aller_bezahlt, offen_betrag}' }
+
+  /group-bookings/{code}/join:
+    post:
+      tags: [group]
+      summary: Join a group (replaces one open placeholder slot)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg, code}' }
+        '400': { description: Action failed (full / already member / closed) }
+
+  /group-bookings/{code}/reserve-seats:
+    post:
+      tags: [group]
+      summary: Reserve a seat block (creator only; reuses seats_lock + GruppenSitz)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg, sitze: [{Reihe, Spalte}]}' }
+        '400': { description: Action failed (not creator / not enough free seats) }
+
+  /group-bookings/{code}/pay-share:
+    post:
+      tags: [group]
+      summary: Pay own share (simulation; writes a Zahlung ledger row)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200': { description: '{ok, msg, aller_bezahlt}' }
+        '400': { description: Action failed (not participant / cancelled) }
+
+
+

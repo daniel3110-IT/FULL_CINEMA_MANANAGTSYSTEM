@@ -1,0 +1,16 @@
+# Blueprint ruff configuration (derived from KI_CINEHAUS Rev. 39).
+# Scope: tools/ + tests/ (Python stdlib tooling).
+# Usage: ruff check tools tests  ·  ruff format --check tools tests
+line-length = 120
+target-version = "py311"
+indent-width = 4
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "PTH"]
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[format]
+quote-style = "double"

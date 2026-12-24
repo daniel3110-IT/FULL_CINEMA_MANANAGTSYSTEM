@@ -1,0 +1,27 @@
+{
+  "ai_ok": {
+    "reply": "Beispielantwort des KI-Concierge.",
+    "provider": "lmstudio",
+    "model": "example-model"
+  },
+  "ai_error": {
+    "error": {
+      "message": "AI concierge unavailable: no LLM provider reachable.",
+      "code": 503
+    }
+  },
+  "chat_status": {
+    "aktiv": true,
+    "csrf": "example-csrf-token"
+  },
+  "chat_send_ok": {
+    "antwort": "Beispielantwort des Kinobots.",
+    "quellen": []
+  },
+  "chat_kontakt_ok": {
+    "hinweis": "Danke! Deine Anfrage liegt dem Team vor."
+  },
+  "chat_error": {
+    "fehler": "Bitte eine Frage mit 1 bis 500 Zeichen senden."
+  }
+}

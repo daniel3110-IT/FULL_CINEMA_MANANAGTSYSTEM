@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "scope": "dev_test",
+  "note": "Dev/Test demo data only - never import into production. Production uses app/cli/install_clean.php (Mode A).",
+  "idempotent": true,
+  "php_chain": {
+    "entry": "app/cli/seed_all.php",
+    "seeders": [
+      { "file": "app/cli/seed_test_data.php", "id_band": "users 100-105, bookings 9001-9099" },
+      { "file": "app/cli/seed_mode_accounts.php", "id_band": "users 88001-88002 (Rev. 84 dev/sim mode accounts)" },
+      { "file": "app/cli/seed_personal.php", "id_band": "users 200+" },
+      { "file": "app/cli/seed_bulk.php", "id_band": "members up to 2050, bookings 9500-9799" },
+      { "file": "app/cli/seed_demo_data.php", "id_band": "users 201-220" },
+      { "file": "app/cli/seed_news.php", "id_band": "news 6001-6007" },
+      { "file": "app/cli/seed_films.php", "id_band": "catalogue expansion" },
+      { "file": "app/cli/seed_movies_2026.php", "id_band": "films 401-422" },
+      { "file": "app/cli/seed_archive_collections.php", "id_band": "films 501-530" },
+      { "file": "app/cli/seed_members_expanded.php", "id_band": "members 2001-2150" },
+      { "file": "app/cli/import_knowledge.php", "id_band": "WikiArtikel" },
+      { "file": "app/cli/seed_sim_test_data.php", "id_band": "payment/receipt simulation" },
+      { "file": "app/cli/seed_synthetic.php", "id_band": "50000-79999" }
+    ]
+  },
+  "sql_files": {
+    "order": [
+      "database/seeds/dev_test/sql/01_seed_accounts.sql",
+      "database/seeds/dev_test/sql/02_seed_bulk.sql",
+      "database/seeds/dev_test/sql/08_seed_media_and_test.sql",
+      "database/seeds/dev_test/sql/10_seed_film_expansion.sql"
+    ],
+    "prerequisite": [
+      "app/sql/00_setup_db_and_users.sql",
+      "app/sql/cinehausdb.sql"
+    ],
+    "generator": "app/tools/generate_sql_seeds.py"
+  },
+  "runner": "database/seeds/dev_test/run_dev_test_seeds.sh"
+}

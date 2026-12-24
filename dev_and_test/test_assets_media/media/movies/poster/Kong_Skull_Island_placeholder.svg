@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="Poster: Kong: Skull Island">
+  <defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d976c"/><stop offset="1" stop-color="#2f2f2f"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#g5)"/>
+  <rect width="400" height="600" fill="rgba(0,0,0,0.35)"/>
+  <circle cx="200" cy="230" r="92" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, sans-serif" font-size="72" font-weight="700" fill="#ffffff">KS</text>
+  <text x="200" y="470" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#ffffff">Kong: Skull Island</text>
+  <text x="200" y="505" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="rgba(255,255,255,0.8)" letter-spacing="2">Abenteuer · Action</text>
+  <text x="200" y="565" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="rgba(255,255,255,0.6)" letter-spacing="6">CINEHAUS</text>
+</svg>

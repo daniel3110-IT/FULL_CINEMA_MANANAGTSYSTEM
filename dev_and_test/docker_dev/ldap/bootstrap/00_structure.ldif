@@ -1,0 +1,74 @@
+# =============================================================================
+# CINEHAUS dev LDAP – Struktur (Rev. 33, IAM)
+# Wird vom osixia/openldap-Image beim ERSTEN Boot eingespielt (leeres Volume).
+# Gruppen: groupOfUniqueNames (Core-Schema, kein nis/posix nötig).
+# Mitgliedschaften der Testkonten stehen in 10_test_users.ldif (Gruppen-Updates).
+# =============================================================================
+dn: ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: people
+description: Cinehaus-Mitarbeiterkonten
+
+dn: ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: groups
+description: Rollen- und Abteilungsgruppen
+
+# Hinweis: osixia spielt Bootstrap-Dateien mit ldapadd ein (nur ADD-Operationen,
+# kein changetype:modify). Mitgliedschaften der Testkonten (10_test_users.ldif)
+# daher hier direkt als uniqueMember verdrahtet.
+dn: cn=admins,ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: groupOfUniqueNames
+cn: admins
+description: Vollzugriff (Kino-Webapp Rolle mgmt, Nextcloud-Admin)
+uniqueMember: uid=admin,ou=people,dc=cinehaus,dc=local
+uniqueMember: uid=david.krause,ou=people,dc=cinehaus,dc=local
+
+dn: cn=theater_management,ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: groupOfUniqueNames
+cn: theater_management
+description: Theaterleitung / Betriebsfuehrung
+uniqueMember: uid=david.krause,ou=people,dc=cinehaus,dc=local
+
+dn: cn=projectionists,ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: groupOfUniqueNames
+cn: projectionists
+description: Vorspann / Projection & Technik
+uniqueMember: uid=tim.rauber,ou=people,dc=cinehaus,dc=local
+uniqueMember: uid=robert.kuhn,ou=people,dc=cinehaus,dc=local
+
+dn: cn=service_staff,ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: groupOfUniqueNames
+cn: service_staff
+description: Kasse, Einlass, Service & Konzeression
+uniqueMember: uid=lena.bergmann,ou=people,dc=cinehaus,dc=local
+uniqueMember: uid=miriam.schultz,ou=people,dc=cinehaus,dc=local
+uniqueMember: uid=jonathan.krueger,ou=people,dc=cinehaus,dc=local
+
+dn: cn=marketing_events,ou=groups,dc=cinehaus,dc=local
+objectClass: top
+objectClass: groupOfUniqueNames
+cn: marketing_events
+description: Marketing, Presse & Eventplanung
+uniqueMember: uid=evelyn.sommer,ou=people,dc=cinehaus,dc=local
+uniqueMember: uid=sophie.winter,ou=people,dc=cinehaus,dc=local
+
+# Dedizierte Bind-Identität für die Cinehaus-Webapp (ldap_client.php):
+# nur Lesen + Anlegen/Synchronisieren von Konten unter ou=people.
+dn: uid=webapp,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: webapp
+cn: Cinehaus Webapp Service Account
+sn: webapp
+givenName: Webapp
+mail: webapp@cinehaus.local
+title: Service Account
+department: IT
+userPassword: Webapp#2026x

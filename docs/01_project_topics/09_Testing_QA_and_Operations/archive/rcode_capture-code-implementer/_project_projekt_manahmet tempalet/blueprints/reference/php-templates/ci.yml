@@ -1,0 +1,79 @@
+# =============================================================================
+# __PROJECT_NAME__ - CI pipeline (GitHub Actions)
+# Automates the gates that KI_CINEHAUS ran only manually (CODE_GUIDELINES.md §4.3):
+#   1. secret scan   2. lint (php -l, phpcs, bash -n, ruff)   3. core-only E2E gate
+# =============================================================================
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Forbid committed env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then
+            echo "A .env file is tracked by git - remove it and rotate its secrets." >&2
+            exit 1
+          fi
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: phpcs
+          coverage: none
+      - name: PHP syntax
+        run: find app -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: PHP_CodeSniffer (PSR-12)
+        run: phpcs
+      - name: Shell syntax
+        run: for f in tests/e2e/*.sh; do bash -n "$f"; done
+      - name: Python (ruff)
+        if: hashFiles('tools/**/*.py') != ''
+        run: pipx run ruff check tools tests
+
+  e2e-core-only:
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create throw-away CI environment
+        run: |
+          db_pass="$(openssl rand -hex 24)"
+          while IFS= read -r line; do
+            case "$line" in
+              APP_DB_PASS=__GENERATED__|PMA_PASS=__GENERATED__) printf '%s\n' "${line%%=*}=${db_pass}" ;;
+              *=__GENERATED__) printf '%s\n' "${line%%=*}=$(openssl rand -hex 32)" ;;
+              *) printf '%s\n' "$line" ;;
+            esac
+          done < .env.example > .env
+          cp docker/dev/integrations.example.json docker/dev/integrations.json
+      - name: Start core stack
+        run: make up
+      - name: Migrate
+        run: make migrate
+      - name: Core-only smoke gate
+        run: make test
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose --env-file .env -f docker/dev/docker-compose.yml logs --tail=200
+      - name: Tear down
+        if: always()
+        run: make reset

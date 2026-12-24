@@ -1,0 +1,127 @@
+# =============================================================================
+# CINEHAUS — 5-container split (Rev. 83 / S10, ADR-Rev83-01 Option B)
+#
+# One shared PHP image/codebase, five isolated app-modes via CINEHAUS_APP_MODE:
+#   core-api    (api)      API surface only (REST v1/v2; internal API from S11)
+#   public-web  (public)   customer website + customer login
+#   admin-suite (admin)    Internal Management + Website-Admin + SSO entry
+#   pos-kiosk   (pos)      POS workspace only (kiosk sessions: $_SESSION['kiosk'])
+#   control     (control)  CinemaControlSystem web shell only
+#
+# Transitional phase (documented deviation, ends at S16 lockdown): the UI
+# containers stay on the dev `ch_core` network so pdo() keeps working until the
+# data gateway (S11–S15) has moved every data path to internal REST.
+#
+# Usage (from dev_and_test/docker_dev; INSTEAD of the monolith `web` service):
+#   1) start the shared infra from the main stack:  docker compose up -d db
+#   2) start the app stack:                         docker compose -f docker-compose.apps.yml up -d
+# Loopback ports: core-api 8097 · public-web 8081 · admin-suite 8098 ·
+#                 pos-kiosk 8099 · cinema-control 8100
+# =============================================================================
+name: cinehaus-apps
+
+networks:
+  ch_core:
+    name: cinehaus-dev_ch_core
+    external: true
+  ch_edge:
+    name: cinehaus-dev_ch_edge
+    external: true
+  ch_integration:
+    name: cinehaus_integration
+    external: true
+
+x-app-base: &app-base
+  build: ./apache
+  restart: "no"
+  networks: [ch_core, ch_edge, ch_integration]
+  env_file: .env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ../../app:/var/www/html
+    - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
+    - ./integrations.json:/etc/cinehaus/integrations.json:ro
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3", tag: "{{.Name}}" }
+  healthcheck:
+    test: ["CMD-SHELL", "curl -sS -o /dev/null http://localhost/ || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 15s
+
+x-app-env: &app-env
+  CINEHAUS_INTEGRATIONS_FILE: /etc/cinehaus/integrations.json
+  CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
+  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-120}
+  CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
+
+services:
+  core-api:
+    <<: *app-base
+    container_name: cinehaus-core-api
+    ports:
+      - "127.0.0.1:8097:80"
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: api
+      # Rev. 83 (S11): service token store ("name:token,...", token >= 16 chars).
+      CINEHAUS_SERVICE_TOKENS: ${CINEHAUS_SERVICE_TOKENS:-}
+
+  public-web:
+    <<: *app-base
+    container_name: cinehaus-public-web
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: public
+      # Rev. 83 (S11): gateway foundation — REST-only data path (flip per module in S12+).
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_PUBLIC:-}
+      CINEHAUS_SERVICE_NAME: public-web
+
+  admin-suite:
+    <<: *app-base
+    container_name: cinehaus-admin-suite
+    ports:
+      - "127.0.0.1:8098:80"
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: admin
+      # Rev. 83 (S11): gateway foundation — REST-only data path (flip per module in S12+).
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_ADMIN:-}
+      CINEHAUS_SERVICE_NAME: admin-suite
+
+  pos-kiosk:
+    <<: *app-base
+    container_name: cinehaus-pos-kiosk
+    ports:
+      - "127.0.0.1:8099:80"
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: pos
+      # Rev. 83 (S11): gateway foundation — REST-only data path (flip per module in S12+).
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_POS:-}
+      CINEHAUS_SERVICE_NAME: pos-kiosk
+
+  cinema-control:
+    <<: *app-base
+    container_name: cinehaus-cinema-control
+    ports:
+      - "127.0.0.1:8100:80"
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: control
+      # Rev. 83 (S11): gateway foundation — REST-only data path (flip per module in S12+).
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_CONTROL:-}
+      CINEHAUS_SERVICE_NAME: cinema-control

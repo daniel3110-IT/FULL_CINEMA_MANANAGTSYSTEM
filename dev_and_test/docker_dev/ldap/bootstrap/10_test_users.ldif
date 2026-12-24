@@ -1,0 +1,115 @@
+# =============================================================================
+# CINEHAUS dev LDAP – Testkonten (Rev. 33)
+# FIKTIVE Demo-Daten gemäss Projekt-Policy (test_credentials.md, Rev. 24).
+# Passwortmuster (Rev. 30.3): Admin Admin#2026! · Personal shared Personal#26
+# =============================================================================
+dn: uid=admin,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: admin
+cn: Eva Testadmin
+sn: Testadmin
+givenName: Eva
+mail: eva.testadmin@cinehaus.local
+title: Filialleitung
+department: Management
+userPassword: Admin#2026!
+
+dn: uid=david.krause,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: david.krause
+cn: David Krause
+sn: Krause
+givenName: David
+mail: david.krause@cinehaus.local
+title: Betriebsleiter
+department: Management
+userPassword: Personal#26
+
+dn: uid=lena.bergmann,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: lena.bergmann
+cn: Lena Bergmann
+sn: Bergmann
+givenName: Lena
+mail: lena.bergmann@cinehaus.local
+title: Kassierin
+department: Kasse
+userPassword: Personal#26
+
+dn: uid=miriam.schultz,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: miriam.schultz
+cn: Miriam Schultz
+sn: Schultz
+givenName: Miriam
+mail: miriam.schultz@cinehaus.local
+title: Einlass
+department: Service
+userPassword: Personal#26
+
+dn: uid=tim.rauber,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: tim.rauber
+cn: Tim Rauber
+sn: Rauber
+givenName: Tim
+mail: tim.rauber@cinehaus.local
+title: Vorspann
+department: Technik
+userPassword: Personal#26
+
+dn: uid=robert.kuhn,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: robert.kuhn
+cn: Robert Kuhn
+sn: Kuhn
+givenName: Robert
+mail: robert.kuhn@cinehaus.local
+title: Projectionist (Saal 1-5)
+department: Technik
+userPassword: Personal#26
+
+dn: uid=evelyn.sommer,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: evelyn.sommer
+cn: Evelyn Sommer
+sn: Sommer
+givenName: Evelyn
+mail: evelyn.sommer@cinehaus.local
+title: Marketing
+department: Marketing
+userPassword: Personal#26
+
+dn: uid=sophie.winter,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: sophie.winter
+cn: Sophie Winter
+sn: Winter
+givenName: Sophie
+mail: sophie.winter@cinehaus.local
+title: Presse- und Eventkoordination
+department: Marketing
+userPassword: Personal#26
+
+dn: uid=jonathan.krueger,ou=people,dc=cinehaus,dc=local
+objectClass: top
+objectClass: inetOrgPerson
+uid: jonathan.krueger
+cn: Jonathan Krueger
+sn: Krueger
+givenName: Jonathan
+mail: jonathan.krueger@cinehaus.local
+title: Service & Konzeression
+department: Service
+userPassword: Personal#26
+
+# Gruppenmitgliedschaften (uniqueMember) stehen in 00_structure.ldif, weil das
+# osixia-Image Bootstrap-Dateien per ldapadd (ADD only) einspielt.

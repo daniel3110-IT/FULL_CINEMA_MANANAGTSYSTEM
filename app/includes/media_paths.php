@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * Rev. 66: central media/asset path constants (Production vs. Dev/Test).
+ *
+ * Production (clean):   the runtime directories under app/media/ and
+ *                       app/assets/img/cinema_assets/{badges,halls}/ contain only
+ *                       .gitkeep markers (+ two generic UI placeholders) and are
+ *                       filled by the cinema operator (uploads, generators).
+ * Dev/Test (seeded):    dev_and_test/assets/dev_test_media/ holds the demo media
+ *                       (generated posters, backdrops, badges, seat plans, gallery
+ *                       images); dev_and_test/tools_dev/seed_media_assets.py links
+ *                       it into the runtime directories.
+ *
+ * The web roots below are the canonical path strings - views, tools and
+ * generators reference these constants instead of hardcoding the folder name.
+ */
+
+declare(strict_types=1);
+
+/** Web root of the application-owned asset folder (logo, chat icon, content). */
+const CINEMA_ASSETS_WEB = 'assets/img/cinema_assets';
+
+/** Web root of the runtime poster upload directory (operator originals + placeholders). */
+const MEDIA_MOVIES_POSTER_WEB = 'media/movies/poster';
+
+/** Web root of the generated demo posters (Dev/Test seed only). */
+const MEDIA_MOVIES_POSTERS_WEB = 'media/movies/posters';
+
+/** Web root of the generated demo backdrops (Dev/Test seed only). */
+const MEDIA_MOVIES_BACKDROPS_WEB = 'media/movies/backdrops';
+
+/** Web root of the public gallery upload directory. */
+const MEDIA_GALLERY_WEB = 'media/gallery';
+
+/** Web root of the ads upload directory. */
+const MEDIA_ADS_WEB = 'media/ads';
+
+/** Dev/Test seed media store (exists only in Dev/Test checkouts, never in production). */
+const DEV_TEST_MEDIA_ROOT = __DIR__ . '/../../dev_and_test/assets/dev_test_media';

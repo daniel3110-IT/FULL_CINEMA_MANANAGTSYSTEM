@@ -1,0 +1,2 @@
+# Popcorn & combo culture
+Popcorn has been the worldwide cinema companion since the 1930s; in Germany the salty-sweet mixed form dominates. Combo deals (ticket + drink + snack) are the most important additional-revenue segment (typically 25–35 % of ancillary income). Our combo builders show discounts from 3 items; allergen labeling follows the LMIV regulation.

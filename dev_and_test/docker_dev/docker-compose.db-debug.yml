@@ -1,0 +1,12 @@
+# =============================================================================
+# CINEHAUS — opt-in host exposure of the app DB (Rev. 83 / S9)
+#
+# The app DB (`db`) is internal-only by default. For a local mariadb client
+# (debugging, run_dev_test_seeds.sh, smoke.sh part 3) add this override
+# explicitly — loopback only, never LAN:
+#   docker compose -f docker-compose.yml -f docker-compose.db-debug.yml up -d db
+# =============================================================================
+services:
+  db:
+    ports:
+      - "127.0.0.1:3306:3306"

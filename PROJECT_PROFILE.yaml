@@ -1,0 +1,60 @@
+# PROJECT_PROFILE.yaml — Project Capability & Tool Binding (FULL_CINEMA_MANANAGTSYSTEM)
+#
+# Binds this project to the universal governance layer (AGENTS.md §2f).
+# Agents read this file at session start and activate ONLY the roles, skills,
+# blueprints and tools declared here — everything else stays unloaded.
+#
+# Secrets : never store credentials here — reference env vars / the secret store.
+# Scope   : DEV & TEST ONLY. Production stays AI-free (AGENTS.md §2e).
+# Wiring  : roles/_routing_matrix.md §5
+
+schema_version: "1.7.0"
+
+project:
+  name: "FULL_CINEMA_MANANAGTSYSTEM"
+  tier: 3                     # multi-service: PHP monolith + Docker dev stack + POS simulator
+  primary_domain: "software"  # 01_software_engineering
+  security_mode: "cloud-enabled"  # OpenRouter PLAN/ACT within the FinOps budget + §2c gate
+  agents_md: "AGENTS.md"
+  inventory: "docs/SYSTEM_INVENTORY.md"
+
+# capabilities — what this project may use. Empty list = disabled.
+capabilities:
+  scripting: [python, bash]
+  local_ai: [lmstudio]
+  automation: []
+  desktop_client: []
+
+# local_endpoints — Dev/Test loopback only (bind 127.0.0.1, never 0.0.0.0).
+local_endpoints:
+  lmstudio: "http://localhost:1234/v1"
+
+# custom_tools — none declared yet. Add entries via the universal contract
+# (blueprints/universal/universal-tool-and-setup-adapter.md); no core file edits.
+custom_tools: []
+
+# setup — the project keeps its own tooling under dev_and_test/ (see AGENT.md §3).
+setup:
+  folder: "dev_and_test/"
+  os_targets: [linux]
+  script_language: "bash"
+  require_dry_run: true
+  auto_check_prerequisites: true
+  scripts:
+    check_prerequisites: "dev_and_test/docker_dev/bin/preflight.sh"
+    import_schema: "dev_and_test/docker_dev/bin/db-ensure-schema.sh"
+    run_local: "dev_and_test/tests/quality_gate.sh"
+  adapters_dir: "dev_and_test/tools_dev/"
+
+constraints:
+  allow_cloud_llm_escalation: false   # frontier escalation requires explicit human approval (ledger §2)
+  require_dry_run_on_scripts: true
+  max_vram_gb: 12
+  max_context_tokens: 8192
+  require_error_trigger: false
+  sanitize_exported_workflows: true
+
+notes:
+  owner: "daniel"
+  last_reviewed: "2026-12-20"
+  rollback: "All schema changes go through the single guarded file app/sql/cinehausdb.sql (idempotent, IF NOT EXISTS / information_schema pattern)."

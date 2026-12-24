@@ -1,0 +1,89 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Layout (Phase U2)
+   Seitenraster: Container, Grids, Stapel. Breakpoints mobil-first.
+   =========================================================================== */
+
+.ch-container {
+  width: min(1100px, 100% - 2 * var(--ch-space-3));
+  margin-inline: auto;
+  padding-block: var(--ch-space-4);
+}
+
+/* Rev. 41: Admin-Panel/Container-Status füllen den Viewport unter dem Header. */
+.ch-container--full {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1rem, 2vw, 2rem);
+}
+
+/* Auto-Grid: Karten fließen ohne Media-Query-Raster */
+.ch-grid {
+  display: grid;
+  gap: var(--ch-space-4);
+  grid-template-columns: 1fr;
+  margin-block: var(--ch-space-3);
+}
+
+@media (min-width: 640px) {
+  .ch-grid--filme { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 960px) {
+  .ch-grid--filme { grid-template-columns: repeat(3, 1fr); }
+  .ch-grid--2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Vertikaler Stapel mit einheitlichem Abstand */
+.ch-stack { display: flex; flex-direction: column; gap: var(--ch-space-3); }
+
+/* Horizontale Gruppe (Button-Reihen, Legenden) */
+.ch-stack-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-3);
+  align-items: center;
+  margin-block: var(--ch-space-3);
+}
+
+/* Formularzeile: mehrere Felder nebeneinander, mobil untereinander */
+.ch-form-row {
+  display: grid;
+  gap: var(--ch-space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .ch-form-row { grid-template-columns: 5fr 5fr 2fr; align-items: end; }
+}
+
+/* Rev. 66 (Slice 6): explicit two-column form rows (e.g. KI settings) —
+   avoids oversized/clipped third-column fields on wide workspaces. */
+@media (min-width: 720px) {
+  .ch-form-row.ch-form-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ch-mb { margin-bottom: var(--ch-space-4); }
+
+/* Rev. 55 (R4): responsive breakpoints for admin panel shell */
+@media (max-width: 768px) {
+    .ch-panel-layout {
+        grid-template-columns: 1fr;
+    }
+    .ch-panel-nav {
+        position: static;
+        max-height: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .ch-title {
+        font-size: var(--ch-font-size-lg);
+    }
+    .ch-kpi__wert {
+        font-size: 1.25rem;
+    }
+    .ch-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: var(--ch-font-size-sm);
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "success": {
+    "ok": true,
+    "data": { "id": 42, "name": "example" },
+    "error": ""
+  },
+  "failure": {
+    "ok": false,
+    "data": null,
+    "error": "example error message"
+  }
+}

@@ -1,0 +1,226 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Tokens (Phase U1)
+   Einzige Stelle mit Farb-/Abstands-/Radius-Werten. Komponenten nutzen nur
+   dieser Variablen – niemals Hardcodes in components.css.
+   =========================================================================== */
+
+:root {
+  /* Rev. 11.3 – Corporate-Design-Refresh (A6/D1–D3, Design_analyse D6):
+     modernisierte Tokens. Die Variablen-NAMEN bleiben identisch, damit alle
+     ch-*-Komponenten unverändert arbeiten – nur die Werte sind zeitgemäß. */
+
+  /* Rev. 83 (Boutique Cinema): champagne-gold on obsidian/velvet (dark default).
+     Token names unchanged — only values swapped (Rev83 02_DESIGN_SYSTEM_SPEC). */
+  /* Rev. 84 (D1): CineHouse base canvas — deep obsidian black + rich anthracite. */
+  --ch-color-accent: #d4af37;
+  --ch-color-accent-soft: #e5c158;
+  --ch-color-bg: #090a0f;
+  --ch-color-surface: #12141d;
+  --ch-color-surface-2: #1a1d28;
+  --ch-color-text: #eef1f8;
+  --ch-color-muted: #9aa3b5;
+  --ch-color-line: rgba(148, 163, 204, 0.16);
+  --ch-color-success: #34d399;
+  --ch-color-error: #f87171;
+  --ch-color-info: #60a5fa;
+
+  /* Rev. 83: gold extra accent + champagne brand gradient (was red). */
+  /* Rev. 84 (D1): cinema brand accents — crimson → amber brand gradient for
+     primary CTAs, active tabs and the CineHouse brand mark; champagne gold
+     stays for gastronomy/bar scopes (.ch-scope-lux). */
+  --ch-color-accent-gold: #e5c158;
+  --ch-brand-crimson: #ff2a5f;
+  --ch-brand-amber: #ff8c00;
+  --ch-gradient-brand: linear-gradient(135deg, #ff2a5f 0%, #ff8c00 100%);
+  --ch-gradient-akzent: linear-gradient(135deg, #ff2a5f 0%, #ff8c00 100%);
+  --ch-gradient-flaeche: linear-gradient(180deg, #1a1d28 0%, #12141d 100%);
+
+  /* 4-px-Raster (Abstände) – unverändert (bewährtes Raster). */
+  --ch-space-1: 0.25rem;
+  --ch-space-2: 0.5rem;
+  --ch-space-3: 1rem;
+  --ch-space-4: 1.5rem;
+  --ch-space-5: 2.5rem;
+  --ch-space-6: 4rem;
+
+  /* Ecken: leicht größer (moderner, weicher). */
+  --ch-radius-sm: 10px;
+  --ch-radius-md: 16px;
+  --ch-radius-lg: 22px;
+  --ch-radius-pill: 999px;
+
+  /* Schatten: etwas tiefer/weicher, plus Glow für Akzent-Flächen. */
+  --ch-shadow-1: 0 2px 10px rgba(0, 0, 0, 0.40);
+  --ch-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.50);
+  --ch-shadow-glow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 6px 18px rgba(212, 175, 55, 0.18);
+
+  /* Typo: Open Sans lokal (fonts.css) bleibt primär; moderner System-Fallback.
+     Rev. 83 (D3): editorial display serif stack for headings — no bundled font yet. */
+  --ch-font: 'Open Sans', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ch-font-display: Georgia, 'Times New Roman', 'Liberation Serif', 'Noto Serif', serif;
+  --ch-font-size: 1rem;
+  --ch-font-size-sm: 0.875rem;
+  --ch-font-size-lg: 1.25rem;
+  --ch-font-size-xl: 1.75rem;
+
+  /* Stapelreihenfolge */
+  --ch-z-nav: 50;
+  --ch-z-modal: 100;
+  --ch-z-toast: 110;
+
+  /* Rev. 42 (F-DES-01/05): Panel, KPI & header tokens (dark theme canonical) */
+  --ch-panel-nav-bg: #171c27;
+  --ch-panel-nav-hover: #262c3d;
+  --ch-panel-nav-active: var(--ch-color-accent);
+  --ch-panel-nav-active-text: var(--ch-color-on-accent);
+  --ch-kpi-bg: #1c2230;
+  --ch-kpi-border: var(--ch-color-line);
+  --ch-kpi-value: var(--ch-color-text);
+  --ch-kpi-label: var(--ch-color-muted);
+  --ch-panel-group-label: var(--ch-color-muted);
+  --ch-header-h: 6rem;
+
+  /* Rev. 48 (UI/UX redesign, M3 token audit): component-visible tokens that
+     replace the last color literals in components.css / cinehaus.css.
+     Rev. 83: dark ink on champagne accent (AA) + gold-tinted ambient tokens. */
+  --ch-color-on-accent: #090a0f;
+  --ch-nav-bg: rgba(9, 10, 15, 0.92);
+  --ch-footer-bg: rgba(0, 0, 0, 0.55);
+  --ch-overlay-bg: rgba(6, 7, 12, 0.66);
+  --ch-btn-bg-hover: #262b38;
+  --ch-btn-primary-bg-hover: #c2a136;
+  /* Rev. 81: native controls (date-picker icon, selects, scrollbars) follow the theme. */
+  color-scheme: dark;
+  --ch-table-row-alt: rgba(255, 255, 255, 0.02);
+  --ch-table-row-hover: rgba(212, 175, 55, 0.10);
+  --ch-hero-tint: rgba(212, 175, 55, 0.10);
+  --ch-logo-glow: rgba(212, 175, 55, 0.35);
+  --ch-body-glow: rgba(212, 175, 55, 0.18);
+
+  /* Rev. 83: Boutique Cinema glassmorphism layer (consumed only via var()).
+     Rev. 84 (D1): frosted glass = blur(16px) + 1px gold-tinted border. */
+  --ch-glass-bg: rgba(18, 20, 29, 0.55);
+  --ch-glass-hairline: rgba(212, 175, 55, 0.35);
+  --ch-glass-blur: blur(16px) saturate(1.2);
+
+  /* Rev. 60A (T2.1): Kassensystem palette — derived from the brand tokens.
+     Rev. 67 (WP2): aligned with the public cinema website design system —
+     the POS uses the same dark/cinema tokens as the main site. */
+  --ch-pos-bg: var(--ch-color-bg);
+  --ch-pos-surface: var(--ch-color-surface);
+  --ch-pos-surface-2: var(--ch-color-surface-2);
+  --ch-pos-line: var(--ch-color-line);
+  --ch-pos-text: var(--ch-color-text);
+  --ch-pos-muted: var(--ch-color-muted);
+  --ch-pos-accent: var(--ch-color-accent);
+  --ch-pos-accent-soft: var(--ch-color-accent-soft);
+  --ch-pos-print-bg: #ffffff;
+  --ch-pos-print-text: #000000;
+  /* Rev. 69 (Slice 2): ink/surfaces for coloured pay buttons (dark ink on bright surfaces). */
+  --ch-pos-pay-ink: var(--ch-color-bg);
+  --ch-pos-pay-bar-bg: var(--ch-color-success);
+  --ch-pos-pay-karte-bg: var(--ch-color-info);
+  /* Rev. 71 (Slice 3): subtle eye-friendly POS surface variations (unified theme). */
+  --ch-pos-bg-subtle: #0e1017;   /* softer than pure --ch-color-bg */
+  --ch-pos-surface-3: #222839;   /* tertiary surface for depth */
+  --ch-pos-focus-ring: rgba(212, 175, 55, 0.5);
+
+  /* Rev. 72 (Slice 4): Luxury-Cinema layer — champagne-gold accents, deeper
+     elevation, hairlines and couture gradients. ONLY consumed by luxury.css.
+     Rev. 83: aligned with the Boutique Cinema champagne palette. */
+  --ch-lux-gold: #d4af37;
+  --ch-lux-gold-bright: #e5c158;
+  /* Rev. 84 (D1): gastronomy/bar luxury accents (brushed champagne stays above). */
+  --ch-lux-amber: #e09f3e;
+  --ch-lux-burgundy: #4a1525;
+  --ch-lux-gold-soft: rgba(212, 175, 55, 0.22);
+  --ch-lux-hairline: rgba(212, 175, 55, 0.30);
+  --ch-lux-ink: #06070c;
+  --ch-lux-elev-1: 0 4px 24px rgba(0, 0, 0, 0.45);
+  --ch-lux-elev-2: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --ch-lux-glow-gold: 0 0 0 1px rgba(212, 175, 55, 0.30), 0 8px 28px rgba(212, 175, 55, 0.16);
+  --ch-lux-gradient-gold: linear-gradient(135deg, #e5c158 0%, #d4af37 45%, #a8862c 100%);
+  --ch-lux-gradient-surface: linear-gradient(165deg, rgba(28, 34, 48, 0.92) 0%, rgba(20, 24, 33, 0.96) 100%);
+}
+
+/* Rev. P2 (UI-2): responsive breakpoint contract — documentation only.
+   CSS custom properties cannot be used inside @media conditions, so these
+   variables are decorative reference values. The real @media thresholds that
+   the stylesheets use are 600 / 720 / 960 / 1024 px (legacy queries at
+   480/576/640/860 px stay until folded in a follow-up CSS pass).
+   Canonical documented set (majority of queries):
+     sm 600 px · md 720 px · lg 960 px · xl 1024 px */
+:root {
+  --ch-doc-bp-sm: 600px;
+  --ch-doc-bp-md: 720px;
+  --ch-doc-bp-lg: 960px;
+  --ch-doc-bp-xl: 1024px;
+}
+
+/* Rev. 45 (G4-08): optional light theme — enable via <html data-theme="light"> */
+:root[data-theme="light"] {
+  /* Rev. 81: native controls (date-picker icon, selects, scrollbars) render light. */
+  color-scheme: light;
+  /* Rev. 83 (Boutique Cinema): alabaster / warm-ivory palette + champagne gold (AA). */
+  --ch-color-accent: #8a6d1f;
+  --ch-color-accent-soft: #a8862c;
+  --ch-color-on-accent: #fffdf8;
+  --ch-color-bg: #faf7f0;
+  --ch-color-surface: #fffdf8;
+  --ch-color-surface-2: #f1ece2;
+  --ch-color-text: #1f1b16;
+  --ch-color-muted: #6b6257;
+  --ch-color-line: rgba(31, 27, 22, 0.14);
+  --ch-panel-nav-bg: #f1ece2;
+  --ch-panel-nav-hover: #e6dfd2;
+  --ch-kpi-bg: #fffdf8;
+  --ch-kpi-value: #1f1b16;
+  --ch-kpi-label: #6b6257;
+  /* Rev. 48: light-theme overrides for the component tokens above */
+  --ch-nav-bg: rgba(255, 253, 248, 0.92);
+  --ch-footer-bg: rgba(31, 27, 22, 0.05);
+  --ch-overlay-bg: rgba(31, 27, 22, 0.50);
+  --ch-btn-bg-hover: #e6dfd2;
+  --ch-table-row-alt: rgba(31, 27, 22, 0.02);
+  --ch-table-row-hover: rgba(138, 109, 31, 0.08);
+  --ch-hero-tint: rgba(138, 109, 31, 0.08);
+  /* Rev. 83: glassmorphism layer (light). */
+  --ch-glass-bg: rgba(255, 253, 248, 0.72);
+  --ch-glass-hairline: rgba(138, 109, 31, 0.26);
+  /* Rev. 69 (Slice 2): light-theme legibility — AA contrast on light surfaces
+     (POS workspace renders with data-theme="light"; success/error/info/gold are
+     darkened so status text and pay buttons stay readable on white). */
+  --ch-pos-pay-ink: #08130d;
+  --ch-pos-pay-bar-bg: #34d399;
+  --ch-pos-pay-karte-bg: #93c5fd;
+  --ch-color-success: #0b7a45;
+  --ch-color-error: #b3261e;
+  --ch-color-info: #1d4ed8;
+  --ch-color-accent-gold: #7a5c00;
+  /* Rev. 71 (Slice 3): subtle light-theme POS surface variations (unified theme). */
+  --ch-pos-bg-subtle: #efe9dd;
+  --ch-pos-surface-3: #e2dbcc;
+  --ch-pos-focus-ring: rgba(138, 109, 31, 0.4);
+  /* Rev. 72 (Slice 4): luxury tokens — light-theme legibility overrides
+     (darker champagne gold on white surfaces, softer elevation). */
+  --ch-lux-gold: #8a6d1f;
+  --ch-lux-gold-bright: #a8862c;
+  --ch-lux-gold-soft: rgba(138, 109, 31, 0.14);
+  --ch-lux-hairline: rgba(138, 109, 31, 0.34);
+  --ch-lux-ink: #1f1b16;
+  --ch-lux-elev-1: 0 4px 18px rgba(17, 24, 39, 0.10);
+  --ch-lux-elev-2: 0 14px 36px rgba(17, 24, 39, 0.14);
+  --ch-lux-glow-gold: 0 0 0 1px rgba(138, 109, 31, 0.35), 0 6px 20px rgba(138, 109, 31, 0.14);
+  --ch-lux-gradient-gold: linear-gradient(135deg, #e7cf7a 0%, #b3922e 55%, #8a6d1f 100%);
+  --ch-lux-gradient-surface: linear-gradient(165deg, #fffdf8 0%, #f1ece2 100%);
+}
+
+/* Rev. 45 (G4-08): respect the user's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

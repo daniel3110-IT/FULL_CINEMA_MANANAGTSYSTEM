@@ -1,0 +1,24 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Utilities (Phase U1)
+   Kleine, wiederverwendbare Helfer. Bewusst minimal gehalten.
+   =========================================================================== */
+
+.ch-text-muted { color: var(--ch-color-muted); }
+.ch-text-danger { color: var(--ch-color-error); }
+.ch-text-center { text-align: center; }
+
+.ch-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ch-img {
+  display: block;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}

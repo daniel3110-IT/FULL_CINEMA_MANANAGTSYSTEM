@@ -1,0 +1,2 @@
+# Film history compact
+Silent cinema (from 1895, Lumière) → talkies (around 1930) → color technology (Technicolor, broader use from the 1930s) → New Hollywood (1970s) → blockbuster era (from 1975, Jaws / Star Wars) → digital cinema age: streaming changes cinema behavior, exclusive windows of about 90 days are standard in Germany.

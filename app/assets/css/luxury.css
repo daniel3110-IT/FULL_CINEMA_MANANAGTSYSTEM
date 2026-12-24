@@ -1,0 +1,171 @@
+/* ===========================================================================
+   CINEHAUS Design-System — Luxury Cinema Layer (Rev. 72 / Slice 4)
+
+   Additive refinement on top of components.css: couture headlines, champagne-
+   gold hairlines, deeper elevation and gilded primary actions. PURE TOKEN
+   CONSUMER — no raw colours outside tokens.css (design-system rule).
+   Honours prefers-reduced-motion; light theme covered via [data-theme].
+   =========================================================================== */
+
+/* --- Ambient depth: subtle gold-tinted vignette --------------------------- */
+body {
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, var(--ch-hero-tint) 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, var(--ch-lux-gold-soft) 0%, transparent 55%);
+  background-attachment: fixed;
+}
+
+/* --- Typography: couture headline rule ------------------------------------ */
+.ch-title,
+h1 {
+  font-family: var(--ch-font-display);   /* Rev. 83 (S3): editorial display stack */
+  letter-spacing: 0.01em;
+  position: relative;
+  padding-bottom: var(--ch-space-2);
+}
+
+.ch-title::after,
+.ch-card__title::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin-top: var(--ch-space-2);
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-lux-gradient-gold);
+}
+
+.ch-card__title::after {
+  width: 2.25rem;
+}
+
+/* --- Cards: gold hairline, deeper elevation, gentle lift ------------------- */
+.ch-card {
+  border: 1px solid var(--ch-lux-hairline);
+  box-shadow: var(--ch-lux-elev-1);
+  background-image: var(--ch-lux-gradient-surface);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.ch-card:hover {
+  box-shadow: var(--ch-lux-elev-2), var(--ch-lux-glow-gold);
+}
+
+/* --- Primary actions: gilded gradient + glow ------------------------------- */
+.ch-btn--primary {
+  background-image: var(--ch-lux-gradient-gold);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+  box-shadow: var(--ch-lux-glow-gold);
+  font-weight: 600;
+}
+
+.ch-btn--primary:hover {
+  filter: brightness(1.06);
+}
+
+.ch-btn {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.ch-btn:active {
+  transform: translateY(1px);
+}
+
+/* gold focus ring on primary controls (AA-safe against surfaces) */
+.ch-btn:focus-visible,
+.ch-input:focus-visible,
+.ch-nav__link:focus-visible {
+  outline: 2px solid var(--ch-lux-gold);
+  outline-offset: 2px;
+}
+
+/* --- KPI tiles: premium spec strip ----------------------------------------- */
+.ch-kpi {
+  position: relative;
+  border: 1px solid var(--ch-lux-hairline);
+  box-shadow: var(--ch-lux-elev-1);
+  background-image: var(--ch-lux-gradient-surface);
+  overflow: hidden;
+}
+
+.ch-kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--ch-lux-gradient-gold);
+}
+
+.ch-kpi__wert {
+  letter-spacing: 0.01em;
+}
+
+/* --- Badges & chips: refined hairlines ------------------------------------- */
+.ch-badge {
+  letter-spacing: 0.02em;
+}
+
+.ch-badge--lux {
+  background: var(--ch-lux-gold-soft);
+  border-color: var(--ch-lux-hairline);
+}
+
+.ch-chip {
+  border-color: var(--ch-lux-hairline);
+}
+
+.ch-chip:hover {
+  box-shadow: var(--ch-lux-glow-gold);
+}
+
+/* --- Tables: couture column headers ---------------------------------------- */
+.ch-table thead th {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--ch-lux-hairline);
+}
+
+/* --- Collapsible sections: fine typography --------------------------------- */
+details.ch-card > summary {
+  letter-spacing: 0.01em;
+}
+
+/* --- Iconography: gold accents on headline marks only ---------------------- */
+.ch-card__title .ch-icon,
+.ch-title .ch-icon {
+  color: var(--ch-lux-gold);
+}
+
+.ch-btn--primary .ch-icon {
+  color: var(--ch-lux-ink);
+}
+
+/* --- Scrollbars ------------------------------------------------------------- */
+* {
+  scrollbar-color: var(--ch-lux-gold-soft) transparent;
+}
+
+/* --- KPI grid (Rev. 72 / Slice 5): responsive dashboard tiles --------------- */
+.ch-grid--kpi {
+  gap: var(--ch-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+/* --- Statistics charts: interactive hover emphasis (Rev. 72 / Slice 5) ------ */
+.ch-stat-chart svg rect {
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.ch-stat-chart svg rect:hover {
+  filter: brightness(1.25);
+}
+
+/* --- Motion safety ----------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ch-card,
+  .ch-btn {
+    transition: none !important;
+  }
+}

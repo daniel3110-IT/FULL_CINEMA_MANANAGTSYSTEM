@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Jurassic Park">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a241e"/><stop offset="1" stop-color="#6c4c14"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc658" stop-opacity="0.55"/><stop offset="1" stop-color="#ffc658" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="562" cy="313" r="315" fill="url(#glow)"/>
+<circle cx="562" cy="313" r="175" fill="#ffc658" fill-opacity="0.30" stroke="#ffc658" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="562" cy="313" r="209" fill="none" stroke="#ffc658" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="562" cy="313" r="243" fill="none" stroke="#ffc658" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="94" y1="560" x2="-86" y2="1200" stroke="#ffc658" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="354" y1="560" x2="174" y2="1200" stroke="#ffc658" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="614" y1="560" x2="434" y2="1200" stroke="#ffc658" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="191" cy="45" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="168" cy="316" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="780" cy="256" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="354" cy="413" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="484" cy="230" r="1" fill="#ffffff" opacity="0.58"/>
+<circle cx="65" cy="596" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="554" cy="97" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="321" cy="593" r="1" fill="#ffffff" opacity="0.44"/>
+<circle cx="523" cy="411" r="2" fill="#ffffff" opacity="0.48"/>
+<circle cx="78" cy="400" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="557" cy="506" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="656" cy="408" r="2" fill="#ffffff" opacity="0.45"/>
+<circle cx="476" cy="547" r="1" fill="#ffffff" opacity="0.84"/>
+<circle cx="357" cy="295" r="2" fill="#ffffff" opacity="0.56"/>
+<circle cx="312" cy="315" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="715" cy="179" r="1" fill="#ffffff" opacity="0.42"/>
+<circle cx="377" cy="222" r="2" fill="#ffffff" opacity="0.38"/>
+<circle cx="383" cy="443" r="1" fill="#ffffff" opacity="0.3"/>
+<circle cx="673" cy="190" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="486" cy="115" r="2" fill="#ffffff" opacity="0.39"/>
+<circle cx="671" cy="341" r="2" fill="#ffffff" opacity="0.83"/>
+<circle cx="196" cy="289" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="590" cy="335" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="570" cy="540" r="2" fill="#ffffff" opacity="0.41"/>
+<circle cx="139" cy="318" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="30" cy="261" r="2" fill="#ffffff" opacity="0.61"/>
+<circle cx="472" cy="197" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="65" cy="599" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="715" cy="542" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="42" cy="475" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="211" cy="170" r="2" fill="#ffffff" opacity="0.47"/>
+<circle cx="354" cy="599" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="293" cy="392" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="58" cy="104" r="2" fill="#ffffff" opacity="0.38"/>
+<circle cx="664" cy="161" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="25" cy="589" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="381" cy="348" r="1" fill="#ffffff" opacity="0.33"/>
+<circle cx="773" cy="527" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="370" cy="201" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="247" cy="549" r="1" fill="#ffffff" opacity="0.5"/>
+<circle cx="325" cy="248" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="700" cy="546" r="1" fill="#ffffff" opacity="0.3"/>
+<circle cx="569" cy="235" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="368" cy="600" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="645" cy="585" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="476" cy="554" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="265" cy="223" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="231" cy="272" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="526" cy="322" r="2" fill="#ffffff" opacity="0.64"/>
+<circle cx="592" cy="559" r="2" fill="#ffffff" opacity="0.46"/>
+<circle cx="311" cy="343" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="306" cy="306" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="195" cy="517" r="2" fill="#ffffff" opacity="0.41"/>
+<circle cx="574" cy="533" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="571" cy="504" r="1" fill="#ffffff" opacity="0.59"/>
+<circle cx="666" cy="24" r="2" fill="#ffffff" opacity="0.49"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#d97706"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 12</text>
+<rect x="36" y="34" width="162" height="42" rx="8" fill="#d4a017"/><text x="117" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#2a1c00">KLASSIKER</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Jurassic Park</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Jurassic Park</text>
+<text x="400" y="902" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">1993 · Steven Spielberg</text>
+<text x="400" y="938" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">ABENTEUER, SCI-FI</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">OV</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

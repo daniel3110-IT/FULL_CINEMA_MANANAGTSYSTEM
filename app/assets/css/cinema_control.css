@@ -1,0 +1,272 @@
+/* ===========================================================================
+   CINEHAUS – Cinema Control Center (Rev. 71) – standalone admin dark room.
+   Token-only styles; loaded ONLY by the cinema_control standalone shell
+   (includes/header.php cinema_control branch). No public navigation/footer.
+   =========================================================================== */
+
+.ch-cc-body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ch-color-bg);
+  color: var(--ch-color-text);
+  font-family: var(--ch-font);
+}
+
+.ch-cc-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--ch-space-4);
+}
+
+/* --- Header / brand ------------------------------------------------------- */
+
+.ch-cc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+  padding: var(--ch-space-3) var(--ch-space-4);
+  background: var(--ch-gradient-flaeche);
+  border-bottom: 1px solid var(--ch-color-line);
+}
+
+.ch-cc-title {
+  margin: 0;
+  font-size: var(--ch-font-size-xl);
+  letter-spacing: 0.02em;
+}
+
+.ch-cc-sub {
+  margin: var(--ch-space-1) 0 0;
+  color: var(--ch-color-muted);
+  font-size: var(--ch-font-size-sm);
+}
+
+/* --- Tabs ------------------------------------------------------------------ */
+
+.ch-cc-tabs {
+  display: flex;
+  gap: var(--ch-space-2);
+}
+
+.ch-cc-tab {
+  display: inline-block;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  color: var(--ch-color-muted);
+  text-decoration: none;
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-cc-tab:hover {
+  color: var(--ch-color-text);
+  background: var(--ch-panel-nav-hover);
+}
+
+.ch-cc-tab.is-active {
+  color: var(--ch-color-on-accent);
+  background: var(--ch-color-accent);
+  border-color: var(--ch-color-accent);
+}
+
+/* --- Sections -------------------------------------------------------------- */
+
+.ch-cc-section {
+  margin-top: var(--ch-space-4);
+}
+
+.ch-cc-section__title {
+  margin: 0 0 var(--ch-space-3);
+  font-size: var(--ch-font-size-lg);
+  color: var(--ch-color-text);
+}
+
+.ch-cc-empty {
+  margin: 0;
+  padding: var(--ch-space-3);
+  border: 1px dashed var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  color: var(--ch-color-muted);
+  font-size: var(--ch-font-size-sm);
+}
+
+/* --- Hall tiles ------------------------------------------------------------ */
+
+.ch-cc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--ch-space-3);
+}
+
+.ch-cc-tile {
+  padding: var(--ch-space-3);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-1);
+}
+
+.ch-cc-tile__name {
+  margin: 0 0 var(--ch-space-1);
+  font-size: var(--ch-font-size);
+}
+
+.ch-cc-tile__meta {
+  margin: 0 0 var(--ch-space-2);
+  color: var(--ch-color-muted);
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-cc-tile__state {
+  margin: 0;
+}
+
+/* --- State badges ---------------------------------------------------------- */
+
+.ch-cc-badge {
+  display: inline-block;
+  padding: 0.125rem var(--ch-space-2);
+  border-radius: var(--ch-radius-pill);
+  font-size: var(--ch-font-size-sm);
+  border: 1px solid var(--ch-color-line);
+}
+
+.ch-cc-badge--idle {
+  color: var(--ch-color-muted);
+}
+
+.ch-cc-badge--live {
+  color: var(--ch-color-bg);
+  background: var(--ch-color-success);
+  border-color: var(--ch-color-success);
+}
+
+.ch-cc-badge--fault {
+  color: var(--ch-color-bg);
+  background: var(--ch-color-error);
+  border-color: var(--ch-color-error);
+}
+
+/* --- Rev. 71 (S5/S6): tables, dots, hardware controls, forms -------------- */
+
+.ch-cc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-cc-table th,
+.ch-cc-table td {
+  padding: var(--ch-space-1) var(--ch-space-2);
+  border-bottom: 1px solid var(--ch-color-line);
+  text-align: left;
+}
+
+.ch-cc-table th {
+  color: var(--ch-color-muted);
+  font-weight: 600;
+}
+
+.ch-cc-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--ch-color-muted);
+  vertical-align: middle;
+}
+
+.ch-cc-dot--green { background: var(--ch-color-success); }
+.ch-cc-dot--amber { background: #e8c14a; }
+.ch-cc-dot--red   { background: var(--ch-color-error); }
+.ch-cc-dot--none  { background: var(--ch-color-line); }
+
+.ch-cc-tile__film {
+  margin: 0 0 var(--ch-space-1);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-text);
+}
+
+.ch-cc-hw {
+  margin-top: var(--ch-space-2);
+  display: grid;
+  gap: var(--ch-space-1);
+}
+
+.ch-cc-hw__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ch-cc-hw__label {
+  min-width: 4.5rem;
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+}
+
+.ch-cc-hw__btn,
+.ch-cc-action {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+  color: var(--ch-color-text);
+  font-size: var(--ch-font-size-sm);
+  cursor: pointer;
+}
+
+.ch-cc-hw__btn:hover,
+.ch-cc-action:hover {
+  background: var(--ch-panel-nav-hover);
+}
+
+.ch-cc-action--danger {
+  border-color: var(--ch-color-error);
+  color: var(--ch-color-error);
+}
+
+.ch-cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+}
+
+.ch-cc-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-2);
+}
+
+.ch-cc-form input,
+.ch-cc-form select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+  color: var(--ch-color-text);
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-cc-handover {
+  list-style: none;
+  margin: var(--ch-space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ch-space-1);
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-cc-handover__time {
+  color: var(--ch-color-muted);
+  margin-right: var(--ch-space-1);
+}
+
+.ch-cc-link {
+  color: var(--ch-color-accent);
+}

@@ -1,0 +1,19 @@
+.git/
+docs/
+logs/
+# Rev. 66: Dev/Test seed assets and seed bundles never enter the production image
+dev_and_test/
+database/
+app/backups/
+*.log
+*.sql.bak
+__pycache__/
+*.pyc
+.env
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+app/receipts/
+docker/dev/integrations.json

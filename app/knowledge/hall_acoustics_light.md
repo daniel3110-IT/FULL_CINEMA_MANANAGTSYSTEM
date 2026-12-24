@@ -1,0 +1,2 @@
+# Hall acoustics & light
+Cinema acoustics requires sound-absorbing walls, damped floors and diffuse reflections; reverberation time is about 0.4–0.6 s. Lighting design: dimmable to 5–10 % during the screening, step-shaped safety lighting, emergency lighting. Our 9 halls use acoustic cladding made of locally sourced wood-based material.

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Stahl und Asche">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2014"/><stop offset="1" stop-color="#5c1a14"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d6c29a" stop-opacity="0.55"/><stop offset="1" stop-color="#d6c29a" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="183" cy="353" r="388" fill="url(#glow)"/>
+<circle cx="183" cy="353" r="248" fill="#d6c29a" fill-opacity="0.30" stroke="#d6c29a" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="183" cy="353" r="282" fill="none" stroke="#d6c29a" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="183" cy="353" r="316" fill="none" stroke="#d6c29a" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="77" y1="560" x2="-103" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="337" y1="560" x2="157" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="597" y1="560" x2="417" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="141" cy="196" r="2" fill="#ffffff" opacity="0.53"/>
+<circle cx="543" cy="415" r="1" fill="#ffffff" opacity="0.42"/>
+<circle cx="648" cy="384" r="1" fill="#ffffff" opacity="0.48"/>
+<circle cx="575" cy="51" r="2" fill="#ffffff" opacity="0.69"/>
+<circle cx="509" cy="286" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="37" cy="182" r="1" fill="#ffffff" opacity="0.66"/>
+<circle cx="112" cy="72" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="492" cy="207" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="703" cy="216" r="2" fill="#ffffff" opacity="0.83"/>
+<circle cx="293" cy="508" r="2" fill="#ffffff" opacity="0.81"/>
+<circle cx="721" cy="177" r="1" fill="#ffffff" opacity="0.36"/>
+<circle cx="162" cy="242" r="1" fill="#ffffff" opacity="0.33"/>
+<circle cx="501" cy="36" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="506" cy="501" r="2" fill="#ffffff" opacity="0.69"/>
+<circle cx="610" cy="196" r="1" fill="#ffffff" opacity="0.66"/>
+<circle cx="198" cy="455" r="2" fill="#ffffff" opacity="0.66"/>
+<circle cx="159" cy="211" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="301" cy="104" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="605" cy="387" r="1" fill="#ffffff" opacity="0.36"/>
+<circle cx="224" cy="138" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="374" cy="350" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="39" cy="434" r="1" fill="#ffffff" opacity="0.38"/>
+<circle cx="91" cy="541" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="222" cy="276" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="779" cy="125" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="337" cy="192" r="2" fill="#ffffff" opacity="0.61"/>
+<circle cx="671" cy="393" r="2" fill="#ffffff" opacity="0.82"/>
+<circle cx="503" cy="292" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="470" cy="224" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="131" cy="76" r="1" fill="#ffffff" opacity="0.73"/>
+<circle cx="427" cy="278" r="1" fill="#ffffff" opacity="0.72"/>
+<circle cx="774" cy="395" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="239" cy="426" r="2" fill="#ffffff" opacity="0.3"/>
+<circle cx="441" cy="381" r="1" fill="#ffffff" opacity="0.62"/>
+<circle cx="436" cy="479" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="644" cy="578" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="613" cy="417" r="1" fill="#ffffff" opacity="0.82"/>
+<circle cx="167" cy="216" r="2" fill="#ffffff" opacity="0.34"/>
+<circle cx="639" cy="489" r="1" fill="#ffffff" opacity="0.44"/>
+<circle cx="107" cy="436" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="575" cy="202" r="2" fill="#ffffff" opacity="0.58"/>
+<circle cx="274" cy="496" r="1" fill="#ffffff" opacity="0.72"/>
+<circle cx="755" cy="401" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="691" cy="45" r="1" fill="#ffffff" opacity="0.44"/>
+<circle cx="177" cy="169" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="382" cy="105" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="318" cy="308" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="749" cy="545" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="435" cy="553" r="1" fill="#ffffff" opacity="0.66"/>
+<circle cx="327" cy="283" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="518" cy="194" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="112" cy="567" r="1" fill="#ffffff" opacity="0.64"/>
+<circle cx="457" cy="513" r="2" fill="#ffffff" opacity="0.73"/>
+<circle cx="198" cy="270" r="2" fill="#ffffff" opacity="0.84"/>
+<circle cx="757" cy="61" r="2" fill="#ffffff" opacity="0.85"/>
+<circle cx="399" cy="81" r="2" fill="#ffffff" opacity="0.47"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c0392b"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 16</text>
+<text x="400" y="590" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" letter-spacing="5" fill="#d6c29a">PREMIERE 2027.03.25</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Stahl und Asche</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Stahl und Asche</text>
+<text x="400" y="902" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">2027 · Anton Kessler</text>
+<text x="400" y="938" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">KRIEGSDRAMA</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">DE</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

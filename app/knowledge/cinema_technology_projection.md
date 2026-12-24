@@ -1,0 +1,2 @@
+# Cinema technology: projection
+Digital cinema projectors today reach 2K–4K resolution with xenon or laser light sources. Typical projector parameters: brightness 12,000–20,000 lumens for large halls, image ratio 1.85:1 (arthouse) or 2.35:1 (blockbuster). Laser systems excel with longer lifespan and stable color; maintenance windows and lamp changes are a fixed part of daily operations.

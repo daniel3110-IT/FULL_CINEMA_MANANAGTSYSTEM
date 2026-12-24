@@ -1,0 +1,104 @@
+# =============================================================================
+# __PROJECT_NAME__ - LOCAL DEVELOPMENT STACK
+# Derived from KI_CINEHAUS docker/dev/docker-compose.yml (Rev. 39).
+#
+#   CORE (always):      web + db
+#   PROFILES (opt-in):  tools (phpMyAdmin)
+#   AI runtimes are NOT containers: point APP_LLM_BASE_URL at a host runtime
+#   (LM Studio / Ollama) via host.docker.internal.
+#
+# Usage (from the project root - the Makefile wraps this):
+#   docker compose --env-file .env -f docker/dev/docker-compose.yml up -d --build --wait
+#
+# Rules: every secret is REQUIRED (${VAR:?}), no default passwords, ports bind
+# to 127.0.0.1 only, pinned image tags, CPU/RAM limits, healthchecks, log rotation.
+# =============================================================================
+name: __PROJECT_SLUG__-dev
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+networks:
+  core: { internal: true }
+  edge: {}
+
+volumes:
+  db_data:
+  storage:
+
+services:
+  web:
+    build:
+      context: ../..
+      dockerfile: docker/app/Dockerfile
+    container_name: __PROJECT_SLUG__-web
+    restart: "no"
+    env_file: ../../.env
+    environment:
+      APP_INTEGRATIONS_FILE: /etc/app/integrations.json
+    ports:
+      - "127.0.0.1:${APP_HTTP_PORT:-8081}:80"
+    volumes:
+      - ../../app:/var/www/app
+      - ../../database:/var/www/database:ro
+      - ../app/php-dev.ini:/usr/local/etc/php/conf.d/zz-app-dev.ini:ro
+      - ./integrations.json:/etc/app/integrations.json:ro
+      - storage:/var/www/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [core, edge]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "0.75", memory: 512M }
+    logging: *logging
+
+  db:
+    image: mariadb:11.4
+    container_name: __PROJECT_SLUG__-db
+    restart: "no"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${APP_DB_ROOT_PASS:?set APP_DB_ROOT_PASS in .env}
+      MARIADB_DATABASE: ${APP_DB_NAME:?set APP_DB_NAME in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks: [core]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { cpus: "1.00", memory: 1G }
+    logging: *logging
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: __PROJECT_SLUG__-phpmyadmin
+    restart: "no"
+    profiles: ["tools"]
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${PMA_USER:?set PMA_USER in .env}
+      PMA_PASSWORD: ${PMA_PASS:?set PMA_PASS in .env}
+    ports:
+      - "127.0.0.1:${APP_PMA_PORT:-8082}:80"
+    networks: [core, edge]
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 256M }
+    logging: *logging

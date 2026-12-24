@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * Poster-Generator (Rev. 14): erzeugt pro Film OHNE Original-Poster einen
+ * Placeholder as SVG with deterministic gradient (from the film ID).
+ *
+ * Aufruf:  php tools/generate_poster.php
+ * Ausgabe: media/movies/poster/<film-slug>_placeholder.svg (idempotent)
+ *          – films with <slug>_original.<ext> are SKIPPED (real
+ *            Poster hat Vorrang, Rev. 14).
+ *
+ * Die SVG-Erzeugung liegt zentral in includes/poster.php::platzhalter_svg()
+ * (shared with tools/fetch_posters.php and the admin area).
+ */
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Nur über die Kommandozeile aufrufbar: php tools/generate_poster.php\n");
+}
+
+require __DIR__ . '/../db.php';
+require __DIR__ . '/../includes/poster.php';
+
+$verzeichnis = __DIR__ . '/../media/movies/poster';
+if (!is_dir($verzeichnis) && !mkdir($verzeichnis, 0775, true) && !is_dir($verzeichnis)) {
+    fwrite(STDERR, "Verzeichnis konnte nicht angelegt werden: $verzeichnis\n");
+    exit(1);
+}
+
+$res    = pdo()->query('SELECT ID_Film, Titel, Genre FROM Film ORDER BY ID_Film');
+$anzahl = 0;
+$uebersprungen = 0;
+
+while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
+    $id    = (int)$film['ID_Film'];
+    $titel = (string)$film['Titel'];
+    $genre = (string)$film['Genre'];
+    $slug  = film_slug($titel);
+
+    // Original poster present? → do not generate a placeholder (real takes precedence).
+    $hatOriginal = false;
+    foreach (POSTER_FORMATE as $ext) {
+        if (is_file($verzeichnis . '/' . $slug . '_original.' . $ext)) {
+            $hatOriginal = true;
+            break;
+        }
+    }
+    if ($hatOriginal) {
+        $uebersprungen++;
+        continue;
+    }
+
+    $datei = $verzeichnis . '/' . $slug . '_placeholder.svg';
+    file_put_contents($datei, platzhalter_svg($titel, $genre, $id));
+    $anzahl++;
+}
+
+printf(
+    "%d Platzhalter nach media/movies/poster/ geschrieben (%d Filme haben ein Original-Poster, übersprungen).\n",
+    $anzahl,
+    $uebersprungen
+);

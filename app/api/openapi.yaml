@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: CINEHAUS REST-API v1
+  version: "1.9.0"
+  description: >
+    Interne REST-Schnittstelle von CINEHAUS (app/api/index.php). Alle Endpunkte
+    sind GET-Request; Authentifizierung ausschliesslich per Header "X-API-Token".
+    Rev. 52 (S-03): Der fruehere Query-Parameter ?token= wird abgelehnt (401) –
+    er landete in Access-Logs, Proxys und Browser-History. Der Token-Wert
+    lebt in der Env-Variable KINO_API_TOKEN (Referenz in Konfiguration:
+    api_token_env). Zugriffe werden protokolliert (ApiZugriff) und ratenlimitiert.
+    Rev. 11.3 (I1): erste Version dieser Spec.
+    Rev. 15: Endpunkte film, saele, specials, gutscheine ergänzt – Details in
+    docs/02_architecture_and_design/05_api_documentation.md (Spec muss bei API-Änderungen mitgezogen werden).
+    Versioning (Rev. 45): implementierte Spec = v1 (diese Datei, 23 Endpunkte + v1.x-Pfadvarianten).
+    Ziel v2 (nicht implementiert): docs/05_openapi/cinehaus-api-v2.yaml.
+    Rev. 45 (G7-06): Pfad-Varianten /v1/archiv/{reihe}, /v1/reservierung/{id}, /v1/ki/status
+    sowie Endpunkte reservierung, ki_status, archiv, ldap_*/nc_* ergänzt.
+    Rev. 46 (H-5): einheitliches Fehler-Envelope {error:{code,message}} für alle
+    Fehlerantworten (die Legacy-Schlüssel fehler/code bleiben v1-kompatibel erhalten).
+    Rev. 46 (K-2): Brute-Force-Lockout – 10 ungültige Tokens in 15 Minuten sperren
+    die IP für 15 Minuten (429 + Retry-After).
+    Rev. 46 (M-5): Cast/Crew personalities – film detail includes `persoenlichkeiten`,
+    new read-only endpoint `persoenlichkeiten` (optional ?film=<id>), archive
+    filter parameter `person=<ID_Person>` (FilmCastCrew).
+    Rev. 46 (M4): film ratings – read-only endpoint `film_ratings` (?film=<ID_Film>)
+    liefert das serverseitige Aggregat (anzahl, durchschnitt) und die freigegebenen
+    Bewertungen (Status='approved'); pending-Bewertungen sind nie öffentlich.
+    Rev. 53 (P1-4): the ?token= query parameter is now rejected immediately with
+    HTTP 401 and error code `query_token_deprecated`; it is logged as
+    `query_token_deprecated` and does NOT count toward the brute-force lockout.
+    Use the X-API-Token header exclusively. (No new API endpoints in Rev. 53;
+    the SaaS extensions Preisregel/TreuePunkte/QrHash are managed via the admin
+    pages admin_pricing_rules / admin_loyalty.)
+servers:
+  - url: /api
+security:
+  - ApiTokenHeader: []
+  - ApiTokenQuery: []
+paths:
+  /index.php:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Endpunkt'
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          description: Nur für Endpunkt „film“ – ID_Film.
+        - name: von
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Startdatum (JJJJ-MM-TT) für vorstellungen/reservierungen/umsatz/zahlungen/rechnungen.
+        - name: bis
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Enddatum (JJJJ-MM-TT) für vorstellungen/reservierungen/umsatz/zahlungen/rechnungen.
+        - name: person
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          description: >
+            Rev. 46 (M-5): Archivfilter – ID_Person (CastCrew); nur Filme mit dieser
+            Persönlichkeit (FilmCastCrew). Wirkt auf endpunkt=archiv/archive.
+      responses:
+        '200':
+          description: Endpunkt-spezifische JSON-Antwort (siehe 05_api_documentation.md)
+        '400':
+          description: Fehlender/ungültiger Parameter (z. B. film ohne id)
+        '401':
+          description: Token fehlt/ungültig
+        '404':
+          description: Unbekannter Endpunkt oder Film nicht gefunden
+        '405':
+          description: Nur GET erlaubt
+        '429':
+          description: >
+            Rate-Limit überschritten ODER Brute-Force-Lockout (10 ungültige Tokens in
+            15 Minuten; Header Retry-After). Fehler-Envelope: ErrorEnvelope.
+        '503':
+          description: Kein API-Token konfiguriert (Env KINO_API_TOKEN fehlt)
+  /index.php/v1/archiv/{reihe}:
+    get:
+      parameters:
+        - name: reihe
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          description: ID_Reihe (FilmReihe) – Rev. 45 (G7-06); auch als ?endpunkt=v1/archiv/{reihe}
+      responses:
+        '200':
+          description: Archivfilme der Filmreihe (Filter wie ?endpunkt=archiv&reihe=…)
+        '401':
+          description: Token fehlt/ungültig
+  /index.php/v1/reservierung/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          description: ID_Reservierung – Rev. 45 (G7-06)
+      responses:
+        '200':
+          description: Einzelreservierung, DSGVO-minimiert (Datum, Uhrzeit, Titel, Anzahl, Status, GesamtPreis, GeaendertAm)
+        '404':
+          description: Reservierung nicht gefunden
+  /index.php/v1/ki/status:
+    get:
+      responses:
+        '200':
+          description: KI-Status (aktiv, modell, embedding_modell, endpoint_gesetzt, registry_bereiche, registry_quelle) – keine Secrets
+components:
+  schemas:
+    ErrorEnvelope:
+      type: object
+      description: >
+        Einheitliches Fehlerformat (Rev. 46, H-5). Legacy-Schlüssel fehler/code
+        bleiben für v1-kompatible Clients erhalten.
+      required: [error, fehler, code]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Maschinenlesbarer Fehlercode (z. B. unauthorized, not_found, rate_limited).
+            message:
+              type: string
+        fehler:
+          type: string
+          description: Legacy-Meldung (v1-kompatibel).
+        code:
+          type: integer
+          description: Legacy-HTTP-Status (v1-kompatibel).
+  securitySchemes:
+    ApiTokenHeader:
+      type: apiKey
+      in: header
+      name: X-API-Token
+    # Rev. 52 (S-03): ApiTokenQuery (?token=) entfernt – nur noch Header.
+  parameters:
+    Endpunkt:
+      name: endpunkt
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [health, filme, film, vorstellungen, reservierungen, reservierung, umsatz, lager, saele, specials, gutscheine, benutzer, zahlungen, rechnungen, mitglieder, security, icons, ki_status, ldap_gruppen, ldap_benutzer, nc_dateien, nc_kalender, archiv, persoenlichkeiten, film_ratings]
+      description: >
+        health (Status/Ping) · filme (aktive Filme) · film (Detail ?id=, inkl.
+        Poster-Auflösung; Rev. 24: Trailer entfernt) · vorstellungen
+        (Parameter von/bis als JJJJ-MM-TT) · reservierungen (Buchungsliste) ·
+        umsatz (Aggregat) · lager (Snack-Sortiment) · saele (Kapazität/
+        Pärchensitze) · specials (aktive Specials/Deals + Termine) · gutscheine
+        (Status ohne Codes) · benutzer (DSGVO-reduziert) · **zahlungen**
+        (Rev. 24: Zahlungsvorgänge je Anbieter/Status, von/bis) · **rechnungen**
+        (Rev. 24: Rechnungs-/Belegdaten für CRM-/ERP-Austausch, von/bis) · **mitglieder**
+        (Rev. 27: Mitgliedschaften je Tarif/Status/Zeitraum; Filter ?status=alle|aktiv|gekuendigt|abgelaufen) · **security**
+        (Rev. 29: Härtungsstatus der Security-Header, ohne Secrets) · **icons**
+        (Rev. 29: Icon-Inventar des Sprites).

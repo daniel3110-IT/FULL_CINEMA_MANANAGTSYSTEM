@@ -1,0 +1,287 @@
+openapi: 3.1.0
+info:
+  title: CINEHAUS Internal Service API
+  version: 1.0.0
+  description: >
+    Contract between the UI app containers (public-web, admin-suite, pos-kiosk,
+    cinema-control) and the core-api container (Rev. 83 / S11, ADR-Rev83-01).
+    Internal network only (ch_core). Auth: X-Service-Token header matched
+    against CINEHAUS_SERVICE_TOKENS ("name:token,...", token >= 16 chars).
+    Served only when CINEHAUS_APP_MODE is "api" (core-api container) or "all"
+    (dev monolith); other containers answer 404. Consumers call
+    app/includes/data_gateway.php (gateway_request(), CINEHAUS_DATA_MODE=service)
+    — never direct HTTP, never the database.
+    Module endpoint slots (/internal/v1/<module>/...) are frozen contract-first
+    in S12–S15 before implementation (catalog, programme, booking, member,
+    admin, pos).
+servers:
+  - url: http://core-api
+    description: docker internal (ch_core, compose network)
+  - url: http://127.0.0.1:8097
+    description: dev loopback (docker-compose.apps.yml core-api)
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    HealthData:
+      type: object
+      required: [status, db, time, module]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        db: { type: boolean }
+        time: { type: string, format: date-time }
+        module: { type: string }
+        caller: { type: string }
+    FilmRow:
+      type: object
+      description: Film table row (catalogue). DECIMAL columns arrive as strings.
+      required: [ID_Film, Titel]
+      properties:
+        ID_Film: { type: integer }
+        Titel: { type: string }
+        TitelEn: { type: [string, 'null'] }
+        Genre: { type: string }
+        FSK: { type: integer }
+        Laenge: { type: string }
+        Preis: { type: string }
+        LogenPreis: { type: string }
+        Beschreibung: { type: [string, 'null'] }
+        BeschreibungEn: { type: [string, 'null'] }
+        Format: { type: string, enum: [2D, 3D] }
+        Sprache: { type: string, enum: [DE, OV] }
+        Premiere: { type: [string, 'null'] }
+        PosterUrl: { type: [string, 'null'] }
+        Aktiv: { type: integer }
+paths:
+  /api/internal.php:
+    get:
+      summary: Internal routing entry (?pfad=internal/v1/...)
+      parameters:
+        - name: pfad
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '401':
+          description: missing or invalid X-Service-Token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: unknown path, or container mode does not serve the internal API
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: token store not configured (CINEHAUS_SERVICE_TOKENS empty)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /internal/v1/health:
+    get:
+      summary: Liveness + DB reachability of core-api
+      security: [{ serviceToken: [] }]
+      responses:
+        '200':
+          description: healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/HealthData' }
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: degraded (database unreachable)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/HealthData' }
+  /internal/v1/catalog/films:
+    get:
+      summary: Active films for the programme/catalogue (Rev. 83 S12)
+      security: [{ serviceToken: [] }]
+      responses:
+        '200':
+          description: ordered by title
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/FilmRow' } }
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /internal/v1/catalog/films/{id}:
+    get:
+      summary: Single film by ID (any Aktiv state — detail page reads archive films too)
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: film row or null
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    oneOf:
+                      - { $ref: '#/components/schemas/FilmRow' }
+                      - { type: 'null' }
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /internal/v1/catalog/screenings:
+    get:
+      summary: Upcoming screenings of one film (lounge halls only with a Special reference)
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: film, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: rows (ID_Auffuehrung, ID_Film, Datum, Uhrzeit, SaalName, SaalTyp, SpecialName)
+        '400':
+          description: missing/invalid film parameter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: unauthorized
+  /internal/v1/catalog/programme:
+    get:
+      summary: Upcoming programme slots for all films (optional Special filter)
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: special, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: rows (ID_Auffuehrung, ID_Film, Datum, Uhrzeit, SaalName, SpecialName)
+        '401':
+          description: unauthorized
+  /internal/v1/booking/screening:
+    get:
+      summary: Screening context for the seat page (Rev. 83 S13) — hall, type, special, film title
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: auffuehrung, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: row (Datum, Uhrzeit, ID_Special, ID_Saal, SaalName, SaalTyp, Titel) or null
+        '400':
+          description: missing/invalid auffuehrung parameter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: unauthorized
+  /internal/v1/booking/screenings:
+    get:
+      summary: ALL screenings of one film (screening page — includes past dates)
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: film, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: rows (ID_Auffuehrung, Datum, Uhrzeit, ID_Saal, SaalName)
+        '400':
+          description: missing/invalid film parameter
+        '401':
+          description: unauthorized
+  /internal/v1/booking/occupied:
+    get:
+      summary: Occupied seats of one screening (Res_beinh_Platz)
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: auffuehrung, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: rows (Reihe, Spalte)
+        '400':
+          description: missing/invalid auffuehrung parameter
+        '401':
+          description: unauthorized
+  /internal/v1/member/profile:
+    get:
+      summary: Core account row of one member (Rev. 83 S14) — profile, membership, loyalty points
+      description: >
+        INTERNAL ONLY — the caller passes the SESSION user's id, never a request
+        parameter (ownership stays in the UI layer, endpoints are token-gated).
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: benutzer, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: row (ID_Benutzer, Email, Name, Rolle, Aktiv, AuthQuelle, MitgliedBis, TreuePunkteGuthaben) or null
+        '400':
+          description: missing/invalid benutzer parameter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: unauthorized
+  /internal/v1/member/bookings:
+    get:
+      summary: Own bookings of one member (newest screening first), INTERNAL ONLY
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: benutzer, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: rows (ID_Reservierung, ID_Auffuehrung, Anzahl, GesamtPreis, Status, Datum, Uhrzeit, Titel)
+        '400':
+          description: missing/invalid benutzer parameter
+        '401':
+          description: unauthorized
+  /internal/v1/pos/showtimes:
+    get:
+      summary: POS showtime cards incl. live occupancy (Rev. 83 S15)
+      description: >
+        Wraps pos_showtimes_filme() — the same datasource the POS workspace and
+        its JSON API use. datum = heute | morgen | alle | YYYY-MM-DD.
+      security: [{ serviceToken: [] }]
+      parameters:
+        - { name: datum, in: query, required: false, schema: { type: string, default: heute } }
+      responses:
+        '200':
+          description: "object { datum: string, filme: [...] }"
+        '401':
+          description: unauthorized
+  /internal/v1/weather/current:
+    get:
+      summary: Current weather for the open-air pages (Rev. 83 S19 — SIM-FIRST)
+      description: >
+        Deterministic simulator by default (D2 default, no external call).
+        Live data only when CINEHAUS_WEATHER_LIVE=1 and CINEHAUS_WEATHER_URL are
+        explicitly configured (separate approval required).
+      security: [{ serviceToken: [] }]
+      responses:
+        '200':
+          description: "object { condition: sunny|partly_cloudy|cloudy|rain, temp_c: int, source: sim|live }"
+        '401':
+          description: unauthorized

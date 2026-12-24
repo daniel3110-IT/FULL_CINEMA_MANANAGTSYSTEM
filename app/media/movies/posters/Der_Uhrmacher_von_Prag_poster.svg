@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Der Uhrmacher von Prag">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101630"/><stop offset="1" stop-color="#542e1c"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f0d094" stop-opacity="0.55"/><stop offset="1" stop-color="#f0d094" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="443" cy="313" r="367" fill="url(#glow)"/>
+<circle cx="443" cy="313" r="227" fill="#f0d094" fill-opacity="0.30" stroke="#f0d094" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="443" cy="313" r="261" fill="none" stroke="#f0d094" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="443" cy="313" r="295" fill="none" stroke="#f0d094" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="66" y1="560" x2="-114" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="326" y1="560" x2="146" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="586" y1="560" x2="406" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="151" cy="433" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="717" cy="420" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="578" cy="501" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="625" cy="304" r="1" fill="#ffffff" opacity="0.74"/>
+<circle cx="504" cy="557" r="2" fill="#ffffff" opacity="0.46"/>
+<circle cx="500" cy="375" r="2" fill="#ffffff" opacity="0.43"/>
+<circle cx="667" cy="94" r="1" fill="#ffffff" opacity="0.78"/>
+<circle cx="412" cy="440" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="189" cy="269" r="2" fill="#ffffff" opacity="0.58"/>
+<circle cx="220" cy="402" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="368" cy="405" r="1" fill="#ffffff" opacity="0.43"/>
+<circle cx="59" cy="585" r="2" fill="#ffffff" opacity="0.43"/>
+<circle cx="283" cy="264" r="2" fill="#ffffff" opacity="0.55"/>
+<circle cx="64" cy="412" r="2" fill="#ffffff" opacity="0.46"/>
+<circle cx="290" cy="298" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="198" cy="69" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="299" cy="359" r="1" fill="#ffffff" opacity="0.38"/>
+<circle cx="772" cy="240" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="117" cy="60" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="34" cy="445" r="1" fill="#ffffff" opacity="0.37"/>
+<circle cx="772" cy="441" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="74" cy="502" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="347" cy="166" r="1" fill="#ffffff" opacity="0.78"/>
+<circle cx="542" cy="87" r="2" fill="#ffffff" opacity="0.84"/>
+<circle cx="742" cy="371" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="194" cy="465" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="212" cy="238" r="1" fill="#ffffff" opacity="0.57"/>
+<circle cx="780" cy="220" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="527" cy="566" r="2" fill="#ffffff" opacity="0.34"/>
+<circle cx="598" cy="464" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="167" cy="444" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="98" cy="354" r="1" fill="#ffffff" opacity="0.85"/>
+<circle cx="132" cy="191" r="1" fill="#ffffff" opacity="0.69"/>
+<circle cx="374" cy="306" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="349" cy="416" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="383" cy="495" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="210" cy="476" r="2" fill="#ffffff" opacity="0.5"/>
+<circle cx="427" cy="211" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="754" cy="198" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="204" cy="267" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="596" cy="272" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="705" cy="157" r="1" fill="#ffffff" opacity="0.59"/>
+<circle cx="778" cy="459" r="1" fill="#ffffff" opacity="0.38"/>
+<circle cx="633" cy="458" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="51" cy="138" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="192" cy="591" r="1" fill="#ffffff" opacity="0.8"/>
+<circle cx="29" cy="364" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="259" cy="308" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="477" cy="443" r="1" fill="#ffffff" opacity="0.74"/>
+<circle cx="237" cy="311" r="1" fill="#ffffff" opacity="0.85"/>
+<circle cx="81" cy="93" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="527" cy="159" r="1" fill="#ffffff" opacity="0.8"/>
+<circle cx="553" cy="272" r="2" fill="#ffffff" opacity="0.77"/>
+<circle cx="418" cy="44" r="1" fill="#ffffff" opacity="0.31"/>
+<circle cx="366" cy="390" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="189" cy="131" r="1" fill="#ffffff" opacity="0.42"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c9a227"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 6</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Der Uhrmacher von</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Der Uhrmacher von</text>
+<text x="403" y="879" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Prag</text>
+<text x="400" y="876" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Prag</text>
+<text x="400" y="978" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">2026 · Petra Novak</text>
+<text x="400" y="1014" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">DRAMA, HISTORIE</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">DE</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

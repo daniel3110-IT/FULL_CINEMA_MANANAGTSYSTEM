@@ -1,0 +1,188 @@
+/* ===========================================================================
+   CINEHAUS Kassensystem (Rev. 60A; Rev. 67 WP2 design-system alignment) —
+   standalone POS workspace, shares the dark/cinema tokens of the main site.
+   Loaded ONLY on admin_pos / admin_pos_bon (see includes/header.php).
+   Uses --ch-pos-* tokens from tokens.css; no hardcoded colors.
+   =========================================================================== */
+
+body.ch-pos-body {
+    margin: 0;
+    background: var(--ch-pos-bg);
+    color: var(--ch-pos-text);
+    font-family: var(--ch-font);
+    font-size: var(--ch-font-size);
+}
+
+.ch-pos-main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--ch-space-4);
+}
+
+/* Wrapper inside the <main class="ch-pos-main"> shell (Rev. 60A). */
+.ch-pos-wrap { width: 100%; }
+
+.ch-pos-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ch-space-3);
+    margin-bottom: var(--ch-space-3);
+}
+.ch-pos-topbar__zurueck { margin-left: auto; }
+
+.ch-pos-title { font-size: var(--ch-font-size-xl); margin: 0; }
+.ch-pos-sub { color: var(--ch-pos-muted); margin: var(--ch-space-1) 0 var(--ch-space-3); font-size: var(--ch-font-size-sm); }
+
+.ch-pos-card {
+    background: var(--ch-pos-surface);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-md);
+    box-shadow: var(--ch-shadow-1);
+    padding: var(--ch-space-3);
+    margin-bottom: var(--ch-space-3);
+}
+.ch-pos-card__title { font-size: var(--ch-font-size-lg); margin: 0 0 var(--ch-space-2); }
+
+.ch-pos-grid { display: grid; gap: var(--ch-space-3); }
+.ch-pos-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ch-pos-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.ch-pos-input, .ch-pos-select {
+    background: var(--ch-pos-surface-2);
+    color: var(--ch-pos-text);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+    padding: 0.5rem 0.65rem;
+    font: inherit;
+    width: 100%;
+    max-width: 26rem;
+}
+.ch-pos-input:focus-visible, .ch-pos-select:focus-visible {
+    outline: 2px solid var(--ch-pos-accent-soft);
+    outline-offset: 1px;
+}
+.ch-pos-label { display: block; color: var(--ch-pos-muted); font-size: var(--ch-font-size-sm); margin-bottom: 0.25rem; }
+.ch-pos-field { margin-bottom: var(--ch-space-2); }
+
+.ch-pos-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--ch-pos-surface-2);
+    color: var(--ch-pos-text);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-pill);
+    padding: var(--ch-space-2) var(--ch-space-4);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+.ch-pos-btn:hover { background: var(--ch-btn-bg-hover); }
+.ch-pos-btn:focus-visible { outline: 2px solid var(--ch-pos-accent-soft); outline-offset: 2px; }
+.ch-pos-btn--primary {
+    background: var(--ch-pos-accent);
+    border-color: var(--ch-pos-accent);
+    color: var(--ch-color-on-accent);
+}
+.ch-pos-btn--primary:hover { background: var(--ch-btn-primary-bg-hover); }
+.ch-pos-btn--small { padding: var(--ch-space-1) var(--ch-space-3); font-size: var(--ch-font-size-sm); }
+
+.ch-pos-alert {
+    border-radius: var(--ch-radius-sm);
+    padding: var(--ch-space-2) var(--ch-space-3);
+    margin-bottom: var(--ch-space-2);
+    border: 1px solid var(--ch-pos-line);
+}
+.ch-pos-alert--error { border-color: var(--ch-color-error); color: var(--ch-color-error); }
+.ch-pos-alert--success { border-color: var(--ch-color-success); color: var(--ch-color-success); }
+.ch-pos-alert--info { color: var(--ch-pos-muted); }
+
+.ch-pos-table { width: 100%; border-collapse: collapse; font-size: var(--ch-font-size-sm); }
+.ch-pos-table th, .ch-pos-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--ch-pos-line); }
+.ch-pos-table th { color: var(--ch-pos-muted); font-weight: 600; }
+
+.ch-pos-kpi { display: flex; flex-wrap: wrap; gap: var(--ch-space-3); }
+.ch-pos-kpi__item {
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-md);
+    padding: var(--ch-space-2) var(--ch-space-3);
+}
+.ch-pos-kpi__wert { font-size: var(--ch-font-size-lg); font-weight: 700; display: block; }
+.ch-pos-kpi__label { color: var(--ch-pos-muted); font-size: var(--ch-font-size-sm); }
+
+/* Saalplan */
+.ch-pos-saalplan { display: flex; flex-direction: column; gap: 0.35rem; overflow-x: auto; padding: var(--ch-space-2); }
+.ch-pos-reihe { display: flex; gap: 0.35rem; align-items: center; }
+.ch-pos-reihe__nr { width: 1.5rem; color: var(--ch-pos-muted); font-size: var(--ch-font-size-sm); }
+.ch-pos-sitz {
+    min-width: 2.2rem;
+    height: 2.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ch-radius-sm);
+    border: 1px solid var(--ch-pos-line);
+    background: var(--ch-pos-surface-2);
+    color: var(--ch-pos-text);
+    font-size: var(--ch-font-size-sm);
+    cursor: pointer;
+}
+.ch-pos-sitz input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ch-pos-sitz--frei:hover { border-color: var(--ch-pos-accent-soft); }
+.ch-pos-sitz--frei:has(input:focus-visible) { outline: 2px solid var(--ch-pos-accent-soft); outline-offset: 1px; }
+.ch-pos-sitz:has(input:checked) { background: var(--ch-pos-accent); border-color: var(--ch-pos-accent); }
+.ch-pos-sitz--belegt { background: transparent; color: var(--ch-pos-muted); border-style: dashed; cursor: not-allowed; }
+.ch-pos-sitz--gesperrt { background: transparent; color: var(--ch-pos-muted); border-color: var(--ch-pos-muted); cursor: not-allowed; }
+
+/* Receipt / Bon */
+.ch-pos-bon {
+    max-width: 80mm;
+    margin: 0 auto;
+    background: var(--ch-pos-surface);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+    padding: var(--ch-space-3);
+    font-size: var(--ch-font-size-sm);
+}
+.ch-pos-bon h1 { font-size: var(--ch-font-size-lg); margin: 0 0 var(--ch-space-2); }
+.ch-pos-bon__zeile { display: flex; justify-content: space-between; gap: var(--ch-space-2); padding: 0.15rem 0; }
+.ch-pos-bon__summe { border-top: 1px dashed var(--ch-pos-line); margin-top: var(--ch-space-2); padding-top: var(--ch-space-2); font-weight: 700; }
+
+@media (max-width: 960px) {
+    .ch-pos-grid--2, .ch-pos-grid--3 { grid-template-columns: 1fr; }
+}
+@media print {
+    body.ch-pos-body { background: var(--ch-pos-print-bg); color: var(--ch-pos-print-text); }
+    .ch-pos-topbar, .ch-pos-noprint { display: none !important; }
+    .ch-pos-main { padding: 0; max-width: none; }
+    .ch-pos-bon { border: 0; padding: 0; }
+}
+
+/* --- Rev. 80: collapsible film-select bar (FILM-SELECT) ---------------------- */
+.ch-pos-filmselect { position: relative; }
+.ch-pos-filmselect[open] .ch-pos-filmselect__arrow { transform: rotate(180deg); }
+.ch-pos-filmselect__toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .5rem .75rem;
+  cursor: pointer;
+  background: var(--ch-pos-surface-2, #141926);
+  border: 1px solid var(--ch-pos-border, #2a2f42);
+  border-radius: var(--ch-radius-sm, 4px);
+  font-weight: 600;
+  user-select: none;
+  list-style: none;
+}
+.ch-pos-filmselect__toggle::-webkit-details-marker { display: none; }
+.ch-pos-filmselect__toggle::marker { content: ""; }
+.ch-pos-filmselect__arrow {
+  transition: transform .2s;
+  font-size: .8rem;
+}
+.ch-pos-filmselect .ch-pos-col--links { margin-top: .5rem; }
+.ch-pos-filmselect:not([open]) .ch-pos-col--links { display: none; }
+

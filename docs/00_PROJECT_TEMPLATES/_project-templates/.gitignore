@@ -1,0 +1,10 @@
+# local editor/OS junk — never commit real secrets into a template repo
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.env
+*.log
+__pycache__/
+*.pyc

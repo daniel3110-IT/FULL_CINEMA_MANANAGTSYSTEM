@@ -1,0 +1,158 @@
+/* ===========================================================================
+   CINEHAUS Design-System — CineHouse Brand Layer (Rev. 84 / D1)
+
+   Cinema brand accents: crimson → amber brand gradient for primary CTAs and
+   active tabs, the CineHouse wordmark + brand mark, frosted-glass utility,
+   ambient gold shimmer hovers and scroll-reveal states. PURE TOKEN CONSUMER
+   (only var(--ch-*)); champagne gold stays primary in gastronomy/bar scopes
+   (.ch-scope-lux). Loaded after luxury.css, before cinehaus.css (assets.php).
+   =========================================================================== */
+
+/* --- Primary CTAs: brand gradient ------------------------------------------ */
+.ch-btn--primary {
+  background-image: var(--ch-gradient-brand);
+  color: var(--ch-lux-ink);
+  box-shadow: 0 0 0 1px rgba(255, 42, 95, 0.35), 0 8px 24px rgba(255, 140, 0, 0.18);
+}
+
+/* --- Active tabs: crimson underline + warm tint ---------------------------- */
+.ch-tab--active {
+  color: var(--ch-color-text);
+  border-bottom-color: var(--ch-brand-crimson);
+  background: linear-gradient(180deg, rgba(255, 42, 95, 0.14) 0%, rgba(255, 140, 0, 0.10) 100%);
+}
+
+/* --- Admin/panel nav: active entry follows the brand accent ---------------- */
+.ch-panel-nav {
+  --ch-panel-nav-active: var(--ch-brand-crimson);
+}
+
+/* --- Header brand: CineHouse wordmark + brand mark ------------------------- */
+.ch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.ch-brand .ch-icon {
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--ch-brand-crimson);
+  filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.35));
+}
+
+.ch-wordmark {
+  font-family: var(--ch-font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  background: var(--ch-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Frosted glass utility (blur 16px + 1px gold-tinted border) ------------ */
+.ch-glass {
+  background: var(--ch-glass-bg);
+  -webkit-backdrop-filter: var(--ch-glass-blur);
+  backdrop-filter: var(--ch-glass-blur);
+  border: 1px solid var(--ch-glass-hairline);
+  border-radius: var(--ch-radius-md);
+}
+
+/* --- Ambient gold shimmer hover on cards ----------------------------------- */
+.ch-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(212, 175, 55, 0.14) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  transition: opacity 0.3s ease, background-position 0.7s ease;
+}
+
+.ch-card {
+  position: relative;
+}
+
+.ch-card:hover::after {
+  opacity: 1;
+  background-position: -40% 0;
+}
+
+/* --- Scroll reveal (progressive enhancement, toggled by reveal.js) --------- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Gastronomy & bar scope: champagne stays primary ----------------------- */
+.ch-scope-lux {
+  --ch-gradient-brand: var(--ch-lux-gradient-gold);
+  --ch-panel-nav-active: var(--ch-color-accent);
+}
+
+/* --- Motion safety ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ch-card::after {
+    display: none;
+  }
+}
+
+/* --- Filter pills: active state (Rev. 84 S2b) ------------------------------ */
+.ch-chip--active {
+  background-image: var(--ch-gradient-brand);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+}
+
+/* --- Environment banner (Rev. 84 S5b): dev/sim account indicator ----------- */
+.ch-env-banner {
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--ch-color-line);
+}
+
+.ch-env-banner--dev { background: #17335c; color: #dbeafe; }
+.ch-env-banner--sim { background: #5a3d05; color: #ffe9b3; }
+
+/* --- Management AI chat (Rev. 84 S6d) -------------------------------------- */
+.mgmt-chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 420px;
+  overflow-y: auto;
+  margin-bottom: 0.75rem;
+}
+
+.mgmt-chat__msg {
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--ch-radius-sm);
+  border: 1px solid var(--ch-color-line);
+  max-width: 85%;
+}
+
+.mgmt-chat__msg--user { align-self: flex-end; background: rgba(255, 42, 95, 0.12); }
+.mgmt-chat__msg--ai { align-self: flex-start; background-color: var(--ch-color-surface-2); }

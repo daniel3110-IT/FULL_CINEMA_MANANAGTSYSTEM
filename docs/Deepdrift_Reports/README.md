@@ -1,0 +1,92 @@
+# Deepdrift Reports — Organization & Workflow
+
+This folder contains the outputs of the Deepdrift executive-board audits for
+**AI_CINEHAUS_Cinemasystem**. Every analysis cycle produces exactly one report folder, named
+after the day on which the analysis was executed.
+
+---
+
+## 1. Directory layout
+
+```
+docs/Deepdrift_Reports/
+├── README.md                     ← this file (organization & workflow)
+├── Report_19122026/              ← one folder per analysis cycle (name = date of the analysis, DDMMYYYY)
+│   ├── 00_INDEX_AND_EXECUTIVE_SUMMARY.md
+│   ├── 01_GAP_ANALYSIS_MISSING_CHANGES.md
+│   ├── 02_SOFTWARE_ARCHITECTURE_AND_BUG_AUDIT.md
+│   ├── 03_DEVOPS_INFRA_AND_BUILD_AUDIT.md
+│   ├── 04_UI_UX_AND_DESIGN_AUDIT.md
+│   ├── 05_MASTER_IMPLEMENTATION_PLAN_PHASES.md
+│   ├── 06_COST_AND_WORKFLOW_OPTIMIZATION.md
+│   ├── 07_SECURITY_HARDENING_AND_THREAT_MODEL.md
+│   ├── 08_QE_TEST_STRATEGY_AND_COVERAGE.md
+│   └── 09_FUTURE_ROADMAP_AND_FEATURE_EXPANSION.md
+└── Report_<DDMMYYYY>/            ← next cycle: new folder, never reused
+```
+
+**Folder naming:** `Report_<DDMMYYYY>` — the trailing number is the date on which
+the analysis was carried out. Example: `Report_19122026` = analysis of
+19 December 2026.
+
+Related folder (outside this directory): `docs/Deepdrift_Chat_Exports/` —
+extended chat exports and cost analyses. It is kept separate so that every
+report folder stays within the 10-file limit.
+
+---
+
+## 2. Phase 1 — Analysis / Audit (Deepdrift report cycle)
+
+1. **PLAN MODE** — read-only exploration and audit of the repository.
+   Model: **Qwen4 Max** (`qwen/qwen4-max`) — default or High setting.
+2. **ACT MODE** — the Markdown report files are written.
+   Model: **deepseek-v4.1-flash-1214** (`deepseek/deepseek-v4.1-flash-1214`, default).
+3. **Output folder:** a new subfolder `Report_<DDMMYYYY>` inside
+   `docs/Deepdrift_Reports/`, where the date is the day of the analysis.
+
+Rules for a report folder:
+
+- at most **10 `.md` files per cycle** (hard cap so external tools can ingest the folder cleanly);
+- **no blind deletion** — existing reports are updated in place and prior findings stay traceable;
+- every finding cites an exact `path:line`; runtime items that could not be executed are marked `UNVERIFIED (host gate)`;
+- English only, self-contained, structured with headings, tables and checklists — no placeholders.
+
+---
+
+## 3. Phase 2 — Planning & Implementation (later)
+
+1. The Markdown documents of the current `Report_<DDMMYYYY>/` folder are
+   analysed and turned into a detailed phase plan.
+2. **PLAN MODE** — model: **`qwen/qwen3.6-plus`** (default).
+3. **ACT MODE** — model: **`deepseek/deepseek-v4.1-flash-1214`** (default).
+   ACT performs the implementation: code restructuring, code implementation
+   and documentation adjustments.
+4. The detailed phase planning and implementation artefacts are created in
+   **`docs/01_project_topics/`**.
+
+---
+
+## 4. Model configuration
+
+| Phase | Mode | Model (default) |
+|---|---|---|
+| Analysis / Audit | PLAN MODE | Qwen4 Max (`qwen/qwen4-max`) — default or High |
+| Analysis / Audit | ACT MODE | `deepseek/deepseek-v4.1-flash-1214` |
+| Planning & Implementation | PLAN MODE | `qwen/qwen3.6-plus` |
+| Planning & Implementation | ACT MODE | `deepseek/deepseek-v4.1-flash-1214` |
+
+---
+
+## 5. Cycles
+
+| Folder | Analysis date | Reports |
+|---|---|---:|
+| `Report_19122026/` | 19 December 2026 | 10 |
+
+---
+
+## 6. Related documentation
+
+- `docs/Deepdrift_Chat_Exports/` — chat export and cost analysis for the 2026-12-19 cycle
+- `docs/01_project_topics/` — project hub for the planning & implementation phase
+- `AGENT.md` — operating rules for AI agents

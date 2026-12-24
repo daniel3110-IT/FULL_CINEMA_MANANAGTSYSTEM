@@ -1,0 +1,123 @@
+<?php
+
+/**
+ * Controller: sso (Rev. 72 / Slice 3) — endpoints of the LDAP SSO bridge.
+ * Dispatched BEFORE the layout in app/index.php (pure JSON / redirects):
+ *
+ *   ?seite=sso&aktion=status     → JSON status (no secrets)
+ *   ?seite=sso&aktion=token      → signed handoff token (logged-in LDAP user only)
+ *   ?seite=sso&aktion=weiter     → 302 to the Nextcloud handoff URL (LDAP user)
+ *   ?seite=sso&aktion=einloesen  → redeem token → local LDAP session (Nextcloud → Web)
+ *   ?seite=sso&aktion=logout     → coordinated logout (local end + Nextcloud logout)
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/sso_bridge.php';
+require_once __DIR__ . '/../includes/externe_portale.php';
+
+$aktion = (string)($_GET['aktion'] ?? 'status');
+
+/** Emit JSON and end the request. */
+function sso_antwort(array $daten, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    echo json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/** HTML error page for browser-facing failures (token redemption). */
+function sso_fehlerseite(string $text): void
+{
+    http_response_code(403);
+    echo '<main class="ch-container ch-stack">'
+       . '<h1>' . e(__t('SSO-Anmeldung fehlgeschlagen', 'SSO sign-in failed')) . '</h1>'
+       . '<p>' . e($text) . '</p>'
+       . '<p><a class="ch-btn ch-btn--primary" href="' . e(seite('login')) . '">'
+       . e(__t('Zum Login', 'Go to login')) . '</a></p></main>';
+    exit;
+}
+
+if ($aktion === 'status') {
+    sso_antwort(['ok' => true] + sso_status());
+}
+
+if ($aktion === 'token' || $aktion === 'weiter') {
+    if (!sso_aktiv()) {
+        sso_antwort(
+            ['ok' => false, 'fehler' => 'SSO ist nicht aktiv (Flag sso + CINEHAUS_SSO_SECRET).'],
+            503
+        );
+    }
+    $b = benutzer();
+    $bid = (int)($b['ID_Benutzer'] ?? 0);
+    if ($b === null || $bid < 1 || !ist_ldap_benutzer($bid)) {
+        sso_antwort(
+            ['ok' => false, 'fehler' => 'Nur angemeldete LDAP-Konten erhalten ein SSO-Token.'],
+            403
+        );
+    }
+    $token = sso_token_erzeugen($bid, (string)($b['Email'] ?? ''));
+    if ($token === null) {
+        sso_antwort(['ok' => false, 'fehler' => 'Token konnte nicht erzeugt werden.'], 500);
+    }
+    if ($aktion === 'weiter') {
+        umleitung(sso_weiter_url($token));
+    }
+    sso_antwort([
+        'ok'          => true,
+        'token'       => $token,
+        'expires_in'  => sso_ttl(),
+        'handoff_url' => sso_weiter_url($token),
+    ]);
+}
+
+if ($aktion === 'einloesen') {
+    $token = (string)($_GET['token'] ?? $_POST['token'] ?? '');
+    $claims = sso_token_pruefen($token);
+    if ($claims === null) {
+        sso_fehlerseite(__t(
+            'Das SSO-Token ist ungültig oder abgelaufen.',
+            'The SSO token is invalid or expired.'
+        ));
+    }
+    $bid = (int)($claims['sub'] ?? 0);
+    $email = (string)($claims['email'] ?? '');
+    $treffer = null;
+    try {
+        $stmt = pdo()->prepare(
+            "SELECT ID_Benutzer, Rolle FROM Benutzer
+              WHERE ID_Benutzer = ? AND AuthQuelle = 'ldap' AND Aktiv = 1"
+        );
+        $stmt->execute([$bid]);
+        $treffer = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (Throwable) {
+        $treffer = null;
+    }
+    if ($treffer === null) {
+        sso_fehlerseite(__t(
+            'Kein aktives LDAP-Konto zum SSO-Token gefunden.',
+            'No active LDAP account found for the SSO token.'
+        ));
+    }
+    benutzer_eingeloggt((int)$treffer['ID_Benutzer'], (string)$treffer['Rolle']);
+    audit('login', $email, 'SSO (Nextcloud → Web)');
+    umleitung(seite('home'));
+}
+
+if ($aktion === 'logout') {
+    $b = benutzer();
+    audit('logout', (string)($b['Email'] ?? ''), 'SSO koordiniert');
+    $_SESSION = [];
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_destroy();
+    }
+    if (sso_aktiv()) {
+        umleitung(sso_logout_url());   // coordinated logout: continue at Nextcloud
+    }
+    umleitung(seite('home'));
+}
+
+sso_antwort(['ok' => false, 'fehler' => 'Unbekannte SSO-Aktion.'], 400);

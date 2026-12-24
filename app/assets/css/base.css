@@ -1,0 +1,51 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Basis (Phase U1)
+   Reset + Elemente (body, Überschriften, Links, Buttons, Inputs), Fokus,
+   reduced-motion. Keine Klassen-Komponenten hier (siehe components.css).
+   =========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--ch-font);
+  font-size: var(--ch-font-size);
+  line-height: 1.55;
+  color: var(--ch-color-text);
+  background:
+    radial-gradient(1200px 500px at 50% -100px, var(--ch-body-glow), transparent 60%),
+    var(--ch-color-bg);
+}
+
+main { flex: 1 0 auto; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 var(--ch-space-3); }
+h1 { font-size: var(--ch-font-size-xl); }
+p  { margin: 0 0 var(--ch-space-3); }
+
+a { color: var(--ch-color-accent-soft); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+
+img { max-width: 100%; height: auto; }
+
+/* Sichtbarer Fokus-Ring für Tastatur-Bedienung (A11y-Pflicht) */
+:focus-visible {
+  outline: 3px solid var(--ch-color-accent-soft);
+  outline-offset: 2px;
+  border-radius: var(--ch-radius-sm);
+}
+
+/* Bewegungsempfindliche Nutzer:innen respektieren */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

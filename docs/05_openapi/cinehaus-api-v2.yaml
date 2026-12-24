@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: CINEHAUS REST API v2
+  version: 2.0.0-dev
+  description: >
+    TARGET v2 — not implemented. Implemented: v1 (kino/api/openapi.yaml v1.5.0,
+    21 endpoints). English REST API for the CINEHAUS flagship
+    (Main-Taunus-Zentrum 1, 65843 Sulzbach (Taunus)). Supersedes the German
+    query-style v1 API (alias mapping: docs/CHANGELOG_AND_MIGRATION.md).
+    Auth via X-API-Token header; value from env KINO_API_TOKEN (never in the DB).
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8081/api/v2
+    description: Local Docker dev stack
+  - url: https://cinehaus.example/api/v2
+    description: Production (TLS required)
+security:
+  - ApiToken: []
+tags:
+  - name: program
+  - name: showings
+  - name: bookings
+  - name: auth
+  - name: ai
+  - name: admin
+paths:
+  /movies:
+    get:
+      tags: [program]
+      summary: List active movies with format filters
+      parameters:
+        - {name: format, in: query, schema: {type: string, enum: [2d, 3d, imax, ov, omu, lounge, premiere]}}
+        - {name: day, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: Movie list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  movies:
+                    type: array
+                    items: {$ref: '#/components/schemas/Movie'}
+  /movies/{id}:
+    get:
+      tags: [program]
+      summary: Movie detail
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Movie detail, content: {application/json: {schema: {$ref: '#/components/schemas/Movie'}}}}
+        '404': {$ref: '#/components/responses/Error404'}
+  /showtimes:
+    get:
+      tags: [showings]
+      summary: Showtimes with optional hall/format filters
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: hall_type, in: query, schema: {type: string, enum: [standard, imax, lounge]}}
+      responses:
+        '200':
+          description: Showtime list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  showings:
+                    type: array
+                    items: {$ref: '#/components/schemas/Showing'}
+  /showings/{id}/seats:
+    get:
+      tags: [showings]
+      summary: Live seat availability for one showing
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: Seat grid (row/col, state free|held|taken)
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  showing_id: {type: integer}
+                  seats:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        row: {type: string}
+                        col: {type: integer}
+                        state: {type: string, enum: [free, held, taken]}
+  /bookings:
+    post:
+      tags: [bookings]
+      summary: Create booking (holds seats 5 minutes)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [showing_id, seats]
+              properties:
+                showing_id: {type: integer}
+                seats: {type: array, items: {type: string}, minItems: 1, maxItems: 12}
+                snacks: {type: array, items: {type: object, properties: {item_id: {type: integer}, qty: {type: integer}}}}
+                member: {type: boolean}
+      responses:
+        '201':
+          description: Booking created and held
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking_no: {type: string, example: 'B-2026-00042'}
+                  status: {type: string, example: held}
+                  expires_in: {type: integer, example: 300}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /bookings/{id}/pay:
+    post:
+      tags: [bookings]
+      summary: Pay a held booking via provider
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider: {type: string, enum: [paypal, stripe, credit_card, simulation]}
+      responses:
+        '200': {description: Payment accepted (simulation in dev mode)}
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Login (username or email + password)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                username_or_email: {type: string}
+                password: {type: string, format: password}
+      responses:
+        '200': {description: Session token issued}
+        '401': {$ref: '#/components/responses/Error404'}
+  /ai/chat:
+    post:
+      tags: [ai]
+      summary: AI concierge chat (LlmBridge provider chain)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: {type: string, maxLength: 2000}
+                context: {type: string, enum: [movies, booking, faq], default: movies}
+                history:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: object
+                    properties:
+                      role: {type: string, enum: [user, assistant]}
+                      content: {type: string}
+      responses:
+        '200':
+          description: Concierge reply
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reply: {type: string}
+                  provider: {type: string, enum: [lmstudio, ollama, openai, custom]}
+                  model: {type: string}
+        '503':
+          description: No LLM provider reachable
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /ai/health:
+    get:
+      tags: [ai]
+      summary: LLM provider reachability probe
+      responses:
+        '200':
+          description: Health of the provider chain
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  provider: {type: string}
+                  base_url: {type: string}
+                  latency_ms: {type: integer}
+  /admin/connections:
+    get:
+      tags: [admin]
+      summary: Reachability of Nextcloud and local LLM (mgmt token)
+      responses:
+        '200': {description: Connection report}
+components:
+  securitySchemes:
+    ApiToken:
+      type: apiKey
+      in: header
+      name: X-API-Token
+  schemas:
+    Movie:
+      type: object
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        title_en: {type: string}
+        genre: {type: string}
+        fsk: {type: string}
+        runtime_min: {type: integer}
+        formats: {type: array, items: {type: string}}
+        poster_url: {type: string}
+    Showing:
+      type: object
+      properties:
+        id: {type: integer}
+        movie: {type: string}
+        hall: {type: string}
+        format: {type: string}
+        language: {type: string, enum: [OV, OMU, DE]}
+        start: {type: string, format: date-time}
+        seats_total: {type: integer}
+        seats_free: {type: integer}
+        price_ticket: {type: number}
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            message: {type: string}
+            code: {type: integer}
+  responses:
+    Error404:
+      description: Not found
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: Seat no longer available
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+# Rev. 84 additions (implemented in app/api/index.php, GET-only):
+#   GET ?endpunkt=gastronomie  -> {speisekarte:[...], menueplaene:[...]}
+#   GET ?endpunkt=bar          -> {getraenke:[...], auslastung:{level,load}}
+# Writes (table reservations, bar pre-orders) remain on the CSRF web flows.

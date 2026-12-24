@@ -1,0 +1,88 @@
+# ============================================================================
+# CINEHAUS - .gitignore (English, updated 2026-12-21)
+# Rule: anything that contains secrets, local configuration or generated
+# artifacts NEVER goes to GitHub/GitLab. (.env.example is the exception -
+# it is the shipped template and is committed.)
+# ============================================================================
+
+# --- Secrets & local configuration (NEVER commit) ---
+# Rev. 45: test_credentials.md is GITIGNORED. bin/nc-provision.sh writes the
+# real, generated Nextcloud master-admin (NCAdmin) credentials + DB/LDAP
+# details into it, so it must never be committed.
+test_credentials.md
+# Rev. 83: ad-hoc backup area for sensitive dev data (e.g. credential backups
+# such as test_credentials_backup.md) - never commit. Erase with
+# dev_and_test/tools_dev/secure_erase.sh (see tools_dev/TOOLS_GUIDE.md section 5).
+dev_and_test/backupdata_notauch/
+# local DB configuration (Rev. 19: secrets via .env only)
+app/config.php
+# local environment variables (DB password, API token, ...)
+.env
+# all .env variants ...
+.env.*
+# ... except the template (may go into the repo)
+!/.env.example
+# dev/test seed environment files
+database/seeds/dev_test/.env
+database/seeds/dev_test/.env.*
+# Docker dev stack template may go into the repo (Rev. 32)
+!dev_and_test/docker_dev/.env.example
+# Docker dev secrets: NEVER commit (Rev. 32)
+dev_and_test/docker_dev/.env
+# proxy token generated locally (Rev. 32)
+dev_and_test/tools_dev/.docker_proxy_token
+dev_and_test/docker_dev/integrations.json
+dev_and_test/docker_dev/ldap/generated/
+dev_and_test/docker_dev/ldap/generated.nfs-orphan*/
+dev_and_test/docker_dev/ldap/acl/olcAccess-backup-*.ldif
+dev_and_test/simulations/_data_store/
+*.pem
+*.key
+id_rsa*
+
+# --- Runtime artifacts / backups ---
+# SQL dumps (cli/backup.php) / generated receipts (Rev. 24) / simulator data
+app/backups/
+app/receipts/
+*.log
+*.sql.bak
+# Rev. 64 (S14): open backup output (db_full.sql + JSON exports with user data) -
+# written OUTSIDE the web root; never commit dumps/exports/checksums.
+dev_and_test/backups/
+
+# --- Rev. 39: integration flags / generated runtime files ---
+# written by the Control Center (template is integrations.example.json)
+logs/
+
+# --- Python/PHP cache ---
+__pycache__/
+*.pyc
+.phpunit.result.cache
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# --- Rev. 50: E2E tests / Python tooling ---
+# Python virtualenv (project-local, machine-specific)
+.venv/
+# generated E2E artifacts (failure screenshots + result JSON; recreated per run)
+tests/e2e/artifacts/
+# Cline/automation helper folder (temporary)
+cline_tmp/
+# Python tool caches
+.ruff_cache/
+.pytest_cache/
+
+# --- Rev. 81: runtime JSON settings/caches (app/cache) ---
+# The directory itself stays in git (app/cache/.gitkeep); the runtime files
+# written by the web user (pos_config.json, beleg_layout.json, rss_news.json,
+# query/*.json) are machine-local and never committed.
+app/cache/*
+!app/cache/.gitkeep

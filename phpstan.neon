@@ -1,0 +1,31 @@
+# CINEHAUS – PHPStan configuration (Rev. 46, H-4 quality gate, level 5)
+#
+# Local run (no Composer, download the phar once):
+#   curl -fsSL -o phpstan.phar https://github.com/phpstan/phpstan/releases/latest/download/phpstan.phar
+#   php phpstan.phar analyse --no-progress -c phpstan.neon
+#
+# If the legacy baseline produces findings on the first run, generate and
+# commit a baseline once on a PHP host, then keep it green in CI:
+#   php phpstan.phar analyse --no-progress -c phpstan.neon --generate-baseline
+parameters:
+    level: 5
+    phpVersion: 80500
+    paths:
+        - app
+    excludePaths:
+        # Rev. P2 fix: app/backups ist gitignored (entsteht erst zur Laufzeit
+        # durch cli/backup.php). Ohne den "(?)"-Marker bricht PHPStan in einem
+        # frischen CI-Checkout sofort ab: "Invalid entry in excludePaths ...".
+        - app/backups (?)
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    # Rev. 47 (H-4): the templates under app/views/ are required from their
+    # controllers (app/controllers/*) and therefore share the caller's scope.
+    # PHPStan analyses each template standalone and cannot see that contract, so
+    # only the "might not be defined" variant is excluded here. Hard
+    # "Undefined variable: $x" findings (typos, removed controller variables)
+    # keep failing the gate.
+    ignoreErrors:
+        -
+            message: '#^Variable \$\S+ might not be defined\.$#'
+            path: app/views

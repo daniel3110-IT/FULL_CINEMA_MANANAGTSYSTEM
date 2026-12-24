@@ -1,0 +1,147 @@
+# =============================================================================
+# CINEHAUS — PRODUCTION 5-container stack (Rev. 83, ADR-Rev83-01 Option B)
+#
+# Live/Prod deployment of the 5-service split (public-web, admin-suite,
+# pos-kiosk, cinema-control, core-api) + MariaDB on ONE VM — everything in
+# Docker. Human-executed runbook: docs/operations/prod_5container_deploy.md
+#
+# !!! PRODUCTION IS AI-FREE (AGENTS.md §2e): run this only as a human operator
+#     with a reviewed handover — never from an AI session.
+# !!! First boot was NOT runtime-tested by an AI — follow the runbook §6 checks.
+#
+# Usage (operator, from the repo root):
+#   cp .env.example .env.prod        # fill in the prod secrets (runbook §3)
+#   bash scripts/prod_5container_preflight.sh .env.prod
+#   docker compose --env-file .env.prod -f docker-compose.prod.apps.yml up -d --build
+#
+# Loopback-only ports (TLS/reverse proxy by the operator, runbook §7):
+#   public-web 8090 · admin-suite 8091 · pos-kiosk 8092 · cinema-control 8093
+#   core-api 8094 · MariaDB has NO host port (internal network only)
+# =============================================================================
+name: cinehaus-prod-apps
+
+x-logging: &prod-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5", tag: "{{.Name}}" }
+
+x-app-common: &app-common
+  build: .
+  restart: unless-stopped
+  networks: [ch_core, ch_edge]
+  env_file: .env.prod
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  logging: *prod-logging
+  healthcheck:
+    test: ["CMD-SHELL", "curl -sS -o /dev/null http://localhost/ || exit 1"]
+    interval: 30s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
+
+networks:
+  ch_core:
+    internal: true
+  ch_edge: {}
+
+volumes:
+  cinehaus-db:
+    name: cinehaus-db-prod
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: cinehaus-db
+    restart: unless-stopped
+    networks: [ch_core]
+    logging: *prod-logging
+    environment:
+      MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?set KINO_DB_ROOT_PASS in .env.prod}
+      MARIADB_DATABASE: cinodamenDB
+      MARIADB_USER: cinehaus_app
+      MARIADB_PASSWORD: ${KINO_DB_PASS:?set KINO_DB_PASS in .env.prod}
+    volumes:
+      - cinehaus-db:/var/lib/mysql
+      - ./app/sql/cinehausdb.sql:/docker-entrypoint-initdb.d/10-cinehausdb.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  core-api:
+    <<: *app-common
+    container_name: cinehaus-core-api
+    ports:
+      - "127.0.0.1:8094:80"
+    environment:
+      CINEHAUS_APP_MODE: api
+      # "name:token,name2:token2" — tokens >= 16 chars (openssl rand -hex 24)
+      CINEHAUS_SERVICE_TOKENS: ${CINEHAUS_SERVICE_TOKENS:?set CINEHAUS_SERVICE_TOKENS in .env.prod}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # NOTE (transitional, runbook §8): the UI containers keep ch_core + the
+  # KINO_DB_* keys from .env.prod until the write-gateway wave completes the
+  # S16 lockdown; then remove ch_core here and the DB keys from .env.prod.
+  public-web:
+    <<: *app-common
+    container_name: cinehaus-public-web
+    ports:
+      - "127.0.0.1:8090:80"
+    environment:
+      CINEHAUS_APP_MODE: public
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_PUBLIC:?set CINEHAUS_SERVICE_TOKEN_PUBLIC}
+      CINEHAUS_SERVICE_NAME: public-web
+    depends_on:
+      db:
+        condition: service_healthy
+
+  admin-suite:
+    <<: *app-common
+    container_name: cinehaus-admin-suite
+    ports:
+      - "127.0.0.1:8091:80"
+    environment:
+      CINEHAUS_APP_MODE: admin
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_ADMIN:?set CINEHAUS_SERVICE_TOKEN_ADMIN}
+      CINEHAUS_SERVICE_NAME: admin-suite
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pos-kiosk:
+    <<: *app-common
+    container_name: cinehaus-pos-kiosk
+    ports:
+      - "127.0.0.1:8092:80"
+    environment:
+      CINEHAUS_APP_MODE: pos
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_POS:?set CINEHAUS_SERVICE_TOKEN_POS}
+      CINEHAUS_SERVICE_NAME: pos-kiosk
+    depends_on:
+      db:
+        condition: service_healthy
+
+  cinema-control:
+    <<: *app-common
+    container_name: cinehaus-cinema-control
+    ports:
+      - "127.0.0.1:8093:80"
+    environment:
+      CINEHAUS_APP_MODE: control
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_CONTROL:?set CINEHAUS_SERVICE_TOKEN_CONTROL}
+      CINEHAUS_SERVICE_NAME: cinema-control
+    depends_on:
+      db:
+        condition: service_healthy

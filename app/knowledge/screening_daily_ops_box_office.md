@@ -1,0 +1,2 @@
+# Screening daily life & box office
+A typical cinema day runs: morning check (screen, light, sound, security key), screening run-through (trailer sequence 10–15 min before start), mid-check and evening close-out. The box office opens 30 minutes before the first screening and closes 30 minutes after the last; online tickets are validated by scan checker, cancellation/misbooking only via administration.

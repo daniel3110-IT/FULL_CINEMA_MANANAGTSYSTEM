@@ -1,0 +1,1081 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Komponenten (Phase U3, Rev. 10: Login-Status)
+   BEM-artig mit Präfix ch-, State-Klassen is-*.
+   Komponenten: Navigation, Admin-Navigation, Login-Status-Leiste, Karte,
+   Tabelle, Formular, Buttons, Alert, Badge, Aspect-Box, Footer, Skip-Link,
+   Modal, Toast.
+   =========================================================================== */
+
+/* --- Login-Status-Leiste (Rev. 10) ------------------------------------------
+   Zeigt auf JEDER Seite an, ob und wer angemeldet ist (Gast oder Konto).
+   Liegt außerhalb der Nav → unabhängig vom Mobile-Burger-Menü sichtbar.   */
+.ch-loginstatus {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-1) var(--ch-space-3);
+  font-size: .8rem;
+  color: var(--ch-color-muted);
+  background: var(--ch-color-surface);
+  border-bottom: 1px solid var(--ch-color-line);
+}
+.ch-loginstatus strong { color: var(--ch-color-text); }
+.ch-loginstatus a { color: var(--ch-color-accent-soft); }
+.ch-loginstatus__punkt {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--ch-color-muted);   /* Grau = Gast (nicht angemeldet) */
+  display: inline-block;
+  flex-shrink: 0;
+}
+.ch-loginstatus__punkt.is-online { background: var(--ch-color-success); }  /* Grün = angemeldet */
+
+/* --- Icons (Sprite aus tools/icon_generator.php, Phase U4) ------------------ */
+.ch-icon {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  fill: none;
+}
+
+/* --- Titel-Hierarchie -------------------------------------------------- */
+.ch-title { font-size: var(--ch-font-size-xl); margin-block: var(--ch-space-3) var(--ch-space-4); }
+.ch-subtitle { font-size: var(--ch-font-size-lg); margin-block: var(--ch-space-4) var(--ch-space-2); }
+.ch-subsubtitle { font-size: var(--ch-font-size); margin-block: var(--ch-space-3) var(--ch-space-1); }
+
+/* --- Hauptnavigation (sticky, dunkle Leiste) -------------------------------- */
+.ch-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--ch-z-nav);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-3);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  background: var(--ch-nav-bg);
+  backdrop-filter: blur(6px);
+  border-block: 1px solid var(--ch-color-line);
+}
+
+.ch-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  font: inherit;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  cursor: pointer;
+}
+
+.ch-nav__burger {
+  width: 18px; height: 2px;
+  background: currentColor;
+  box-shadow: 0 5px 0 currentColor, 0 -5px 0 currentColor;
+  display: inline-block;
+}
+
+.ch-nav__liste {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--ch-space-1);
+  flex-wrap: wrap;
+}
+
+.ch-nav__liste.is-open { display: flex; }
+
+@media (min-width: 860px) {
+  .ch-nav__toggle { display: none; }
+  .ch-nav__liste { display: flex; }
+}
+
+.ch-nav__link {
+  display: inline-block;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  color: var(--ch-color-text);
+  border-radius: var(--ch-radius-pill);
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ch-nav__link:hover { background: var(--ch-color-surface-2); text-decoration: none; }
+.ch-nav__link.is-active { background: var(--ch-color-accent); color: var(--ch-color-on-accent); }
+.ch-nav__link--abmelden:hover { background: var(--ch-color-error); color: var(--ch-color-on-accent); }
+
+.ch-nav__angemeldet {
+  margin: 0 0 0 auto;
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+}
+
+.ch-nav__form { display: inline; }
+
+/* --- Admin-Interface-Navigation (nur mgmt) -------------------------------------- */
+/* Rev. 41: separate Admin-Bottom-Bar entfernt – Navigation lebt im admin_panel. */
+
+/* --- Kopfzeile/Fußzeile ---------------------------------------------------- */
+.ch-header__logo { text-align: center; padding-block: var(--ch-space-3); }
+
+.ch-header__logo img {
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 18px var(--ch-logo-glow));
+}
+
+.ch-footer {
+  flex-shrink: 0;
+  margin-top: var(--ch-space-5);
+  padding: var(--ch-space-3);
+  text-align: center;
+  color: var(--ch-color-muted);
+  background: var(--ch-footer-bg);
+  border-top: 1px solid var(--ch-color-line);
+}
+
+.ch-footer nav { margin-top: var(--ch-space-1); font-size: var(--ch-font-size-sm); }
+
+/* --- Skip-Link (Tastatur-Erreichbarkeit) ------------------------------------- */
+.ch-skip {
+  position: absolute;
+  left: -9999px;
+  top: var(--ch-space-2);
+  z-index: var(--ch-z-toast);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  background: var(--ch-color-accent);
+  color: var(--ch-color-on-accent);
+  border-radius: var(--ch-radius-sm);
+}
+
+.ch-skip:focus { left: var(--ch-space-2); }
+
+/* --- Karte ------------------------------------------------------------------ */
+.ch-card {
+  padding: var(--ch-space-4);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ch-card--film:hover,
+.ch-card--film:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-card__title { font-size: var(--ch-font-size-lg); margin-block: 0 var(--ch-space-2); }
+
+/* --- Tabelle ------------------------------------------------------------------ */
+.ch-table-scroll { overflow-x: auto; margin-block: var(--ch-space-3); }
+
+.ch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ch-font-size-sm);
+}
+
+.ch-table th, .ch-table td {
+  padding: var(--ch-space-2) var(--ch-space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--ch-color-line);
+  vertical-align: top;
+}
+
+.ch-table thead th { background: var(--ch-color-surface-2); }
+.ch-table tbody tr:nth-child(odd) { background: var(--ch-table-row-alt); }
+.ch-table tbody tr:hover { background: var(--ch-table-row-hover); }
+.ch-table__aktionen { display: flex; gap: var(--ch-space-1); flex-wrap: wrap; }
+
+/* --- Formular -------------------------------------------------------------------- */
+.ch-form { display: flex; flex-direction: column; gap: var(--ch-space-3); max-width: 640px; }
+.ch-form--inline { flex-direction: row; flex-wrap: wrap; align-items: end; max-width: none; }
+
+.ch-field { display: flex; flex-direction: column; gap: var(--ch-space-1); }
+.ch-field--submit { justify-content: end; }
+
+.ch-label { font-size: var(--ch-font-size-sm); color: var(--ch-color-muted); }
+
+.ch-input {
+  padding: var(--ch-space-2) var(--ch-space-3);
+  font: inherit;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}
+
+.ch-input:focus-visible { border-color: var(--ch-color-accent-soft); }
+.ch-input.is-invalid { border-color: var(--ch-color-error); }
+
+.ch-form__fehler {
+  margin: 0;
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-error);
+  min-height: 1.2em;
+}
+
+/* --- Buttons ------------------------------------------------------------------------- */
+.ch-btn {
+  display: inline-block;
+  padding: var(--ch-space-2) var(--ch-space-4);
+  font: inherit;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.ch-btn:hover { background: var(--ch-btn-bg-hover); text-decoration: none; }
+.ch-btn:active { transform: scale(0.98); }
+
+.ch-btn--primary { background: var(--ch-color-accent); border-color: var(--ch-color-accent); color: var(--ch-color-on-accent); }
+.ch-btn--primary:hover { background: var(--ch-btn-primary-bg-hover); }
+
+.ch-btn--danger { background: transparent; border-color: var(--ch-color-error); color: var(--ch-color-error); }
+.ch-btn--danger:hover { background: var(--ch-color-error); color: var(--ch-color-on-accent); }
+
+.ch-btn--small { padding: var(--ch-space-1) var(--ch-space-3); font-size: var(--ch-font-size-sm); }
+
+/* --- Alert / Badge ---------------------------------------------------------------------------- */
+.ch-alert {
+  padding: var(--ch-space-3);
+  margin-block: var(--ch-space-3);
+  border: 1px solid var(--ch-color-line);
+  border-left-width: 4px;
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+}
+
+.ch-alert--error { border-left-color: var(--ch-color-error); }
+.ch-alert--success { border-left-color: var(--ch-color-success); }
+.ch-alert--info { border-left-color: var(--ch-color-info); }
+
+.ch-badge {
+  display: inline-block;
+  padding: 0.1em 0.7em;
+  font-size: var(--ch-font-size-sm);
+  font-family: inherit;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  cursor: default;
+}
+
+.ch-badge--reserviert { border-color: var(--ch-color-info); color: var(--ch-color-info); }
+.ch-badge--abgeholt { border-color: var(--ch-color-success); color: var(--ch-color-success); }
+.ch-badge--storniert { border-color: var(--ch-color-error); color: var(--ch-color-error); }
+.ch-badge--ok { border-color: var(--ch-color-success); color: var(--ch-color-success); cursor: pointer; }
+
+/* --- Listen ------------------------------------------------------------------------------- */
+.ch-list { margin: 0 0 var(--ch-space-3); padding-left: var(--ch-space-4); }
+.ch-list li { margin-block: var(--ch-space-1); }
+.ch-list--plain { list-style: none; padding-left: 0; }
+
+.ch-list--links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  overflow: hidden;
+}
+
+.ch-list--links li { border-bottom: 1px solid var(--ch-color-line); }
+.ch-list--links li:last-child { border-bottom: 0; }
+.ch-list--links a {
+  display: block;
+  padding: var(--ch-space-3) var(--ch-space-4);
+  color: var(--ch-color-text);
+}
+.ch-list--links a:hover { background: var(--ch-color-surface-2); text-decoration: none; }
+
+/* --- Aspect-Box (iframes, 16:9 / 4:3) ------------------------------------------------------ */
+.ch-aspect {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--ch-radius-sm);
+  overflow: hidden;
+  background: var(--ch-color-bg);
+}
+
+.ch-aspect--wide { aspect-ratio: 16 / 9; }
+
+.ch-aspect iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ch-trailer { margin: 0; }
+.ch-trailer figcaption { margin-top: var(--ch-space-1); font-size: var(--ch-font-size-sm); }
+
+/* --- Modal (einfach, mit Fokus-Falle) --------------------------------------------------------- */
+.ch-modal[hidden] { display: none; }
+
+.ch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ch-z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--ch-overlay-bg);
+  padding: var(--ch-space-3);
+}
+
+.ch-modal__dialog {
+  width: min(560px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--ch-space-4);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-modal__close { float: right; }
+
+/* --- Toast ------------------------------------------------------------------------------------------------ */
+.ch-toast-area {
+  position: fixed;
+  bottom: var(--ch-space-3);
+  right: var(--ch-space-3);
+  z-index: var(--ch-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2);
+}
+
+.ch-toast {
+  padding: var(--ch-space-2) var(--ch-space-4);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-left: 4px solid var(--ch-color-accent);
+  border-radius: var(--ch-radius-sm);
+  box-shadow: var(--ch-shadow-1);
+}
+
+.ch-toast--success { border-left-color: var(--ch-color-success); }
+.ch-toast--error { border-left-color: var(--ch-color-error); }
+
+/* --- Program-Zeitslots & Premieren (Rev. 8, Phase 2.1) -------------------- */
+.ch-slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  margin-block: var(--ch-space-2) var(--ch-space-3);
+}
+
+.ch-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-1) var(--ch-space-3);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+}
+
+.ch-slot:hover {
+  background: var(--ch-color-accent);
+  border-color: var(--ch-color-accent);
+  color: var(--ch-color-on-accent);
+  text-decoration: none;
+}
+
+/* --- Gutscheine (Rev. 8, Phase 2.3) ---------------------------------------- */
+.ch-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  background: var(--ch-color-surface-2);
+  border: 1px dashed var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  padding: 0.1em 0.5em;
+}
+
+/* --- Kombi-Builder (Rev. 8, Phase 2.4) ------------------------------------- */
+.ch-kombi-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-3);
+  padding-block: var(--ch-space-1);
+  border-bottom: 1px solid var(--ch-color-line);
+}
+
+.ch-kombi-name { flex: 1 1 auto; }
+.ch-kombi-preis { flex: 0 0 auto; min-width: 5em; text-align: right; }
+.ch-kombi-menge { flex: 0 0 auto; width: 5em; }
+
+.ch-kombi-summe {
+  font-size: var(--ch-font-size-lg);
+  padding: var(--ch-space-3);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-left: 4px solid var(--ch-color-accent);
+  border-radius: var(--ch-radius-sm);
+}
+
+/* --- Startseite: Hero-Bühne (Rev. 8, Phase 3.2) ---------------------------- */
+.ch-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: var(--ch-space-5);
+  align-items: start;
+  padding: var(--ch-space-4);
+  margin-block: var(--ch-space-3) var(--ch-space-5);
+  background: linear-gradient(135deg, var(--ch-color-surface) 0%, var(--ch-hero-tint) 100%);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+}
+
+@media (max-width: 720px) {
+  .ch-hero { grid-template-columns: 1fr; }
+}
+
+.ch-hero__poster img,
+.ch-hero__poster .ch-poster-ersatz {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;   /* Rev. P2 (UI-5): 2:3 poster ratio (CLS guard) */
+  object-fit: cover;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-hero__kicker {
+  font-size: var(--ch-font-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ch-color-accent-soft);
+  margin-block: 0 var(--ch-space-2);
+}
+
+.ch-hero__titel {
+  font-size: var(--ch-font-size-xl);
+  margin-block: 0 var(--ch-space-3);
+}
+
+.ch-hero__text { color: var(--ch-color-muted); }
+
+/* --- Poster (lokal, per Code generiert – Phase 3.3) ------------------------- */
+.ch-poster-ersatz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(135deg, var(--ch-color-surface-2), var(--ch-color-accent));
+  border-radius: var(--ch-radius-md);
+  color: var(--ch-color-on-accent);
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.ch-poster-ersatz--klein { font-size: 2rem; }
+
+/* --- „Im Kino"-Poster-Galerie (horizontal, Phase 3.2) ----------------------- */
+.ch-gallery {
+  display: flex;
+  gap: var(--ch-space-3);
+  overflow-x: auto;
+  padding-bottom: var(--ch-space-2);
+  scroll-snap-type: x proximity;
+}
+
+.ch-gallery__item {
+  flex: 0 0 180px;
+  scroll-snap-align: start;
+  display: block;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ch-gallery__item:hover,
+.ch-gallery__item:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--ch-shadow-2);
+  text-decoration: none;
+}
+
+.ch-gallery__item img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.ch-gallery__titel {
+  display: block;
+  padding: var(--ch-space-2) var(--ch-space-2) 0;
+  font-weight: 600;
+}
+
+.ch-gallery__meta {
+  display: block;
+  padding: 0 var(--ch-space-2) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+}
+
+/* --- echtes Poster in Programmkarten (Rev. 12: Luxor-Optik „Im Kino“) ------- */
+.ch-card__poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+  margin-bottom: var(--ch-space-3);
+}
+
+/* --- Filmdetailseite (Phase 3.3) -------------------------------------------- */
+.ch-filmdetail {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: var(--ch-space-5);
+  align-items: start;
+  margin-block: var(--ch-space-3) var(--ch-space-5);
+}
+
+@media (max-width: 720px) {
+  .ch-filmdetail { grid-template-columns: 1fr; }
+}
+
+.ch-filmdetail__poster img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;   /* Rev. P2 (UI-5): 2:3 poster ratio (CLS guard) */
+  object-fit: cover;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-filmdetail__warnung {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border: 1px solid var(--ch-color-error);
+  border-radius: var(--ch-radius-sm);
+  color: var(--ch-color-error);
+  font-size: var(--ch-font-size-sm);
+}
+
+/* --- „Info"-Dropdown der Hauptnavigation (Phase 3.2, natives <details>) ----- */
+.ch-nav__dropdown { position: relative; }
+
+.ch-nav__details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.ch-nav__details > summary::-webkit-details-marker { display: none; }
+
+.ch-nav__sub {
+  position: absolute;
+  z-index: var(--ch-z-nav);
+  min-width: 220px;
+  margin: 0;
+  padding: var(--ch-space-2);
+  list-style: none;
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-nav__sub .ch-nav__link { display: block; width: 100%; }
+
+/* --- Footer als Sicherheitsnetz (Phase 3.2) ---------------------------------- */
+.ch-footer__nav { margin-bottom: var(--ch-space-2); }
+
+.ch-footer__kontakt {
+  margin-block: var(--ch-space-1) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+}
+/* ===========================================================================
+   Rev. 11.3 – Corporate-Design-Refresh (A6; Design_analyse D1/D3, V1):
+   Konto-Chip in der Nav + gruppierte Admin-Nav (5 Gruppen, native details).
+   Nutzt ausschließlich bestehende ch-*-Token – keine neuen Farbwerte.
+   =========================================================================== */
+
+/* --- D1: Konto-Chip (ersetzt die separate Login-Status-Leiste) --- */
+.ch-konto-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.3em 0.75em;
+    border-radius: var(--ch-radius-pill);
+    border: 1px solid var(--ch-color-line);
+    background: var(--ch-color-surface-2);
+}
+.ch-konto-chip::-webkit-details-marker { display: none; }
+.ch-konto-chip:hover { border-color: var(--ch-color-accent); }
+.ch-konto-chip__avatar {
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: var(--ch-gradient-akzent, var(--ch-color-accent));
+    color: var(--ch-color-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85em;
+}
+.ch-konto-chip__name { font-weight: 600; }
+.ch-konto-chip__rolle {
+    font-size: 0.72em;
+    color: var(--ch-color-muted);
+    border: 1px solid var(--ch-color-line);
+    border-radius: var(--ch-radius-pill);
+    padding: 0.1em 0.55em;
+}
+.ch-nav__konto .ch-nav__details > summary { display: inline-flex; }
+
+/* --- D3/V1: Admin-Nav als 5 gruppierte Pill-Dropdowns --- */
+/* Rev. 41: entfernt – die gruppierte Navigation lebt jetzt im admin_panel. */
+
+/* ===========================================================================
+   Rev. 48 – UI/UX Redesign (Admin/Management shell, landing, sub-page chrome)
+   New reusable components kept on existing tokens only (M3 token audit).
+   =========================================================================== */
+
+/* --- Breadcrumb (admin shell, admin landing, management) -------------------- */
+.ch-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: var(--ch-font-size-sm);
+  margin: 0 0 var(--ch-space-2);
+  color: var(--ch-color-muted);
+}
+.ch-breadcrumb a { color: var(--ch-color-accent-soft); }
+.ch-breadcrumb [aria-current="page"] { color: var(--ch-color-text); font-weight: 600; }
+
+/* --- Action bar / toolbar (consistent sub-page chrome, FR-3) ---------------- */
+.ch-actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-actionbar__spacer { flex: 1 1 auto; }
+
+/* --- Empty state (FR-12: no records / no permission / integration off) ------ */
+.ch-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-5) var(--ch-space-3);
+  text-align: center;
+  color: var(--ch-color-muted);
+  background: var(--ch-color-surface);
+  border: 1px dashed var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+}
+.ch-empty__icon {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--ch-color-muted);
+}
+.ch-empty__icon .ch-icon { width: 100%; height: 100%; }
+.ch-empty__titel { margin: 0; font-weight: 600; color: var(--ch-color-text); }
+.ch-empty__text { margin: 0; max-width: 46ch; font-size: var(--ch-font-size-sm); }
+
+/* --- Actionable KPI cards (admin landing, FR-6) ----------------------------- */
+.ch-kpi__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-2);
+  color: var(--ch-color-muted);
+}
+.ch-kpi__kopf .ch-icon { width: 1.1rem; height: 1.1rem; }
+.ch-kpi__pfeil { color: var(--ch-color-accent-soft); font-size: 0.8em; }
+.ch-kpi--link {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ch-kpi--link:hover,
+.ch-kpi--link:focus-visible {
+  border-color: var(--ch-color-accent);
+  box-shadow: var(--ch-shadow-1);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.ch-kpi__aktion { margin-top: var(--ch-space-2); }
+
+/* --- Chip list (rights list on the management page) ------------------------- */
+.ch-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  list-style: none;
+  margin: var(--ch-space-2) 0 0;
+  padding: 0;
+}
+.ch-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ch-space-1) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+}
+
+/* --- Rev. 48.3: quick-filter bar for "Im Kino" (master prompt §3.4) --------- */
+.ch-qf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-3);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-qf__gruppe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-1);
+}
+.ch-qf__label {
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+  margin-right: var(--ch-space-1);
+}
+.ch-qf__chip {
+  font: inherit;
+  cursor: pointer;
+}
+.ch-qf__chip:hover { border-color: var(--ch-color-accent); }
+.ch-qf__chip.is-active {
+  background: var(--ch-color-accent);
+  border-color: var(--ch-color-accent);
+  color: var(--ch-color-on-accent);
+}
+.ch-qf__select {
+  width: auto;
+  min-width: 10rem;
+}
+
+/* --- Area grid (ordered, role-aware management areas, FR-9) ----------------- */
+.ch-area-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--ch-space-3);
+  list-style: none;
+  margin: 0 0 var(--ch-space-4);
+  padding: 0;
+}
+.ch-area__nummer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--ch-color-on-accent);
+  background: var(--ch-color-accent);
+  border-radius: var(--ch-radius-pill);
+}
+.ch-area__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-2);
+}
+
+/* --- Command palette (moved from admin_panel_shell.php inline styles) ------- */
+.ch-cmd {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ch-z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: var(--ch-overlay-bg);
+}
+.ch-cmd[hidden] { display: none; }
+.ch-cmd__box {
+  width: min(560px, 92vw);
+  padding: var(--ch-space-3);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+  box-shadow: var(--ch-shadow-2);
+}
+.ch-cmd__list {
+  list-style: none;
+  margin: var(--ch-space-2) 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+.ch-cmd__list a {
+  display: block;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-sm);
+  color: var(--ch-color-text);
+  text-decoration: none;
+}
+.ch-cmd__list a.is-aktiv,
+.ch-cmd__list a:hover { background: var(--ch-color-accent); color: var(--ch-color-on-accent); }
+
+/* --- Embedded frame (API view) ---------------------------------------------- */
+.ch-frame {
+  width: 100%;
+  height: 72vh;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+}
+
+/* --- Responsive helpers (FR-4/FR-8) ----------------------------------------- */
+@media (max-width: 600px) {
+  .ch-hide-sm { display: none !important; }
+}
+
+/* --- Photo gallery (Rev. 48, M1 – Fotogalerie) ------------------------------- */
+.ch-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--ch-space-3);
+  margin-block: var(--ch-space-3) var(--ch-space-4);
+}
+.ch-photo {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  overflow: hidden;
+}
+.ch-photo__link { display: block; color: inherit; }
+.ch-photo__link:hover { text-decoration: none; }
+.ch-photo__link picture { display: block; }
+.ch-photo__bild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;              /* fixed ratio → no layout shift */
+  object-fit: cover;
+  background: var(--ch-color-bg);
+}
+.ch-photo__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-2) var(--ch-space-3) var(--ch-space-3);
+}
+.ch-photo__titel { font-weight: 600; color: var(--ch-color-text); }
+.ch-photo__beschreibung { font-size: var(--ch-font-size-sm); color: var(--ch-color-muted); }
+.ch-photo--detail .ch-photo__bild {
+  aspect-ratio: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+.ch-photo__vorschau {
+  display: block;
+  width: 84px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}
+
+/* --- M2 (Rev. 48): touch targets ≥ 44 px on touch devices ------------------- */
+@media (pointer: coarse) {
+  .ch-btn,
+  .ch-nav__link,
+  .ch-slot,
+  .ch-badge--ok,
+  .ch-qf__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .ch-input,
+  .ch-nav__toggle {
+    min-height: 44px;
+  }
+}
+
+/* --- Rev. 57: News split-screen (left: internal news articles · right: RSS) -- */
+.ch-news-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ch-space-4);
+  margin-block: var(--ch-space-3);
+}
+.ch-news-split__rss { min-width: 0; }
+@media (min-width: 960px) {
+  .ch-news-split {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+  /* inside the 2fr column the film grid uses two columns (not three) */
+  .ch-news-split .ch-grid--filme { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 959px) {
+  /* mobile/tablet: stack — news articles first, RSS feed below */
+  .ch-news-split__rss { order: 2; }
+}
+
+/* --- Rev. 58: API-Ansicht (full-height frame + expandable endpoint viewer) -- */
+.ch-api-frame {
+  width: 100%;
+  height: calc(100dvh - var(--ch-header-h) - 150px);
+  min-height: 420px;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+}
+.ch-api-list { display: grid; gap: var(--ch-space-2); margin-block: var(--ch-space-2); }
+.ch-api-item {
+  padding: var(--ch-space-2) var(--ch-space-3);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}
+.ch-api-item summary { cursor: pointer; font-weight: 600; }
+.ch-api-item summary code { margin-right: 0.4em; }
+.ch-api-url {
+  display: block;
+  margin-block: var(--ch-space-2);
+  padding: var(--ch-space-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--ch-font-size-sm);
+  background: var(--ch-color-bg);
+  border-radius: var(--ch-radius-sm);
+  word-break: break-all;
+}
+
+/* --- Rev. 58: collapsible card (<details class="ch-card ch-details-card">) - */
+.ch-details-card > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--ch-font-size-lg);
+}
+.ch-details-card[open] > summary { margin-bottom: var(--ch-space-3); }
+
+/* --- Rev. 58: top filter bar (Reservierungen / Kinoplan) ------------------- */
+.ch-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ch-space-2);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-filterbar .ch-field { min-width: 9rem; }
+
+/* --- Rev. 80: Role selection grid (Mitarbeiter anlegen) --------------------- */
+.ch-grid--roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--ch-space-2, .5rem) var(--ch-space-4, 1rem);
+  margin: var(--ch-space-2, .5rem) 0;
+  padding: var(--ch-space-3, .75rem);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm, 4px);
+  background: var(--ch-color-surface-2, rgba(255, 255, 255, .04));
+}
+.ch-role-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-2, .5rem);
+  padding: .35rem .5rem;
+  border-radius: var(--ch-radius-sm, 4px);
+  cursor: pointer;
+  transition: background .15s;
+}
+.ch-role-item:hover { background: var(--ch-color-surface-3, rgba(255, 255, 255, .06)); }
+.ch-role-item input[type="checkbox"] {
+  accent-color: var(--ch-color-accent);
+  width: 1rem;
+  height: 1rem;
+}
+@media (max-width: 768px) {
+  .ch-grid--roles { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
+@media (max-width: 480px) {
+  .ch-grid--roles { grid-template-columns: 1fr; }
+}
+
+/* --- Rev. 80: Tab navigation (Mein Konto / Mitgliederbereich) ---------------- */
+.ch-tabs {
+  display: flex;
+  gap: .25rem;
+  flex-wrap: wrap;
+  margin: .75rem 0 1.25rem;
+  border-bottom: 1px solid var(--ch-color-line);
+  padding-bottom: .5rem;
+}
+.ch-tab {
+  padding: .5rem 1rem;
+  border-radius: var(--ch-radius-sm, 4px) var(--ch-radius-sm, 4px) 0 0;
+  color: var(--ch-color-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all .15s;
+}
+.ch-tab:hover {
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2, rgba(255, 255, 255, .04));
+}
+.ch-tab--active {
+  color: var(--ch-color-accent);
+  background: var(--ch-color-surface-3, rgba(255, 255, 255, .08));
+  border-bottom: 2px solid var(--ch-color-accent);
+}
+.ch-tabs--sm { gap: .25rem; margin: .5rem 0; border: none; padding: 0; }
+.ch-payment-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .5rem .75rem;
+  margin: .25rem 0;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm, 4px);
+}
+/* Rev. 80: reservation status badge colors */
+.ch-badge--reserviert { background: #b8860b; color: #fff; }
+.ch-badge--bezahlt { background: #198754; color: #fff; }
+.ch-badge--storniert { background: #dc3545; color: #fff; }
+.ch-badge--bestaetigt { background: #0d6efd; color: #fff; }
+

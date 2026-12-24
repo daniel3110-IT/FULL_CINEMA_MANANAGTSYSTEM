@@ -1,0 +1,52 @@
+# =============================================================================
+# Blueprint .gitignore
+# RULE: comments ONLY on their own line. Git treats "#" as a comment only at
+# the start of a line - "pattern   # comment" silently breaks the pattern
+# (lesson learned from AI_CINEHAUS_Cinemasystem, finding S-2).
+# =============================================================================
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+docker/dev/.env
+!docker/dev/.env.example
+*.pem
+*.key
+id_rsa*
+tools/.proxy_token
+
+# Runtime flags written by tooling
+docker/dev/integrations.json
+
+# Runtime data (must live in volumes, never in the repo)
+storage/
+backups/
+*.sql.gz
+*.sql.bak
+*.log
+logs/
+
+# Dependencies and build artefacts (dev tooling only)
+vendor/
+node_modules/
+.phpunit.cache/
+.phpunit.result.cache
+.phpstan/
+coverage/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

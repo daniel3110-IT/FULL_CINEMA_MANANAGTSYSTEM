@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINEHAUS – Docker Dashboard</title>
+<style>
+  /* ============ Design-Tokens (Dark Modern UI wie bestehendes Dashboard) ============ */
+  :root {
+    --bg:        #0f1115;
+    --card:      #161a22;
+    --row:       #1c212b;
+    --row-hover: #232936;
+    --row-sel:   #2a3140;
+    --border:    #262c38;
+    --text:      #e5e7eb;
+    --dim:       #9ca3af;
+    --dimmer:    #6b7280;
+    --accent:    #2dd4bf;
+    --green:     #22c55e;  --green-h:  #16a34a;
+    --red:       #ef4444;  --red-h:    #dc2626;
+    --yellow:    #eab308;  --yellow-h: #ca8a04;
+    --blue:      #3b82f6;  --blue-h:   #2563eb;
+    --purple:    #8b5cf6;  --purple-h: #7c3aed;
+    --gray-stat: #9ca3af;  /* unbekannt */
+    --off-stat:  #4b5563;  /* nicht konfiguriert */
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh; padding: 24px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  /* ============ Header ============ */
+  header { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 12px; background: var(--accent);
+    display: grid; place-items: center; font-size: 22px;
+  }
+  header h1 { font-size: 20px; letter-spacing: .5px; }
+  header .sub { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .conn {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; font-size: 12px; color: var(--dim);
+  }
+  .conn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+  /* ============ Gauge-Karten ============ */
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .gauges { grid-template-columns: 1fr; } }
+  .gauge-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; text-align: center;
+  }
+  .gauge-card .val { font-size: 30px; font-weight: 700; }
+  .gauge-card .lbl { font-weight: 600; margin-top: 10px; }
+  .gauge-card .det { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  .ring { width: 92px; height: 92px; margin: 8px auto 0; }
+
+  /* ============ Karten ============ */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px;
+  }
+  .card h2 { font-size: 15px; margin-bottom: 12px; }
+  /* ============ Tabs ============ */
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    background: var(--row); color: var(--dim); border: 1px solid var(--border);
+    padding: 9px 18px; border-radius: 10px; cursor: pointer; font-size: 13px;
+    font-weight: 600; transition: all .15s;
+  }
+  .tab-btn:hover { background: var(--row-hover); color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #062824; border-color: var(--accent); }
+  .tab-btn .count {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    background: rgba(0,0,0,.25); font-size: 11px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ============ Globale Aktionsleiste ============ */
+  .global-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0 14px; }
+  .global-bar .hint { color: var(--dim); font-size: 12px; margin-left: auto; }
+
+  /* ============ Spalten-Header ============ */
+  .cols {
+    display: grid; grid-template-columns: 36px 1fr 150px 220px auto;
+    gap: 10px; align-items: center; padding: 4px 10px;
+    color: var(--dim); font-size: 12px;
+  }
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 36px 1fr 120px; }
+    .cols .c-port, .cols .c-act { display: none; }
+  }
+
+  /* ============ Service-Zeilen ============ */
+  .row {
+    display: grid; grid-template-columns: 36px 1fr 150px 220px auto;
+    gap: 10px; align-items: center;
+    background: var(--row); border: 1px solid transparent; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 6px; transition: background .15s, opacity .2s;
+    cursor: pointer;
+  }
+  .row:hover { background: var(--row-hover); }
+  .row.selected { border-color: var(--accent); background: var(--row-sel); }
+  .row.off { opacity: .55; }
+  @media (max-width: 900px) {
+    .row { grid-template-columns: 36px 1fr 120px; }
+    .row .c-port, .row .c-act { display: none; }
+  }
+  .row .c-name { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+  .row .c-name .ico { font-size: 16px; }
+  .row .c-port { font-family: var(--mono); font-size: 12.5px; color: var(--dim); }
+  .row .c-port a { color: var(--accent); text-decoration: none; }
+  .row .c-port a:hover { text-decoration: underline; }
+
+  /* Checkbox (Erweiterte Container) */
+  .chk { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+  /* Status-Badge */
+  .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; }
+  .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dimmer); }
+  .badge.running  { color: var(--green); }   .badge.running .dot  { background: var(--green); }
+  .badge.stopped  { color: var(--red); }     .badge.stopped .dot  { background: var(--red); }
+  .badge.waiting  { color: var(--yellow); }  .badge.waiting .dot  { background: var(--yellow); }
+  .badge.unknown  { color: var(--gray-stat);} .badge.unknown .dot { background: var(--gray-stat); }
+  .badge.off      { color: var(--off-stat); } .badge.off .dot     { background: var(--off-stat); }
+
+  /* ============ Aktions-Buttons ============ */
+  .acts { display: flex; gap: 6px; }
+  .btn {
+    border: none; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 600;
+    padding: 7px 14px; cursor: pointer; transition: background .15s, transform .05s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn.start   { background: var(--green); }  .btn.start:hover:not(:disabled)   { background: var(--green-h); }
+  .btn.stop    { background: var(--red); }    .btn.stop:hover:not(:disabled)    { background: var(--red-h); }
+  .btn.restart { background: var(--yellow); color: #1c1906; }
+  .btn.restart:hover:not(:disabled) { background: var(--yellow-h); }
+  .btn.logs    { background: var(--blue); }   .btn.logs:hover:not(:disabled)    { background: var(--blue-h); }
+  .btn.admin   { background: var(--purple); } .btn.admin:hover:not(:disabled)   { background: var(--purple-h); }
+  .btn.ghost   { background: var(--row); color: var(--text); border: 1px solid var(--border); }
+  .btn.ghost:hover:not(:disabled) { background: var(--row-hover); }
+  .btn.big     { padding: 10px 22px; font-size: 13px; }
+
+  /* ============ Log-Bereich ============ */
+  .log-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .log-bar select, .log-bar input {
+    background: var(--row); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  }
+  .log-bar input { width: 76px; }
+  .log-bar .spacer { margin-left: auto; }
+  #terminal {
+    background: #0a0c10; border: 1px solid var(--border); border-radius: 10px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    padding: 14px; height: 260px; overflow-y: auto; white-space: pre-wrap;
+    color: #d1d5db;
+  }
+  #terminal .t-cmd  { color: #7dd3fc; }
+  #terminal .t-info { color: var(--green); }
+  #terminal .t-warn { color: var(--yellow); }
+  #terminal .t-err  { color: var(--red); }
+  #terminal .t-dim  { color: var(--dimmer); }
+  .log-path { color: var(--dim); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= Header ================= -->
+  <header>
+    <div class="logo">🎬</div>
+    <div>
+      <h1>CINEHAUS Control Center</h1>
+      <div class="sub">Docker-Stack <code>docker/dev</code> · Projekt <code>cinehaus-dev</code></div>
+    </div>
+    <div class="conn"><span class="dot"></span> Connected · Docker OK</div>
+  </header>
+
+  <!-- ================= Gauges ================= -->
+  <section class="gauges">
+    <div class="gauge-card">
+      <div class="val" id="g-cpu-val">6%</div>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#232936" stroke-width="9"/><circle id="g-cpu-ring" cx="50" cy="50" r="42" fill="none" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="248" transform="rotate(-90 50 50)"/></svg>
+      <div class="lbl">CPU Usage</div>
+      <div class="det" id="g-cpu-det">16 Kerne aktiv · Load: 0.8</div>
+    </div>
+    <div class="gauge-card">
+      <div class="val" id="g-ram-val">16%</div>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#232936" stroke-width="9"/><circle id="g-ram-ring" cx="50" cy="50" r="42" fill="none" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="222" transform="rotate(-90 50 50)"/></svg>
+      <div class="lbl">RAM Usage</div>
+      <div class="det" id="g-ram-det">61GB Total · 9GB Used</div>
+    </div>
+    <div class="gauge-card">
+      <div class="val" id="g-disk-val">49%</div>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#232936" stroke-width="9"/><circle id="g-disk-ring" cx="50" cy="50" r="42" fill="none" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="135" transform="rotate(-90 50 50)"/></svg>
+      <div class="lbl">Disk Usage</div>
+      <div class="det" id="g-disk-det">1831GB · 929GB frei</div>
+    </div>
+  </section>
+
+  <!-- ================= Container-Karte mit Tabs ================= -->
+  <section class="card">
+    <h2>Container (docker/dev)</h2>
+
+    <!-- Globale Steuerung -->
+    <div class="global-bar">
+      <button class="btn start big" id="btn-start-all" onclick="startAll()">▶ Start All</button>
+      <button class="btn stop big" id="btn-stop-all" onclick="stopAll()">■ Stop All</button>
+      <span class="hint" id="global-hint"></span>
+    </div>
+
+    <!-- Reiter -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-main" role="tab" onclick="switchTab('main')">
+        🏠 Haupt-Container<span class="count" id="cnt-main">2</span>
+      </button>
+      <button class="tab-btn" id="tab-ext" role="tab" onclick="switchTab('ext')">
+        🧩 Erweiterte Container<span class="count" id="cnt-ext">0/5 aktiv</span>
+      </button>
+    </div>
+
+    <!-- Spalten-Header -->
+    <div class="cols">
+      <span></span><span>Service</span><span>Status</span>
+      <span class="c-port">Port</span><span class="c-act">Actions</span>
+    </div>
+
+    <!-- Tab 1: Haupt-Container (immer aktiv, keine Checkbox) -->
+    <div class="tab-pane active" id="pane-main"></div>
+
+    <!-- Tab 2: Erweiterte Container (mit Aktivierungs-Checkboxen) -->
+    <div class="tab-pane" id="pane-ext"></div>
+  </section>
+
+  <!-- ================= Logs ================= -->
+  <section class="card">
+    <h2>Logs</h2>
+    <div class="log-bar">
+      <select id="log-service" onchange="onLogServiceChange()"></select>
+      <span style="color:var(--dim);font-size:13px">Tail:</span>
+      <input id="log-tail" type="number" value="200" min="10" max="5000">
+      <button class="btn ghost" onclick="loadLogs()">Load</button>
+      <button class="btn logs" id="btn-stream" onclick="toggleStream()">📡 Stream (live)</button>
+      <button class="btn ghost" onclick="copyLog()">📋 Copy</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" onclick="clearLog()">Clear</button>
+    </div>
+    <div id="terminal"></div>
+    <div class="log-path" id="log-path">Log-Datei: –</div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   DATENMODEL
+   ===================================================================== */
+
+// Haupt-Container: immer Teil des Stacks, keine Checkbox.
+const MAIN_SERVICES = [
+  { id: "web", icon: "🌐", label: "CINEHAUS Web (Apache + PHP 8.5)",
+    port: "http://localhost:8081", url: "http://localhost:8081", profile: null },
+  { id: "db",  icon: "🗄️", label: "MariaDB 11.4",
+    port: "intern :3306", url: null, profile: null },
+];
+
+// Erweiterte Container: aktiv nur mit gesetzter Checkbox (ersetzt die
+// frühere Checkbox-Leiste "Profile bei Start All").
+const EXT_SERVICES = [
+  { id: "phpmyadmin", icon: "📊", label: "phpMyAdmin (tools)",
+    port: "http://localhost:8082", url: "http://localhost:8082", profile: "tools" },
+  { id: "nextcloud", icon: "☁️", label: "Nextcloud (Groupware)",
+    port: "http://localhost:8080", url: "http://localhost:8080", profile: "nextcloud" },
+  { id: "ldap", icon: "🔑", label: "OpenLDAP / LAM (Identity)",
+    port: "intern :389", url: null, profile: "identity" },
+  { id: "collabora", icon: "📝", label: "NC Office (Collabora/OnlyOffice)",
+    port: "intern :9980", url: null, profile: "office" },
+  { id: "coturn", icon: "📞", label: "coturn (Talk)",
+    port: "intern :3478", url: null, profile: "talk" },
+];
+
+const ALL = [...MAIN_SERVICES, ...EXT_SERVICES];
+
+/* Zustand je Service:
+   status:  running | stopped | waiting | unknown
+   enabled: nur für EXT relevant (Checkbox)                                  */
+const state = {};
+ALL.forEach(s => { state[s.id] = { status: "unknown", enabled: false }; });
+
+let selectedService = "web";
+let streaming = false;
+let streamTimer = null;
+let currentLogService = "web";
+
+const STATUS_TEXT = {
+  running: "läuft", stopped: "gestoppt", waiting: "wartet …",
+  unknown: "unbekannt", off: "nicht konfiguriert",
+};
+
+/* =====================================================================
+   HILFSFUNKTIONEN
+   ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+
+function isExt(id) { return EXT_SERVICES.some(x => x.id === id); }
+
+// Services, die von globalen Aktionen (Start/Stop All) berücksichtigt werden:
+// Haupt immer, Erweiterte nur mit gesetztem Haken.
+function activeServices() {
+  return ALL.filter(s => s.profile === null || state[s.id].enabled);
+}
+
+// Compose-Profil-Argumente nur für angehaknte Erweiterte Container.
+function profileArgs() {
+  return EXT_SERVICES.filter(s => state[s.id].enabled)
+                     .map(s => `--profile ${s.profile}`);
+}
+
+function now() {
+  return new Date().toISOString().replace("T", " ").substring(0, 19);
+}
+/* =====================================================================
+   LOG-TERMINAL (simulierte Ausgaben)
+   ===================================================================== */
+
+function termLine(text, cls = "") {
+  const term = $("terminal");
+  const div = document.createElement("div");
+  if (cls) div.className = cls;
+  div.textContent = `[${now()}] ${text}`;
+  term.appendChild(div);
+  term.scrollTop = term.scrollHeight;
+}
+
+function termCmd(t)  { termLine("$ " + t, "t-cmd"); }
+function termInfo(t) { termLine("[INFO] " + t, "t-info"); }
+function termWarn(t) { termLine("[WARN] " + t, "t-warn"); }
+function termErr(t)  { termLine("[ERROR] " + t, "t-err"); }
+function termDim(t)  { termLine(t, "t-dim"); }
+
+function clearLog() {
+  $("terminal").innerHTML = "";
+  termDim(`--- Log-Ansicht: ${currentLogService} (Tail ${$("log-tail").value}) ---`);
+  updateLogPath();
+}
+
+function onLogServiceChange() {
+  currentLogService = $("log-service").value;
+  clearLog();
+}
+
+function loadLogs() {
+  const svc = currentLogService;
+  const st = state[svc].status;
+  termDim(`--- Log-Ansicht: ${svc} (Tail ${$("log-tail").value}) ---`);
+  if (isExt(svc) && !state[svc].enabled) {
+    termWarn(`Service '${svc}' ist nicht konfiguriert (kein Haken gesetzt) – keine Logs vorhanden.`);
+  } else if (st === "unknown" || st === "stopped") {
+    termDim(`(kein Container für '${svc}' – noch nicht gestartet)`);
+  } else {
+    const samples = {
+      web: [
+        "Apache/2.4.62 (Debian) PHP/8.5.13 mod_php configured",
+        "Online. ServerName localhost. DocumentRoot /var/www/html",
+        "Module rewrite, headers, deflate bereits aktiviert",
+      ],
+      db: [
+        "mysqld: InnoDB initialization has started.",
+        "[cinehaus-init] Importiere /opt/cinehaus/sql/cinehausdb.sql (Erststart) ...",
+        "[cinehaus-init] cinehausdb.sql importiert.",
+        "mysql: ready for connections. Version: '11.4.x'  socket: '/var/run/mysqld/mysqld.sock'",
+      ],
+      phpmyadmin: ["Starting phpMyAdmin 5.x on port 80 …", "PMA_HOST=db – verbunden."],
+      nextcloud: ["Starting php-fpm …", "occ upgrade – schon auf dem neuesten Stand.", "Nextcloud 29 bereit."],
+      ldap: ["slapd starting …", "LDIF-Bootstrap: 2 Gruppen, 4 Testkonten eingespielt.", "ldap://localhost:389 bereit."],
+      collabora: ["coolwsd gestartet – Kernel bereit (Port 9980)."],
+      coturn: ["turnserver: running on 0.0.0.0:3478 (realm cinehaus.local)."],
+    };
+    (samples[svc] || []).forEach(l => termDim(l));
+  }
+  updateLogPath();
+}
+
+function updateLogPath() {
+  const st = state[currentLogService].status;
+  if (st === "running") {
+    const id = Math.random().toString(16).slice(2, 14).padEnd(12, "0");
+    $("log-path").textContent =
+      `Log-Datei (${currentLogService}): /var/lib/docker/containers/${id}${id.slice(0,2)}/${id}-${id.slice(0,2)}-json.log`;
+  } else {
+    $("log-path").textContent =
+      `Log-Datei (${currentLogService}): (kein Container für '${currentLogService}' – noch nicht gestartet)`;
+  }
+}
+/* Simulierte Live-Streams */
+const STREAM_LINES = {
+  web: [
+    '127.0.0.1:48214 GET / HTTP/1.1" 200 1042',
+    '127.0.0.1:48216 GET /index.php HTTP/1.1" 200 8830',
+    '127.0.0.1:48220 GET /assets/app.css HTTP/1.1" 304 0',
+  ],
+  db: [
+    "Connect    cinehaus@localhost on cinodamenDB using TCP/IP",
+    "Query      SELECT * FROM kino_filme LIMIT 25",
+    "Query      INSERT INTO kino_besucher (...) VALUES (...)",
+  ],
+};
+function streamTick() {
+  const pool = STREAM_LINES[currentLogService];
+  if (pool) termDim(pool[Math.floor(Math.random() * pool.length)]);
+  else termDim(`(${currentLogService}: Heartbeat ok)`);
+}
+
+function toggleStream() {
+  streaming = !streaming;
+  const b = $("btn-stream");
+  if (streaming) {
+    b.textContent = "⏸ Stream (pause)";
+    b.classList.remove("logs"); b.classList.add("restart");
+    termInfo(`Live-Stream für '${currentLogService}' gestartet (simuliert).`);
+    streamTimer = setInterval(streamTick, 1800);
+  } else {
+    b.textContent = "📡 Stream (live)";
+    b.classList.add("logs"); b.classList.remove("restart");
+    termInfo("Live-Stream pausiert.");
+    clearInterval(streamTimer);
+  }
+}
+
+function copyLog() {
+  const text = $("terminal").innerText;
+  if (!text.trim()) { termWarn("Log ist leer – nichts zu kopieren."); return; }
+  navigator.clipboard.writeText(text).then(
+    () => termInfo(`Log kopiert (${text.split("\n").length} Zeilen) – in Zwischenablage (externe Prüfung möglich).`),
+    () => termErr("Zwischenablage nicht verfügbar (Berechtigung prüfen).")
+  );
+}
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+
+function badgeHTML(svcId) {
+  const off = isExt(svcId) && !state[svcId].enabled;
+  const cls = off ? "off" : state[svcId].status;
+  const shown = off ? "off" : state[svcId].status;
+  return `<span class="badge ${cls}"><span class="dot"></span>${STATUS_TEXT[shown]}</span>`;
+}
+
+function portHTML(svc) {
+  if (svc.url) {
+    return `<span class="c-port"><a href="#" onclick="openUrl(event,'${svc.url}')">${svc.port}</a></span>`;
+  }
+  return `<span class="c-port">${svc.port}</span>`;
+}
+
+function actionsHTML(svc) {
+  const disabled = isExt(svc.id) && !state[svc.id].enabled;  // ohne Haken: Start/Stop/Restart/Admin aus
+  const prof = EXT_SERVICES.find(x => x.id === svc.id);
+  return `<span class="acts c-act">
+    <button class="btn start"   ${disabled ? "disabled" : ""} onclick="rowAction('${svc.id}','start')">Start</button>
+    <button class="btn stop"    ${disabled ? "disabled" : ""} onclick="rowAction('${svc.id}','stop')">Stop</button>
+    <button class="btn restart" ${disabled ? "disabled" : ""} onclick="rowAction('${svc.id}','restart')">Restart</button>
+    <button class="btn logs"    onclick="rowLogs('${svc.id}')">Logs</button>
+    ${svc.url || svc.id === "db" ? `<button class="btn admin" ${disabled ? "disabled" : ""} onclick="rowAdmin('${svc.id}')">Admin</button>` : ""}
+  </span>`;
+}
+
+function rowHTML(svc, withCheckbox) {
+  const st = state[svc.id];
+  const off = withCheckbox && !st.enabled;
+  return `
+  <div class="row ${off ? "off" : ""} ${selectedService === svc.id ? "selected" : ""}"
+       id="row-${svc.id}" onclick="selectService('${svc.id}')">
+    ${withCheckbox
+      ? `<input type="checkbox" class="chk" ${st.enabled ? "checked" : ""}
+           onclick="event.stopPropagation(); toggleEnabled('${svc.id}', this.checked)"
+           title="Aktivieren für globale Aktionen (Start All / Stop All)">`
+      : `<span></span>`}
+    <span class="c-name"><span class="ico">${svc.icon}</span>${svc.label}</span>
+    <span class="c-status">${badgeHTML(svc.id)}</span>
+    ${portHTML(svc)}
+    ${actionsHTML(svc)}
+  </div>`;
+}
+
+function render() {
+  $("pane-main").innerHTML = MAIN_SERVICES.map(s => rowHTML(s, false)).join("");
+  $("pane-ext").innerHTML  = EXT_SERVICES.map(s => rowHTML(s, true)).join("");
+
+  // Zähler im Tab-Label
+  const activeExt = EXT_SERVICES.filter(s => state[s.id].enabled).length;
+  $("cnt-ext").textContent = `${activeExt}/5 aktiv`;
+
+  // Global-Hinweis: welche Services Start/Stop All betrifft
+  const act = activeServices();
+  $("global-hint").textContent =
+    `Start All/Stop All berücksichtigt: ${act.map(s => s.id).join(", ")}`;
+
+  // Log-Dropdown (alle Services)
+  const sel = $("log-service");
+  const prev = sel.value || currentLogService;
+  sel.innerHTML = ALL.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+  sel.value = ALL.some(s => s.id === prev) ? prev : "web";
+  currentLogService = sel.value;
+}
+/* =====================================================================
+   INTERAKTIONEN
+   ===================================================================== */
+
+function switchTab(tab) {
+  $("tab-main").classList.toggle("active", tab === "main");
+  $("tab-ext").classList.toggle("active", tab === "ext");
+  $("pane-main").classList.toggle("active", tab === "main");
+  $("pane-ext").classList.toggle("active", tab === "ext");
+}
+
+function selectService(id) {
+  selectedService = id;
+  document.querySelectorAll(".row").forEach(r => r.classList.remove("selected"));
+  const row = $("row-" + id);
+  if (row) row.classList.add("selected");
+}
+
+/* Checkbox in "Erweiterte Container": Haken = für Gesamt-Stack aktiv */
+function toggleEnabled(id, checked) {
+  state[id].enabled = checked;
+  state[id].status = "unknown";   // Zustand sauber zurücksetzen
+  const ext = EXT_SERVICES.find(x => x.id === id);
+  if (!checked) {
+    termWarn(`'${id}' deaktiviert (Haken entfernt) – wird bei Start All/Stop All ignoriert.`);
+  } else {
+    termInfo(`'${id}' aktiviert – bei "Start All" wird Profil '${ext.profile}' mitgenommen.`);
+  }
+  render();
+  updateLogPath();
+}
+
+function openUrl(ev, url) {
+  ev.preventDefault();
+  navigator.clipboard.writeText(url).catch(() => {});
+  window.open(url, "_blank");
+  termInfo(`${url} in die Zwischenablage kopiert + im Standardbrowser geöffnet.`);
+}
+
+/* Einzelaktionen je Zeile (simulierte docker compose-Befehle) */
+function rowAction(id, action) {
+  if (isExt(id) && !state[id].enabled) {
+    termWarn(`'${id}' ist nicht konfiguriert – bitte zuerst Haken setzen.`);
+    return;
+  }
+  selectService(id);
+  const ext = EXT_SERVICES.find(x => x.id === id);
+  const profArg = ext ? `--profile ${ext.profile} ` : "";
+  if (action === "start") {
+    termCmd(`docker compose ${profArg}up -d ${id}`);
+    state[id].status = "waiting";
+    termDim(`Container '${id}' wird erstellt/gestartet …`);
+    setTimeout(() => {
+      state[id].status = "running";
+      render();
+      termInfo(`'${id}' läuft.`);
+    }, 1200);
+  } else if (action === "stop") {
+    termCmd(`docker compose stop ${id}`);
+    state[id].status = "stopped";
+    termInfo(`'${id}' gestoppt.`);
+  } else if (action === "restart") {
+    termCmd(`docker compose restart ${id}`);
+    state[id].status = "waiting";
+    setTimeout(() => {
+      state[id].status = "running";
+      render();
+      termInfo(`'${id}' neu gestartet.`);
+    }, 1200);
+  }
+  render();
+}
+
+function rowLogs(id) {
+  $("log-service").value = id;
+  currentLogService = id;
+  selectService(id);
+  loadLogs();
+}
+
+function rowAdmin(id) {
+  const svc = ALL.find(x => x.id === id);
+  if (id === "db") {
+    const pma = "http://localhost:8082";
+    navigator.clipboard.writeText(pma).catch(() => {});
+    window.open(pma, "_blank");
+    termInfo(`Admin: ${pma} kopiert + im Browser geöffnet (phpMyAdmin für MariaDB).`);
+  } else if (svc && svc.url) {
+    openUrl(new Event("x"), svc.url);
+  }
+}
+/* =====================================================================
+   GLOBALE AKTIONEN: START ALL / STOP ALL
+   ===================================================================== */
+
+function startAll() {
+  const act = activeServices();
+  if (!act.length) {
+    termWarn("Keine aktiven Services – Haken bei erweiterten Containern setzen?");
+    return;
+  }
+  const profs = profileArgs();
+  termCmd(`docker compose ${profs.join(" ")} up -d --build`);
+  termDim(`Haupt-Container: ${act.filter(s => !s.profile).map(s => s.id).join(", ") || "–"}`);
+  termDim(`Erweiterte Container (angehaknte Profile): ${profs.join(", ") || "keine"}`);
+
+  // Status: alle aktiven auf "wartet" (gelb), dann nacheinander "läuft" (grün)
+  act.forEach(s => { state[s.id].status = "waiting"; });
+  render();
+
+  let delay = 800;
+  act.forEach((s, i) => {
+    setTimeout(() => {
+      state[s.id].status = "running";
+      render();
+      termInfo(`'${s.id}' läuft${s.url ? " → " + s.url : " (intern)}."}`);
+      if (i === act.length - 1) {
+        termInfo(`Start All abgeschlossen: ${act.length} Container aktiv.`);
+      }
+    }, delay += 700);
+  });
+}
+
+function stopAll() {
+  const act = activeServices();
+  termCmd("docker compose down");
+  termDim("Stoppe laufende Container …");
+
+  act.forEach(s => { state[s.id].status = "stopped"; });
+  render();
+
+  setTimeout(() => {
+    // Container entfernen + Netz aufräumen (Simulation von docker compose down)
+    termDim("Container cinehaus-web    Removing");
+    termDim("Container cinehaus-db     Removing");
+    act.filter(s => s.profile).forEach(s =>
+      termDim(`Container cinehaus-${s.id} Removing`));
+    termDim("Network cinehaus-dev_default  Removed");
+    termInfo("Alle aktiven Container wurden gestoppt und entfernt (docker compose down abgeschlossen).");
+
+    // Zustand sauber zurücksetzen (Checkboxen bleiben erhalten)
+    ALL.forEach(s => { state[s.id].status = "unknown"; });
+    render();
+    updateLogPath();
+  }, 900);
+}
+
+/* =====================================================================
+   GAUGES (simulierte Werte mit sanfter Random-Walk-Animation)
+   ===================================================================== */
+
+const gauges = {
+  cpu:  { val: 6,  det: () => `16 Kerne aktiv · Load: ${(gauges.cpu.val / 8).toFixed(1)}` },
+  ram:  { val: 16, det: () => `61GB Total · ${Math.round(61 * gauges.ram.val / 100)}GB Used` },
+  disk: { val: 49, det: () => `1831GB · ${1831 - Math.round(1831 * gauges.disk.val / 100)}GB frei` },
+};
+
+function updateGauge(name) {
+  const g = gauges[name];
+  g.val = Math.max(2, Math.min(97, g.val + (Math.random() - 0.5) * 4));
+  const v = Math.round(g.val);
+  $(`g-${name}-val`).textContent = v + "%";
+  $(`g-${name}-det`).textContent = g.det();
+  const ring = $(`g-${name}-ring`);
+  const C = 264; // 2πr, r=42
+  ring.setAttribute("stroke-dashoffset", String(C - (C * v) / 100));
+}
+
+function tickGauges() { ["cpu", "ram", "disk"].forEach(updateGauge); }
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+
+(function init() {
+  render();
+  clearLog();
+  termDim("CINEHAUS Control Center bereit. (Demo-Modus: Befehle werden simuliert.)");
+  termDim("Tipp: Reiter 'Erweiterte Container' → Haken setzen, um Services für Start All/Stop All zu aktivieren.");
+  tickGauges();
+  setInterval(tickGauges, 4000);
+})();
+</script>
+</body>
+</html>

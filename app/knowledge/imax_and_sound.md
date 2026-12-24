@@ -1,0 +1,2 @@
+# IMAX & cinema sound
+IMAX uses large screens and specially certified projection/sound formats (12-channel laser system). Surround standards: Dolby Atmos (object-based loading), DTS:X and Auro-11:7 — at our venue all nine halls are retrofitted with 5.1/7.1, the IMAX hall additionally with low-pass management. Relevant for guests: hearing protection is recommended above 100 dB sound level.

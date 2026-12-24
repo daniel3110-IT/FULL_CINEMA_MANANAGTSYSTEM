@@ -1,0 +1,66 @@
+/* CINEHAUS – Minimal-Einwilligungsbanner (Rev. 11, Kap. 8).
+   Nutzt bestehende ch-* Token/Komponenten (ch-btn), kein neues Designsystem. */
+
+.ch-consent {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1200;              /* über Content, unter Chat-Dock (1300) */
+    padding: 0.75rem;
+    background: rgba(10, 10, 14, 0.92);
+    backdrop-filter: blur(4px);
+}
+
+.ch-consent__box {
+    max-width: 60rem;
+    margin: 0 auto;
+    border: 1px solid var(--ch-grenz, #3a3a44);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--ch-text, #f2f2f5);
+}
+
+.ch-consent__titel {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.ch-consent__text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-bottom: 0.6rem;
+}
+
+.ch-consent__text a {
+    color: var(--ch-akzent, #f5c518);
+}
+
+.ch-consent__kategorien {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    border: 1px solid var(--ch-grenz, #3a3a44);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.ch-consent__kategorien label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.ch-consent__aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Auf kleinen Screens: volle Breite, scrollbare Kategorien */
+@media (max-width: 40rem) {
+    .ch-consent { padding: 0.5rem; }
+    .ch-consent__box { padding: 0.75rem; }
+    .ch-consent__kategorien { flex-direction: column; gap: 0.4rem; }
+}

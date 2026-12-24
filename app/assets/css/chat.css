@@ -1,0 +1,124 @@
+/* ---------------------------------------------------------------------------
+   Chat-Widget „Kinobot" (Rev. 10) – schwebendes Dock-Icon (unten rechts, alle
+   Seiten) + Slide-over-Panel mit Prompt-Chips, Arbeits-Status, Stopp/Neu-
+   Generieren, Quellen-Chips und Handover-Button. Ausschließlich
+   Designsystem-Tokens; kein CDN, kein Bundler. Sichtbar nur bei ki_aktiv=1.
+   --------------------------------------------------------------------------- */
+
+/* --- Dock-Button (AI-Icon) -------------------------------------------------- */
+.ch-chat-knopf {
+    position: fixed; right: 1rem; bottom: 1rem; z-index: var(--ch-z-modal, 100);
+    width: 3.5rem; height: 3.5rem; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--ch-color-accent, #e50914); color: #fff; font-size: 1.5rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+    display: flex; align-items: center; justify-content: center;
+}
+.ch-chat-knopf:hover { filter: brightness(1.1); }
+.ch-chat-knopf:focus-visible { outline: 2px solid var(--ch-color-accent-soft, #ff6b6b); outline-offset: 2px; }
+/* Eigenes KI-Chat-Icon (SVG: assets/img/cinema_assets/chat/ai-chat.svg). */
+.ch-chat-knopf-svg { width: 1.9rem; height: 1.9rem; display: block; }
+
+/* "KI"-Zusatz am Icon (oben rechts am Knopf). */
+.ch-chat-knopf-ai {
+    position: absolute; top: .15rem; right: .15rem;
+    font-size: .55rem; font-weight: 700; letter-spacing: .03em;
+    background: #fff; color: var(--ch-color-accent, #e50914);
+    border-radius: 999px; padding: 0 .3rem; line-height: 1.2;
+    pointer-events: none;
+}
+
+/* --- Slide-over-Panel -------------------------------------------------------- */
+.ch-chat-panel {
+    position: fixed; right: 1rem; bottom: 5.5rem; z-index: var(--ch-z-modal, 100);
+    width: min(94vw, 26rem); max-height: min(80vh, 42rem);
+    display: flex; flex-direction: column;
+    background: var(--ch-color-surface, #1b1b22);
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, .08));
+    border-radius: var(--ch-radius-lg, 20px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5); overflow: hidden;
+}
+@media (max-width: 30rem) {
+    .ch-chat-panel { right: .5rem; left: .5rem; width: auto; bottom: 5rem; max-height: 72vh; }
+}
+.ch-chat-panel.is-geschlossen { display: none; }
+
+.ch-chat-kopf {
+    display: flex; align-items: baseline; gap: .5rem; padding: .6rem .8rem;
+    background: var(--ch-color-surface-2, #23232c);
+    border-bottom: 1px solid var(--ch-color-line, rgba(255, 255, 255, .08));
+}
+.ch-chat-kopf strong { color: var(--ch-color-text, #f2f2f5); }
+.ch-chat-kopf small { flex: 1; color: var(--ch-color-muted, #a5a5b0); font-size: .7rem; }
+.ch-chat-schliessen {
+    background: none; border: none; cursor: pointer; line-height: 1;
+    color: var(--ch-color-text, #f2f2f5); font-size: 1.3rem;
+}
+
+/* --- Sichtbarer Arbeits-Status („Durchsucht Wissensdatenbank …") ------------ */
+.ch-chat-status {
+    margin: 0; padding: .35rem .8rem; font-size: .75rem; font-style: italic;
+    color: var(--ch-color-muted, #a5a5b0);
+    border-bottom: 1px solid var(--ch-color-line, rgba(255, 255, 255, .08));
+}
+
+/* --- Nachrichten-Log ---------------------------------------------------------- */
+.ch-chat-log {
+    flex: 1; min-height: 10rem; max-height: 45vh; overflow-y: auto;
+    padding: .8rem; display: flex; flex-direction: column; gap: .5rem;
+}
+.ch-chat-nachricht {
+    margin: 0; padding: .5rem .7rem; font-size: .9rem; white-space: pre-wrap;
+    border-radius: var(--ch-radius-md, 14px); max-width: 85%;
+}
+.ch-chat-nachricht--bot {
+    align-self: flex-start;
+    background: var(--ch-color-surface-2, #23232c);
+    color: var(--ch-color-text, #f2f2f5);
+}
+.ch-chat-nachricht--benutzer {
+    align-self: flex-end;
+    background: var(--ch-color-accent, #e50914); color: #fff;
+}
+.ch-chat-nachricht.is-wartet { opacity: .6; font-style: italic; }
+
+/* --- Quellen-Chips (Wissensbasis-Treffer der Antwort) ------------------------- */
+.ch-chat-quellen {
+    align-self: flex-start; display: flex; flex-wrap: wrap; gap: .3rem;
+}
+.ch-chat-quellen-chip {
+    font-size: .7rem; padding: .1rem .5rem; border-radius: 999px;
+    background: var(--ch-color-surface-2, #23232c);
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, .08));
+    color: var(--ch-color-muted, #a5a5b0);
+}
+
+/* --- Prompt-Chips (Schnellaktionen) ------------------------------------------- */
+.ch-chat-chips {
+    display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem .8rem 0;
+}
+.ch-chat-chip {
+    font-size: .78rem; padding: .25rem .7rem; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--ch-color-accent-soft, #ff6b6b);
+    border: 1px solid var(--ch-color-accent-soft, #ff6b6b);
+}
+.ch-chat-chip:hover { background: rgba(229, 9, 20, .12); }
+.ch-chat-chip:focus-visible { outline: 2px solid var(--ch-color-accent-soft, #ff6b6b); outline-offset: 1px; }
+
+/* --- Aktionen: Stopp / Neu generieren / Mensch -------------------------------- */
+.ch-chat-aktionen {
+    display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem .8rem 0;
+}
+
+/* --- Inline-Kontaktanfrage (Handover „Mit einem Menschen sprechen") ----------- */
+.ch-chat-kontakt {
+    display: flex; flex-direction: column; gap: .4rem; padding: .5rem .8rem 0;
+}
+.ch-chat-kontakt.is-geschlossen { display: none; }
+.ch-chat-kontakt textarea { resize: vertical; }
+
+/* --- Eingabeformular ------------------------------------------------------------ */
+.ch-chat-formular {
+    display: flex; gap: .4rem; padding: .6rem .8rem .8rem;
+    border-top: 1px solid var(--ch-color-line, rgba(255, 255, 255, .08));
+}
+.ch-chat-formular input { flex: 1; }

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!-- Blueprint PHP_CodeSniffer ruleset (PSR-12, 120 columns) - derived from AI_CINEHAUS_Cinemasystem Rev. 39.
+     Usage: vendor/bin/phpcs  (or: phpcs --standard=phpcs.xml.dist) -->
+<ruleset name="Blueprint">
+    <description>PSR-12 with project limits (120 chars, 4 spaces, strict types).</description>
+
+    <file>app/</file>
+    <file>database/seeds/</file>
+    <exclude-pattern>app/public/assets/*</exclude-pattern>
+    <exclude-pattern>vendor/*</exclude-pattern>
+    <exclude-pattern>storage/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="p"/>
+
+    <rule ref="PSR12">
+        <!-- page files mix declarations and output by design -->
+        <exclude name="PSR1.Files.SideEffects"/>
+        <!-- the front controller declares its route enum without a namespace -->
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+    </rule>
+
+    <!-- view templates start with HTML right after the PHP header block -->
+    <rule ref="PSR12.Files.FileHeader">
+        <exclude-pattern>app/views/*</exclude-pattern>
+        <exclude-pattern>app/pages/*</exclude-pattern>
+    </rule>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+
+    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
+    <rule ref="Generic.PHP.RequireStrictTypes"/>
+    <rule ref="Generic.PHP.NoSilencedErrors"/>
+    <rule ref="Squiz.PHP.Eval"/>
+</ruleset>

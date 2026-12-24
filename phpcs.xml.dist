@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- CINEHAUS PHP_CodeSniffer configuration (Rev. 39, PSR-12 + 120 cols).
+     Usage: run phpcs with this ruleset on app/ (see docs/README.md, row "Code-Standards").
+     Note: no double hyphen inside XML comments (XML forbids it) - do not inline CLI flags with leading dashes here.
+     Install (dev only): composer global require squizlabs/php_codesniffer
+     or: sudo apt-get install php-codesniffer -->
+<ruleset name="CINEHAUS">
+    <description>PSR-12 with project limits (120 chars, 4 spaces).</description>
+
+    <file>app/</file>
+    <exclude-pattern>app/backups/*</exclude-pattern>
+    <exclude-pattern>app/receipts/*</exclude-pattern>
+    <exclude-pattern>app/assets/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="p"/>
+
+    <rule ref="PSR12">
+        <exclude name="PSR1.Files.SideEffects"/>
+        <!-- Project exceptions (documented, Rev. 45):
+             This stack has no namespaces and no autoloader (plain require/include,
+             no Composer), so classes and the Seite enum live in the global namespace. -->
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+        <exclude name="PSR1.Classes.ClassDeclaration.MultipleClasses"/>
+    </rule>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+
+    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
+</ruleset>

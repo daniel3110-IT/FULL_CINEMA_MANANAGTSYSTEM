@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Das Boot">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2014"/><stop offset="1" stop-color="#5c1a14"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d6c29a" stop-opacity="0.55"/><stop offset="1" stop-color="#d6c29a" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="358" cy="426" r="379" fill="url(#glow)"/>
+<circle cx="358" cy="426" r="239" fill="#d6c29a" fill-opacity="0.30" stroke="#d6c29a" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="358" cy="426" r="273" fill="none" stroke="#d6c29a" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="358" cy="426" r="307" fill="none" stroke="#d6c29a" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="64" y1="560" x2="-116" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="324" y1="560" x2="144" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="584" y1="560" x2="404" y2="1200" stroke="#d6c29a" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="441" cy="380" r="1" fill="#ffffff" opacity="0.64"/>
+<circle cx="49" cy="541" r="1" fill="#ffffff" opacity="0.38"/>
+<circle cx="550" cy="363" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="277" cy="246" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="37" cy="313" r="2" fill="#ffffff" opacity="0.67"/>
+<circle cx="169" cy="330" r="2" fill="#ffffff" opacity="0.63"/>
+<circle cx="502" cy="238" r="1" fill="#ffffff" opacity="0.67"/>
+<circle cx="314" cy="245" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="395" cy="150" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="630" cy="466" r="1" fill="#ffffff" opacity="0.74"/>
+<circle cx="770" cy="502" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="647" cy="44" r="2" fill="#ffffff" opacity="0.69"/>
+<circle cx="168" cy="388" r="1" fill="#ffffff" opacity="0.33"/>
+<circle cx="658" cy="534" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="774" cy="405" r="1" fill="#ffffff" opacity="0.42"/>
+<circle cx="240" cy="528" r="1" fill="#ffffff" opacity="0.74"/>
+<circle cx="219" cy="402" r="2" fill="#ffffff" opacity="0.82"/>
+<circle cx="416" cy="508" r="2" fill="#ffffff" opacity="0.39"/>
+<circle cx="228" cy="413" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="603" cy="390" r="2" fill="#ffffff" opacity="0.34"/>
+<circle cx="379" cy="42" r="2" fill="#ffffff" opacity="0.66"/>
+<circle cx="303" cy="133" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="304" cy="464" r="2" fill="#ffffff" opacity="0.42"/>
+<circle cx="466" cy="352" r="2" fill="#ffffff" opacity="0.38"/>
+<circle cx="591" cy="565" r="2" fill="#ffffff" opacity="0.39"/>
+<circle cx="214" cy="413" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="738" cy="392" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="272" cy="533" r="1" fill="#ffffff" opacity="0.6"/>
+<circle cx="494" cy="137" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="284" cy="494" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="469" cy="565" r="2" fill="#ffffff" opacity="0.68"/>
+<circle cx="38" cy="350" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="505" cy="437" r="2" fill="#ffffff" opacity="0.35"/>
+<circle cx="581" cy="273" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="490" cy="242" r="1" fill="#ffffff" opacity="0.31"/>
+<circle cx="543" cy="272" r="1" fill="#ffffff" opacity="0.5"/>
+<circle cx="180" cy="303" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="643" cy="366" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="124" cy="67" r="1" fill="#ffffff" opacity="0.61"/>
+<circle cx="83" cy="454" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="609" cy="192" r="2" fill="#ffffff" opacity="0.58"/>
+<circle cx="362" cy="36" r="1" fill="#ffffff" opacity="0.54"/>
+<circle cx="363" cy="583" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="721" cy="460" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="670" cy="493" r="1" fill="#ffffff" opacity="0.73"/>
+<circle cx="773" cy="415" r="2" fill="#ffffff" opacity="0.58"/>
+<circle cx="623" cy="312" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="105" cy="456" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="704" cy="68" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="354" cy="278" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="135" cy="366" r="2" fill="#ffffff" opacity="0.71"/>
+<circle cx="357" cy="265" r="2" fill="#ffffff" opacity="0.69"/>
+<circle cx="104" cy="212" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="108" cy="42" r="1" fill="#ffffff" opacity="0.7"/>
+<circle cx="402" cy="463" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="701" cy="145" r="2" fill="#ffffff" opacity="0.5"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c0392b"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 16</text>
+<rect x="36" y="34" width="118" height="42" rx="8" fill="#4a4a4a"/><text x="95" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#ffffff">ARCHIV</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Das Boot</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Das Boot</text>
+<text x="400" y="902" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">1981 · Wolfgang Petersen</text>
+<text x="400" y="938" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">KRIEGSDRAMA</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">DE</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

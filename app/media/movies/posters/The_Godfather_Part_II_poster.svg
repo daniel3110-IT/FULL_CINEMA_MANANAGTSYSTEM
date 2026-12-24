@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: The Godfather Part II">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101630"/><stop offset="1" stop-color="#542e1c"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f0d094" stop-opacity="0.55"/><stop offset="1" stop-color="#f0d094" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="271" cy="453" r="318" fill="url(#glow)"/>
+<circle cx="271" cy="453" r="178" fill="#f0d094" fill-opacity="0.30" stroke="#f0d094" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="271" cy="453" r="212" fill="none" stroke="#f0d094" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="271" cy="453" r="246" fill="none" stroke="#f0d094" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="83" y1="560" x2="-97" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="343" y1="560" x2="163" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="603" y1="560" x2="423" y2="1200" stroke="#f0d094" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="372" cy="97" r="1" fill="#ffffff" opacity="0.72"/>
+<circle cx="229" cy="412" r="1" fill="#ffffff" opacity="0.78"/>
+<circle cx="392" cy="429" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="116" cy="550" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="559" cy="538" r="1" fill="#ffffff" opacity="0.46"/>
+<circle cx="746" cy="402" r="2" fill="#ffffff" opacity="0.38"/>
+<circle cx="457" cy="289" r="1" fill="#ffffff" opacity="0.58"/>
+<circle cx="748" cy="282" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="402" cy="478" r="1" fill="#ffffff" opacity="0.81"/>
+<circle cx="208" cy="591" r="1" fill="#ffffff" opacity="0.69"/>
+<circle cx="277" cy="237" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="467" cy="418" r="1" fill="#ffffff" opacity="0.3"/>
+<circle cx="181" cy="75" r="1" fill="#ffffff" opacity="0.34"/>
+<circle cx="85" cy="469" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="354" cy="129" r="2" fill="#ffffff" opacity="0.4"/>
+<circle cx="545" cy="236" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="701" cy="126" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="540" cy="151" r="1" fill="#ffffff" opacity="0.38"/>
+<circle cx="587" cy="274" r="1" fill="#ffffff" opacity="0.56"/>
+<circle cx="729" cy="161" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="664" cy="240" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="114" cy="170" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="634" cy="332" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="463" cy="173" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="505" cy="520" r="2" fill="#ffffff" opacity="0.64"/>
+<circle cx="540" cy="137" r="1" fill="#ffffff" opacity="0.69"/>
+<circle cx="239" cy="159" r="1" fill="#ffffff" opacity="0.47"/>
+<circle cx="513" cy="310" r="1" fill="#ffffff" opacity="0.51"/>
+<circle cx="90" cy="417" r="2" fill="#ffffff" opacity="0.37"/>
+<circle cx="563" cy="304" r="2" fill="#ffffff" opacity="0.38"/>
+<circle cx="626" cy="565" r="2" fill="#ffffff" opacity="0.73"/>
+<circle cx="303" cy="100" r="2" fill="#ffffff" opacity="0.47"/>
+<circle cx="472" cy="497" r="1" fill="#ffffff" opacity="0.84"/>
+<circle cx="529" cy="75" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="208" cy="238" r="1" fill="#ffffff" opacity="0.34"/>
+<circle cx="739" cy="380" r="1" fill="#ffffff" opacity="0.76"/>
+<circle cx="562" cy="462" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="239" cy="394" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="471" cy="124" r="1" fill="#ffffff" opacity="0.62"/>
+<circle cx="71" cy="418" r="1" fill="#ffffff" opacity="0.76"/>
+<circle cx="181" cy="447" r="2" fill="#ffffff" opacity="0.81"/>
+<circle cx="277" cy="305" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="80" cy="367" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="83" cy="430" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="129" cy="257" r="1" fill="#ffffff" opacity="0.43"/>
+<circle cx="737" cy="385" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="283" cy="133" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="767" cy="352" r="2" fill="#ffffff" opacity="0.77"/>
+<circle cx="116" cy="445" r="1" fill="#ffffff" opacity="0.62"/>
+<circle cx="498" cy="458" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="596" cy="278" r="2" fill="#ffffff" opacity="0.34"/>
+<circle cx="429" cy="385" r="2" fill="#ffffff" opacity="0.48"/>
+<circle cx="555" cy="409" r="2" fill="#ffffff" opacity="0.4"/>
+<circle cx="263" cy="43" r="1" fill="#ffffff" opacity="0.35"/>
+<circle cx="290" cy="314" r="1" fill="#ffffff" opacity="0.8"/>
+<circle cx="649" cy="63" r="2" fill="#ffffff" opacity="0.45"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c0392b"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 16</text>
+<rect x="36" y="34" width="162" height="42" rx="8" fill="#d4a017"/><text x="117" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#2a1c00">KLASSIKER</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">The Godfather Part</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">The Godfather Part</text>
+<text x="403" y="879" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">II</text>
+<text x="400" y="876" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">II</text>
+<text x="400" y="978" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">1974 · Francis Ford Coppola</text>
+<text x="400" y="1014" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">DRAMA, KRIMI</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">OV</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

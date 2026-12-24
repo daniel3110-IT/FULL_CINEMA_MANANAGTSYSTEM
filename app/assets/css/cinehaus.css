@@ -1,0 +1,277 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Einstieg (Phase U1/U5)
+   Kein Bundler nötig. Rev. 81: die Kette wird NICHT mehr per @import geladen.
+   Reihenfolge (Kaskade): fonts → tokens → base → layout → components → chat →
+   utilities → seating_chart → luxury → diese Datei.
+   app/includes/assets.php (css_links()) gibt jedes Stylesheet als eigenes
+   <link> mit ?v=filemtime aus (header.php). Grund: der frühere feste
+   Versionsparameter am @import wurde bei max-age=604800 (7 Tage,
+   app/.htaccess) zum Cache-Fallstrick — geänderte Dateien (z. B. die
+   Rev.-80-Tab-Styles in components.css) blieben im Browser veraltet.
+   Diese Datei enthält nur noch ihre eigenen Regeln (letzte in der Kaskade).
+   =========================================================================== */
+
+ /* ---------------------------------------------------------------------------
+    Rev. 48.2: Single language toggle button
+    --------------------------------------------------------------------------- */
+ .ch-flagge {
+     vertical-align: -2px;
+     margin-right: 0.3em;
+     border-radius: 2px;
+     box-shadow: 0 0 0 1px var(--ch-color-line);
+ }
+ .ch-nav__sprache {
+     display: inline-flex;
+     align-items: center;
+ }
+ .ch-lang-toggle { min-height: 44px; } /* touch target >= 44px */
+
+/* ---------------------------------------------------------------------------
+   Rev. 25: News-RSS rechte Spalte · Admin-Interface · Website↔Admin-Interface-Toggle
+   Rev. 57: the `.ch-rss-aside` float rule was removed — the news page now uses
+   the two-column `.ch-news-split` grid (see components.css).
+   --------------------------------------------------------------------------- */
+/* Rev. 42 (F-DES-01): Panel-Topbar + full-height grid (token-compliant, dark theme) */
+.ch-panel-topbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 0.75rem; }
+.ch-panel-layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: var(--ch-space-4);
+    align-items: start;
+    min-height: calc(100dvh - var(--ch-header-h));
+    flex: 1 1 auto;
+}
+/* Rev. 59 (T1.1/T1.2): persistent <aside> sidebar with the reserved KI-Leiste slot
+   and collapsible <details> groups — tokens only. */
+.ch-panel-aside {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ch-space-3);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+}
+.ch-panel-nav {
+    background: var(--ch-panel-nav-bg);
+    max-height: none;      /* Rev. 59: scrolling moved to .ch-panel-aside */
+    overflow: visible;
+}
+.ch-panel-group { margin: 0 0 var(--ch-space-2); }
+.ch-panel-group > summary { cursor: pointer; list-style: none; }
+.ch-panel-group > summary::-webkit-details-marker { display: none; }
+.ch-panel-group > summary::after { content: '▾'; float: right; opacity: 0.6; }
+.ch-panel-group:not([open]) > summary::after { content: '▸'; }
+.ch-panel-ai-slot {
+    border: 1px dashed var(--ch-color-line);
+    border-radius: var(--ch-radius-md);
+    padding: var(--ch-space-3);
+    color: var(--ch-color-muted);
+    font-size: var(--ch-font-size-sm);
+}
+.ch-panel-ai-slot__hinweis { margin: 0; }
+details.ch-card > summary { cursor: pointer; list-style: none; }
+details.ch-card > summary::-webkit-details-marker { display: none; }
+details.ch-card > summary::after { content: '▾'; float: right; opacity: 0.6; }
+details.ch-card:not([open]) > summary::after { content: '▸'; }
+@media (max-width: 960px) {
+    .ch-panel-layout { grid-template-columns: 1fr; }
+    .ch-panel-aside { position: static; max-height: none; }
+}
+/* Rev. 59 (T1.6): receipt live preview + inline layout controls — tokens only. */
+.ch-preview-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: var(--ch-space-4);
+    align-items: start;
+}
+.ch-preview-controls { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-preview-stage { display: flex; flex-direction: column; gap: var(--ch-space-2); align-items: flex-start; }
+.ch-preview-page {
+    background: var(--ch-color-surface-2);
+    color: var(--ch-color-text);
+    border: 1px solid var(--ch-color-line);
+    border-radius: var(--ch-radius-sm);
+    box-shadow: var(--ch-shadow-1);
+    font-family: var(--ch-font);
+}
+.ch-preview-page h4 { margin: 0 0 var(--ch-space-2); }
+.ch-preview-page p { margin: 0 0 var(--ch-space-1); }
+.ch-preview-logo {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ch-color-accent);
+    margin-bottom: var(--ch-space-2);
+}
+.ch-preview-footer {
+    margin-top: var(--ch-space-3);
+    padding-top: var(--ch-space-2);
+    border-top: 1px dashed var(--ch-color-line);
+    color: var(--ch-color-muted);
+}
+.ch-preview-pages { display: flex; gap: var(--ch-space-2); align-items: center; }
+@media (max-width: 960px) {
+    .ch-preview-layout { grid-template-columns: 1fr; }
+}
+.ch-panel-content {
+    min-width: 0;
+}
+/* Rev. 41: Admin-Panel/Container-Status füllen den Viewport unter dem Header. */
+/* Rev. 42 (F-DES-02): flex/min-height moved here; width/padding stay in layout.css */
+.ch-container--full {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--ch-header-h));
+}
+@media (max-width: 860px) {
+    .ch-panel-layout { grid-template-columns: 1fr; min-height: 0; }
+    .ch-panel-nav { position: static; max-height: none; }
+    .ch-container--full { min-height: auto; }
+}
+.ch-panel-nav__gruppe { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ch-panel-group-label); margin: 0.9rem 0 0.3rem; }
+.ch-panel-nav ul { list-style: none; margin: 0; padding: 0; }
+.ch-panel-nav__link { display: flex; align-items: center; gap: 0.45em; padding: 0.35rem 0.5rem; border-radius: var(--ch-radius-sm); text-decoration: none; color: var(--ch-color-text); }
+.ch-panel-nav__link:hover { background: var(--ch-panel-nav-hover); }
+.ch-panel-nav__link.is-active { background: var(--ch-panel-nav-active); color: var(--ch-panel-nav-active-text); }
+.ch-grid--kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.9rem; }
+.ch-kpi { background: var(--ch-kpi-bg); border: 1px solid var(--ch-kpi-border); border-radius: var(--ch-radius-sm); padding: 0.8rem 1rem; display: flex; flex-direction: column; }
+.ch-kpi__wert { font-size: 1.5rem; font-weight: 700; color: var(--ch-kpi-value); }
+.ch-kpi__marke { font-size: 0.82rem; color: var(--ch-kpi-label); }
+.ch-saison-svg { vertical-align: -2px; margin-right: 0.25em; }
+
+/* Rev. 42 (a11y): Focus states for panel navigation */
+.ch-panel-nav__link:focus-visible {
+    outline: 2px solid var(--ch-color-accent);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Rev. 48 – Admin/Management shell chrome (consistent sub-page header, FR-1/3)
+   Token-only additions; the layout itself stays in .ch-panel-layout.
+   --------------------------------------------------------------------------- */
+.ch-panel-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ch-space-1);
+    margin-bottom: var(--ch-space-3);
+}
+.ch-panel-header .ch-title { margin-block: 0; }
+.ch-panel-header__kontext {
+    margin: 0;
+    font-size: var(--ch-font-size-sm);
+    color: var(--ch-color-muted);
+}
+.ch-panel-topbar .ch-badge { align-self: center; }
+@media (max-width: 860px) {
+    .ch-panel-topbar { gap: var(--ch-space-2); }
+    .ch-panel-header .ch-title { font-size: var(--ch-font-size-lg); }
+}
+
+/* ---------------------------------------------------------------------------
+   Rev. 48.4 (master prompt §2.1/§2.2): full-viewport panel shell
+   Admin-Interface + Admin-Interface fill the viewport below the site
+   header; sidebar and workspace scroll independently (no page-level scroll).
+   --------------------------------------------------------------------------- */
+.ch-container--panel {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--ch-header-h));
+    min-height: 0;
+    overflow: hidden;
+}
+/* Rev. 66: Admin- and Management-Interface scaled to 79 % (65 % → 71.5 % →
+   79 %, two +10 % steps). Only the auto-height/leaf content blocks are
+   zoomed — the full-height flex/grid scroll shells (.ch-panel-layout,
+   .ch-panel-nav, .ch-panel-content) stay at viewport geometry so their
+   scrollbars and the sticky sidebar keep working. Zoom (not transform)
+   shrinks layout + paint uniformly. */
+.ch-container--panel > .ch-panel-topbar,
+.ch-container--panel > .ch-panel-header,
+.ch-container--panel .ch-panel-nav > *,
+.ch-container--panel .ch-panel-content > * {
+    zoom: 0.79;
+}
+/* Standalone admin page outside the panel shell (e.g. admin_containers):
+   same 79 % scale for its direct blocks. POS (own shell) is unaffected. */
+.ch-container--full:not(.ch-container--panel) > * {
+    zoom: 0.79;
+}
+.ch-container--panel > .ch-panel-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+}
+.ch-container--panel .ch-panel-nav {
+    position: static;
+    align-self: stretch;
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+}
+.ch-container--panel .ch-panel-content {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    padding-inline-end: var(--ch-space-2);
+}
+@media (max-width: 860px) {
+    .ch-container--panel { height: auto; overflow: visible; }
+    .ch-container--panel .ch-panel-nav,
+    .ch-container--panel .ch-panel-content { height: auto; overflow-y: visible; }
+}
+/* Rev. 57: panel workspaces use the full width — forms are not capped at 640px. */
+.ch-container--panel .ch-form { max-width: none; }
+
+/* Rev. 66 (Slice 2): full-width workspace hardening for Management-Interface
+   and Admin-Interface. Two-class selector guarantees full viewport width even
+   if the single-class .ch-container rule is re-ordered; wide data tables
+   scroll inside the content column instead of causing page-level overflow. */
+.ch-container.ch-container--full {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+}
+.ch-container--panel .ch-panel-content {
+    overflow-x: auto;
+}
+.ch-container--panel .ch-panel-content > .ch-card,
+.ch-container--panel .ch-panel-content > section,
+.ch-container--panel .ch-panel-content > form {
+    max-width: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Rev. 48.7 (Admin-Interface dashboard): quick-search width, sidebar scrollbar
+   and anchor scrolling for the integrated Statistiken / Vorführ-Zeitplan.
+   --------------------------------------------------------------------------- */
+.ch-input--search { width: 100%; max-width: 640px; }
+.ch-panel-nav { scrollbar-width: thin; }
+.ch-panel-nav::-webkit-scrollbar { width: 8px; }
+.ch-panel-nav::-webkit-scrollbar-thumb {
+    background: var(--ch-color-line);
+    border-radius: var(--ch-radius-sm);
+}
+
+/* Rev. 55 (R4): print stylesheet for tickets and receipts */
+@media print {
+    .ch-header, .ch-nav, .ch-footer, .ch-chat-widget,
+    .ch-panel-nav, .ch-panel-topbar,
+    .ch-btn, .ch-alert, .ch-lang-toggle, .ch-skip {
+        display: none !important;
+    }
+    .ch-container {
+        max-width: none;
+        padding: 0;
+    }
+    body {
+        background: white;
+        color: black;
+        font-size: 12pt;
+    }
+    a {
+        color: black;
+        text-decoration: none;
+    }
+}

@@ -1,0 +1,2 @@
+# Cinema operations KPIs
+Important control metrics: occupancy (seat utilization per screening), revenue per seat (PPP), snack attach rate (share of bookings with snacks), cancellation rate, revisit rate. Benchmarks: occupancy low on Wednesdays, high on Friday/Saturday; attach-rate target > 30 %. Our statistics dashboard shows revenue trend, weekday distribution and top films in real time.

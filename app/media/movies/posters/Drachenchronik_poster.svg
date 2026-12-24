@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Drachenchronik">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160a34"/><stop offset="1" stop-color="#125c46"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffce54" stop-opacity="0.55"/><stop offset="1" stop-color="#ffce54" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="200" cy="408" r="331" fill="url(#glow)"/>
+<circle cx="200" cy="408" r="191" fill="#ffce54" fill-opacity="0.30" stroke="#ffce54" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="200" cy="408" r="225" fill="none" stroke="#ffce54" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="200" cy="408" r="259" fill="none" stroke="#ffce54" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="73" y1="560" x2="-107" y2="1200" stroke="#ffce54" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="333" y1="560" x2="153" y2="1200" stroke="#ffce54" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="593" y1="560" x2="413" y2="1200" stroke="#ffce54" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="294" cy="359" r="1" fill="#ffffff" opacity="0.31"/>
+<circle cx="369" cy="435" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="28" cy="341" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="659" cy="341" r="2" fill="#ffffff" opacity="0.41"/>
+<circle cx="771" cy="241" r="2" fill="#ffffff" opacity="0.35"/>
+<circle cx="696" cy="555" r="1" fill="#ffffff" opacity="0.57"/>
+<circle cx="668" cy="173" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="262" cy="593" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="710" cy="267" r="1" fill="#ffffff" opacity="0.4"/>
+<circle cx="556" cy="496" r="1" fill="#ffffff" opacity="0.8"/>
+<circle cx="150" cy="169" r="2" fill="#ffffff" opacity="0.65"/>
+<circle cx="40" cy="107" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="615" cy="373" r="2" fill="#ffffff" opacity="0.53"/>
+<circle cx="543" cy="561" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="676" cy="267" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="602" cy="342" r="2" fill="#ffffff" opacity="0.35"/>
+<circle cx="527" cy="74" r="1" fill="#ffffff" opacity="0.36"/>
+<circle cx="564" cy="343" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="525" cy="110" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="659" cy="566" r="2" fill="#ffffff" opacity="0.73"/>
+<circle cx="215" cy="310" r="2" fill="#ffffff" opacity="0.5"/>
+<circle cx="677" cy="542" r="1" fill="#ffffff" opacity="0.57"/>
+<circle cx="726" cy="593" r="1" fill="#ffffff" opacity="0.5"/>
+<circle cx="511" cy="135" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="386" cy="368" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="114" cy="65" r="1" fill="#ffffff" opacity="0.35"/>
+<circle cx="115" cy="569" r="1" fill="#ffffff" opacity="0.41"/>
+<circle cx="408" cy="360" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="447" cy="598" r="1" fill="#ffffff" opacity="0.84"/>
+<circle cx="675" cy="414" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="746" cy="474" r="1" fill="#ffffff" opacity="0.71"/>
+<circle cx="554" cy="234" r="1" fill="#ffffff" opacity="0.61"/>
+<circle cx="584" cy="439" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="499" cy="371" r="1" fill="#ffffff" opacity="0.77"/>
+<circle cx="694" cy="417" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="707" cy="245" r="2" fill="#ffffff" opacity="0.35"/>
+<circle cx="623" cy="435" r="1" fill="#ffffff" opacity="0.56"/>
+<circle cx="99" cy="290" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="618" cy="415" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="207" cy="261" r="1" fill="#ffffff" opacity="0.61"/>
+<circle cx="229" cy="545" r="1" fill="#ffffff" opacity="0.73"/>
+<circle cx="534" cy="393" r="2" fill="#ffffff" opacity="0.84"/>
+<circle cx="357" cy="362" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="314" cy="153" r="2" fill="#ffffff" opacity="0.6"/>
+<circle cx="182" cy="472" r="2" fill="#ffffff" opacity="0.78"/>
+<circle cx="604" cy="459" r="1" fill="#ffffff" opacity="0.51"/>
+<circle cx="401" cy="487" r="1" fill="#ffffff" opacity="0.45"/>
+<circle cx="720" cy="491" r="2" fill="#ffffff" opacity="0.41"/>
+<circle cx="226" cy="406" r="2" fill="#ffffff" opacity="0.47"/>
+<circle cx="767" cy="545" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="735" cy="222" r="2" fill="#ffffff" opacity="0.75"/>
+<circle cx="499" cy="205" r="1" fill="#ffffff" opacity="0.83"/>
+<circle cx="110" cy="486" r="2" fill="#ffffff" opacity="0.66"/>
+<circle cx="764" cy="26" r="1" fill="#ffffff" opacity="0.62"/>
+<circle cx="557" cy="411" r="1" fill="#ffffff" opacity="0.78"/>
+<circle cx="735" cy="457" r="2" fill="#ffffff" opacity="0.44"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#d97706"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 12</text>
+<text x="400" y="590" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" letter-spacing="5" fill="#ffce54">PREMIERE 2027.01.14</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Drachenchronik</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Drachenchronik</text>
+<text x="400" y="902" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">2027 · Rebecca Shaw</text>
+<text x="400" y="938" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">FANTASY, ABENTEUER</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">3D</text>
+<rect x="112" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="142" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">OV</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

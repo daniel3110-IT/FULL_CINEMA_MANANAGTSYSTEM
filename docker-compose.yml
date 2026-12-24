@@ -1,0 +1,124 @@
+# CINEHAUS - local/production compose stack (Variant B, GUIDE_Production.md)
+# Rev. 51: Stalwart ports >8000 (8025/8465/8587/8993) - see dev Stalwart stack.
+# Rev. 39: reproducibility (F-01/F-02/F-03/F-14) - schema mount fixed,
+#          host port 8090 (no clash with Nextcloud :8080), explicit networks,
+#          pdo_mysql/ldap/intl in the image (see Dockerfile).
+# Usage:   cp .env.example .env  (set KINO_DB_PASS + KINO_DB_ROOT_PASS)
+#          docker compose up -d --build
+# IMPORTANT: the DB port stays internal (no "ports" on db); secrets via env only.
+name: cinehaus-prod
+
+networks:
+  ch_core:        { internal: true }   # web <-> db (no host egress)
+  ch_edge:        {}                   # published UIs + host egress
+
+services:
+  web:
+    build: .
+    networks: [ch_core, ch_edge]
+    ports:
+      # Rev. 39 (F-03): 8080 -> 8090 so production and Nextcloud (8080) can run
+      # side by side on the same host. Loopback binding only.
+      - "127.0.0.1:8090:80"
+    environment:
+      KINO_DB_HOST: db
+      KINO_DB_USER: cinehaus_app
+      KINO_DB_PASS: ${KINO_DB_PASS:?please set KINO_DB_PASS}
+      KINO_DB_NAME: cinodamenDB
+      KINO_DEBUG: "0"
+      # Rev. 9/10 - optional secrets (set values via .env or shell, never commit):
+      # KINO_API_TOKEN: ${KINO_API_TOKEN:-}          # REST API v1 (X-API-Token)
+      # KINO_WEBHOOK_SECRET: ${KINO_WEBHOOK_SECRET:-} # HMAC signature of webhooks
+      # OPENAI_API_KEY: ${OPENAI_API_KEY:-}           # only if a cloud AI key is needed
+      # TMDB_API_KEY: ${TMDB_API_KEY:-}               # Rev. 11.2/A4: poster/trailer fetcher
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Rev. 35: AI endpoints (LLM/ComfyUI) are configured in the admin panel and
+    # may use local host services -> keep host.docker.internal resolvable.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Rev. 11.3 (N3): healthcheck + log rotation.
+    # Rev. 47: CPU/RAM limits (deploy.resources.limits) removed - no cap anymore.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/index.php?seite=home >/dev/null || exit 1"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: mariadb:11
+    networks: [ch_core]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?please set KINO_DB_ROOT_PASS}
+      MARIADB_DATABASE: cinodamenDB
+      MARIADB_USER: cinehaus_app
+      MARIADB_PASSWORD: ${KINO_DB_PASS:?please set KINO_DB_PASS}
+    volumes:
+      - cinehaus-db:/var/lib/mysql
+      # Import the schema automatically on first start (idempotent):
+      # Rev. 39 (F-01): "gesamt.sql" no longer exists - the mount created an
+      # empty directory and the first start imported NOTHING. The correct file
+      # is the consolidated, idempotent cinehausdb.sql (Rev. 30).
+      - ./app/sql/cinehausdb.sql:/docker-entrypoint-initdb.d/10-cinehausdb.sql:ro
+    restart: unless-stopped
+    # No "ports:" - the DB is only reachable inside the internal compose network.
+    # Rev. 11.3 (N3): healthcheck (web starts only with a healthy DB) + log rotation.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # Rev. 47: no CPU/RAM limit anymore (formerly Rev. 35 hardware budget).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # -------------------------------------------------------------------------
+  # Stalwart Mail Server (managed by cinehaus_control_gui.py / StalwartControlFrame)
+  # Web admin: http://localhost:8091  (host 8091 -> container 8080; host 8080
+  #            may be taken by Nextcloud) | persistence: ./data/stalwart-mail
+  # Rev. 51: SMTP/IMAP ports > 8000 (8025 SMTP - 8465 SMTPS - 8587 Submission - 8993 IMAPS)
+  # Note: start/stop/deploy normally happens via the GUI or the
+  # StalwartDockerManager (container name "stalwart-mail"). Alternative:
+  #   docker compose up -d stalwart-mail
+  # -------------------------------------------------------------------------
+  stalwart-mail:
+    image: stalwartlabs/stalwart:v1.3.1
+    container_name: stalwart-mail
+    networks: [ch_edge]
+    # Rev. 52 (S-06/B-19): loopback only like web (127.0.0.1:8090) - no mail
+    # port on all interfaces; and the image persistence paths of
+    # stalwartlabs/stalwart v1.3.1 are /var/lib/stalwart + /etc/stalwart
+    # (the former mount ./data/stalwart-mail:/opt/stalwart lost all data).
+    ports:
+      - "127.0.0.1:8025:25"
+      - "127.0.0.1:8465:465"
+      - "127.0.0.1:8587:587"
+      - "127.0.0.1:8993:993"
+      - "127.0.0.1:8091:8080"
+    volumes:
+      - stalwart_data:/var/lib/stalwart
+      - stalwart_config:/etc/stalwart
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  # Rev. 52 (B-19): named volumes instead of ./data/stalwart-mail (dev/prod parity)
+  stalwart_data:
+  stalwart_config:
+  cinehaus-db:

@@ -1,0 +1,51 @@
+# =============================================================================
+# CINEHAUS – Authentik Blueprint: OIDC provider + application for the webapp
+#
+# Auto-provisions the OAuth2/OIDC provider and the `cinehaus` application.
+# The client id/secret and the redirect URI are injected from the container env
+# (CINEHAUS_SSO_*), which bin/authentik-provision.sh generates on first boot.
+#
+# Scope note: these are dev/test values only; production secrets stay in .env.
+# =============================================================================
+version: 1
+metadata:
+  name: CINEHAUS Web OIDC provider + application
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: CINEHAUS Web OIDC
+    attrs:
+      name: CINEHAUS Web OIDC
+      # Confidential client (server-side authorization-code flow + PKCE).
+      client_type: confidential
+      client_id: !Env [CINEHAUS_SSO_CLIENT_ID, ""]
+      client_secret: !Env [CINEHAUS_SSO_CLIENT_SECRET, ""]
+      # Strict redirect URI — only the CINEHAUS callback endpoint is allowed.
+      redirect_uris:
+        - matching_mode: strict
+          url: !Env [CINEHAUS_SSO_REDIRECT_URI, "http://localhost:8081/?seite=sso_callback"]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      # Scopes exposed in the token (openid/profile/email + group claim).
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-openid"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-email"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
+      # Include the user's Authentik groups as a `groups` claim for RBAC mapping.
+      sub_mode: user_username
+      include_claims_in_id_token: true
+      access_token_validity: hours=1
+      refresh_token_validity: days=30
+      authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]
+  - model: authentik_core.application
+    identifiers:
+      slug: cinehaus
+    attrs:
+      name: CINEHAUS
+      slug: cinehaus
+      # Wire the provider created above by its identifier name.
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, "CINEHAUS Web OIDC"]]
+      meta_launch_url: "http://localhost:8081/"
+      meta_description: "CINEHAUS cinema platform (Dev/Test SSO)"
+      open_in_new_tab: false
+      policy_engine_mode: any

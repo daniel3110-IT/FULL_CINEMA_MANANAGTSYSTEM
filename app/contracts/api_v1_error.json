@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "not_found",
+    "message": "Unbekannter Endpunkt."
+  },
+  "fehler": "Unbekannter Endpunkt.",
+  "code": 404
+}

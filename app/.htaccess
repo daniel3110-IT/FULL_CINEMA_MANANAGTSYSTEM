@@ -1,0 +1,7 @@
+# Rev. 59 (T1.9): static asset caching — cache-busting via ?v=filemtime (Rev. 57),
+# so a 7-day TTL is safe. ETag stays the Apache default (FileETag MTime Size).
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|jpg|jpeg|webp|ico|woff2)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>

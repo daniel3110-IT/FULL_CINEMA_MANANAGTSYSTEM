@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Die zweite Erde">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a2e"/><stop offset="1" stop-color="#481074"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#00dcff" stop-opacity="0.55"/><stop offset="1" stop-color="#00dcff" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="356" cy="331" r="318" fill="url(#glow)"/>
+<circle cx="356" cy="331" r="178" fill="#00dcff" fill-opacity="0.30" stroke="#00dcff" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="356" cy="331" r="212" fill="none" stroke="#00dcff" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="356" cy="331" r="246" fill="none" stroke="#00dcff" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="74" y1="560" x2="-106" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="334" y1="560" x2="154" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="594" y1="560" x2="414" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="336" cy="191" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="512" cy="87" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="64" cy="414" r="2" fill="#ffffff" opacity="0.82"/>
+<circle cx="166" cy="161" r="2" fill="#ffffff" opacity="0.42"/>
+<circle cx="21" cy="265" r="1" fill="#ffffff" opacity="0.66"/>
+<circle cx="531" cy="149" r="2" fill="#ffffff" opacity="0.5"/>
+<circle cx="71" cy="252" r="2" fill="#ffffff" opacity="0.64"/>
+<circle cx="726" cy="502" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="711" cy="165" r="2" fill="#ffffff" opacity="0.48"/>
+<circle cx="127" cy="383" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="245" cy="273" r="2" fill="#ffffff" opacity="0.71"/>
+<circle cx="131" cy="424" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="87" cy="395" r="1" fill="#ffffff" opacity="0.57"/>
+<circle cx="465" cy="576" r="1" fill="#ffffff" opacity="0.71"/>
+<circle cx="538" cy="536" r="1" fill="#ffffff" opacity="0.55"/>
+<circle cx="510" cy="592" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="557" cy="207" r="2" fill="#ffffff" opacity="0.55"/>
+<circle cx="354" cy="503" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="122" cy="421" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="721" cy="126" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="145" cy="183" r="2" fill="#ffffff" opacity="0.63"/>
+<circle cx="763" cy="54" r="1" fill="#ffffff" opacity="0.46"/>
+<circle cx="618" cy="292" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="724" cy="321" r="2" fill="#ffffff" opacity="0.83"/>
+<circle cx="674" cy="27" r="2" fill="#ffffff" opacity="0.53"/>
+<circle cx="594" cy="574" r="2" fill="#ffffff" opacity="0.3"/>
+<circle cx="338" cy="135" r="2" fill="#ffffff" opacity="0.37"/>
+<circle cx="339" cy="263" r="1" fill="#ffffff" opacity="0.79"/>
+<circle cx="234" cy="124" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="169" cy="254" r="2" fill="#ffffff" opacity="0.84"/>
+<circle cx="688" cy="585" r="1" fill="#ffffff" opacity="0.62"/>
+<circle cx="558" cy="57" r="2" fill="#ffffff" opacity="0.76"/>
+<circle cx="662" cy="482" r="2" fill="#ffffff" opacity="0.68"/>
+<circle cx="604" cy="233" r="1" fill="#ffffff" opacity="0.65"/>
+<circle cx="427" cy="124" r="2" fill="#ffffff" opacity="0.52"/>
+<circle cx="678" cy="143" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="78" cy="206" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="347" cy="156" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="674" cy="492" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="99" cy="540" r="2" fill="#ffffff" opacity="0.4"/>
+<circle cx="339" cy="527" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="148" cy="522" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="610" cy="234" r="2" fill="#ffffff" opacity="0.43"/>
+<circle cx="48" cy="434" r="1" fill="#ffffff" opacity="0.32"/>
+<circle cx="292" cy="182" r="2" fill="#ffffff" opacity="0.32"/>
+<circle cx="229" cy="104" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="254" cy="191" r="2" fill="#ffffff" opacity="0.79"/>
+<circle cx="239" cy="190" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="669" cy="68" r="1" fill="#ffffff" opacity="0.75"/>
+<circle cx="629" cy="541" r="2" fill="#ffffff" opacity="0.31"/>
+<circle cx="285" cy="340" r="1" fill="#ffffff" opacity="0.61"/>
+<circle cx="52" cy="231" r="1" fill="#ffffff" opacity="0.4"/>
+<circle cx="420" cy="525" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="535" cy="47" r="2" fill="#ffffff" opacity="0.42"/>
+<circle cx="251" cy="429" r="2" fill="#ffffff" opacity="0.74"/>
+<circle cx="650" cy="371" r="1" fill="#ffffff" opacity="0.48"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#d97706"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 12</text>
+<text x="400" y="590" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" letter-spacing="5" fill="#00dcff">PREMIERE 2027.02.04</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Die zweite Erde</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Die zweite Erde</text>
+<text x="400" y="902" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">2027 · Tom Akerlund</text>
+<text x="400" y="938" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">SCI-FI</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">OV</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

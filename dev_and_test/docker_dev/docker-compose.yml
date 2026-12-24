@@ -1,0 +1,665 @@
+# =============================================================================
+# CINEHAUS – LOCAL DEVELOPMENT DOCKER STACK (Rev. 51)
+# Rev. 40: LDAP bootstrap LDIFs are built INTO the image (./ldap/Dockerfile)
+#          instead of bind-mounted – osixia chown -R openldap:openldap fails
+#          on host mounts with exit 1. .env: LDAP_HOST/PORT/BASE_DN,
+#          DOCKER_PROXY_BIND, KINO_SECRET_KEY added.
+# Rev. 49: Mailcow completely removed (no external mail stack anymore).
+# Rev. 50: Stalwart Mail Server added (service stalwart-mail, profile
+# Rev. 51: Stalwart ports >8000 (8025/8465/8587/8993), coturn/Talk removed,
+#          Nextcloud 35-apache, Redis memcache/locking, 7-warnings hardening,
+#          zero-touch hook (mail, richdocuments->collabora:9980, deck).
+#          mail; web admin 127.0.0.1:8091 -> container 8080, image pinned).
+# Rev. 39: explicit networks (ch_core internal / ch_edge / cinehaus_integration),
+#          per-service log rotation, loopback-only ports, integration flag mount,
+#          LDIF bootstrap rendered from .env (ldap/generated), pinned collabora.
+# Rev. 37: healthcheck hardening – start_period for db/ldap (first-start imports),
+#          healthchecks for web/phpmyadmin/nextcloud, lam waits for
+#          ldap: service_healthy (instead of service_started).
+#
+# Rev. 47: NO CPU/RAM LIMITS anymore. The former deploy.resources.limits
+# (Rev. 35 hardware budget 2 vCPU / 6 GB) were removed – containers use
+# the host as needed. RAM planning values in the Control Center (stack_registry.json)
+# are only estimates for the budget hint, not compose caps.
+#
+# Scope: Apache 2.4 + PHP 8.5 (mod_php), MariaDB 11 (auto-import of
+# app/sql/cinehausdb.sql + seeds), phpMyAdmin (profile: tools),
+# Nextcloud (profile: nextcloud, groupware apps via bin/nc-provision.sh),
+# OpenLDAP + phpLDAPadmin (profile: identity, Rev. 33 IAM), Collabora/Nextcloud
+# Office (profile: office) and Stalwart Mail (Rev. 51: coturn/Talk removed)
+# server (profile: mail, Rev. 50).
+# Rev. 49: a Mailcow stack no longer exists (completely removed).
+# n8n is intentionally NOT part of this stack.
+#
+# NO local AI containers (no Ollama, no ComfyUI, no GPU passthrough):
+# AI services (LLM / ComfyUI) are attached DYNAMICALLY via the admin panel
+# (Management Interface -> AI) – locally via host.docker.internal, external on
+# the network or as a cloud service (see docs/flach/AI_INTEGRATION_GUIDE.md).
+# Host services are reachable via host.docker.internal (extra_hosts below).
+#
+# Secrets: dev_and_test/docker_dev/.env ONLY (project-local, gitignored). Never export
+# them into /etc/environment or a global shell profile.
+# =============================================================================
+name: cinehaus-dev
+
+# Rev. 39 (N-06): uniform log rotation for EVERY dev service.
+x-logging: &dev-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3", tag: "{{.Name}}" }
+
+# Rev. 39 (N-09/§3.1): explicit networks instead of implicit *_default.
+#   ch_core        internal – web <-> db <-> phpMyAdmin (no host egress)
+#   ch_edge        bridge   – published UIs + host egress
+#   ch_integration external – LDAP/NC/Collabora/Redis/Stalwart
+# Rev. 40: external: true – the network survives compose down
+# (shared integration network). preflight.sh and the executor create it on
+# demand (docker network create cinehaus_integration).
+networks:
+  ch_core:        { internal: true }
+  ch_edge:        {}
+  ch_integration:
+    name: cinehaus_integration
+    external: true
+
+services:
+  web:
+    build: ./apache
+    container_name: cinehaus-web
+    restart: "no"   # kein Autostart nach Docker-/System-Neustart (manuell starten)
+    networks: [ch_core, ch_edge, ch_integration]
+    ports:
+      # Rev. 39 (§3.2): loopback only – no LAN exposure on the dev laptop.
+      - "127.0.0.1:8081:80"
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Rev. 39 (§5.2): Control Center flag file (mounted read-only).
+      CINEHAUS_INTEGRATIONS_FILE: /etc/cinehaus/integrations.json
+      # Rev. 72 (Slice 3): LDAP SSO bridge — shared HMAC secret + handoff
+      # target. Values come from .env (secrets never leave the env store).
+      CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
+      CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-120}
+      CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
+    volumes:
+      - ../../app:/var/www/html
+      - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
+      # Rev. 39: the GUI writes integrations.json BEFORE compose up. If the
+      # file is missing, Docker creates a DIRECTORY (R-09) -> preflight.sh copies
+      # integrations.example.json on first start.
+      - ./integrations.json:/etc/cinehaus/integrations.json:ro
+    logging: *dev-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    # Rev. 37: web healthcheck – curl is installed in the image (Dockerfile).
+    # start_period buffers the Apache startup; from healthy the app is
+    # reachable at http://localhost:8081/ (docker compose ps shows it).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+  db:
+    image: mariadb:11.4
+    container_name: cinehaus-db
+    restart: "no"
+    networks: [ch_core, ch_integration]
+    # Rev. 83 (S9): no host port — the app DB is an internal-only service.
+    # Need a local client (smoke.sh part 3 / run_dev_test_seeds.sh / mariadb CLI)?
+    # Use the opt-in override:
+    #   docker compose -f docker-compose.yml -f docker-compose.db-debug.yml up -d db
+    # (exposes 127.0.0.1:3306 only while the override is explicitly added).
+    logging: *dev-logging
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASS}
+      MARIADB_DATABASE: ${KINO_DB_NAME}
+      MARIADB_USER: ${KINO_DB_USER}
+      MARIADB_PASSWORD: ${KINO_DB_PASS}
+      # Rev. 45: Nextcloud now runs on its OWN dedicated PostgreSQL container
+      # (service `nextcloud-db`). The shared MariaDB only hosts the CINEHAUS
+      # application DB (cinodamenDB); it no longer creates the Nextcloud DB.
+    volumes:
+      - db_data:/var/lib/mysql
+      # Auto-import on FIRST boot only (empty data volume).
+      # Rev. 36: do NOT mount cinehausdb.sql as a single file into the read-only
+      # initdb directory anymore (nested bind mounts ->
+      # "read-only file system" error in runc). Instead provide the whole
+      # app/sql directory read-only under /opt/cinehaus/sql;
+      # initdb/05_cinehausdb.sh imports it as root on first start.
+      - ../../app/sql:/opt/cinehaus/sql:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Official MariaDB probe: --connect = server answers,
+      # --innodb_initialized = first-start import (/docker-entrypoint-initdb.d,
+      # incl. app/sql/cinehausdb.sql via 05_cinehausdb.sh) has finished.
+      # Rev. 37: start_period 60s + retries 30 -> generous budget (~210s) for
+      # the SQL import on FIRST START, without dependents (web, phpMyAdmin,
+      # Nextcloud) being marked blocked prematurely.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+
+  # --- Rev. 83 (S9): dedicated ERP database (Dolibarr + Invoice Ninja) --------
+  # The application database server `db` is no longer shared with the ERP
+  # containers. Own MariaDB 11.4, own volume, own credentials; Dolibarr uses
+  # MARIADB_DATABASE, Invoice Ninja gets its DB from erpdb-init. Loopback
+  # admin port 127.0.0.1:3307. Only active with the `erp` profile.
+  erp-db:
+    image: mariadb:11.4
+    container_name: cinehaus-erp-db
+    restart: "no"
+    profiles: ["erp"]
+    networks: [ch_core]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${ERP_DB_ROOT_PASS:-erp-root-dev}
+      MARIADB_DATABASE: ${ERP_DB_NAME:-dolibarr}
+      MARIADB_USER: ${ERP_DB_USER:-erp_app}
+      MARIADB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
+      INVOICE_NINJA_DB_NAME: ${INVOICE_NINJA_DB_NAME:-invoiceninja}
+    volumes:
+      - erp_db_data:/var/lib/mysql
+      - ./erpdb-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: cinehaus-phpmyadmin
+    restart: "no"
+    profiles: ["tools"]
+    networks: [ch_core, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8082:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${PMA_USER}
+      PMA_PASSWORD: ${PMA_PASS}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Rev. 37: healthcheck – phpMyAdmin is only useful once the DB is ready;
+    # the check reports the UI readiness status in docker compose ps.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # --- Rev. 33: OpenLDAP = central identity source (IAM) ---------------------
+  # Bootstrap LDIFs (groups + test accounts) are generated by ./bin/ldap-render.sh from
+  # ldap/templates/*.ldif.tpl + .env (ldap/generated/) and copied INTO THE IMAGE
+  # by ./ldap/Dockerfile (Rev. 40). No bind mount anymore:
+  # osixia startup.sh runs chown -R openldap:openldap (set -e) and
+  # exits 1 on a host mount (Rev. 37/39, see ./ldap/Dockerfile).
+  # Imported on FIRST boot (empty volume).
+  # Rev. 40: if the container is still unhealthy, the volume is half
+  # initialised (osixia bootstraps only when BOTH volumes are empty):
+  # bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes (deletes only the LDAP demo volumes).
+  ldap:
+    build: ./ldap
+    container_name: cinehaus-ldap
+    restart: "no"
+    profiles: ["identity"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    environment:
+      LDAP_ORGANISATION: "CINEHAUS Kino"
+      LDAP_DOMAIN: "cinehaus.local"
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASS}
+      LDAP_TLS: "false"          # nur im lokalen Dev-Netz (siehe Sicherheits-
+                                 # concept, docs/REQUIREMENTS_AND_ARCHITECTURE.md)
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+    healthcheck:
+      # LDAP answers only after the osixia bootstrap (LDIF import of
+      # groups/test accounts on FIRST START) has finished.
+      # Rev. 37: start_period 30s prevents premature failure counting.
+      # Rev. 41: osixia default ACL ends with by * none -> the former
+      # ANONYMOUS base search permanently returns 32 ("No such object") and the
+      # container stayed unhealthy (phpLDAPadmin never started). Therefore
+      # authenticate as admin; $$ = compose escaping for $.
+      test: ['CMD-SHELL', 'ldapsearch -x -H ldap://localhost -D "cn=admin,dc=cinehaus,dc=local" -w "$$LDAP_ADMIN_PASSWORD" -b "dc=cinehaus,dc=local" -s base "(objectClass=*)" >/dev/null 2>&1 || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Web GUI for identity management (Admin -> LDAP).
+  #
+  # IMPORTANT – phpLDAPadmin login (Rev. 43):
+  #   The osixia/phpLDAPadmin image logs in with a **full DN**,
+  #   NOT a short name. Typing only "admin" yields:
+  #     "Invalid DN syntax (34) for user"
+  #   Correct (master admin of the OpenLDAP server = olcRootDN):
+  #     Login DN : cn=admin,dc=cinehaus,dc=local
+  #     Password : value of LDAP_ADMIN_PASS (dev_and_test/docker_dev/.env)
+  #   Employees log in with their full person DN, e.g.
+  #     uid=l.bergmann,ou=people,dc=cinehaus,dc=local
+  #   (only when LDAP_TLS=false in the dev network; enable TLS in production).
+  #   Quellen: test_credentials.md §A / §B.
+  #
+  # "Unable to connect to LDAP server ldap" means: the ldap container is
+  # (not yet) healthy. depends_on: service_healthy (Rev. 37) prevents this;
+  # with a half-initialised volume, bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes helps.
+  lam:
+    # Rev. 44: own image variant with a fixed config.php (login by uid
+    # + full-DN fallback). Base: osixia/phpldapadmin:0.9.0 (see ./phpldapadmin).
+    build: ./phpldapadmin
+    container_name: cinehaus-lam
+    restart: "no"
+    profiles: ["identity"]
+    networks: [ch_integration, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8085:80"
+    environment:
+      # Hostname in the compose network (identical to the service name ldap).
+      PHPLDAPADMIN_LDAP_HOSTS: ldap
+      PHPLDAPADMIN_HTTPS: "false"
+      # Rev. 44: password of the search bind account for the login-by-uid server
+      # (config.php reads LDAP_BIND_PASS; account: cn=svc_webapp,ou=services,...).
+      LDAP_BIND_PASS: ${LDAP_BIND_PASS}
+    depends_on:
+      ldap:
+        # Rev. 37: service_healthy instead of service_started – lam builds an
+        # LDAP connection at startup; waiting only for started exposes
+        # connection errors during the LDIF bootstrap.
+        condition: service_healthy
+
+  # --- Dedicated PostgreSQL for Nextcloud (Rev. 45) --------------------------
+  # Nextcloud used to share the app MariaDB. It now has its OWN isolated
+  # PostgreSQL 16 container on the internal network, so app data and groupware
+  # data have independent lifecycles/backups; only runs with the `nextcloud`
+  # profile. (Rev. 47: no CPU/RAM limits on any service.)
+  nextcloud-db:
+    image: postgres:16-alpine
+    container_name: cinehaus-nextcloud-db
+    restart: "no"
+    profiles: ["nextcloud"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    environment:
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME}
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASS}
+    volumes:
+      - nextcloud_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  nextcloud:
+    image: nextcloud:35-apache
+    container_name: cinehaus-nextcloud
+    restart: "no"
+    profiles: ["nextcloud"]
+    networks: [ch_integration, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      # Rev. 45: master admin = NCAdmin; the 12-char password is auto-generated
+      # by bin/nc-provision.sh (written to dev_and_test/docker_dev/.env + test_credentials.md).
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER:-NCAdmin}
+      NEXTCLOUD_ADMIN_PASSWORD: "${NEXTCLOUD_ADMIN_PASS:?NEXTCLOUD_ADMIN_PASS is required (run dev_and_test/docker_dev/bin/nc-provision.sh)}"
+      # Rev. 45: trusted domains incl. host/bridge. bin/nc-provision.sh extends
+      # this value in .env with the detected host LAN IP (reverse proxy/port).
+      NEXTCLOUD_TRUSTED_DOMAINS: "${NEXTCLOUD_TRUSTED_DOMAINS:-localhost 127.0.0.1 nextcloud cinehaus-nextcloud host.docker.internal}"
+      # Rev. 45: dedicated PostgreSQL container (was the shared MariaDB).
+      POSTGRES_HOST: nextcloud-db
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME}
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASS}
+      # Rev. 51: 7-warnings hardening (HTTPS, proxy, memcache, phone region, SMTP)
+      OVERWRITEPROTOCOL: "http"   # Dev-Loopback (kein TLS). Prod hinter TLS-Proxy: https
+      OVERWRITEHOST: "localhost:8080"
+      TRUSTED_PROXIES: "127.0.0.1"
+      APACHE_DISABLE_REWRITE_IP: "1"
+      REDIS_HOST: "redis"
+      REDIS_HOST_PORT: "6379"
+      # Rev. 51: SMTP -> Stalwart Mail on new >8000 port (8025)
+      SMTP_HOST: "stalwart-mail"
+      SMTP_PORT: "8025"
+      MAIL_FROM_ADDRESS: "nextcloud"
+      MAIL_DOMAIN: "cinehaus.local"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - nextcloud_data:/var/www/html
+      - ./nextcloud/nextcloud-before-start.sh:/docker-entrypoint-hooks.d/before-starting/50-cinehaus-custom.sh:ro
+      - ./nextcloud/apache-hsts.conf:/etc/apache2/conf-enabled/cinehaus-hsts.conf:ro
+    depends_on:
+      nextcloud-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Rev. 37: healthcheck via status.php (php is guaranteed in the image,
+    # curl is not). $$ escapes compose env interpolation.
+    # Rev. 45: start_period 180s – first install + app bootstrap take longer.
+    healthcheck:
+      # Asset: get_headers() returns e.g. "HTTP/1.1 200 OK" where "200" is at
+      # offset 9, NOT 0 -> the old `strpos(...) === 0` check never matched and
+      # the container stayed "unhealthy" even with status.php = 200. Use
+      # str_contains() instead (Rev. 50 healthcheck fix).
+      test: ["CMD-SHELL", "php -r '$$h = @get_headers(\"http://localhost/status.php\"); exit(is_array($$h) && str_contains($$h[0], \"200\") ? 0 : 1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+  # --- Nextcloud Office (Collabora CODE) – profile office, default OFF --------
+  # Enable:  docker compose --profile office up -d
+  # (or GUI checkbox "include NC Office"). No port mapping: Nextcloud
+  # reaches Collabora internally via https://collabora:9980.
+  collabora:
+    # Rev. 39 (F-11): pinned tag instead of :latest (code_audit rule + R-13).
+    image: collabora/code:24.04.13.2.1
+    container_name: cinehaus-collabora
+    restart: "no"
+    profiles: ["office"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:9980:9980"   # Rev. 51.2: browser needs direct collabora access for editing
+    # Rev. 51.3: coolwsd needs SYS_ADMIN + unconfined seccomp for coolmount (jail)
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      # Rev. 45: net.allow_local_remote_servers lets coolwsd reach Nextcloud on a
+      # private/internal address (required when both run on the compose network).
+      extra_params: "--o:ssl.enable=false --o:ssl.ssl_verification=false --o:welcome.enable=false --o:net.allow_local_remote_servers=true"
+      domain: "localhost"
+      username: admin
+      password: ${COLLABORA_ADMIN_PASS:-cinehaus-dev}
+
+  # --- Redis (Nextcloud memcache + transactional file locking) – Rev. 51 ----
+  redis:
+    image: redis:7-alpine
+    container_name: cinehaus-redis
+    restart: "no"
+    profiles: ["nextcloud"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # --- Stalwart Mail Server – profile mail, default OFF ----------------------
+  # Enable: docker compose --profile mail up -d stalwart-mail
+  # (or toggle in the Control Center row "Stalwart Mail Server").
+  # Web admin: http://localhost:8091  (host 8091 -> container 8080; host 8080
+  # is taken by Nextcloud). SMTP/IMAP loopback only: 25, 465, 587, 993.
+  # Image PINNED (code_audit rule: no :latest). Data in named volume
+  # stalwart_data (/opt/stalwart is the data path of the Stalwart 1.x image).
+  stalwart-mail:
+    image: stalwartlabs/stalwart:v1.3.1
+    container_name: cinehaus-stalwart-mail
+    restart: "no"
+    profiles: ["mail"]
+    networks: [ch_integration, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8091:8080"
+      - "127.0.0.1:8025:25"
+      - "127.0.0.1:8465:465"
+      - "127.0.0.1:8587:587"
+      - "127.0.0.1:8993:993"
+    volumes:
+      # Rev. 51.3: Stalwart 1.3 stores data in /var/lib/stalwart and config in /etc/stalwart
+      - stalwart_data:/var/lib/stalwart
+      - stalwart_config:/etc/stalwart
+
+  # --- POS Payment Simulator (Rev. 61, profile sim, Dev/Test only) ----------
+  # Dedicated container for the standalone box office system (cash & card).
+  # Standard-library Python only (no pip). Start: docker compose --profile sim up -d pos-simulator
+  # Health: http://127.0.0.1:9090/health · API: /api/v1/payments/{card/authorize,cash/settle}
+  pos-simulator:
+    build: ../services/pos_payment_simulator
+    container_name: cinehaus-pos-simulator
+    restart: "no"
+    profiles: ["sim"]
+    networks: [ch_core, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:9090:9090"
+    environment:
+      SIM_PRESET: ${POS_SIM_PRESET:-auto}
+      SIM_DELAY_MIN_MS: "200"
+      SIM_DELAY_MAX_MS: "1500"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # --- Authentik SSO Identity Provider (profile: sso, default OFF) -----------
+  # Rev. 82: central Open-Source SSO IdP (server + worker + dedicated PG + Redis).
+  # Web UI/API: http://localhost:9000 · zero-touch provisioning:
+  #   bash dev_and_test/docker_dev/bin/authentik-provision.sh
+  # Blueprints in ./authentik/blueprints are mounted read-only at /blueprints and
+  # auto-applied by Authentik (LDAP source, OIDC providers for CINEHAUS/Nextcloud).
+  # Enable: docker compose --profile sso up -d
+  authentik-server:
+    image: ghcr.io/goauthentik/server:2024.12
+    container_name: cinehaus-authentik-server
+    restart: "no"
+    profiles: ["sso"]
+    networks: [ch_integration, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:9000:9000"
+    env_file: .env
+    environment:
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: authentik-db
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_POSTGRES_DB:-authentik_db}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_POSTGRES_USER:-authentik_app}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASS}
+      AUTHENTIK_REDIS__HOST: authentik-redis
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-admin@cinehaus.local}
+      AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN:-}
+      # Blueprint !Env values (LDAP source + OIDC providers read these).
+      LDAP_BIND_PASS: ${LDAP_BIND_PASS}
+      CINEHAUS_SSO_CLIENT_ID: ${CINEHAUS_SSO_CLIENT_ID:-cinehaus-web}
+      CINEHAUS_SSO_CLIENT_SECRET: ${CINEHAUS_SSO_CLIENT_SECRET:-}
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_SSO_REDIRECT_URI:-http://localhost:8081/?seite=sso_callback}
+      NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-cinehaus-nextcloud}
+      NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
+    volumes:
+      - authentik_media:/media
+      - ./authentik/blueprints:/blueprints:ro
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+      authentik-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "ak", "healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:2024.12
+    container_name: cinehaus-authentik-worker
+    restart: "no"
+    profiles: ["sso"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    command: worker
+    env_file: .env
+    environment:
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: authentik-db
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_POSTGRES_DB:-authentik_db}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_POSTGRES_USER:-authentik_app}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_POSTGRES_PASS}
+      AUTHENTIK_REDIS__HOST: authentik-redis
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+      LDAP_BIND_PASS: ${LDAP_BIND_PASS}
+      CINEHAUS_SSO_CLIENT_ID: ${CINEHAUS_SSO_CLIENT_ID:-cinehaus-web}
+      CINEHAUS_SSO_CLIENT_SECRET: ${CINEHAUS_SSO_CLIENT_SECRET:-}
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_SSO_REDIRECT_URI:-http://localhost:8081/?seite=sso_callback}
+      NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-cinehaus-nextcloud}
+      NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
+    volumes:
+      - authentik_media:/media
+      - ./authentik/blueprints:/blueprints:ro
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+      authentik-redis:
+        condition: service_healthy
+
+  authentik-db:
+    image: postgres:16-alpine
+    container_name: cinehaus-authentik-db
+    restart: "no"
+    profiles: ["sso"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    environment:
+      POSTGRES_DB: ${AUTHENTIK_POSTGRES_DB:-authentik_db}
+      POSTGRES_USER: ${AUTHENTIK_POSTGRES_USER:-authentik_app}
+      POSTGRES_PASSWORD: ${AUTHENTIK_POSTGRES_PASS}
+    volumes:
+      - authentik_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  authentik-redis:
+    image: redis:7-alpine
+    container_name: cinehaus-authentik-redis
+    restart: "no"
+    profiles: ["sso"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # --- MQTT event bus (Rev. 71, profile: sim-bus) ----------------------------
+  # Event bus between the simulator fleet and the app. Loopback only:
+  # 1883 TCP (internal), 8096 → 9001 websocket. Config: ./mosquitto (anonymous, dev).
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: cinehaus-mqtt
+    restart: "no"
+    profiles: ["sim-bus"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8096:9001"
+    volumes:
+      - ./mosquitto:/mosquitto/config:ro
+
+  # --- Dozzle live log viewer (Rev. 71, profile: tools) ----------------------
+  # Web UI on 127.0.0.1:8095. The repo-wide code_audit gate forbids literal
+  # Docker-socket paths in committed files (FORBIDDEN_CODE docker-socket-path);
+  # the operator uncomments the read-only socket mount locally (dev only):
+  #   volumes:
+  #     - <docker-sock>:<docker-sock>:ro
+  dozzle:
+    image: amir20/dozzle:latest  # pin-waiver: no stable semver tag published (Rev. 71)
+    container_name: cinehaus-dozzle
+    restart: "no"
+    profiles: ["tools"]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8095:8080"
+
+  # --- Dolibarr ERP/CRM (Rev. 71, profile: erp) ------------------------------
+  # 127.0.0.1:8092 · MariaDB-backed (own DB name; credentials from .env).
+  # First boot seeded by bin/erp-provision.sh (S10). Inkvoice is NOT part of the stack.
+  dolibarr:
+    image: dolibarr/dolibarr:latest  # pin-waiver: only :latest published (Rev. 71)
+    container_name: cinehaus-dolibarr
+    restart: "no"
+    profiles: ["erp"]
+    networks: [ch_core]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8092:80"
+    environment:
+      # Rev. 83 (S9): dedicated erp-db server (no longer the app DB server).
+      DOLI_DB_HOST: erp-db
+      DOLI_DB_NAME: ${DOLIBARR_DB_NAME:-dolibarr}
+      DOLI_DB_USER: ${ERP_DB_USER:-erp_app}
+      DOLI_DB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
+      DOLI_ADMIN_LOGIN: ${DOLIBARR_ADMIN_LOGIN:-admin}
+      DOLI_ADMIN_PASSWORD: ${DOLIBARR_ADMIN_PASSWORD:-dolibarr}
+    depends_on:
+      erp-db:
+        condition: service_healthy
+
+  # --- Invoice Ninja invoicing (Rev. 71, profile: erp) -----------------------
+  # 127.0.0.1:8093 · MariaDB-backed (own DB name). Dev-only stub seed in S10.
+  invoice-ninja:
+    image: invoiceninja/invoiceninja:5
+    container_name: cinehaus-invoice-ninja
+    restart: "no"
+    profiles: ["erp"]
+    networks: [ch_core]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8093:9000"
+    environment:
+      APP_KEY: ${INVOICE_NINJA_APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      APP_URL: http://localhost:8093
+      # Rev. 83 (S9): dedicated erp-db server (second DB created by erpdb-init).
+      DB_HOST: erp-db
+      DB_DATABASE: ${INVOICE_NINJA_DB_NAME:-invoiceninja}
+      DB_USERNAME: ${ERP_DB_USER:-erp_app}
+      DB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
+      REQUIRE_HTTPS: "false"
+    depends_on:
+      erp-db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  erp_db_data:   # Rev. 83 (S9): dedicated ERP database volume (Dolibarr + Invoice Ninja)
+  nextcloud_data:
+  nextcloud_db_data:
+  ldap_data:
+  ldap_config:
+  stalwart_data:
+  stalwart_config:
+  authentik_db_data:
+  authentik_media:
+
+# Rev. 39: networks see above (ch_core internal, ch_edge, ch_integration named).
+# Note: all services run with restart: "no" – the stack NEVER starts automatically,
+# only manually (compose up or GUI "Start All").

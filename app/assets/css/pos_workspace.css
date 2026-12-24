@@ -1,0 +1,400 @@
+/* ============================================================================
+   CINEHAUS Kassensystem – 3-column POS workspace (Rev. 68 / Slice 1)
+   Loaded ONLY on admin_pos / admin_pos_bon (see includes/header.php).
+   Uses --ch-pos-* / --ch-color-* tokens; no hardcoded colors.
+   ============================================================================ */
+
+.ch-pos-shell { display: flex; flex-direction: column; gap: var(--ch-space-3); }
+
+/* --- Top session & Z-Report header bar ------------------------------------ */
+.ch-pos-header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--ch-space-3);
+    padding: var(--ch-space-2) var(--ch-space-3);
+    background: var(--ch-pos-surface);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-md);
+    box-shadow: var(--ch-shadow-1);
+}
+.ch-pos-header__brand { flex: 0 0 auto; }
+.ch-pos-header__stats { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); flex: 1 1 auto; }
+.ch-pos-header__actions { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); margin-left: auto; }
+.ch-pos-stat {
+    display: flex; flex-direction: column;
+    padding: 0.25rem 0.75rem;
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+    min-width: 6.5rem;
+}
+.ch-pos-stat__label { font-size: 0.72rem; color: var(--ch-pos-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.ch-pos-stat__wert { font-size: 1.1rem; font-weight: 700; }
+.ch-pos-header__open { display: flex; align-items: center; gap: var(--ch-space-2); flex-wrap: wrap; }
+
+/* --- 3-column layout ------------------------------------------------------- */
+.ch-pos-layout {
+    display: grid;
+    grid-template-columns: minmax(230px, 290px) minmax(0, 1fr) minmax(270px, 340px);
+    gap: var(--ch-space-3);
+    align-items: start;
+}
+.ch-pos-col {
+    background: var(--ch-pos-surface);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-md);
+    padding: var(--ch-space-3);
+    min-width: 0;
+}
+.ch-pos-col--links, .ch-pos-col--rechts {
+    position: sticky; top: var(--ch-space-3);
+    max-height: calc(100dvh - 10rem);
+    overflow-y: auto;
+}
+
+/* --- Date tabs / view switch ---------------------------------------------- */
+.ch-pos-tabs, .ch-pos-mittel-tabs { display: flex; flex-wrap: wrap; gap: var(--ch-space-1); margin-bottom: var(--ch-space-2); }
+.ch-pos-tab {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.4rem 0.8rem;
+    font: inherit; font-size: var(--ch-font-size-sm);
+    color: var(--ch-pos-text);
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-pill);
+    cursor: pointer; text-decoration: none;
+}
+.ch-pos-tab:hover { border-color: var(--ch-pos-accent-soft); text-decoration: none; }
+.ch-pos-tab.is-active { background: var(--ch-pos-accent); border-color: var(--ch-pos-accent); color: var(--ch-color-on-accent); }
+.ch-pos-tab--date { padding: 0; border: 0; background: none; }
+
+/* --- Movie cards + showtime buttons --------------------------------------- */
+.ch-pos-filmliste { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-pos-film {
+    padding: var(--ch-space-2);
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+}
+.ch-pos-film__kopf { display: flex; gap: var(--ch-space-2); align-items: center; margin-bottom: var(--ch-space-2); }
+.ch-pos-film__poster {
+    width: 44px; height: 66px; flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: var(--ch-radius-sm);
+    border: 1px solid var(--ch-pos-line);
+}
+.ch-pos-film__poster--ersatz {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 700;
+    background: var(--ch-gradient-akzent);
+    color: var(--ch-color-on-accent);
+}
+.ch-pos-film__titel { font-size: var(--ch-font-size); margin: 0; }
+.ch-pos-film__meta { margin: 0.15rem 0 0; font-size: var(--ch-font-size-sm); color: var(--ch-pos-muted); }
+.ch-pos-fsk {
+    display: inline-block; padding: 0.05em 0.5em;
+    font-size: 0.72rem; font-weight: 700;
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+}
+.ch-pos-zeiten { display: flex; flex-wrap: wrap; gap: var(--ch-space-1); }
+.ch-pos-vorstellung {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem;
+    padding: 0.35rem 0.55rem;
+    min-width: 4.6rem;
+    color: var(--ch-pos-text);
+    background: var(--ch-pos-surface);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+    text-decoration: none; cursor: pointer;
+}
+.ch-pos-vorstellung:hover { border-color: var(--ch-pos-accent-soft); text-decoration: none; }
+.ch-pos-vorstellung.is-active { border-color: var(--ch-pos-accent); box-shadow: var(--ch-shadow-glow); }
+.ch-pos-vorstellung__zeit { font-weight: 700; font-size: var(--ch-font-size-sm); }
+.ch-pos-vorstellung__saal { font-size: 0.72rem; color: var(--ch-pos-muted); }
+.ch-pos-ampel {
+    display: inline-block; padding: 0 0.45em;
+    font-size: 0.68rem; font-weight: 700;
+    border-radius: var(--ch-radius-pill);
+    border: 1px solid var(--ch-pos-line);
+}
+.ch-pos-ampel--gruen { color: var(--ch-color-success); border-color: var(--ch-color-success); }
+.ch-pos-ampel--gelb { color: var(--ch-color-accent-gold); border-color: var(--ch-color-accent-gold); }
+.ch-pos-ampel--rot { color: var(--ch-color-error); border-color: var(--ch-color-error); }
+
+/* --- Seat map --------------------------------------------------------------- */
+.ch-pos-leinwand {
+    margin: 0 auto var(--ch-space-2);
+    padding: 0.2rem 2rem;
+    max-width: 70%;
+    text-align: center;
+    font-size: var(--ch-font-size-sm);
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--ch-pos-muted);
+    border-top: 3px solid var(--ch-pos-accent);
+    border-radius: var(--ch-radius-pill);
+}
+.ch-pos-saalplan {
+    display: flex; flex-direction: column; gap: 0.4rem;
+    overflow-x: auto;
+    padding: var(--ch-space-2);
+}
+.ch-pos-sitz {
+    min-width: 2.3rem; height: 2.3rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+    font: inherit; font-size: var(--ch-font-size-sm);
+    border-radius: var(--ch-radius-sm);
+    border: 1px solid var(--ch-pos-line);
+    background: var(--ch-pos-surface-2);
+    color: var(--ch-pos-text);
+    cursor: pointer;
+}
+.ch-pos-sitz--frei:hover { border-color: var(--ch-pos-accent-soft); }
+.ch-pos-sitz--frei:focus-visible { outline: 2px solid var(--ch-pos-accent-soft); outline-offset: 1px; }
+.ch-pos-sitz--gewaehlt, .ch-pos-sitz.is-selected {
+    background: var(--ch-pos-accent);
+    border-color: var(--ch-pos-accent);
+    color: var(--ch-color-on-accent);
+}
+.ch-pos-sitz--belegt {
+    background: transparent; color: var(--ch-pos-muted);
+    border-style: dashed; cursor: not-allowed;
+}
+.ch-pos-sitz--gesperrt {
+    background: transparent; color: var(--ch-pos-muted);
+    border-color: var(--ch-pos-muted); cursor: not-allowed;
+}
+.ch-pos-legende {
+    display: flex; flex-wrap: wrap; gap: var(--ch-space-2);
+    margin-top: var(--ch-space-2);
+    font-size: var(--ch-font-size-sm);
+}
+.ch-pos-legende__item { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ch-pos-legende__item::before {
+    content: ''; width: 0.9rem; height: 0.9rem; border-radius: 3px;
+    border: 1px solid var(--ch-pos-line); background: var(--ch-pos-surface-2);
+}
+.ch-pos-legende__item--gewaehlt::before { background: var(--ch-pos-accent); border-color: var(--ch-pos-accent); }
+.ch-pos-legende__item--gesperrt::before { border-color: var(--ch-pos-muted); border-style: dashed; background: transparent; }
+.ch-pos-legende__item--belegt::before { border-style: dashed; background: transparent; }
+
+/* --- Concessions (Snacks & Getränke) -------------------------------------- */
+.ch-pos-snack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--ch-space-2);
+}
+.ch-pos-snack {
+    display: flex; flex-direction: column; gap: 0.1rem;
+    padding: var(--ch-space-2);
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+}
+.ch-pos-snack__name { font-weight: 600; font-size: var(--ch-font-size-sm); }
+.ch-pos-snack__meta { font-size: 0.75rem; color: var(--ch-pos-muted); }
+.ch-pos-snack__preis { font-weight: 700; }
+.ch-pos-snack { transition: border-color 0.15s ease; }
+.ch-pos-snack:hover { border-color: var(--ch-pos-accent-soft); }
+.ch-pos-snack[hidden] { display: none; }
+
+/* Rev. 66: concessions layout — category toolbar (search + chips), grouped
+   sections with headings instead of one flat 80-item wall. */
+.ch-pos-snack-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--ch-space-2);
+    margin-bottom: var(--ch-space-3);
+}
+.ch-pos-snack-suche { flex: 1 1 14rem; max-width: 26rem; }
+.ch-pos-snack-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ch-pos-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    font: inherit; font-size: var(--ch-font-size-sm);
+    color: var(--ch-pos-text);
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-pill);
+    cursor: pointer;
+}
+.ch-pos-chip:hover { border-color: var(--ch-pos-accent-soft); }
+.ch-pos-chip.is-active {
+    background: var(--ch-pos-accent);
+    border-color: var(--ch-pos-accent);
+    color: var(--ch-color-on-accent, #ffffff);
+}
+.ch-pos-chip__count { font-size: 0.72rem; opacity: 0.75; }
+.ch-pos-snack-group { margin-bottom: var(--ch-space-3); }
+.ch-pos-snack-group[hidden] { display: none; }
+.ch-pos-snack-group__title {
+    display: flex; align-items: baseline; gap: 0.45rem;
+    margin: 0 0 0.4rem;
+    font-size: var(--ch-font-size-sm);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ch-pos-muted);
+}
+.ch-pos-snack-group__count { font-size: 0.72rem; opacity: 0.75; letter-spacing: 0; }
+
+/* --- Live cart & checkout -------------------------------------------------- */
+.ch-pos-cart { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-pos-cart__titel { font-size: var(--ch-font-size-lg); margin: 0; }
+.ch-pos-cart__lines { display: flex; flex-direction: column; gap: var(--ch-space-1); max-height: 40vh; overflow-y: auto; }
+.ch-pos-cart__item {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--ch-space-2);
+    padding: 0.3rem 0.5rem;
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+}
+.ch-pos-cart__item-name { font-size: var(--ch-font-size-sm); }
+.ch-pos-cart__zeile { display: flex; justify-content: space-between; font-size: var(--ch-font-size-sm); }
+.ch-pos-cart__zeile--summe {
+    font-size: var(--ch-font-size-lg); font-weight: 700;
+    padding-top: var(--ch-space-1);
+    border-top: 1px dashed var(--ch-pos-line);
+}
+.ch-pos-cart__summen { display: flex; flex-direction: column; gap: 0.2rem; }
+.ch-pos-input--sm { padding: 0.25rem 0.45rem; font-size: var(--ch-font-size-sm); max-width: 7rem; }
+.ch-pos-paybar { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-pos-pay { justify-content: center; padding: var(--ch-space-3) var(--ch-space-4); font-size: var(--ch-font-size-lg); font-weight: 700; }
+.ch-pos-pay--bar { background: var(--ch-pos-pay-bar-bg); border-color: var(--ch-pos-pay-bar-bg); color: var(--ch-pos-pay-ink); }
+.ch-pos-pay--karte { background: var(--ch-pos-pay-karte-bg); border-color: var(--ch-pos-pay-karte-bg); color: var(--ch-pos-pay-ink); }
+.ch-pos-pay--leer { color: var(--ch-pos-muted); }
+
+/* --- Modals (Z-Report, Belege) --------------------------------------------- */
+.ch-pos-zreport { width: min(620px, 100%); }
+/* Rev. 70 (Slice 1 fix): the receipts modal holds a 6-column table — the old
+   620px width forced date/amount/payment cells to wrap into vertical stacks
+   (see pos receipts screenshot). Widen it and keep figures on one line. */
+.ch-modal__dialog.ch-pos-belege { width: min(960px, 100%); }
+.ch-pos-belege .ch-pos-table { min-width: 760px; }
+.ch-pos-belege .ch-pos-belege__zeit,
+.ch-pos-belege .ch-pos-belege__betrag,
+.ch-pos-belege .ch-pos-belege__zahlung { white-space: nowrap; }
+.ch-pos-belege .ch-pos-belege__change {
+    display: block;
+    white-space: nowrap;
+    margin-top: 0.15rem;
+}
+.ch-pos-zreport__form { display: flex; flex-direction: column; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+.ch-pos-zreport__actions { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+
+/* Rev. 71 fix (POS modal legibility): the dialog surface/text must always
+   follow the active theme — in the light POS workspace the design-system
+   dialog rule could fall back to the opposite theme's ink, leaving dark text
+   on a dark surface ("dark on dark", only readable when selected).
+   Explicit POS tokens on the dialog with hard fallbacks (a stale cached
+   tokens.css must never turn the dialog transparent); children inherit. */
+.ch-modal__dialog.ch-pos-zreport,
+.ch-modal__dialog.ch-pos-belege,
+.ch-modal__dialog.ch-pos-barmodal {
+    background: var(--ch-pos-surface, var(--ch-color-surface, #ffffff));
+    color: var(--ch-pos-text, var(--ch-color-text, #111827));
+    border-color: var(--ch-pos-line, rgba(17, 24, 39, 0.14));
+}
+.ch-pos-zreport .ch-card__title,
+.ch-pos-belege .ch-card__title,
+.ch-pos-barmodal .ch-card__title {
+    color: var(--ch-pos-text, var(--ch-color-text, #111827));
+}
+.ch-pos-zreport .ch-pos-table th,
+.ch-pos-belege .ch-pos-table th {
+    color: var(--ch-pos-muted, var(--ch-color-muted, #4b5563));
+}
+.ch-pos-zreport .ch-pos-label,
+.ch-pos-belege .ch-pos-label {
+    color: var(--ch-pos-muted, var(--ch-color-muted, #4b5563));
+}
+/* Fallback for the modal backdrop when the overlay token is missing. */
+.ch-modal { background: var(--ch-overlay-bg, rgba(17, 24, 39, 0.55)); }
+
+/* --- Responsive ------------------------------------------------------------- */
+@media (max-width: 1100px) {
+    .ch-pos-layout { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); }
+    .ch-pos-col--rechts { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+    .ch-pos-layout { grid-template-columns: 1fr; }
+    .ch-pos-col--links, .ch-pos-col--mitte, .ch-pos-col--rechts { position: static; max-height: none; }
+}
+
+/* --- Print ------------------------------------------------------------------ */
+@media print {
+    .ch-pos-header__actions, .ch-pos-paybar, .ch-pos-tabs, .ch-pos-mittel-tabs { display: none !important; }
+}
+
+/* --- Rev. 69 (Slice 1): snack add buttons, cart quantities, bar modal ------- */
+.ch-pos-snack__bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--ch-space-2); margin-top: auto;
+}
+.ch-pos-snack__add { min-width: 2.2rem; padding: 0.15rem 0.5rem; font-weight: 700; }
+.ch-pos-cart__qty { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ch-pos-cart__qty strong { min-width: 1.4rem; text-align: center; }
+.ch-pos-cart__qty .ch-pos-btn--small { padding: 0.1rem 0.45rem; line-height: 1; }
+
+.ch-pos-barmodal { width: min(460px, 100%); }
+.ch-pos-barmodal__row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: var(--ch-space-2); padding: var(--ch-space-1) 0;
+}
+.ch-pos-barmodal__row--summe {
+    font-size: var(--ch-font-size-lg); font-weight: 700;
+    border-bottom: 1px dashed var(--ch-pos-line); margin-bottom: var(--ch-space-2);
+}
+.ch-pos-quickcash { display: flex; flex-wrap: wrap; gap: var(--ch-space-1); margin: var(--ch-space-1) 0 var(--ch-space-2); }
+.ch-pos-barmodal__actions { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+
+.ch-pos-belege__detail td {
+    background: var(--ch-pos-surface-2);
+    font-size: var(--ch-font-size-sm);
+    color: var(--ch-pos-muted);
+}
+.ch-pos-belege__line { margin: 0.15rem 0; }
+
+/* --- Rev. 69 (Slice 2): legibility — clearly separated figures in Z-Report & Belege --- */
+.ch-pos-zreport .ch-pos-table th, .ch-pos-zreport .ch-pos-table td,
+.ch-pos-belege .ch-pos-table th, .ch-pos-belege .ch-pos-table td {
+    padding: 0.45rem 0.6rem;
+    font-size: var(--ch-font-size);
+}
+.ch-pos-zreport .ch-pos-table th,
+.ch-pos-belege .ch-pos-table th { white-space: nowrap; }
+
+/* --- Rev. 71: POS scanability polish (receipts modal, seat map, legend) ---- */
+/* Zebra striping + hover in the receipts/Z-report tables so rows are easy to
+   follow across the wide 6-column layout (screenshot: columns crushed before
+   the Rev. 70 width fix; this completes the legibility pass). */
+.ch-pos-zreport .ch-pos-table tbody tr:nth-child(odd),
+.ch-pos-belege .ch-pos-table tbody tr:nth-child(odd) {
+    background: color-mix(in srgb, var(--ch-pos-surface-2) 60%, transparent);
+}
+.ch-pos-zreport .ch-pos-table tbody tr:hover,
+.ch-pos-belege .ch-pos-table tbody tr:not(.ch-pos-belege__detail):hover {
+    background: color-mix(in srgb, var(--ch-pos-accent-soft) 22%, transparent);
+}
+.ch-pos-belege .ch-pos-table thead th {
+    font-size: var(--ch-font-size-sm);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--ch-pos-line);
+}
+.ch-pos-belege__betrag { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ch-pos-belege__buchung { font-variant-numeric: tabular-nums; }
+
+/* Seat map: clearer available/selected/sold states at a glance. */
+.ch-pos-sitz { transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease; }
+.ch-pos-sitz--frei:hover { transform: translateY(-1px); }
+.ch-pos-sitz--gewaehlt:hover, .ch-pos-sitz.is-selected:hover { transform: translateY(-1px); }
+.ch-pos-sitz--gesperrt { background: color-mix(in srgb, var(--ch-color-accent-gold) 18%, transparent); }
+.ch-pos-sitz--belegt { background: color-mix(in srgb, var(--ch-color-error) 14%, transparent); }
+.ch-pos-sitz--frei { background: var(--ch-pos-surface-2); }
+
+/* Legend swatches mirror the seat colors (gesperrt gold, belegt red). */
+.ch-pos-legende__item { color: var(--ch-pos-muted); }
+.ch-pos-legende__item--gesperrt::before {
+    background: color-mix(in srgb, var(--ch-color-accent-gold) 18%, transparent);
+    border-color: var(--ch-color-accent-gold); border-style: solid;
+}
+.ch-pos-legende__item--belegt::before {
+    background: color-mix(in srgb, var(--ch-color-error) 14%, transparent);
+    border-color: var(--ch-color-error); border-style: solid;
+}

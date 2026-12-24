@@ -1,0 +1,60 @@
+# CINEHAUS RBAC matrix (Rev. 43, T-05/T-407)
+# Format: user,password,page,expected_http
+# Passwords are the fictional demo values from test_credentials.md
+# (`Personal#26` for every seeded staff account). ADMIN_PASS comes from the
+# environment (default: Admin#2026! for admin@cinehaus.local, seed_personal.php).
+# Website-Login-Format (Rev. 43): flastname (z. B. lbergmann); Admin per E-Mail.
+kasse,Personal#26,admin_reservations,200
+kasse,Personal#26,admin_snacks,403
+kasse,Personal#26,admin_news,403
+kasse,Personal#26,admin_system,403
+einlass,Personal#26,admin_reservations,200
+einlass,Personal#26,admin_vouchers,403
+service,Personal#26,admin_snacks,200
+service,Personal#26,admin_reservations,403
+buchhaltung,Personal#26,admin_receipts,200
+buchhaltung,Personal#26,admin_news,403
+lbergmann,Personal#26,admin_reservations,200
+lbergmann,Personal#26,admin_films,403
+trauber,Personal#26,admin_reservations,200
+trauber,Personal#26,admin_films,403
+esommer,Personal#26,admin_news,200
+esommer,Personal#26,admin_receipts,403
+dkrause,Personal#26,admin_news,403
+dkrause,Personal#26,admin_statistics,200
+admin@cinehaus.local,ADMIN_PASS,admin_system,200
+# Rev. 84 (S2c): gastronomy & restaurant management (restaurant.manage → roles 1, 5)
+service,Personal#26,admin_restaurant,200
+kasse,Personal#26,admin_restaurant,403
+admin@cinehaus.local,ADMIN_PASS,admin_restaurant,200
+# Rev. 84 (S3c): bar & lounge management (bar.manage → roles 1, 5)
+service,Personal#26,admin_bar,200
+kasse,Personal#26,admin_bar,403
+admin@cinehaus.local,ADMIN_PASS,admin_bar,200
+# Rev. 84 (S5d): operations board (floors.view → roles 1, 5, 6)
+service,Personal#26,admin_floors,200
+kasse,Personal#26,admin_floors,403
+admin@cinehaus.local,ADMIN_PASS,admin_floors,200
+# Rev. 84 (S6): Talk (talk.use → roles 1, 3, 5, 6) + management AI (ai.manage, mgmt-only)
+kasse,Personal#26,admin_talk,200
+buchhaltung,Personal#26,admin_talk,403
+admin@cinehaus.local,ADMIN_PASS,admin_talk,200
+kasse,Personal#26,admin_ai_chat,403
+admin@cinehaus.local,ADMIN_PASS,admin_ai_chat,200
+admin@cinehaus.local,ADMIN_PASS,admin_containers,200
+kasse,Personal#26,admin_containers,403
+# G5-02 (C-04): new rights mapping
+admin@cinehaus.local,ADMIN_PASS,admin_ai,200
+admin@cinehaus.local,ADMIN_PASS,admin_knowledge,200
+# Rev. 48 (M1): photo gallery admin is mgmt only
+admin@cinehaus.local,ADMIN_PASS,admin_gallery,200
+kasse,Personal#26,admin_gallery,403
+# Rev. 48.2: Filmarchiv admin route
+admin@cinehaus.local,ADMIN_PASS,admin_films_archiv,200
+kasse,Personal#26,admin_films_archiv,403
+# Rev. 48.4: POS placeholder route ("Kasse & Verkauf (coming soon)", dashboard.view)
+admin@cinehaus.local,ADMIN_PASS,admin_pos,200
+kasse,Personal#26,admin_pos,200
+kasse,Personal#26,admin_ai,403
+esommer,Personal#26,admin_guestbook,200
+kasse,Personal#26,admin_guestbook,403

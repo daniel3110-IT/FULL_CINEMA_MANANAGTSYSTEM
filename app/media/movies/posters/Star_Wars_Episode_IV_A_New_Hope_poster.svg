@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" width="800" height="1200" role="img" aria-label="Poster: Star Wars: Episode IV – A New Hope">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a2e"/><stop offset="1" stop-color="#481074"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#00dcff" stop-opacity="0.55"/><stop offset="1" stop-color="#00dcff" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.84"/></linearGradient>
+</defs>
+<rect width="800" height="1200" fill="url(#bg)"/>
+<circle cx="618" cy="426" r="345" fill="url(#glow)"/>
+<circle cx="618" cy="426" r="205" fill="#00dcff" fill-opacity="0.30" stroke="#00dcff" stroke-opacity="0.55" stroke-width="3"/>
+<circle cx="618" cy="426" r="239" fill="none" stroke="#00dcff" stroke-opacity="0.20" stroke-width="2"/>
+<circle cx="618" cy="426" r="273" fill="none" stroke="#00dcff" stroke-opacity="0.20" stroke-width="2"/>
+<line x1="86" y1="560" x2="-94" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="346" y1="560" x2="166" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<line x1="606" y1="560" x2="426" y2="1200" stroke="#00dcff" stroke-opacity="0.16" stroke-width="2"/>
+<circle cx="33" cy="247" r="2" fill="#ffffff" opacity="0.44"/>
+<circle cx="501" cy="430" r="2" fill="#ffffff" opacity="0.53"/>
+<circle cx="328" cy="121" r="1" fill="#ffffff" opacity="0.42"/>
+<circle cx="341" cy="560" r="2" fill="#ffffff" opacity="0.72"/>
+<circle cx="695" cy="98" r="2" fill="#ffffff" opacity="0.51"/>
+<circle cx="69" cy="591" r="1" fill="#ffffff" opacity="0.78"/>
+<circle cx="729" cy="252" r="1" fill="#ffffff" opacity="0.34"/>
+<circle cx="386" cy="518" r="2" fill="#ffffff" opacity="0.56"/>
+<circle cx="536" cy="299" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="201" cy="489" r="1" fill="#ffffff" opacity="0.7"/>
+<circle cx="156" cy="196" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="110" cy="433" r="2" fill="#ffffff" opacity="0.63"/>
+<circle cx="312" cy="560" r="2" fill="#ffffff" opacity="0.61"/>
+<circle cx="573" cy="545" r="2" fill="#ffffff" opacity="0.49"/>
+<circle cx="31" cy="217" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="626" cy="592" r="1" fill="#ffffff" opacity="0.33"/>
+<circle cx="602" cy="548" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="161" cy="426" r="2" fill="#ffffff" opacity="0.36"/>
+<circle cx="596" cy="559" r="1" fill="#ffffff" opacity="0.44"/>
+<circle cx="38" cy="44" r="1" fill="#ffffff" opacity="0.64"/>
+<circle cx="378" cy="50" r="2" fill="#ffffff" opacity="0.48"/>
+<circle cx="393" cy="514" r="1" fill="#ffffff" opacity="0.59"/>
+<circle cx="137" cy="27" r="2" fill="#ffffff" opacity="0.3"/>
+<circle cx="148" cy="582" r="2" fill="#ffffff" opacity="0.62"/>
+<circle cx="346" cy="75" r="1" fill="#ffffff" opacity="0.37"/>
+<circle cx="752" cy="373" r="1" fill="#ffffff" opacity="0.46"/>
+<circle cx="297" cy="354" r="1" fill="#ffffff" opacity="0.31"/>
+<circle cx="495" cy="108" r="2" fill="#ffffff" opacity="0.69"/>
+<circle cx="719" cy="570" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="554" cy="355" r="1" fill="#ffffff" opacity="0.34"/>
+<circle cx="584" cy="65" r="1" fill="#ffffff" opacity="0.33"/>
+<circle cx="95" cy="288" r="1" fill="#ffffff" opacity="0.72"/>
+<circle cx="631" cy="349" r="1" fill="#ffffff" opacity="0.7"/>
+<circle cx="712" cy="375" r="1" fill="#ffffff" opacity="0.63"/>
+<circle cx="364" cy="176" r="2" fill="#ffffff" opacity="0.35"/>
+<circle cx="254" cy="90" r="2" fill="#ffffff" opacity="0.59"/>
+<circle cx="614" cy="213" r="1" fill="#ffffff" opacity="0.56"/>
+<circle cx="348" cy="83" r="1" fill="#ffffff" opacity="0.39"/>
+<circle cx="96" cy="475" r="2" fill="#ffffff" opacity="0.71"/>
+<circle cx="322" cy="325" r="1" fill="#ffffff" opacity="0.71"/>
+<circle cx="753" cy="456" r="1" fill="#ffffff" opacity="0.46"/>
+<circle cx="740" cy="385" r="1" fill="#ffffff" opacity="0.57"/>
+<circle cx="67" cy="382" r="1" fill="#ffffff" opacity="0.71"/>
+<circle cx="606" cy="24" r="1" fill="#ffffff" opacity="0.51"/>
+<circle cx="427" cy="229" r="1" fill="#ffffff" opacity="0.84"/>
+<circle cx="108" cy="321" r="2" fill="#ffffff" opacity="0.54"/>
+<circle cx="767" cy="252" r="1" fill="#ffffff" opacity="0.6"/>
+<circle cx="139" cy="222" r="2" fill="#ffffff" opacity="0.33"/>
+<circle cx="304" cy="354" r="2" fill="#ffffff" opacity="0.8"/>
+<circle cx="730" cy="518" r="1" fill="#ffffff" opacity="0.6"/>
+<circle cx="348" cy="414" r="2" fill="#ffffff" opacity="0.57"/>
+<circle cx="736" cy="399" r="1" fill="#ffffff" opacity="0.74"/>
+<circle cx="460" cy="245" r="1" fill="#ffffff" opacity="0.52"/>
+<circle cx="282" cy="272" r="1" fill="#ffffff" opacity="0.68"/>
+<circle cx="549" cy="229" r="2" fill="#ffffff" opacity="0.81"/>
+<circle cx="187" cy="233" r="2" fill="#ffffff" opacity="0.64"/>
+<rect y="500" width="800" height="700" fill="url(#shade)"/>
+<rect x="654" y="34" width="110" height="48" rx="10" fill="#c9a227"/>
+<text x="709" y="67" text-anchor="middle" font-family="system-ui, sans-serif" font-size="25" font-weight="700" fill="#ffffff">FSK 6</text>
+<rect x="36" y="34" width="162" height="42" rx="8" fill="#d4a017"/><text x="117" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#2a1c00">KLASSIKER</text>
+<text x="403" y="803" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">Star Wars: Episode</text>
+<text x="400" y="800" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">Star Wars: Episode</text>
+<text x="403" y="879" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#000000" fill-opacity="0.55">IV – A New Hope</text>
+<text x="400" y="876" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="62" fill="#ffffff">IV – A New Hope</text>
+<text x="400" y="978" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="rgba(255,255,255,0.85)">1977 · George Lucas</text>
+<text x="400" y="1014" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" letter-spacing="3" fill="rgba(255,255,255,0.65)">SCI-FI, ABENTEUER</text>
+<rect x="40" y="1052" width="60" height="36" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+<text x="70" y="1077" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">OV</text>
+<text x="400" y="1156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" letter-spacing="10" fill="rgba(255,255,255,0.55)">CINEHAUS</text>
+</svg>

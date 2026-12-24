@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="CINEHAUS Foyer – Empfangsbereich mit Gutschein-Schalter">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141926"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="56" y="56" width="688" height="338" rx="24" fill="none" stroke="#9aa3b5" stroke-width="3"/>
+  <rect x="100" y="90" width="260" height="240" rx="10" fill="url(#glass)" stroke="#60a5fa" stroke-width="2"/>
+  <rect x="440" y="90" width="260" height="240" rx="10" fill="url(#glass)" stroke="#60a5fa" stroke-width="2"/>
+  <rect x="380" y="300" width="40" height="94" fill="#e50914"/>
+  <text x="400" y="200" text-anchor="middle" fill="#eef1f8" font-family="sans-serif" font-size="34" font-weight="700">FOYER</text>
+  <text x="400" y="240" text-anchor="middle" fill="#9aa3b5" font-family="sans-serif" font-size="20">Tickets · Snacks · Gutscheine</text>
+  <text x="400" y="62" text-anchor="middle" fill="#9aa3b5" font-family="sans-serif" font-size="20">Cinehaus Foyer</text>
+</svg>

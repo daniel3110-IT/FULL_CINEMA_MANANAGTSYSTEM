@@ -1,0 +1,15 @@
+# .clinerules — AI entry point for Cline / Roo Code (thin wrapper; keep <35 lines)
+# Copy to the project root as `.clinerules`. The binding contract is AGENTS.md.
+
+- Read AGENTS.md first: Plan-before-Act, vertical-slice protocol, context hygiene,
+  output contract, Definition of Done.
+- Route every task through TEMPLATE_INDEX.md — load one row, never preload the repo.
+- Human-in-the-Loop Decision Gate (AGENTS.md §2c): for model tiers, local vs. cloud,
+  cost/infra profiles or optional integrations, present
+  `Option | Best For | Est. Cost | Recommendation`, recommend one, stop and ask.
+- Anti-drift (AGENTS.md §2d): keep files under ~350 lines, make diff-only edits, and
+  stop after 3 consecutive command failures — log the cause and ask the human.
+- English only; respect the 85/12/3 model distribution (finops/model-routing-table.md).
+- Precedence: AGENTS.md -> project AGENTS.md -> workflows/ -> blueprints/ -> rest.
+
+If AGENTS.md is missing here, stop and ask before editing anything.

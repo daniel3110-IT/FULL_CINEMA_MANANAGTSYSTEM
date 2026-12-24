@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Backdrop: Alien">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e0204"/><stop offset="1" stop-color="#3a040a"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e02434" stop-opacity="0.50"/><stop offset="1" stop-color="#e02434" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="46%" r="75%"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.72"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.78"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<circle cx="858" cy="448" r="577" fill="url(#glow)"/>
+<circle cx="858" cy="448" r="337" fill="#e02434" fill-opacity="0.22" stroke="#e02434" stroke-opacity="0.45" stroke-width="4"/>
+<circle cx="858" cy="448" r="397" fill="none" stroke="#e02434" stroke-opacity="0.14" stroke-width="3"/>
+<circle cx="858" cy="448" r="457" fill="none" stroke="#e02434" stroke-opacity="0.14" stroke-width="3"/>
+<line x1="147" y1="520" x2="-173" y2="1080" stroke="#e02434" stroke-opacity="0.12" stroke-width="3"/>
+<line x1="667" y1="520" x2="347" y2="1080" stroke="#e02434" stroke-opacity="0.12" stroke-width="3"/>
+<line x1="1187" y1="520" x2="867" y2="1080" stroke="#e02434" stroke-opacity="0.12" stroke-width="3"/>
+<line x1="1707" y1="520" x2="1387" y2="1080" stroke="#e02434" stroke-opacity="0.12" stroke-width="3"/>
+<rect width="1920" height="1080" fill="url(#vig)"/>
+<rect y="640" width="1920" height="440" fill="url(#floor)"/>
+<rect x="1750" y="36" width="122" height="52" rx="10" fill="#c0392b"/><text x="1811" y="71" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#ffffff">FSK 16</text>
+<rect x="36" y="36" width="176" height="46" rx="8" fill="#d4a017"/><text x="124" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#2a1c00">KLASSIKER</text>
+<text x="83" y="764" font-family="system-ui, sans-serif" font-weight="700" font-size="92" fill="#000000" fill-opacity="0.55">Alien</text>
+<text x="80" y="760" font-family="system-ui, sans-serif" font-weight="700" font-size="92" fill="#ffffff">Alien</text>
+<text x="80" y="886" font-family="system-ui, sans-serif" font-size="32" fill="rgba(255,255,255,0.78)">Horror, Sci-Fi · 1979 · Ridley Scott</text>
+<text x="1860" y="1036" text-anchor="end" font-family="system-ui, sans-serif" font-size="24" letter-spacing="10" fill="rgba(255,255,255,0.50)">CINEHAUS</text>
+</svg>

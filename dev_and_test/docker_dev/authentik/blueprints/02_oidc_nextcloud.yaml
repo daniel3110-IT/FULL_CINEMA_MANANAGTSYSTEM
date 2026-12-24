@@ -1,0 +1,46 @@
+# =============================================================================
+# CINEHAUS – Authentik Blueprint: OIDC provider + application for Nextcloud
+#
+# Auto-provisions the OAuth2/OIDC provider consumed by the Nextcloud `user_oidc`
+# app (configured in bin/nc-provision.sh). A login in CINEHAUS or Nextcloud
+# shares one Authentik SSO session → seamless single sign-on across both.
+# =============================================================================
+version: 1
+metadata:
+  name: CINEHAUS Nextcloud OIDC provider + application
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: CINEHAUS Nextcloud OIDC
+    attrs:
+      name: CINEHAUS Nextcloud OIDC
+      client_type: confidential
+      client_id: !Env [NEXTCLOUD_OIDC_CLIENT_ID, "cinehaus-nextcloud"]
+      client_secret: !Env [NEXTCLOUD_OIDC_CLIENT_SECRET, ""]
+      redirect_uris:
+        - matching_mode: strict
+          url: "http://localhost:8080/apps/user_oidc/code"
+        - matching_mode: strict
+          url: "http://nextcloud/apps/user_oidc/code"
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-openid"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-email"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
+      sub_mode: user_email
+      include_claims_in_id_token: true
+      access_token_validity: hours=1
+      refresh_token_validity: days=30
+      authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]
+  - model: authentik_core.application
+    identifiers:
+      slug: cinehaus-nextcloud
+    attrs:
+      name: CINEHAUS Nextcloud
+      slug: cinehaus-nextcloud
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, "CINEHAUS Nextcloud OIDC"]]
+      meta_launch_url: "http://localhost:8080/"
+      meta_description: "Nextcloud groupware (Dev/Test SSO)"
+      open_in_new_tab: false
+      policy_engine_mode: any

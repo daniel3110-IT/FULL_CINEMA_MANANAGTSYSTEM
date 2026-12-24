@@ -1,0 +1,139 @@
+/* ===========================================================================
+   CINEHAUS Design-System – Sitzplan-Komponente (Phase U5: aus style.css
+   überführt, nur noch --ch-* -Tokens, keine Bootstrap-Abhängigkeit mehr).
+   Klassennamen bleiben (.sitz, .sitz-belegt, …), damit seats.js und
+   sitze.php unverändert funktionieren.
+   =========================================================================== */
+
+.sitzplan {
+  display: inline-block;
+  padding: 1.25rem 1.5rem;
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+}
+
+.sitzplan-reihe {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.sitzplan-reihe-label {
+  width: 1.6rem;
+  text-align: right;
+  color: var(--ch-color-muted);
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+}
+
+/* Einzelner Sitz – Farbe kommt aus der DB (--sitz-farbe je Kategorie) */
+.sitz {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid var(--sitz-farbe, #0d6efd);
+  background: transparent;
+  color: var(--ch-color-text);
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
+}
+
+.sitz:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 0 12px var(--sitz-farbe, #0d6efd);
+}
+
+.sitz:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.sitz-gewaehlt {
+  background: var(--sitz-farbe, #0d6efd);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sitz-belegt,
+.sitz:disabled {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.06) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  color: rgba(255, 255, 255, 0.25);
+  cursor: not-allowed;
+}
+
+/* Leinwand + Legende */
+.leinwand {
+  width: min(560px, 90%);
+  margin: 0 auto 1.25rem;
+  padding: 0.35rem 0;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.5em;
+  color: var(--ch-color-muted);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02));
+  border-radius: 50% / 100% 100% 0 0;
+}
+
+.sitz-legende {
+  align-items: center;
+}
+
+.sitz-legende-eintrag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ch-color-muted);
+  font-size: 0.9rem;
+}
+
+.sitz-legende-farbe {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 4px;
+  border: 2px solid var(--sitz-farbe, transparent);
+  display: inline-block;
+}
+
+.sitz-legende-belegt {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.1) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* Rev. 53 (P1-2): temporarily locked seats (5-minute booking hold) */
+.sitz-gesperrt {
+  border-color: rgba(245, 158, 11, 0.9);
+  background: rgba(245, 158, 11, 0.25);
+  color: rgba(255, 255, 255, 0.75);
+  cursor: not-allowed;
+}
+
+/* --- Responsive -------------------------------------------------------------------------- */
+
+@media (max-width: 576px) {
+  .sitz {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.65rem;
+  }
+
+  .sitzplan {
+    padding: 0.75rem;
+  }
+}

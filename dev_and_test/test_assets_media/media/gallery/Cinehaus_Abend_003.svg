@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="CINEHAUS Premierenabend – roter Teppich und Scheinwerfer">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0e14"/>
+      <stop offset="1" stop-color="#1d2434"/>
+    </linearGradient>
+    <linearGradient id="carpet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e50914"/>
+      <stop offset="1" stop-color="#8a050d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <polygon points="400,60 300,340 500,340" fill="#f5c518" opacity="0.22"/>
+  <polygon points="120,60 60,360 260,360" fill="#f5c518" opacity="0.12"/>
+  <polygon points="680,60 540,360 740,360" fill="#f5c518" opacity="0.12"/>
+  <polygon points="330,330 470,330 540,450 260,450" fill="url(#carpet)"/>
+  <text x="400" y="200" text-anchor="middle" fill="#eef1f8" font-family="sans-serif" font-size="38" font-weight="700">PREMIERE</text>
+  <text x="400" y="245" text-anchor="middle" fill="#9aa3b5" font-family="sans-serif" font-size="20">CINEHAUS · Frankfurt</text>
+  <text x="400" y="62" text-anchor="middle" fill="#9aa3b5" font-family="sans-serif" font-size="20">Cinehaus Abend</text>
+</svg>
