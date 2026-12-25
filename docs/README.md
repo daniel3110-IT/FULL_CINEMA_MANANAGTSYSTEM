@@ -18,6 +18,7 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | Need | Read |
 |---|---|
 | Project overview, stack, quickstart | [`../README.md`](../README.md) |
+| Feature catalogue (grouped: features · simulation fleet · Dev/Test · production) | [`../FEATURES.md`](../FEATURES.md) |
 | Agent behaviour contract & rules | [`../AGENT.md`](../AGENT.md) |
 | Active work hub (planning, slices, status) | [`01_project_topics/README.md`](01_project_topics/README.md) |
 | Implementation status tracker | [`01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
@@ -122,6 +123,7 @@ Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](01_project_topic
 | File | Content |
 |---|---|
 | [`../README.md`](../README.md) | English entry point: overview, stack, quickstart |
+| [`../FEATURES.md`](../FEATURES.md) | permanent grouped feature catalogue (features · simulation fleet · Dev/Test · production) |
 | [`../AGENT.md`](../AGENT.md) | operating rules for AI coding agents |
 | [`../test_credentials.md`](../test_credentials.md) | fictional demo/test credentials (pointer to `dev_and_test/credentials/`) |
 | [`../.env.example`](../.env.example) | local secrets template (real `.env` is gitignored) |

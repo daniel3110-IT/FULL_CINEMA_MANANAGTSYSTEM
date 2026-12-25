@@ -72,6 +72,7 @@ Known non-issues: the 2 smoke seat-data deviations must NOT be "fixed" without a
 
 ## 6. Where to look next
 
+- Feature catalogue (grouped: features · simulations · dev · prod): `../../FEATURES.md`
 - System map & sitemap: `../../SYSTEM_OVERVIEW_AND_SITEMAP.md`
 - Docker/infra & sim blueprint: `../../DOCKER_AND_INFRASTRUCTURE.md`
 - Dev/Test/Prod operations & data reset: `../../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`

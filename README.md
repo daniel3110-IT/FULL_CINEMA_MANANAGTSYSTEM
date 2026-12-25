@@ -43,9 +43,9 @@ FULL_CINEMA_MANANAGTSYSTEM/
 ├── docker-compose.yml          # Production stack (web :8090 + MariaDB + Stalwart mail)
 ├── docker-compose.dev.yml      # Quick Dev/Test stack (web :8081 + MariaDB, project cinehaus-quickdev)
 ├── Dockerfile                  # PHP 8.5 + Apache production/dev image
-├── dev_and_test/               # Full dev tooling: docker_containers/ (20-service stack + 5 apps + 33-sim fleet),
+├── dev_and_test/               # Full dev tooling: docker_containers/ (full dev stack, apps split, sim fleet),
 │                               #   tests/, simulations/, services/sim_base/, cinema_containercontrol/
-│                               #   (standalone GUI, 63 targets), tools_dev/ (docker proxy, code audit), credentials/
+│                               #   (standalone GUI), tools_dev/ (docker proxy, code audit), credentials/
 ├── docs/                       # All project documentation (English)
 │   ├── setup/                  #   quick_start.md (clean), seed_dev_test.md (demo), troubleshooting.md
 │   ├── guidelines/             #   binding rules: CODING_GUIDELINES, GUIDELINES, ARCHITECTURE, DESIGN_SYSTEM
@@ -107,6 +107,7 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 
 ## Documentation map
 
+- Feature catalogue (grouped: features · simulation fleet · Dev/Test · production): [`FEATURES.md`](FEATURES.md)
 - Start here: [`docs/README.md`](docs/README.md)
 - Setup: [`docs/setup/quick_start.md`](docs/setup/quick_start.md) (clean) ·
   [`docs/setup/seed_dev_test.md`](docs/setup/seed_dev_test.md) (seeded)
@@ -141,11 +142,11 @@ AI chat. Wave register:
 
 ## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
 
-Measured 2026-12-24: **96 enum routes**, **89 tables**, 38 CLI scripts, API v1 with 29 route
-labels. Rev. 85: permission-union engine (`Department`/`DepartmentRecht` in `auth.php`), LDAP
-staff seed (`app/cli/seed_rev85.php`, 7 modules), multi-instance service hub
-(`ServiceIntegrationInstance`/`ServiceEndpoint`/`ServiceSyncLog`, 6 local instances), bilingual
+Rev. 85: permission-union engine (`Department`/`DepartmentRecht` in `auth.php`), LDAP
+staff seed (`app/cli/seed_rev85.php`), multi-instance service hub
+(`ServiceIntegrationInstance`/`ServiceEndpoint`/`ServiceSyncLog`), bilingual
 navigation, routes `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templates`,
 `admin_halltech`, `admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; standalone
-**Cinema ContainerControl** GUI (`dev_and_test/cinema_containercontrol/`, 63 targets).
-Deepdrift audit (2026-12-24): 4 root system docs + 6 reports in `docs/Deepdrift_Reports/`.
+**Cinema ContainerControl** GUI (`dev_and_test/cinema_containercontrol/`).
+Deepdrift audit (2026-12-24): root system docs + reports in `docs/Deepdrift_Reports/`.
+Feature catalogue: [`FEATURES.md`](FEATURES.md) · dated metrics: [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md).
