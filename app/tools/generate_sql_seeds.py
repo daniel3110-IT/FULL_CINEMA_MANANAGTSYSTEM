@@ -53,7 +53,8 @@ def q(s):
 # ---------------------------------------------------------------------------
 # Stammdaten (spiegeln seed_personal.php / seed_bulk.php)
 # ---------------------------------------------------------------------------
-TESTKUNDEN = [(109 + i, f"test{i}@example.org", f"Test Kunde {i}") for i in range(1, 9)]
+# Rev. 94: name = Benutzername (test1 … test8) — login accepts username OR email.
+TESTKUNDEN = [(109 + i, f"test{i}@example.org", f"test{i}") for i in range(1, 9)]
 
 STAFF = [
     # (ID, Username, E-Mail oder None, Abteilung, PersonalNummer)
@@ -73,8 +74,9 @@ STAFF_BULK = [
     (175, "dkrause", "dkrause@cinehaus.local", "David Krause", "Betrieb", "P-000306"),
 ]
 
+# Rev. 94: name = Benutzername (mitglied01 … mitglied20) — username OR email login.
 MITGLIEDER_BULK = [
-    (179 + i, f"mitglied{i:02d}@example.org", f"Mitglied {i:02d}",
+    (179 + i, f"mitglied{i:02d}@example.org", f"mitglied{i:02d}",
      "monat" if i % 2 == 0 else "jahr")
     for i in range(1, 21)
 ]
@@ -188,8 +190,9 @@ def generiere_01() -> str:
     A("")
     A(f"-- 4) 2 Mitglieder-Konten (IDs 140–141, Passwort {PW_KUNDE}) ---------------")
     A("INSERT INTO `Benutzer` (`ID_Benutzer`, `Email`, `Name`, `PassHash`, `Rolle`, `Aktiv`) VALUES")
-    A(f"  (140, 'mitglied@example.org', 'Member Annual', {q(H_KUNDE)}, 'kunde', 1),")
-    A(f"  (141, 'mitglied.monat@example.org', 'Member Monthly', {q(H_KUNDE)}, 'kunde', 1);")
+    # Rev. 94: name = Benutzername (mitglied / mitglied.monat) — username OR email login.
+    A(f"  (140, 'mitglied@example.org', 'mitglied', {q(H_KUNDE)}, 'kunde', 1),")
+    A(f"  (141, 'mitglied.monat@example.org', 'mitglied.monat', {q(H_KUNDE)}, 'kunde', 1);")
     A("UPDATE `Benutzer` SET `Mitgliedschaft` = 'jahr',")
     A("  `MitgliedSeit` = DATE_SUB(CURDATE(), INTERVAL 365 DAY),")
     A("  `MitgliedBis`  = DATE_ADD(CURDATE(), INTERVAL 365 DAY) WHERE `ID_Benutzer` = 140;")

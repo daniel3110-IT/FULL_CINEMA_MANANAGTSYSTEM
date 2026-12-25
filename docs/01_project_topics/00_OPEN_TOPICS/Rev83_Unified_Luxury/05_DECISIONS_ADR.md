@@ -22,7 +22,7 @@ the final lockdown slice (S16). UI waves (S2–S7) are independent and land firs
 
 **Status:** Accepted (human, PLAN).
 
-## ADR-Rev83-02 — `cinewebadmin` exclusive to the Website-Admin section
+## ADR-Rev83-02 — `cinewebadmin` exclusive to the Website-Admin section *(revised by Rev. 92)*
 
 **Context:** Task clarification: the website keeps its separate customer login; the website's
 admin area must be reachable ONLY through a dedicated `cinewebadmin` account — LDAP/SSO admins
@@ -42,7 +42,15 @@ seeds — simplification vs. the PLAN draft). Credentials: real password only in
 (`KINO_WEBADMIN_LOGIN/PASSWORD`); the fictional DEV/TEST pair is documented in
 `test_credentials.md` §0.4 and `dev_and_test/credentials/`.
 
-**Status:** Accepted (human clarification).
+**Rev. 92 revision (2026-12-25) — supersedes the exclusivity above:** the Admin-Interface
+route group (`webadmin_seiten()`) now follows RBAC — `ist_webadmin()` **or** the global `mgmt`
+role **or** the mapped permission (`seiten_recht_map()`) are admitted; LDAP/SSO staff are no
+longer denied there. The dedicated `cinewebadmin` account is no longer required (optional
+local break-glass). See
+`docs/01_project_requirements/requirement_mgmt_center_redesign/analysis.md` §3.2 and
+`app/includes/auth.php` (`route_guard()`).
+
+**Status:** Superseded by Rev. 92 (2026-12-25) — originally Accepted (human clarification).
 
 ## ADR-Rev83-03 — Website Admin/Management section migrates into the internal suite
 
@@ -51,7 +59,7 @@ main internal Admin/Management system.
 
 **Decision:** All `admin_*`/`management` routes leave the public container's allowlist (404 there)
 and are served by the `admin-suite` container in two permission-scoped areas:
-(a) "Website Administration" — `web.admin` only (cinewebadmin);
+(a) "Website Administration" — Rev. 92: RBAC (`mgmt` or the mapped permission; `cinewebadmin` optional, no longer required);
 (b) "Internal Management" — LDAP-SSO staff/admin RBAC as today.
 Transitional dual-serving is documented and ends at S16.
 

@@ -44,8 +44,13 @@ declare(strict_types=1);
                 $hatInhalt = true;
                 break;
             }
+            // Rev. 94: hide empty rows (no screenings this week) instead of
+            // rendering unlabelled blank lanes at the bottom of the grid.
+            if (!$hatInhalt) {
+                continue;
+            }
             ?>
-            <tr class="<?= $hatInhalt ? '' : 'ch-zeitplan__leer' ?>">
+            <tr>
                 <td class="ch-zeitplan__saal"><?= e($saal['name']) ?></td>
                 <?php for ($i = 0; $i < 7; $i++) :
                     $tagKey = date('Y-m-d', strtotime('+' . $i . ' day', $montag));
@@ -66,12 +71,21 @@ declare(strict_types=1);
                             $linksProzent  = max(0, ($b['start'] - $tagesBeginnMin) / $fensterMin * 100);
                             $breiteProzent = min(100 - $linksProzent, ($b['ende'] - $b['start']) / $fensterMin * 100);
                             ?>
-                            <?php $stylePos = 'left:' . number_format($linksProzent, 2) . '%; '
-                                . 'width:' . number_format(max($breiteProzent, 4), 2) . '%;'; ?>
+                            <?php
+                            $stylePos = 'left:' . number_format($linksProzent, 2) . '%; '
+                                . 'width:' . number_format(max($breiteProzent, 4), 2) . '%;';
+                            // Rev. 94: rich hover tooltip (title, exact time range,
+                            // auditorium, seat occupancy).
+                            $endeUhr = sprintf('%02d:%02d', intdiv((int)$b['ende'], 60), (int)$b['ende'] % 60);
+                            $tooltip = $b['titel'] . ' · ' . substr($b['uhr'], 0, 5) . '–' . $endeUhr
+                                . ' · ' . (string)$saal['name']
+                                . ' · ' . (int)($b['belegt'] ?? 0) . ' ' . __t('Plätze belegt', 'seats sold');
+                            ?>
                             <a class="ch-zeitplan__block<?= $konflikt ? ' ch-zeitplan__block--konflikt' : '' ?>"
                                style="<?= e($stylePos) ?>"
                                href="<?= e(seite('admin_schedule', ['modus' => 'bearbeiten'])) ?>"
-                               title="<?= e($b['titel'] . ' · ' . substr($b['uhr'], 0, 5)) ?>">
+                               title="<?= e($tooltip) ?>"
+                               aria-label="<?= e($tooltip) ?>">
                                 <?= e($b['titel']) ?> <small><?= e(substr($b['uhr'], 0, 5)) ?></small>
                             </a>
                         <?php endforeach; ?>
@@ -84,17 +98,22 @@ declare(strict_types=1);
 </div>
 
 <style>
-/* Rev. 25/58: minimal CSS for the bar view (page-local, no framework). */
+/* Rev. 25/58: minimal CSS for the bar view (page-local, no framework).
+   Rev. 94: taller rows (64px), high-contrast accessible block colours
+   (CineHouse pink→orange gradient, white text = AA+) and roomier blocks. */
 .ch-zeitplan { border-collapse: collapse; width: 100%; min-width: 900px; table-layout: fixed; }
-.ch-zeitplan th, .ch-zeitplan td { border: 1px solid #d8d8d8; padding: 2px; vertical-align: top; }
+.ch-zeitplan th, .ch-zeitplan td { border: 1px solid var(--ch-color-line, #2a2f3d); padding: 2px; vertical-align: top; }
 .ch-zeitplan__saal { width: 130px; font-weight: 600; }
-.ch-zeitplan__zelle { position: relative; height: 46px;
+.ch-zeitplan__zelle { position: relative; height: 64px;
     background: repeating-linear-gradient(to right,
-        transparent 0 calc(100%/15 - 1px), #eeeeee calc(100%/15 - 1px), #eeeeee calc(100%/15)); }
-.ch-zeitplan__block { position: absolute; top: 4px; bottom: 4px; display: block; overflow: hidden;
-    white-space: nowrap; text-overflow: ellipsis; background: #1f6feb; color: #ffffff;
-    border-radius: 4px; padding: 2px 5px; font-size: 0.78rem; text-decoration: none; }
-.ch-zeitplan__block:hover { background: #155abf; }
-.ch-zeitplan__block--konflikt { outline: 2px solid #b00020; background: #c62828; }
-.ch-zeitplan__leer td { background: #fafafa; }
+        transparent 0 calc(100%/15 - 1px), rgba(148, 163, 184, 0.14) calc(100%/15 - 1px),
+        rgba(148, 163, 184, 0.14) calc(100%/15)); }
+.ch-zeitplan__block { position: absolute; top: 5px; bottom: 5px; display: block; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis;
+    background: var(--ch-gradient-primary, linear-gradient(90deg, #e11d48, #f97316));
+    color: #ffffff; font-weight: 600;
+    border-radius: 6px; padding: 4px 6px; font-size: 0.8rem; text-decoration: none; }
+.ch-zeitplan__block:hover,
+.ch-zeitplan__block:focus-visible { filter: brightness(1.12); outline: 2px solid #ffffff; }
+.ch-zeitplan__block--konflikt { outline: 2px solid #f87171; background: #b91c1c; }
 </style>

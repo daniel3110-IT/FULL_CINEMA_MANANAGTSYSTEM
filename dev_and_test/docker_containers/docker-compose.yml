@@ -53,7 +53,8 @@ x-logging: &dev-logging
 x-app-env: &app-env
   CINEHAUS_INTEGRATIONS_FILE: /etc/cinehaus/integrations.json
   CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
-  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-120}
+  # Rev. 94: default 300 s (was 120) — launcher hand-off links stay valid longer.
+  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-300}
   CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
   # Rev. 90: env-portable service base URLs — read by app/config.php via
   # service_url(). Dev defaults = loopback ports; Test/Prod override in .env.
@@ -630,7 +631,10 @@ services:
     container_name: cinemagsys-dolibarr
     restart: "no"
     profiles: ["erp"]
-    networks: [ch_core]
+    # Rev. 98: ERR_CONNECTION_REFUSED fix — Docker 28+ does NOT publish ports for
+    # containers attached ONLY to an internal network (ch_core is internal:true).
+    # ch_edge (bridge) is required so 127.0.0.1:8092 is actually bound.
+    networks: [ch_core, ch_edge]
     logging: *dev-logging
     ports:
       - "127.0.0.1:8092:80"
@@ -642,9 +646,31 @@ services:
       DOLI_DB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
       DOLI_ADMIN_LOGIN: ${DOLIBARR_ADMIN_LOGIN:-admin}
       DOLI_ADMIN_PASSWORD: ${DOLIBARR_ADMIN_PASSWORD:-dolibarr}
+      # Rev. 94: ERR_CONNECTION_REFUSED fix — without DOLI_URL_ROOT Dolibarr
+      # redirects to http://0.0.0.0 after first boot; the public URL must match
+      # the published loopback port (:8092). Env-portable via CINEHAUS_URL_*.
+      DOLI_URL_ROOT: ${CINEHAUS_URL_DOLIBARR:-http://localhost:8092}
+      # Rev. 97: unattended first-boot install so the port opens without a
+      # manual web wizard (ERR_CONNECTION_REFUSED when this is missing).
+      DOLI_INSTALL_AUTO: "1"
+    volumes:
+      # Rev. 94: first boot needs a writable documents dir (else the container
+      # exits and the port stays closed → ERR_CONNECTION_REFUSED).
+      - cinemagsys_dolibarr_documents:/var/www/documents
     depends_on:
       erp-db:
         condition: service_healthy
+    # Rev. 94: healthcheck — Docker reports "running" even when Apache is dead;
+    # the PHP probe (200/302) surfaces the real readiness in `docker compose ps`.
+    healthcheck:
+      # Rev. 98: fsockopen HTTP probe — get_headers() requires allow_url_fopen=1
+      # and the image ships PHP_INI_ALLOW_URL_FOPEN=0, which marked the healthy
+      # Apache as unhealthy. The raw HTTP probe works without that ini flag.
+      test: ["CMD-SHELL", "php -r '$$s=@fsockopen(\"127.0.0.1\",80,$$e,$$m,3); if(!$$s){exit(1);} fwrite($$s,\"GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\"); $$l=fgets($$s); exit(preg_match(\"/ (200|301|302) /\",$$l)?0:1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
   # --- Invoice Ninja invoicing (Rev. 71, profile: erp) -----------------------
   # 127.0.0.1:8093 · MariaDB-backed (own DB name). Dev-only stub seed in S10.
@@ -653,10 +679,14 @@ services:
     container_name: cinemagsys-invoice-ninja
     restart: "no"
     profiles: ["erp"]
-    networks: [ch_core]
+    # Rev. 98: ch_edge (bridge) required for port publishing — see dolibarr note.
+    networks: [ch_core, ch_edge]
     logging: *dev-logging
     ports:
-      - "127.0.0.1:8093:9000"
+      # Rev. 98: the Alpine image is php-fpm-only (FastCGI on :9000, no HTTP
+      # server) — the supervisord overlay adds `php artisan serve` on :8080;
+      # host loopback 8093 therefore maps to 8080.
+      - "127.0.0.1:8093:8080"
     environment:
       APP_KEY: ${INVOICE_NINJA_APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
       # Rev. 90: env-portable public URL (Test/Prod override in .env).
@@ -667,9 +697,23 @@ services:
       DB_USERNAME: ${ERP_DB_USER:-erp_app}
       DB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
       REQUIRE_HTTPS: "false"
+    volumes:
+      # Rev. 94: persist app storage (Laravel needs a writable storage dir;
+      # an unwritable/absent mount makes the container exit → CONNECTION_REFUSED).
+      - cinemagsys_invoice_ninja_storage:/var/lib/app/storage
+      # Rev. 98: supervisord overlay with the HTTP dev server program (see file).
+      - ./invoice-ninja/supervisord.conf:/etc/supervisord.conf:ro
     depends_on:
       erp-db:
         condition: service_healthy
+    # Rev. 98: fsockopen HTTP probe on the Laravel dev server (:8080) — works
+    # without allow_url_fopen/curl and reports a dead HTTP server as unhealthy.
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$s=@fsockopen(\"127.0.0.1\",8080,$$e,$$m,3); if(!$$s){exit(1);} fwrite($$s,\"GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\"); $$l=fgets($$s); exit(preg_match(\"/ (200|301|302) /\",$$l)?0:1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
 
   # ==========================================================================
   # Rev. 87: 5-container apps split — merged into the default dev stack
@@ -860,6 +904,8 @@ services:
 volumes:
   cinemagsys_db_data:
   cinemagsys_erp_db_data:   # Rev. 83 (S9): dedicated ERP database volume (Dolibarr + Invoice Ninja)
+  cinemagsys_dolibarr_documents:        # Rev. 94: Dolibarr documents (writable first-boot dir)
+  cinemagsys_invoice_ninja_storage:     # Rev. 94: Invoice Ninja app storage
   cinemagsys_nextcloud_data:
   cinemagsys_nextcloud_db_data:
   cinemagsys_ldap_data:

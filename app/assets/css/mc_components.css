@@ -1,0 +1,152 @@
+/*
+ * Rev. 95: Management Center UI/UX refactor — collapsible accordion cards,
+ * workspace toolbar, launcher tiles, sidebar expand/collapse control.
+ * Loaded through css_links() (includes/assets.php); all colours come from
+ * the shared --ch-* design tokens.
+ */
+
+/* ---- Accordion card ---------------------------------------------------- */
+.mc-acc {
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--ch-color-surface-2, var(--ch-color-surface, transparent));
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+}
+
+.mc-acc__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--ch-color-text);
+}
+
+.mc-acc__summary::-webkit-details-marker { display: none; }
+
+.mc-acc__summary::before {
+    content: '\25B8';
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+.mc-acc[open] > .mc-acc__summary::before { transform: rotate(90deg); }
+
+.mc-acc__icon { display: inline-flex; color: var(--ch-color-accent); }
+
+.mc-acc__title { flex: 1 1 auto; font-size: 1.02rem; }
+
+.mc-acc__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.14));
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ch-color-muted, #9aa0b4);
+    white-space: nowrap;
+}
+
+.mc-acc__body { padding: 0 1rem 1rem; }
+
+/* ---- Workspace toolbar (top-right Expand/Collapse All) ----------------- */
+.mc-acc-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+/* ---- Sidebar expand/collapse-all control ------------------------------- */
+.ch-panel-nav__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.ch-panel-nav__head .ch-panel-nav__kopf { margin: 0; }
+
+.ch-panel-nav__allbtn {
+    background: none;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.14));
+    border-radius: 999px;
+    color: var(--ch-color-muted, #9aa0b4);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+}
+
+.ch-panel-nav__allbtn:hover,
+.ch-panel-nav__allbtn:focus-visible {
+    color: var(--ch-color-text);
+    border-color: var(--ch-color-accent);
+}
+
+/* ---- Service launcher tiles (raw URLs are never rendered as text) ------ */
+.svc-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1rem;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--ch-color-surface-2, transparent);
+}
+
+.svc-tile__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.svc-tile__icon { display: inline-flex; color: var(--ch-color-accent); }
+
+.svc-tile__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.14));
+    color: var(--ch-color-muted, #9aa0b4);
+}
+
+.svc-tile__status--online {
+    border-color: rgba(46, 204, 113, 0.45);
+    color: #46d68b;
+}
+
+.svc-tile__status--online::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #46d68b;
+    display: inline-block;
+}
+
+.svc-tile__name {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ch-color-text);
+}
+
+.svc-tile__desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ch-color-muted, #9aa0b4);
+}
+
+.svc-tile__action { align-self: flex-start; margin-top: 0.25rem; }

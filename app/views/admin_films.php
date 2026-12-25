@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
 <?php if (empty($inAdminShell)) :
     ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Filme', 'Admin Interface: Films')) ?></h1><?php
@@ -101,8 +102,12 @@ endforeach; ?>
         </form>
     </section>
 <?php else : ?>
-    <section class="ch-card">
-        <h2 class="ch-card__title"><?= e(__t('Neuen Film anlegen', 'Create new film')) ?></h2>
+    <?php mc_accordion_start(
+        'film-new',
+        __t('Neuen Film anlegen', 'Create new film'),
+        __t('Neu', 'New'),
+        'plus'
+    ); ?>
         <form class="ch-form" method="post" enctype="multipart/form-data"
               action="<?= e(seite('admin_films')) ?>">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -159,11 +164,15 @@ endforeach; ?>
             </div>
             <button class="ch-btn ch-btn--primary" type="submit"><?= icon('plus') ?><?= e(__t('Film anlegen', 'Create film')) ?></button>
         </form>
-    </section>
+    <?php mc_accordion_end(); ?>
 <?php endif; ?>
 
-<section class="ch-card">
-    <h2 class="ch-card__title"><?= e(__t('Aktive Filme', 'Active films')) ?></h2>
+<?php mc_accordion_start(
+    'film-active',
+    __t('Aktive Filme', 'Active films'),
+    count($filme) . ' ' . __t('Filme', 'films'),
+    'film'
+); ?>
     <?php if ($filme === []) : ?>
         <div class="ch-empty">
             <span class="ch-empty__icon" aria-hidden="true"><?= icon('film') ?></span>
@@ -240,4 +249,4 @@ endforeach; ?>
         </table>
     </div>
     <?php endif; ?>
-</section>
+<?php mc_accordion_end(); ?>

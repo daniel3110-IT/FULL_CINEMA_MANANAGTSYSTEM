@@ -83,6 +83,28 @@ $gastroSlots = gastro_time_slots_for($gastroGewaehlt);
 // Rev. 88: unified catalog — Dolibarr REST (cached) first, legacy DB fallback.
 require_once __DIR__ . '/../includes/gastro_catalog.php';
 $gastroKatalog = gastro_catalog_load('restaurant');
+// Rev. 98: shared beverage catalog (single source of truth) — the restaurant
+// page merges the Bar & Lounge beverage groups so food AND shared bar drinks
+// can be browsed/ordered here (the bar page itself stays drinks-only).
+$gastroKatalog = gastro_catalog_merge_beverages($gastroKatalog);
 $gastroPills   = gastro_scope_pills('restaurant');
+
+// Rev. 98: In-Seat Dining (Halls 11–15) — in-seat dishes + shared bar drinks.
+$gastroInSeat = [];
+foreach ($gastroMenue as $katItems) {
+    foreach ($katItems as $item) {
+        if (!empty($item['in_seat'])) {
+            $gastroInSeat[] = $item;
+        }
+    }
+}
+$gastroInSeatDrinks = [];
+foreach ((array)($gastroKatalog['categories'] ?? []) as $gruppe) {
+    if (!empty($gruppe['shared'])) {
+        foreach ((array)($gruppe['items'] ?? []) as $item) {
+            $gastroInSeatDrinks[] = $item;
+        }
+    }
+}
 
 $renderView = true;

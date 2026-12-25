@@ -1,0 +1,143 @@
+/* ===========================================================================
+   CINEHAUS POS — Premium station layer (Rev. 94)
+   Touch station switcher, context-scoped panels, cohesive CineHouse tokens.
+   Spec: docs/pos-kiosk-ui-spec.md · tokens: ch-theme.css.
+   =========================================================================== */
+
+/* --- Station switcher ------------------------------------------------------ */
+.ch-pos-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.ch-pos-station-tab {
+  padding: 0.55rem 1.05rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-surface-1);
+  color: var(--ch-text-hi);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px; /* touch target */
+}
+
+.ch-pos-station-tab.is-active {
+  background: var(--ch-gradient-primary);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* --- Cohesive payment buttons (replaces the clashing bar/karte colours) --- */
+.ch-pos-pay--bar,
+.ch-pos-pay--karte {
+  background: var(--ch-gradient-primary);
+  color: #ffffff;
+  border: 0;
+  font-weight: 700;
+}
+
+.ch-pos-pay--leer {
+  background: transparent;
+  color: var(--ch-text-hi);
+  border: 1px solid var(--ch-color-line);
+}
+
+/* --- Station panels (Restaurant / Bar / Shop / Kiosk) --------------------- */
+.ch-pos-station {
+  background: var(--ch-surface-1);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  padding: 1rem;
+}
+
+.ch-pos-station__title { margin: 0 0 0.75rem; font-size: 1.05rem; color: var(--ch-text-hi); }
+.ch-pos-zone__name { margin: 0.75rem 0 0.4rem; font-size: 0.9rem; color: var(--ch-text-lo); }
+
+.ch-pos-zone { margin-bottom: 0.75rem; }
+.ch-pos-tables { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.ch-pos-table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 96px;
+  min-height: 76px;
+  border: 2px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-surface-2);
+  color: var(--ch-text-hi);
+  cursor: pointer;
+}
+
+.ch-pos-table--frei     { border-color: rgba(52, 211, 153, 0.6); }
+.ch-pos-table--belegt   { border-color: rgba(251, 191, 36, 0.6); }
+.ch-pos-table--rechnung { border-color: rgba(248, 113, 113, 0.6); }
+.ch-pos-table__nr { font-size: 1.15rem; font-weight: 700; }
+
+.ch-pos-courses,
+.ch-pos-split,
+.ch-pos-bartabs,
+.ch-pos-preorders,
+.ch-pos-events { margin-top: 0.75rem; }
+
+.ch-pos-course,
+.ch-pos-bartile,
+.ch-pos-eventtile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  margin: 0 0.4rem 0.4rem 0;
+  min-height: 44px;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-surface-2);
+  color: var(--ch-text-hi);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ch-pos-course:hover,
+.ch-pos-bartile:hover,
+.ch-pos-eventtile:hover,
+.ch-pos-table:hover { border-color: var(--ch-color-accent); }
+
+.ch-pos-scan { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.ch-pos-merch { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; }
+
+.ch-pos-merchcard {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-surface-2);
+}
+
+.ch-pos-merchcard__name { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--ch-text-hi); }
+
+/* --- Self-service kiosk lock mode ----------------------------------------- */
+.ch-pos-kiosk__flow { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.ch-pos-kiosk__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 132px;
+  border: 0;
+  border-radius: var(--ch-radius-md);
+  background: var(--ch-gradient-primary);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ch-pos-kiosk__icon { display: inline-flex; transform: scale(1.4); }
+.ch-pos-kiosk__exit { margin-top: 1rem; }
+.ch-pos-kiosk__pin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }

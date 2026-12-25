@@ -18,105 +18,135 @@
 
 declare(strict_types=1);
 
-// Rev. 45 (G3-09): labels run through __t() (German/English).
-$managementGruppen = [
-    __t('Start', 'Start') => [
-        'management' => [__t('Management Center', 'Management Center'), 'menu'],
-        // Rev. 89: "Mein Konto" employee self-service hub + unified app launcher.
-        'my_account'     => [__t('Mein Konto', 'My Account'), 'user'],
-        'admin_launcher' => [__t('Services & Launcher', 'Services & launcher'), 'key'],
-        'admin_pos'  => [__t('Kassensystem', 'Box office system'), 'ticket'],
+// Rev. 95: declarative sidebar registry — group_id, label, requires gate and
+// items. New modules/permission tiers are appended here (no template change).
+$managementNavConfig = [
+    [
+        'group_id' => 'start',
+        'label'    => ['Start', 'Start'],
+        'requires' => null,
+        'items'    => [
+            'management'     => ['label' => ['Management Center', 'Management Center'], 'icon' => 'menu', 'requires' => null],
+            'my_account'     => ['label' => ['Mein Konto', 'My Account'], 'icon' => 'user', 'requires' => null],
+            // Rev. 98: the redundant standalone "Kassensystem" entry was removed —
+            // the POS (admin_pos) is launched via "Services & Launcher" (service
+            // launcher registry). The route/controller stays fully intact.
+            'admin_launcher' => ['label' => ['Services & Launcher', 'Services & Launcher'], 'icon' => 'key', 'requires' => null],
+        ],
     ],
-    // Rev. 57: Statistiken is a dedicated Management-Interface page again
-    // (own sidebar entry instead of an anchor on the landing page).
-    // Rev. 66 (Slice 3): "Kennzahlen & Statistiken" moved from the landing
-    // page into the Auswertung section (label updated accordingly).
-    __t('Auswertung', 'Reporting') => [
-        'admin_statistics' => [__t('Kennzahlen & Statistiken', 'Key figures & statistics'), 'star'],
+    [
+        'group_id' => 'analytics',
+        'label'    => ['Auswertung', 'Analytics'],
+        'requires' => null,
+        'items'    => [
+            'admin_statistics' => ['label' => ['Kennzahlen & Statistiken', 'Key figures & statistics'], 'icon' => 'star', 'requires' => null],
+        ],
     ],
-    // Area 2: Filmprogramm & Kinoplan
-    __t('Programmierung', 'Programming') => [
-        'admin_films'        => [__t('Filme', 'Films'), 'film'],
-        'admin_films_archive' => [__t('Filmarchiv', 'Film archive'), 'film'],
-        // Rev. 58: merged cinema programme + screening schedule page; the legacy
-        // route admin_timeline redirects here (#zeitplan anchor).
-        'admin_schedule'     => [__t('Kinoplan & Zeitplan', 'Cinema schedule & timeline'), 'calendar'],
-        'admin_specials'     => [__t('Specials, Deals & Events', 'Specials, Deals & Events'), 'star'],
-        // Rev. 66 (Slice 4): Film-Kollektionen are managed inside the Filmarchiv
-        // page (filter/categorisation + collection management) — the standalone
-        // nav entry was removed. The route admin_collections stays for compat.
+    [
+        'group_id' => 'programming',
+        'label'    => ['Programmierung', 'Programming'],
+        'requires' => null,
+        'items'    => [
+            'admin_films'         => ['label' => ['Filme', 'Films'], 'icon' => 'film', 'requires' => null],
+            'admin_films_archive' => ['label' => ['Filmarchiv', 'Film archive'], 'icon' => 'film', 'requires' => null],
+            'admin_schedule'      => ['label' => ['Kinoplan & Zeitplan', 'Cinema schedule & timeline'], 'icon' => 'calendar', 'requires' => null],
+            'admin_specials'      => ['label' => ['Specials, Deals & Events', 'Specials, Deals & Events'], 'icon' => 'star', 'requires' => null],
+            'admin_collections'   => ['label' => ['Film-Kollektionen', 'Film collections'], 'icon' => 'film', 'requires' => null],
+        ],
     ],
-    // Area 3: Reservierungen & Besuchenden-Service (+ sales tooling)
-    __t('Vertrieb & Kasse', 'Sales & Box office') => [
-        'admin_reservations'  => [__t('Reservierungen', 'Reservations'), 'seat'],
-        'admin_vouchers'      => [__t('Gutscheine', 'Vouchers'), 'gift'],
-        'admin_snacks'        => [__t('Snacks & Getränke', 'Snacks & Drinks'), 'popcorn'],
-        'admin_receipts'      => [__t('Belege / PDF-Vorschau', 'Receipts / PDF preview'), 'ticket'],
-        'admin_pricing_rules' => [__t('Preisregeln', 'Pricing rules'), 'ticket'],
-        'admin_loyalty'       => [__t('Treuepunkte', 'Loyalty'), 'star'],
-        'admin_loyalty_tiers' => [__t('Treue-Stufen & Prämien', 'Loyalty tiers & rewards'), 'star'],
-        'admin_scan'          => [__t('Ticket-Scan', 'Ticket scan'), 'ticket'],
+    [
+        'group_id' => 'sales',
+        'label'    => ['Vertrieb & Kasse', 'Sales & Box Office'],
+        'requires' => null,
+        'items'    => [
+            'admin_reservations'  => ['label' => ['Reservierungen', 'Reservations'], 'icon' => 'seat', 'requires' => null],
+            'admin_vouchers'      => ['label' => ['Gutscheine', 'Vouchers'], 'icon' => 'gift', 'requires' => null],
+            'admin_snacks'        => ['label' => ['Snacks & Getränke', 'Snacks & Drinks'], 'icon' => 'popcorn', 'requires' => null],
+            'admin_receipts'      => ['label' => ['Belege / PDF-Vorschau', 'Receipts / PDF preview'], 'icon' => 'ticket', 'requires' => null],
+            'admin_pricing_rules' => ['label' => ['Preisregeln', 'Pricing rules'], 'icon' => 'ticket', 'requires' => null],
+            'admin_loyalty'       => ['label' => ['Treuepunkte', 'Loyalty'], 'icon' => 'star', 'requires' => null],
+            'admin_loyalty_tiers' => ['label' => ['Treue-Stufen & Prämien', 'Loyalty tiers & rewards'], 'icon' => 'star', 'requires' => null],
+            'admin_scan'          => ['label' => ['Ticket-Scan', 'Ticket scan'], 'icon' => 'ticket', 'requires' => null],
+            'admin_accounting'    => ['label' => ['Buchungen / Rechnungswesen', 'Bookings / Accounting'], 'icon' => 'ticket', 'requires' => null],
+        ],
     ],
-    // Area 4: News / Kommunikation
-    __t('Inhalte & Community', 'Content & Community') => [
-        'admin_guestbook'    => [__t('Gästebuch / Rezensionen', 'Guestbook / Reviews'), 'mail'],
-        'admin_news'         => [__t('News-CMS', 'News CMS'), 'mail'],
-        'admin_gallery'      => [__t('Fotogalerie', 'Photo gallery'), 'image'],
+    [
+        'group_id' => 'admin_users',
+        'label'    => ['Administration — Benutzer & Rechte', 'Administration — Users & Permissions'],
+        'requires' => null,
+        'items'    => [
+            'admin_panel'        => ['label' => ['Admin-Übersicht', 'Admin overview'], 'icon' => 'menu', 'requires' => null],
+            'admin_users'        => ['label' => ['Benutzer & Mitarbeiter', 'Users & staff'], 'icon' => 'users', 'requires' => null],
+            'admin_employees'    => ['label' => ['Mitarbeiterverwaltung', 'Staff management'], 'icon' => 'users', 'requires' => null],
+            'admin_groups_roles' => ['label' => ['Gruppen & Rollen', 'Groups & roles'], 'icon' => 'users', 'requires' => null],
+            'admin_iam'          => ['label' => ['Berechtigungs-Matrix', 'Permission matrix'], 'icon' => 'key', 'requires' => null],
+            'admin_shifts'       => ['label' => ['Schichtplan', 'Shift schedule'], 'icon' => 'calendar', 'requires' => null],
+            'admin_time_tracking' => ['label' => ['Zeiterfassung', 'Time tracking'], 'icon' => 'calendar', 'requires' => null],
+        ],
     ],
-    // Rev. 67 (WP3): accounting — Tagesabschluss & Kassenbuch moved out of the
-    // POS; visible only for Admin / Buchhaltung (role-filtered in the shell,
-    // server-side guarded by seiten_recht_map()['admin_accounting']).
-    __t('Buchhaltung', 'Accounting') => [
-        'admin_accounting' => [__t('Buchungen / Rechnungswesen', 'Bookings / Accounting'), 'ticket'],
+    [
+        'group_id' => 'admin_system',
+        'label'    => ['Administration — System & Infrastruktur', 'Administration — System & Infrastructure'],
+        'requires' => null,
+        'items'    => [
+            'admin_system'            => ['label' => ['System & Split-Stack', 'System & split-stack'], 'icon' => 'menu', 'requires' => null],
+            'admin_sso'               => ['label' => ['SSO / Authentik', 'SSO / Authentik'], 'icon' => 'key', 'requires' => null],
+            'admin_nextcloud'         => ['label' => ['Integrationen', 'Integrations'], 'icon' => 'key', 'requires' => null],
+            'admin_external_links'    => ['label' => ['Externe Links', 'External links'], 'icon' => 'key', 'requires' => null],
+            'admin_api_view'          => ['label' => ['Debug & System-Status', 'Debug & system status'], 'icon' => 'info', 'requires' => null],
+            'admin_sim_containers'    => ['label' => ['Simulation & Test-Container', 'Simulation & test containers'], 'icon' => 'menu', 'requires' => null],
+            'admin_setup'             => ['label' => ['Setup & Wiederherstellung', 'Setup & recovery'], 'icon' => 'info', 'requires' => null],
+            'admin_erp_sync'          => ['label' => ['ERP-Sync', 'ERP sync'], 'icon' => 'key', 'requires' => null],
+            'admin_accounting_config' => ['label' => ['Externe Buchhaltung', 'External accounting'], 'icon' => 'ticket', 'requires' => null],
+        ],
     ],
-    // Rev. 80: employee time tracking moved to "Mein Konto" (account page tab,
-    // staff & admins only). The admin_time_tracking route stays reachable for
-    // accounting context but has no Management-Interface nav entry anymore.
-    // Rev. 60B: external SaaS systems (links gated by group / role).
-    __t('Externe Systeme', 'External systems') => [
-        'admin_saas_links' => [__t('Externe Systeme', 'External systems'), 'key'],
+    [
+        'group_id' => 'admin_catalog',
+        'label'    => ['Administration — Inhalte & Katalog', 'Administration — Content & Catalog'],
+        'requires' => null,
+        'items'    => [
+            'admin_pos_config' => ['label' => ['Zahlungsmethoden', 'Payment methods'], 'icon' => 'ticket', 'requires' => null],
+            'admin_templates'  => ['label' => ['Belegvorlagen', 'Receipt templates'], 'icon' => 'ticket', 'requires' => null],
+            'admin_floors'     => ['label' => ['Sitzpläne & Raumskizzen', 'Seat plans & floor layouts'], 'icon' => 'map-pin', 'requires' => null],
+            'admin_restaurant' => ['label' => ['Gastronomie-Katalog', 'Gastronomy catalog'], 'icon' => 'drink', 'requires' => null],
+            'admin_bar'        => ['label' => ['Bar & Lounge', 'Bar & Lounge'], 'icon' => 'cocktail', 'requires' => null],
+            'admin_guestbook'  => ['label' => ['Gästebuch / Rezensionen', 'Guestbook / Reviews'], 'icon' => 'mail', 'requires' => null],
+            'admin_news'       => ['label' => ['News-CMS', 'News CMS'], 'icon' => 'mail', 'requires' => null],
+            'admin_gallery'    => ['label' => ['Fotogalerie', 'Photo gallery'], 'icon' => 'image', 'requires' => null],
+        ],
+    ],
+    [
+        'group_id' => 'admin_ai',
+        'label'    => ['Administration — KI & Logs', 'Administration — AI & Logs'],
+        'requires' => null,
+        'items'    => [
+            'admin_ai'        => ['label' => ['KI & Agenten', 'AI & agents'], 'icon' => 'star', 'requires' => null],
+            'admin_ai_chat'   => ['label' => ['KI-Chat-Verlauf', 'AI chat history'], 'icon' => 'sparkle', 'requires' => null],
+            'admin_knowledge' => ['label' => ['Wissensbasis', 'Knowledge base'], 'icon' => 'info', 'requires' => null],
+            'admin_webhooks'  => ['label' => ['Webhook-Queue', 'Webhook queue'], 'icon' => 'info', 'requires' => null],
+            'admin_api'       => ['label' => ['API & Sync', 'API & Sync'], 'icon' => 'ticket', 'requires' => null],
+            'admin_talk'      => ['label' => ['Nextcloud Talk', 'Nextcloud Talk'], 'icon' => 'phone', 'requires' => null],
+        ],
     ],
 ];
 
-// Rev. 72 (Slice 2): "Externe Portale" — relocated from the Admin-Interface
-// (was the "Nextcloud-Portal (Rev. 33 – ohne Medienbruch)" block). STRICT
-// VISIBILITY RULE: the group is shown ONLY for LDAP-authenticated accounts
-// (Benutzer.AuthQuelle = 'ldap'); local/non-LDAP users never see the entry.
-// The page itself re-checks the rule server-side (controllers/admin_portale.php).
-require_once __DIR__ . '/externe_portale.php';
-if (ist_ldap_benutzer()) {
-    $managementGruppen[__t('Externe Portale', 'External portals')] = [
-        'admin_portale' => [__t('Externe Portale', 'External portals'), 'key'],
-    ];
+// Legacy label-keyed shape for route ownership + RBAC visibility in
+// includes/admin_panel_shell.php (any route listed here renders with the
+// management sidebar).
+$managementGruppen = [];
+foreach ($managementNavConfig as $gruppe) {
+    $gruppenLabel = __t($gruppe['label'][0], $gruppe['label'][1]);
+    $managementGruppen[$gruppenLabel] = [];
+    foreach ($gruppe['items'] as $seiteKey => $meta) {
+        $managementGruppen[$gruppenLabel][$seiteKey] = [
+            __t($meta['label'][0], $meta['label'][1]),
+            $meta['icon'],
+        ];
+    }
 }
 
-// Rev. 83 (S20, ADR-04b): shift scheduling re-added — internal management
-// (admin_shifts is in management_nav → Management sidebar; staff RBAC).
-$managementGruppen[__t('Personal', 'Staff')] = [
-    'admin_shifts' => [__t('Schichtplan', 'Shift schedule'), 'calendar'],
-    // Rev. 84 (S5d): multi-floor & zone operations board (floors.view).
-    'admin_floors' => [__t('Etagen-Board', 'Floor board'), 'map-pin'],
-];
-
-// Rev. 84 (S2c): gastronomy & restaurant management (restaurant.manage).
-$managementGruppen[__t('Gastronomie', 'Gastronomy')] = [
-    'admin_restaurant' => [__t('Restaurant & Menüs', 'Restaurant & menus'), 'drink'],
-    // Rev. 84 (S3c): bar & lounge management (bar.manage).
-    'admin_bar'        => [__t('Bar & Lounge', 'Bar & Lounge'), 'cocktail'],
-];
-
-// Rev. 84 (S6): communication & management AI (talk.use / ai.manage).
-$managementGruppen[__t('Kommunikation', 'Communication')] = [
-    'admin_talk'    => [__t('Nextcloud Talk', 'Nextcloud Talk'), 'phone'],
-    'admin_ai_chat' => [__t('Management-KI', 'Management AI'), 'sparkle'],
-];
-
-// Rev. 89: Simulation & Test Containers subpage — strictly restricted to
-// super_admin / authorised admin roles (containers.manage; no employee role
-// holds the permission, the sidebar filter hides it for everyone else).
-$managementGruppen[__t('Entwicklung & Simulation', 'Development & Simulation')] = [
-    'admin_sim_containers' => [
-        __t('Simulation & Test-Container', 'Simulation & test containers'),
-        'menu',
-    ],
-];
+// Rev. 95: the former trailing groups (Personal, Gastronomie, Kommunikation,
+// Entwicklung & Simulation) and the obsolete "Externe Portale" entry remain
+// consolidated above. "Services & Launcher" (admin_launcher) is the single
+// config-driven launcher grid; obsolete admin_saas_links / admin_portale links
+// no longer appear in the sidebar (routes remain for backward compatibility).

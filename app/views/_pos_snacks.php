@@ -7,8 +7,13 @@
  */
 
 declare(strict_types=1);
+
+// Rev. 97: panel key parameter — "snacks" (default) or "restaurant" so the
+// restaurant station reuses the exact same unified Gastronomie catalog.
+$posSnackPanel = $posSnackPanel ?? 'snacks';
 ?>
-            <div class="ch-pos-view" id="pos-view-snacks" hidden>
+            <div class="ch-pos-view" id="pos-view-snacks-<?= e((string)$posSnackPanel) ?>"
+                 data-pos-panel="<?= e((string)$posSnackPanel) ?>" hidden>
                 <?php if ($snacks === []) : ?>
                     <p class="ch-pos-sub">
                         <?= e(__t(
@@ -18,51 +23,25 @@ declare(strict_types=1);
                     </p>
                 <?php else : ?>
                     <?php
-                    // Rev. 66: concessions grouped by Snack.Kategorie + quick filter/search.
+                    // Rev. 97: merged "Bar & Lounge" + "Snacks & Getränke" into ONE
+                    // unified Gastronomie-Katalog with two filter groups:
+                    // drinks (getraenk) and food (snacks, meals, sweets, ice cream …).
                     $snackKatLabels = [
-                        'getraenk' => __t('Getränke', 'Drinks'),
-                        'snack'    => __t('Snacks', 'Snacks'),
-                        'essen'    => __t('Speisen', 'Food'),
-                        'suesse'   => __t('Süßes', 'Sweets'),
-                        'eis'      => __t('Eis', 'Ice cream'),
-                        'menue'    => __t('Menüs', 'Menus'),
-                        'special'  => __t('Specials', 'Specials'),
+                        'drinks' => __t('Drinks & Bar', 'Drinks & Bar'),
+                        'food'   => __t('Snacks & Food', 'Snacks & Food'),
                     ];
-                    $snackKatOrder = array_keys($snackKatLabels);
-                    $snackGruppen = [];
+                    $snackGruppen = ['drinks' => [], 'food' => []];
                     foreach ($snacks as $sn) {
                         $kat = (string)($sn['category'] ?? 'snack');
-                        if (!isset($snackKatLabels[$kat])) {
-                            $snackKatLabels[$kat] = ucfirst($kat);
-                        }
-                        $snackGruppen[$kat][] = $sn;
+                        $gruppe = $kat === 'getraenk' ? 'drinks' : 'food';
+                        $snackGruppen[$gruppe][] = $sn;
                     }
-                    uksort($snackGruppen, static function (string $a, string $b) use ($snackKatOrder): int {
-                        $ia = array_search($a, $snackKatOrder, true);
-                        $ib = array_search($b, $snackKatOrder, true);
-                        return ($ia === false ? PHP_INT_MAX : $ia) <=> ($ib === false ? PHP_INT_MAX : $ib);
-                    });
                     ?>
-                    <div class="ch-pos-snack-toolbar">
-                        <input class="ch-pos-input ch-pos-snack-suche" id="pos-snack-suche" type="search"
-                               placeholder="<?= e(__t('Snack / Getränk suchen …', 'Search snack / drink …')) ?>"
-                               aria-label="<?= e(__t('Snacks & Getränke durchsuchen', 'Search snacks & drinks')) ?>">
-                        <div class="ch-pos-snack-chips" role="group"
-                             aria-label="<?= e(__t('Kategorie filtern', 'Filter by category')) ?>">
-                            <button type="button" class="ch-pos-chip is-active" data-snack-filter="alle">
-                                <?= e(__t('Alle', 'All')) ?>
-                                <span class="ch-pos-chip__count"><?= count($snacks) ?></span>
-                            </button>
-                            <?php foreach ($snackGruppen as $kat => $items) : ?>
-                                <button type="button" class="ch-pos-chip" data-snack-filter="<?= e($kat) ?>">
-                                    <?= e($snackKatLabels[$kat]) ?>
-                                    <span class="ch-pos-chip__count"><?= count($items) ?></span>
-                                </button>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
+                    <?php // Rev. 97: toolbar (live search + chips) lives in the unified catalog
+                          // header above the workspace (.ch-pos-catalog-head in admin_pos.php). ?>
                     <div class="ch-pos-snack-groups">
                         <?php foreach ($snackGruppen as $kat => $items) : ?>
+                            <?php if ($items === []) { continue; } ?>
                             <section class="ch-pos-snack-group" data-snack-group="<?= e($kat) ?>">
                                 <h3 class="ch-pos-snack-group__title">
                                     <?= e($snackKatLabels[$kat]) ?>

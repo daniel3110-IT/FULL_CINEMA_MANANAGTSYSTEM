@@ -102,12 +102,15 @@ php app/cli/seed_sim_test_data.php --benutzer=45
 # dev stack — STRICT lifecycle: always via docker compose from dev_and_test/docker_containers
 # (docs/guidelines/DOCKER_STACK_LIFECYCLE.md; docker compose ps = read-only status,
 #  never create/stop/remove containers directly with docker rm/stop or docker ps)
-bash dev_and_test/docker_containers/bin/stack.sh start|stop|clean|status   # all-in-one manager (dev_and_test/docker_containers/README.md)
+bash dev_and_test/docker_containers/bin/stack.sh start|stop|clean|status   # all-in-one manager — starts sso+nextcloud+erp (README.md)
 bash dev_and_test/docker_containers/bin/preflight.sh
-(cd dev_and_test/docker_containers && docker compose --profile sso up -d --build)            # start / rebuild
-(cd dev_and_test/docker_containers && docker compose --profile sso stop)                     # stop (keep containers)
-(cd dev_and_test/docker_containers && docker compose --profile sso down --remove-orphans)    # delete containers/networks (volumes kept)
-(cd dev_and_test/docker_containers && docker compose --profile sso down -v --remove-orphans) # full reset (wipes volumes)
+# Rev. 94: the stack .env sets COMPOSE_PROFILES=sso,nextcloud,erp — the plain commands below
+# start/stop the COMPLETE stack (core split stack + Nextcloud :8080 + ERP: Dolibarr :8092, Invoice Ninja :8093).
+(cd dev_and_test/docker_containers && docker compose up -d --build)                          # start / rebuild (complete stack)
+(cd dev_and_test/docker_containers && docker compose --profile sso --profile nextcloud --profile erp up -d --build)   # explicit profiles
+(cd dev_and_test/docker_containers && docker compose --profile "*" stop)                     # stop (keep containers)
+(cd dev_and_test/docker_containers && docker compose --profile "*" down --remove-orphans)    # delete containers/networks (volumes kept)
+(cd dev_and_test/docker_containers && docker compose --profile "*" down -v --remove-orphans) # full reset (wipes volumes)
 (cd dev_and_test/docker_containers && docker compose ps)                                     # read-only status
 docker exec cinehaus-web php cli/seed_all.php           # or: bash dev_and_test/bin/demo.sh seed
 bash dev_and_test/bin/demo.sh import|reset --yes|seed|status   # Rev. 46 demo-data lifecycle

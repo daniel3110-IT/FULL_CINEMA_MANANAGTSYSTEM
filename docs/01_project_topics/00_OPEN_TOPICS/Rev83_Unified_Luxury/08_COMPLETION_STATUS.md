@@ -44,7 +44,7 @@
 
 | Route | Module | Guard |
 |---|---|---|
-| `admin_erp_sync` | Website-Admin (S17) | `ist_webadmin()` + `erp.manage` (webadmin-only group) |
+| `admin_erp_sync` | Website-Admin (S17) | RBAC group (Rev. 92): `ist_webadmin()` / `mgmt` / `erp.manage` |
 | `faq` | Public (S18) | public allowlist; DE/EN via `WikiArtikel` |
 | `admin_shifts` | Internal Management (S20) | `employees.manage` (mgmt short-circuit), Management nav |
 
@@ -101,7 +101,7 @@ python3 dev_and_test/tools_dev/php_lint_fallback.py app
 mariadb -u root < app/sql/cinehausdb.sql
 # internal API smoke (token from CINEHAUS_SERVICE_TOKENS)
 curl -s -H 'X-Service-Token: <tok>' 'http://127.0.0.1:8081/api/internal.php?pfad=internal/v1/weather/current'
-# browser: ?seite=faq · ?seite=admin_shifts (mgmt) · ?seite=admin_erp_sync (cinewebadmin) · ?seite=admin_setup (cinewebadmin)
+# browser: ?seite=faq · ?seite=admin_shifts (mgmt) · ?seite=admin_erp_sync (mgmt / RBAC, Rev. 92) · ?seite=admin_setup (mgmt / RBAC, Rev. 92)
 # compose checks
 cd dev_and_test/docker_containers && docker compose config >/dev/null && echo main-ok
 docker compose -f docker-compose.apps.yml config >/dev/null && echo apps-ok

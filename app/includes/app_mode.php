@@ -40,6 +40,8 @@ function modus_routen(string $modus): array
         'register', 'login', 'logout', 'account', 'specials', 'deals', 'vouchers',
         'snacks', 'combo', 'film', 'accessibility', 'gallery', 'gruppenkino', 'news', 'faq',
         'gastronomie', 'bar',
+        // Rev. 98: cinema merchandise shop (Gastronomie & Shop -> Shop).
+        'shop',
         // Rev. 87: Rev. 85 public routes (fan-shop + API overview) were missing
         // from the public allowlist and 404'd on :8081.
         'fanshop', 'api_rev85',
@@ -50,7 +52,7 @@ function modus_routen(string $modus): array
         // cross-container hand-off redemption target (Rev. 89 seamless SSO).
         'sso', 'sso_callback',
     ];
-    $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'login', 'logout', 'sso', 'sso_callback'];
+    $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback'];
     $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback'];
     return match ($modus) {
         'public'  => $public,
@@ -64,7 +66,7 @@ function modus_routen(string $modus): array
         // the widget 404s on the Admin Suite (:8098).
         'admin'   => array_values(array_unique(array_merge(
             array_diff(array_keys(seiten_recht_map()),
-                ['admin_pos', 'admin_pos_bon', 'admin_scan', 'cinema_control']),
+                ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'cinema_control']),
             // Rev. 89: "Mein Konto" employee self-service hub lives in the
             // Management Center (admin mode) — add the non-admin_* route.
             ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status', 'my_account']
@@ -86,7 +88,7 @@ function modus_erlaubt_route(string $route): bool
 /** Routes a POS kiosk session may reach (kiosk lockdown, Rev. 83). @return list<string> */
 function kiosk_routen(): array
 {
-    return ['admin_pos', 'admin_pos_bon', 'admin_scan', 'login', 'logout', 'sso', 'sso_callback'];
+    return ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback'];
 }
 
 /**
@@ -96,11 +98,12 @@ function kiosk_routen(): array
  *   admin → admin_panel (cinewebadmin) / management (LDAP staff) ·
  *   pos → admin_pos · control → cinema_control · public/all → home.
  *
- * Rev. 88: the Website-Admin route group (admin_panel …) is exclusive to the
+ * Rev. 88: the Website-Admin route group (admin_panel …) was exclusive to the
  * local `cinewebadmin` account (ADR-Rev83-02). LDAP staff (mgmt/mitarbeiter)
  * landed on admin_panel right after login and got a 403. They now start on
  * the Management Interface (requireRolle('mitarbeiter')); cinewebadmin keeps
- * admin_panel.
+ * admin_panel. Rev. 92: the Website-Admin group is RBAC-gated (see
+ * route_guard()) — the landing route is unchanged.
  */
 function modus_start_route(?string $modus = null): string
 {

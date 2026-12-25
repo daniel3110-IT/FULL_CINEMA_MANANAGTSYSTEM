@@ -9,7 +9,7 @@
  * (Management-Interface, Admin/Buchhaltung only) — cashiers must not see or
  * reach closing/ledger totals in the POS screen.
  * Auth: route_guard() → seiten_recht_map()['admin_pos'] = 'pos.use' (Kasse role
- * box_office) or mgmt; requireRolle('mgmt') keeps the RBAC fallback.
+ * boxoffice_sales, Rev. 92) or mgmt; requireRolle('mgmt') keeps the RBAC fallback.
  * Standalone shell (no public header/footer) — see includes/header.php.
  */
 
@@ -188,6 +188,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'Daily closing saved – register closed.'
             ) . ' Bar: ' . number_format($abschluss['bar_summe'], 2, ',', '.') . ' €'
               . ' · Karte: ' . number_format($abschluss['karte_summe'], 2, ',', '.') . ' €';
+        }
+    } elseif ($aktion === 'shop_verkauf') {
+        // Rev. 98: cinema shop counter sale (fanshop_items) — server-validated
+        // prices, stock deduction, VAT breakdown + fanshop_orders receipt log.
+        require_once __DIR__ . '/../includes/pos_shop.php';
+        $shopMengen = pos_shop_bereinigen($_POST['shop_items'] ?? []);
+        $ergebnis = pos_shop_verkauf_abschliessen($shopMengen, $benutzerId);
+        if ($ergebnis['ok']) {
+            audit(
+                'shop_verkauf',
+                'fanshop_orders:' . $ergebnis['order_number'],
+                'Summe ' . number_format((float)$ergebnis['total'], 2, '.', '')
+                    . ' · MwSt ' . number_format((float)$ergebnis['mwst'], 2, '.', '')
+            );
+            $meldungen[] = __t('Shop-Verkauf abgeschlossen – Beleg ', 'Shop sale completed – receipt ')
+                . $ergebnis['order_number'] . ' · '
+                . number_format((float)$ergebnis['total'], 2, ',', '.') . ' € ('
+                . __t('MwSt', 'VAT') . ' ' . number_format((float)$ergebnis['mwst'], 2, ',', '.') . ' €)';
+        } else {
+            $fehler[] = (string)$ergebnis['error'];
         }
     }
 }

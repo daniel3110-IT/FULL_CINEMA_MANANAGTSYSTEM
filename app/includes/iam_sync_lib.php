@@ -51,9 +51,9 @@ function iam_pull(LdapClient $ldap, bool $dry): array
             continue;
         }
         $gruppen = $ldap->gruppenVon((string)$treffer['data']['dn']);
-        // Rev. 87: Rev. 85 DIT — accept the `super_admin` role group as well.
-        $istAdmin = in_array('admins', $gruppen, true)
-            || in_array('super_admin', $gruppen, true);
+        // Rev. 92: 16-role DIT — cinema_management is the consolidated admin
+        // role (replaces the revoked `admins` group + former super_admin role).
+        $istAdmin = in_array('cinema_management', $gruppen, true);
         $soll = [];
         foreach ($gruppen as $g) {
             if (isset($schluesselZuId[$g])) {

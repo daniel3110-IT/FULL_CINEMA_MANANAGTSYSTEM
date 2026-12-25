@@ -7,6 +7,10 @@
  */
 
 declare(strict_types=1);
+
+// Rev. 94: env-portable service URLs — the Management link goes to the
+// Management Center Services & Launcher (:8098), not to a stale :8089.
+require_once __DIR__ . '/../includes/service_urls.php';
 ?>
 <?php require __DIR__ . '/../includes/env_banner.php'; // Rev. 84 (S5b): dev/sim banner ?>
 <div class="ch-pos-shell" data-pos-root
@@ -62,7 +66,10 @@ declare(strict_types=1);
                href="<?= e(seite('admin_pos', $sprachParams)) ?>">
                 <?= i18n_flagge($zielSprache) ?> <?= e($zielSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
             </a>
-            <a class="ch-pos-btn" href="<?= e(seite('management')) ?>">← <?= e(__t('Management-Interface', 'Management Interface')) ?></a>
+            <?php // Rev. 94: routes cleanly to the Management Center Services & Launcher. ?>
+            <a class="ch-pos-btn" href="<?= e(service_url('management_center') . '/?seite=admin_launcher') ?>">
+                ← <?= e(__t('Management Center', 'Management Center')) ?>
+            </a>
         </div>
     </header>
 
@@ -73,21 +80,52 @@ declare(strict_types=1);
         <div class="ch-pos-alert ch-pos-alert--success" role="status"><?= e($m) ?></div>
     <?php endforeach; ?>
 
-    <?php // Rev. 84 (S3c): read-only queue-free bar pre-orders (handling in admin_bar). ?>
-    <?php require __DIR__ . '/_pos_bar_queue.php'; ?>
+    <?php // Rev. 94: the read-only bar pre-order queue moved into the Bar station
+          // panel (_pos_bar.php) — context-scoped rendering, no duplicate widget. ?>
+
+    <?php // Rev. 94: touch station switcher — context-scoped views, one active station. ?>
+    <nav class="ch-pos-stations" aria-label="<?= e(__t('Arbeitsstation', 'Station')) ?>">
+        <?php
+        $posStationen = [
+            'kasse'      => __t('Ticketschalter', 'Box office'),
+            'snacks'     => __t('Gastronomie-Katalog', 'Gastronomy catalogue'),
+            'restaurant' => __t('Restaurant', 'Restaurant'),
+            'bar'        => __t('Bar', 'Bar'),
+            'shop'       => __t('Shop & Event-Kasse', 'Shop & Event till'),
+            // Rev. 97: Self-Service Kiosk moved to the standalone route ?seite=kiosk.
+        ];
+        $ersteStation = true;
+        foreach ($posStationen as $stationKey => $stationLabel) : ?>
+            <button type="button" class="ch-pos-station-tab<?= $ersteStation ? ' is-active' : '' ?>"
+                    data-pos-station="<?= e((string)$stationKey) ?>"
+                    aria-pressed="<?= $ersteStation ? 'true' : 'false' ?>">
+                <?= e($stationLabel) ?>
+            </button>
+        <?php $ersteStation = false; endforeach; ?>
+    </nav>
+
+    <?php // Rev. 97: unified catalog toolbar — instant live search + category chips. ?>
+    <div class="ch-pos-catalog-head">
+        <input class="ch-pos-live-search" id="pos-live-search" type="search"
+               placeholder="<?= e(__t('Filme, Tickets, Getränke, Snacks & Merch suchen …', 'Search movies, tickets, drinks, snacks & merch …')) ?>"
+               aria-label="<?= e(__t('Katalog durchsuchen', 'Search catalog')) ?>" autocomplete="off">
+        <div class="ch-pos-cat-chips" role="group" aria-label="<?= e(__t('Kategorie filtern', 'Filter by category')) ?>">
+            <button type="button" class="ch-pos-cat-chip is-active" data-snack-filter="alle"><?= e(__t('Alle', 'All')) ?></button>
+            <button type="button" class="ch-pos-cat-chip" data-cat-filter="tickets" data-cat-jump="kasse"><?= e(__t('Tickets', 'Tickets')) ?></button>
+            <button type="button" class="ch-pos-cat-chip" data-snack-filter="drinks"><?= e(__t('Drinks & Bar', 'Drinks & Bar')) ?></button>
+            <button type="button" class="ch-pos-cat-chip" data-snack-filter="food"><?= e(__t('Snacks & Food', 'Snacks & Food')) ?></button>
+            <button type="button" class="ch-pos-cat-chip" data-cat-filter="shop" data-cat-jump="shop"><?= e(__t('Shop', 'Shop')) ?></button>
+        </div>
+    </div>
 
     <div class="ch-pos-layout">
         <!-- LEFT: movie + showtime selector (date tabs, no dropdown) -->
         <?php // Rev. 84 (fix): film-select column extracted to a partial — 350-line cap (§2d). ?>
         <?php require __DIR__ . '/_pos_filmselect.php'; ?>
 
-        <!-- CENTER: seat map + concessions -->
-        <section class="ch-pos-col ch-pos-col--mitte" aria-label="<?= e(__t('Saalplan', 'Seat map')) ?>">
-            <div class="ch-pos-mittel-tabs">
-                <button class="ch-pos-tab is-active" type="button" data-pos-view="saalplan"><?= e(__t('Saalplan', 'Seat map')) ?></button>
-                <button class="ch-pos-tab" type="button" data-pos-view="snacks"><?= e(__t('Snacks & Getränke', 'Snacks & Drinks')) ?></button>
-            </div>
-            <div class="ch-pos-view" id="pos-view-saalplan">
+        <!-- CENTER: station-scoped panels (Rev. 94: only the active station is visible) -->
+        <section class="ch-pos-col ch-pos-col--mitte" aria-label="<?= e(__t('Arbeitsbereich', 'Workspace')) ?>">
+            <div class="ch-pos-view" id="pos-view-saalplan" data-pos-panel="kasse">
                 <div class="ch-pos-leinwand"><?= e(__t('Leinwand', 'Screen')) ?></div>
                 <div id="pos-seatmap" class="ch-pos-saalplan" data-screening="<?= $screeningId ?: '' ?>">
                     <?php if ($saalplan === null) : ?>
@@ -131,6 +169,11 @@ declare(strict_types=1);
             </div>
             <?php // Rev. 84 (fix): concessions view extracted to a partial — 350-line cap (§2d). ?>
             <?php require __DIR__ . '/_pos_snacks.php'; ?>
+            <?php // Rev. 94: station-scoped panels (hidden until their station tab is active). ?>
+            <?php require __DIR__ . '/_pos_restaurant.php'; ?>
+            <?php require __DIR__ . '/_pos_bar.php'; ?>
+            <?php require __DIR__ . '/_pos_shop.php'; ?>
+            <?php // Rev. 97: the kiosk lock panel was moved to the standalone ?seite=kiosk view. ?>
         </section>
 
         <!-- RIGHT: live cart & fast checkout -->
@@ -160,6 +203,8 @@ declare(strict_types=1);
                     <div class="ch-pos-cart__zeile"><span id="pos-ust-label"><?= e(__t('USt.', 'VAT')) ?></span><span id="pos-ust">–</span></div>
                     <div class="ch-pos-cart__zeile ch-pos-cart__zeile--summe"><span><?= e(__t('Gesamt', 'Total')) ?></span><span id="pos-summe">— €</span></div>
                 </div>
+                <?php // Rev. 97: touch numpad (0-9, comma, 00, C, Qty ×, Cash Given, Custom Price). ?>
+                <?php require __DIR__ . '/_pos_numpad.php'; ?>
                 <div class="ch-pos-paybar">
                     <button class="ch-pos-btn ch-pos-pay ch-pos-pay--bar" type="button" data-pos-pay="bar"><?= e(__t('Barzahlung', 'Cash payment')) ?></button>
                     <button class="ch-pos-btn ch-pos-pay ch-pos-pay--karte" type="button" data-pos-pay="karte"><?= e(__t('EC / Karte', 'Card payment')) ?></button>

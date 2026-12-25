@@ -15,6 +15,9 @@
  *   DB, nie Klartext). Dokumentiert in test_credentials.md.
  *   Dokumentiertes Haupt-Testkonto: Benutzername „Test“ / Passwort „Kunde#2026x“
  *   (login has also accepted usernames instead of email since Rev. 16).
+ * - Rev. 93: the main test account (ID 100 — „Test“ / test@example.org) is an
+ *   active CineClub member (year) with the highest loyalty tier — Platinum,
+ *   999999 loyalty points (re-seeded on every run).
  * - Simulated: single booking, couple-seat booking, combo package (tickets +
  *   snacks), bookings with redeemed voucher (amount & percent),
  *   cancelled reservation, distributed hall occupancy, guestbook reviews,
@@ -40,11 +43,14 @@ $PASSWORT = 'Kunde#2026x';   // Rev. 30.3: starkes Demo-Passwort (11 Zeichen: Gr
 
 $testBenutzer = [
     [100, 'test@example.org',           'Test',          'kunde'],   // Rev. 16: dokumentiertes Haupt-Testkonto (Login: Test/test)
-    [101, 'anna.beispiel@example.org',  'Anna Beispiel',  'kunde'],
-    [102, 'bernd.mueller@example.org',  'Bernd Müller',   'kunde'],
-    [103, 'carla.schmidt@example.org',  'Carla Schmidt',  'kunde'],
-    [104, 'david.hoffmann@example.org', 'David Hoffmann', 'kunde'],
-    [105, 'eva.testadmin@example.org',  'Eva Testadmin',  'mgmt'],
+    // Rev. 94: every demo customer/member gets a real username (Benutzername)
+    // in members.name — login accepts the username OR the email address
+    // (controllers/login.php: WHERE email = ? OR name = ?).
+    [101, 'anna.beispiel@example.org',  'anna.beispiel',  'kunde'],
+    [102, 'bernd.mueller@example.org',  'bernd.mueller',  'kunde'],
+    [103, 'carla.schmidt@example.org',  'carla.schmidt',  'kunde'],
+    [104, 'david.hoffmann@example.org', 'david.hoffmann', 'kunde'],
+    [105, 'eva.testadmin@example.org',  'eva.testadmin',  'mgmt'],
 ];
 $testEmailsSql = "'" . implode("','", array_map(static fn (array $b): string => $b[1], $testBenutzer)) . "'";
 
@@ -62,6 +68,10 @@ try {
         'DELETE FROM reviews WHERE id BETWEEN 7001 AND 7099',
         "DELETE FROM login_attempts WHERE email IN ($testEmailsSql)",
         'DELETE FROM audit_log WHERE member_id BETWEEN 100 AND 105',
+        // Rev. 93: the main test account (ID 100) is re-seeded as a Platinum
+        // member with 999999 points on every run.
+        'DELETE FROM subscriptions WHERE member_id BETWEEN 100 AND 105',
+        'DELETE FROM loyalty_points WHERE member_id BETWEEN 100 AND 105',
         'DELETE FROM members WHERE member_id BETWEEN 100 AND 105',
     ];
     foreach ($cleanup as $sql) {
@@ -77,6 +87,29 @@ try {
     foreach ($testBenutzer as [$id, $email, $name, $rolle]) {
         $stmt->execute([$id, $email, $name, $hash, $rolle]);
     }
+
+    // --- 2b) Rev. 93: main test account (ID 100) — active CineClub member,
+    // highest loyalty tier (Platinum) with 999999 points. ---------------------
+    $aboSeit = date('Y-m-d', strtotime('-365 days'));
+    pdo()->prepare(
+        'UPDATE members
+            SET membership_type = ?, member_since = ?, member_until = ?,
+                loyalty_points_balance = ?, loyalty_tier = ?
+          WHERE member_id = ?'
+    )->execute(['jahr', $aboSeit, '2050-12-31', 999999, 'platinum', 100]);
+    pdo()->prepare(
+        'INSERT INTO subscriptions
+            (member_id, type, status, start_date, valid_until, price, transaction_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
+    )->execute([
+        100, 'jahr', 'aktiv', $aboSeit, '2050-12-31',
+        (float)konfiguration('mitglied_preis_jahr', '49.00'), 'SEED-TEST-100',
+    ]);
+    pdo()->prepare(
+        'INSERT INTO loyalty_points (member_id, points, source, note)
+         VALUES (?, ?, ?, ?)'
+    )->execute([100, 999999, 'bonus', 'Main test account (Rev. 93)']);
+
     pdo()->commit();
 } catch (PDOException $e) {
     pdo()->rollBack();
@@ -84,6 +117,24 @@ try {
     exit(1);
 }
 printf("6 Testbenutzer angelegt (ID 100–105 inkl. Haupt-Testkonto „Test“, Passwort: %s).\n", $PASSWORT);
+
+// Rev. 94: verify the main test account membership right after the commit —
+// prints the real DB state of member 100 on every run (diagnosis aid).
+$aboPruef = pdo()->query(
+    'SELECT membership_type, member_until, loyalty_tier, loyalty_points_balance
+       FROM members WHERE member_id = 100'
+)->fetch(PDO::FETCH_ASSOC);
+if (is_array($aboPruef) && (string)($aboPruef['membership_type'] ?? 'keine') !== 'keine') {
+    printf(
+        "Haupt-Testkonto „Test“ (ID 100): Mitgliedschaft %s bis %s · Stufe %s · %d Punkte.\n",
+        (string)$aboPruef['membership_type'],
+        (string)($aboPruef['member_until'] ?? '–'),
+        (string)($aboPruef['loyalty_tier'] ?? '–'),
+        (int)($aboPruef['loyalty_points_balance'] ?? 0)
+    );
+} else {
+    fwrite(STDERR, "WARNUNG: Haupt-Testkonto (ID 100) hat KEINE aktive Mitgliedschaft – Rev.-93-Block prüfen.\n");
+}
 
 // --- 3) Helfer ------------------------------------------------------------
 
@@ -342,7 +393,10 @@ foreach ($szenarien as [$resId, $benId, $sitzeAnzahl, $saalWunsch, $paar, $snack
             : $label . ' … ' . $hinweis;
     } catch (\Throwable $t) {
         $ergebisse[] = $label . ' … FEHLER: ' . $t->getMessage();
-        error_log('seed_test_data: Szenario ' . $resId . ' fehlgeschlagen: ' . $t->getMessage());
+        // Rev. 94: do NOT use the word "fehlgeschlagen" here — seed_all.php
+        // captures stderr (2>&1) and aborts the whole chain on that word, so a
+        // single skipped booking scenario stopped every later seeder.
+        error_log('seed_test_data: Szenario ' . $resId . ' FEHLER: ' . $t->getMessage());
     }
 }
 

@@ -13,17 +13,12 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
 <?php if (empty($inAdminShell)) : ?>
 <div class="ch-panel-topbar">
     <a class="ch-btn ch-btn--small" href="<?= e(seite('management')) ?>"><?= e(__t('← Zurück zur Übersicht', '← Back to overview')) ?></a>
 </div>
-<nav class="ch-breadcrumb" aria-label="Breadcrumb">
-    <a href="<?= e(seite('management')) ?>"><?= e(__t('Management-Interface', 'Management Interface')) ?></a>
-    <span aria-hidden="true">›</span>
-    <span aria-current="page"><?= e(__t('Statistiken', 'Statistics')) ?></span>
-</nav>
-<h1 class="ch-title"><?= e(__t('Statistiken', 'Statistics')) ?></h1>
 <?php endif; ?>
 <p class="ch-text-muted ch-mb">
     <?= e(__t(
@@ -47,8 +42,12 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
 ?>
 
 <!-- ======================== Filter & Suche (Rev. 59 T1.5) ======================== -->
-<section class="ch-card ch-mb" aria-labelledby="stat-filter-titel">
-    <h2 class="ch-card__title" id="stat-filter-titel"><?= e(__t('Suchfunktionen', 'Search & filters')) ?></h2>
+<?php mc_accordion_start(
+    'stat-filters',
+    __t('Suchfunktionen', 'Search & filters'),
+    $filterAktiv ? __t('Filter aktiv', 'Filters active') : __t('Filter', 'Filters'),
+    'info'
+); ?>
     <form class="ch-form" method="get" action="">
         <input type="hidden" name="seite" value="admin_statistics">
         <input type="hidden" name="zeitraum" value="<?= (int)$zeitraum ?>">
@@ -107,10 +106,15 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
             </div>
         <?php endif; ?>
     <?php endif; ?>
-</section>
+<?php mc_accordion_end(); ?>
 
 <!-- ==================== KPI-Dashboard (Rev. 72 / Slice 5) ==================== -->
-<section class="ch-mb" aria-label="<?= e(__t('Kennzahlen', 'Key figures')) ?>">
+<?php mc_accordion_start(
+    'stat-kpis',
+    __t('Kennzahlen', 'Key figures'),
+    __t('17 Kennzahlen', '17 key figures'),
+    'star'
+); ?>
     <div class="ch-grid ch-grid--kpi">
         <?php
         $kpiKachel(
@@ -204,11 +208,15 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
         );
         ?>
     </div>
-</section>
+<?php mc_accordion_end(); ?>
 
 <!-- ============================ Diagramme ============================ -->
-<details class="ch-card ch-mb" open>
-    <summary class="ch-card__title"><?= e(__t('Diagramme', 'Charts')) ?></summary>
+<?php mc_accordion_start(
+    'stat-charts',
+    __t('Diagramme', 'Charts'),
+    __t('8 Diagramme', '8 charts'),
+    'star'
+); ?>
     <div class="ch-stack-inline" role="group"
          aria-label="<?= e(__t('Zeitraum für den Umsatzverlauf', 'Period for the revenue trend')) ?>">
         <?php foreach ([7, 14, 30, 90] as $tageOption) : ?>
@@ -287,7 +295,7 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
         <p class="ch-text-muted"><small><?= e(__t('Einheit: Euro (30 Tage, ohne Stornos).', 'Unit: euro (30 days, excluding cancellations).')) ?></small></p>
     </section>
     </div>
-</details>
+<?php mc_accordion_end(); ?>
 
 <p class="ch-text-muted">
     <?= e(__t('Hinweis: Alle Diagramme werden serverseitig als Inline-SVG gerendert', 'Note: all charts are rendered server-side as inline SVG')) ?>

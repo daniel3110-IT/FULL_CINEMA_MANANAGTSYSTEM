@@ -53,42 +53,77 @@ declare(strict_types=1);
 </section>
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-dinner-title">
     <h2 class="ch-title" id="gastro-dinner-title"><?= e(__t('Cinema-Dinner Combos', 'Cinema-Dinner Combos')) ?></h2>
-    <div class="ch-grid">
-        <?php foreach ($gastroDinner as $plan) : ?>
-            <article class="ch-card ch-glass">
-                <h3 class="ch-card__title"><?= e((string)$plan['title']) ?></h3>
-                <p class="ch-text-muted"><?= e((string)$plan['description']) ?></p>
-                <p><strong><?= e(number_format((float)$plan['price'], 2, ',', '.')) ?> €</strong> ·
-                    <?= e((string)$plan['courses']) ?> <?= e(__t('Gänge', 'courses')) ?></p>
-                <p class="ch-text-muted"><small><?= e(sprintf(
-                    __t(
-                        'Upgrade auf die Luxury Lounges 11–14 oder den Member Club (Hall 15): +%s € pro Ticket.',
-                        'Upgrade to Luxury Lounges 11–14 or the Member Club (Hall 15): +%s € per ticket.'
-                    ),
-                    number_format($gastroUpgrade, 2, ',', '.')
-                )) ?></small></p>
-                <p><a class="ch-btn ch-btn--primary" href="<?= e(seite('combo')) ?>">
-                    <?= e(__t('Mit Kinoticket buchen', 'Book with cinema ticket')) ?>
-                </a></p>
-            </article>
-        <?php endforeach; ?>
+    <div class="ch-acc-list">
+        <section class="ch-acc" data-acc-solo>
+            <button type="button" class="ch-acc__head" data-acc-solo-toggle aria-expanded="false">
+                <span class="ch-acc__icon" aria-hidden="true"><?= icon('ticket') ?></span>
+                <span class="ch-acc__title"><?= e(__t('Dinner-Menüs', 'Dinner menus')) ?></span>
+                <span class="ch-acc__count"><?= count($gastroDinner) ?> <?= e(__t('Menüs', 'menus')) ?></span>
+                <span class="ch-acc__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="ch-acc__body" data-acc-solo-body>
+                <div class="ch-grid ch-gastro-grid">
+                    <?php foreach ($gastroDinner as $plan) : ?>
+                        <article class="ch-card ch-gastro-item">
+                            <div class="ch-gastro-item__main">
+                                <h3 class="ch-gastro-item__name"><?= e((string)$plan['title']) ?></h3>
+                                <p class="ch-text-muted ch-gastro-item__desc"><?= e((string)$plan['description']) ?></p>
+                                <p class="ch-text-muted"><small><?= e(sprintf(
+                                    __t(
+                                        'Upgrade auf die Luxury Lounges 11–14 oder den Member Club (Hall 15): +%s € pro Ticket.',
+                                        'Upgrade to Luxury Lounges 11–14 or the Member Club (Hall 15): +%s € per ticket.'
+                                    ),
+                                    number_format($gastroUpgrade, 2, ',', '.')
+                                )) ?></small></p>
+                            </div>
+                            <div class="ch-gastro-item__side">
+                                <strong class="ch-gastro-price"><?= e(number_format((float)$plan['price'], 2, ',', '.')) ?> €</strong>
+                                <span class="ch-text-muted"><?= e((string)$plan['courses']) ?> <?= e(__t('Gänge', 'courses')) ?></span>
+                                <a class="ch-btn ch-btn--primary ch-btn--small" href="<?= e(seite('combo')) ?>">
+                                    <?= e(__t('Mit Kinoticket buchen', 'Book with cinema ticket')) ?>
+                                </a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
     </div>
 </section>
 
 <?php if ($gastroPremiere !== [] || $gastroSeasonal !== []) : ?>
+<?php $gastroPlansSpecial = array_merge($gastroPremiere, $gastroSeasonal); ?>
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-special-title">
     <h2 class="ch-title" id="gastro-special-title">
         <?= e(__t('Premieren- & Saisonmenüs', 'Premiere & Seasonal Menus')) ?>
     </h2>
-    <div class="ch-grid">
-        <?php foreach (array_merge($gastroPremiere, $gastroSeasonal) as $plan) : ?>
-            <article class="ch-card">
-                <h3 class="ch-card__title"><?= e((string)$plan['title']) ?></h3>
-                <p class="ch-text-muted"><?= e((string)$plan['description']) ?></p>
-                <p><span class="ch-badge ch-badge--lux"><?= e((string)$plan['kind']) ?></span>
-                    <strong><?= e(number_format((float)$plan['price'], 2, ',', '.')) ?> €</strong></p>
-            </article>
-        <?php endforeach; ?>
+    <div class="ch-acc-list">
+        <section class="ch-acc" data-acc-solo>
+            <button type="button" class="ch-acc__head" data-acc-solo-toggle aria-expanded="false">
+                <span class="ch-acc__icon" aria-hidden="true"><?= icon('sparkle') ?></span>
+                <span class="ch-acc__title"><?= e(__t('Premieren- & Saisonmenüs', 'Premiere & Seasonal Menus')) ?></span>
+                <span class="ch-acc__count"><?= count($gastroPlansSpecial) ?> <?= e(__t('Menüs', 'menus')) ?></span>
+                <span class="ch-acc__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="ch-acc__body" data-acc-solo-body>
+                <div class="ch-grid ch-gastro-grid">
+                    <?php foreach ($gastroPlansSpecial as $plan) : ?>
+                        <article class="ch-card ch-gastro-item">
+                            <div class="ch-gastro-item__main">
+                                <h3 class="ch-gastro-item__name"><?= e((string)$plan['title']) ?></h3>
+                                <p class="ch-text-muted ch-gastro-item__desc"><?= e((string)$plan['description']) ?></p>
+                                <p class="ch-gastro-item__meta">
+                                    <span class="ch-badge ch-badge--lux"><?= e((string)$plan['kind']) ?></span>
+                                </p>
+                            </div>
+                            <div class="ch-gastro-item__side">
+                                <strong class="ch-gastro-price"><?= e(number_format((float)$plan['price'], 2, ',', '.')) ?> €</strong>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
     </div>
 </section>
 <?php endif; ?>
@@ -101,15 +136,67 @@ declare(strict_types=1);
         'Gourmet-Fingerfood und Cocktails direkt an den Sitzplatz — verfügbar in den Luxus-Lounges und im Member Club.',
         'Gourmet finger food and cocktails directly to your seat — available in the luxury lounges and the Member Club.'
     )) ?></p>
-    <ul class="ch-stack">
-        <?php foreach ($gastroMenue as $katItems) : ?>
-            <?php foreach ($katItems as $item) : ?>
-                <?php if (!$item['in_seat']) { continue; } ?>
-                <li><?= e((string)$item['name']) ?> —
-                    <strong><?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €</strong></li>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
-    </ul>
+    <div class="ch-acc-list">
+        <section class="ch-acc" data-acc-solo>
+            <button type="button" class="ch-acc__head" data-acc-solo-toggle aria-expanded="false">
+                <span class="ch-acc__icon" aria-hidden="true"><?= icon('seat') ?></span>
+                <span class="ch-acc__title"><?= e(__t('In-Seat Speisen', 'In-Seat dishes')) ?></span>
+                <span class="ch-acc__count"><?= count($gastroInSeat) ?> <?= e(__t('Gerichte', 'dishes')) ?></span>
+                <span class="ch-acc__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="ch-acc__body" data-acc-solo-body>
+                <div class="ch-grid ch-gastro-grid">
+                    <?php foreach ($gastroInSeat as $item) : ?>
+                        <article class="ch-card ch-gastro-item">
+                            <div class="ch-gastro-item__main">
+                                <h4 class="ch-gastro-item__name"><?= e((string)$item['name']) ?></h4>
+                                <?php if ((string)($item['description'] ?? '') !== '') : ?>
+                                    <p class="ch-text-muted ch-gastro-item__desc"><?= e((string)$item['description']) ?></p>
+                                <?php endif; ?>
+                                <?php if (!empty($item['dietary'])) : ?>
+                                    <p class="ch-gastro-item__meta">
+                                        <?php foreach ((array)$item['dietary'] as $tag) : ?>
+                                            <span class="ch-badge"><?= e((string)$tag) ?></span>
+                                        <?php endforeach; ?>
+                                    </p>
+                                <?php endif; ?>
+                            </div>
+                            <div class="ch-gastro-item__side">
+                                <strong class="ch-gastro-price"><?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €</strong>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+        <?php if ($gastroInSeatDrinks !== []) : ?>
+        <section class="ch-acc" data-acc-solo>
+            <button type="button" class="ch-acc__head" data-acc-solo-toggle aria-expanded="false">
+                <span class="ch-acc__icon" aria-hidden="true"><?= icon('cocktail') ?></span>
+                <span class="ch-acc__title"><?= e(__t('In-Seat Getränke (Bar-Karte)', 'In-Seat drinks (Bar menu)')) ?></span>
+                <span class="ch-acc__count"><?= count($gastroInSeatDrinks) ?> <?= e(__t('Getränke', 'drinks')) ?></span>
+                <span class="ch-acc__chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="ch-acc__body" data-acc-solo-body>
+                <div class="ch-grid ch-gastro-grid">
+                    <?php foreach ($gastroInSeatDrinks as $item) : ?>
+                        <article class="ch-card ch-gastro-item">
+                            <div class="ch-gastro-item__main">
+                                <h4 class="ch-gastro-item__name"><?= e((string)$item['name']) ?></h4>
+                                <?php if ((string)($item['description'] ?? '') !== '') : ?>
+                                    <p class="ch-text-muted ch-gastro-item__desc"><?= e((string)$item['description']) ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <div class="ch-gastro-item__side">
+                                <strong class="ch-gastro-price"><?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €</strong>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
+    </div>
 </section>
 <section id="gastro-reservierung" class="ch-card ch-glass ch-scope-lux" data-reveal
          aria-labelledby="gastro-res-title">

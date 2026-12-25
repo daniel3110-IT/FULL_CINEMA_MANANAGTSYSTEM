@@ -30,7 +30,6 @@
     var nettoEl = document.getElementById('pos-netto');
     var ustEl = document.getElementById('pos-ust');
     var ustLabel = document.getElementById('pos-ust-label');
-    var payform = document.getElementById('pos-payform');
 
     var TARIFE = ['erwachsen', 'kind', 'ermaessigt', 'gutschein'];
     var TARIF_LABELS = {
@@ -141,7 +140,7 @@
         var snIds = snackIds();
         if ((keys.length && !state.screening) || (!keys.length && !snIds.length)) {
             state.total = 0;
-            if (summeEl) { summeEl.textContent = '— €'; }
+            if (summeEl) { summeEl.textContent = '0,00 €'; }
             if (nettoEl) { nettoEl.textContent = '–'; }
             if (ustEl) { ustEl.textContent = '–'; }
             return;
@@ -248,49 +247,7 @@
         });
     });
 
-    function submitPayment(kind) {
-        if (!payform) { return; }
-        var keys = Object.keys(state.auswahl);
-        var snIds = snackIds();
-        if (!keys.length && !snIds.length) { return; }
-        if (keys.length && !state.screening) { return; }
-        var feld = function (name) {
-            return payform.querySelector('input[name="' + name + '"]');
-        };
-        // Rev. 72 (Slice 1): null-safe form fill — a missing payform field must
-        // never throw and silently abort the payment (Bar + Karte share this path).
-        if (!feld('screening') || !feld('zahlungsart') || !feld('gegeben')) { return; }
-        feld('screening').value = state.screening && keys.length ? state.screening.id : '0';
-        feld('zahlungsart').value = kind;
-        var gegeben = document.getElementById('pos-gegeben');
-        feld('gegeben').value = kind === 'bar' && gegeben
-            ? String(gegeben.value || '0').replace(',', '.')
-            : '0';
-        var sitzeBox = document.getElementById('pos-payform-sitze');
-        var tarifeBox = document.getElementById('pos-payform-tarife');
-        if (!sitzeBox || !tarifeBox) { return; }
-        sitzeBox.innerHTML = '';
-        tarifeBox.innerHTML = '';
-        keys.forEach(function (key) {
-            var i = document.createElement('input');
-            i.type = 'hidden'; i.name = 'sitze[]'; i.value = key;
-            sitzeBox.appendChild(i);
-            var t = document.createElement('input');
-            t.type = 'hidden'; t.name = 'tarife[' + key + ']';
-            t.value = state.auswahl[key] || 'erwachsen';
-            tarifeBox.appendChild(t);
-        });
-        var snackBox = document.getElementById('pos-payform-snacks');
-        if (snackBox) {
-            snackBox.innerHTML = '';
-            snIds.forEach(function (id) {
-                var s = document.createElement('input');
-                s.type = 'hidden'; s.name = 'snacks[' + id + ']'; s.value = state.snacks[id];
-                snackBox.appendChild(s);
-            });
-        }
-        payform.submit();
-    }
+    // Rev. 97: the former submitPayment() moved to pos_checkout.js (JSON checkout).
 
     // Rev. 69 (Slice 1): snack add/inc/dec (delegated) — prices stay server-side.
     function snackDelta(id, delta) {
@@ -308,141 +265,21 @@
         if (dec) { snackDelta(dec.getAttribute('data-snack-dec'), -1); return; }
     });
 
-    // Rev. 69 (Slice 1): cash payment modal — tendered input, quick cash, change preview.
-    var barGegeben = document.getElementById('pos-gegeben');
-    var barRueckgeld = document.getElementById('pos-bar-rueckgeld');
-    var barSumme = document.getElementById('pos-bar-summe');
-    var barWarn = document.getElementById('pos-bar-warn');
-
-    function updateBarPreview() {
-        var given = Number((barGegeben && barGegeben.value) || 0) || 0;
-        var diff = Math.round((given - (state.total || 0)) * 100) / 100;
-        if (barRueckgeld) {
-            barRueckgeld.textContent = given > 0 ? euro(Math.max(diff, 0)) : '— €';
-        }
-        if (barWarn) {
-            if (given > 0 && diff < 0) {
-                barWarn.hidden = false;
-                barWarn.textContent = 'Der gegebene Betrag ist geringer als die Summe (' + euro(state.total) + ').';
-            } else {
-                barWarn.hidden = true;
-                barWarn.textContent = '';
-            }
-        }
-    }
-
-    document.querySelectorAll('[data-pos-pay]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var kind = btn.getAttribute('data-pos-pay');
-            if (kind !== 'bar') { submitPayment(kind); return; }
-            var keys = Object.keys(state.auswahl);
-            if (!keys.length && !snackIds().length) { return; }
-            if (keys.length && !state.screening) { return; }
-            if (barSumme) { barSumme.textContent = euro(state.total); }
-            if (barGegeben) { barGegeben.value = ''; }
-            updateBarPreview();
-            openModal('pos-bar-modal');
-        });
-    });
-    document.querySelectorAll('[data-quick-cash]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            if (!barGegeben) { return; }
-            var q = b.getAttribute('data-quick-cash');
-            if (q === 'exact') {
-                barGegeben.value = (Math.round((state.total || 0) * 100) / 100).toFixed(2);
-            } else {
-                barGegeben.value = q;
-            }
-            updateBarPreview();
-        });
-    });
-    if (barGegeben) { barGegeben.addEventListener('input', updateBarPreview); }
-    var barSubmit = document.getElementById('pos-bar-submit');
-    if (barSubmit) {
-        barSubmit.addEventListener('click', function () {
-            var given = Number((barGegeben && barGegeben.value) || 0) || 0;
-            if (given + 0.0001 < (state.total || 0)) {
-                updateBarPreview();
-                return;
-            }
-            var m = document.getElementById('pos-bar-modal');
-            if (m) { m.hidden = true; }
-            submitPayment('bar');
-        });
-    }
-
-    document.querySelectorAll('[data-pos-clear]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            state.auswahl = {};
-            state.snacks = {};
-            refreshCart();
-        });
-    });
-
-    function openModal(id) {
-        var m = document.getElementById(id);
-        if (m) { m.hidden = false; }
-    }
-    document.querySelectorAll('[data-pos-zreport]').forEach(function (b) {
-        b.addEventListener('click', function () { openModal('pos-zreport-modal'); });
-    });
-    document.querySelectorAll('[data-pos-belege]').forEach(function (b) {
-        b.addEventListener('click', function () { openModal('pos-belege-modal'); });
-    });
-    document.querySelectorAll('[data-pos-close-modal]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            var m = b.closest('.ch-modal');
-            if (m) { m.hidden = true; }
-        });
-    });
-    document.querySelectorAll('.ch-modal').forEach(function (m) {
-        m.addEventListener('click', function (ev) { if (ev.target === m) { m.hidden = true; } });
-    });
-
-    // Rev. 66: snack catalogue filter — category chips + quick search (client-side).
-    var snackSuche = document.getElementById('pos-snack-suche');
-    var snackChips = document.querySelectorAll('[data-snack-filter]');
-    var snackKat = 'alle';
-    function snackKatalogFiltern() {
-        var q = ((snackSuche && snackSuche.value) || '').trim().toLowerCase();
-        document.querySelectorAll('.ch-pos-snack-group').forEach(function (gruppe) {
-            var kat = gruppe.getAttribute('data-snack-group');
-            var sichtbar = 0;
-            gruppe.querySelectorAll('.ch-pos-snack').forEach(function (karte) {
-                var zeigen = (snackKat === 'alle' || kat === snackKat)
-                    && (q === '' || (karte.getAttribute('data-snack-search') || '').indexOf(q) !== -1);
-                karte.hidden = !zeigen;
-                if (zeigen) { sichtbar++; }
-            });
-            gruppe.hidden = sichtbar === 0;
-        });
-    }
-    snackChips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            snackKat = chip.getAttribute('data-snack-filter') || 'alle';
-            snackChips.forEach(function (c) { c.classList.toggle('is-active', c === chip); });
-            snackKatalogFiltern();
-        });
-    });
-    if (snackSuche) { snackSuche.addEventListener('input', snackKatalogFiltern); }
+    // Rev. 97: shared context for pos_checkout.js (payments/toasts) and
+    // pos_numpad.js (numpad, live search, category chips).
+    window.CHPos = {
+        root: root,
+        apiUrl: apiUrl,
+        state: state,
+        euro: euro,
+        esc: esc,
+        sep: sep,
+        api: api,
+        snackIds: snackIds,
+        refreshCart: refreshCart,
+        loadScreening: loadScreening
+    };
 
     if (state.sitze.length) { refreshCart(); }
-})();
-
-// Rev. 80: persist the film-select collapsed state across reloads (sessionStorage).
-(function() {
-    var toggle = document.getElementById('pos-filmselect-toggle');
-    if (!toggle) return;
-    var STORAGE_KEY = 'ch-pos-filmselect-collapsed';
-    try {
-        if (sessionStorage.getItem(STORAGE_KEY) === '1') {
-            toggle.removeAttribute('open');
-        }
-    } catch (e) { /* storage may be unavailable */ }
-    toggle.addEventListener('toggle', function() {
-        try {
-            sessionStorage.setItem(STORAGE_KEY, toggle.open ? '0' : '1');
-        } catch (e) { /* ignore */ }
-    });
 })();
 

@@ -1,0 +1,341 @@
+/* ===========================================================================
+   CINEHAUS — Gastronomie & Shop module layout (Rev. 98)
+
+   Scoped stylesheet for the four Gastronomie & Shop pages:
+     seite=gastronomie · seite=bar · seite=snacks · seite=shop
+   Loaded ONLY on those routes (header.php, body.ch-body-gastro-shop).
+   PURE TOKEN CONSUMER — every colour/radius/shadow comes from tokens.css
+   (--ch-*, --ch-lux-*). No new palette, no global overrides; unrelated pages
+   stay untouched.
+   =========================================================================== */
+
+/* --- 1) Wider corporate container (1150–1200px) --------------------------- */
+body.ch-body-gastro-shop .ch-container {
+  width: min(1200px, 100% - 2 * var(--ch-space-3));
+  padding-block: var(--ch-space-5);
+}
+
+/* --- 2) Typography & rhythm ------------------------------------------------ */
+body.ch-body-gastro-shop {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body.ch-body-gastro-shop .ch-text-muted {
+  font-size: 0.95rem;
+}
+
+body.ch-body-gastro-shop .ch-title {
+  font-family: var(--ch-font-display);
+  letter-spacing: 0.01em;
+}
+
+/* --- 3) Unified controls (search, sort, filter pills) ---------------------- */
+body.ch-body-gastro-shop .ch-gastro-toolbar {
+  padding: var(--ch-space-3) var(--ch-space-4);
+  border-radius: var(--ch-radius-md);
+  background-color: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+}
+
+body.ch-body-gastro-shop .ch-gastro-search,
+body.ch-body-gastro-shop .ch-gastro-sort {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: var(--ch-radius-sm);
+  border: 1px solid var(--ch-color-line);
+  background-color: var(--ch-color-surface-2);
+  color: var(--ch-color-text);
+  font-size: 0.95rem;
+}
+
+body.ch-body-gastro-shop .ch-gastro-search:focus-visible,
+body.ch-body-gastro-shop .ch-gastro-sort:focus-visible {
+  outline: 2px solid var(--ch-color-accent);
+  outline-offset: 1px;
+  border-color: var(--ch-lux-hairline);
+}
+
+body.ch-body-gastro-shop .ch-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: var(--ch-radius-pill);
+  border: 1px solid var(--ch-color-line);
+  background-color: var(--ch-color-surface-2);
+  color: var(--ch-color-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+body.ch-body-gastro-shop .ch-chip:hover,
+body.ch-body-gastro-shop .ch-chip:focus-visible {
+  border-color: var(--ch-lux-hairline);
+  color: var(--ch-color-accent-gold);
+}
+
+body.ch-body-gastro-shop .ch-chip--active {
+  background-image: var(--ch-gradient-brand);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+}
+
+/* --- 4) Collapsible category accordions ----------------------------------- */
+body.ch-body-gastro-shop .ch-acc {
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  background-color: var(--ch-color-surface);
+  box-shadow: var(--ch-shadow-1);
+}
+
+body.ch-body-gastro-shop .ch-acc__head {
+  padding: var(--ch-space-3) var(--ch-space-4);
+  gap: var(--ch-space-3);
+  transition: background-color 0.15s ease;
+}
+
+body.ch-body-gastro-shop .ch-acc__head:hover,
+body.ch-body-gastro-shop .ch-acc__head:focus-visible {
+  background: linear-gradient(90deg, var(--ch-hero-tint) 0%, var(--ch-color-surface-2) 100%);
+}
+
+body.ch-body-gastro-shop .ch-acc__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  border-radius: var(--ch-radius-sm);
+  background-color: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-lux-hairline);
+  color: var(--ch-color-accent-gold);
+}
+
+body.ch-body-gastro-shop .ch-acc__icon .ch-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+body.ch-body-gastro-shop .ch-acc__count {
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--ch-radius-pill);
+  background-color: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  font-size: 0.8rem;
+}
+
+body.ch-body-gastro-shop .ch-acc__tag { font-size: 0.72rem; }
+
+body.ch-body-gastro-shop .ch-acc__body {
+  border-top: 1px solid var(--ch-color-line);
+  padding: var(--ch-space-4);
+}
+
+/* --- 5) Responsive multi-column card grids -------------------------------- */
+body.ch-body-gastro-shop .ch-gastro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+  margin-block: 0;
+}
+
+/* --- 6) Uniform item cards (subtle surface contrast + gold hover) --------- */
+body.ch-body-gastro-shop .ch-gastro-item {
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  background-color: var(--ch-color-surface-2);
+  padding: var(--ch-space-3) var(--ch-space-4);
+  transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+body.ch-body-gastro-shop .ch-gastro-item:hover,
+body.ch-body-gastro-shop .ch-gastro-item:focus-within {
+  border-color: var(--ch-lux-hairline);
+  box-shadow: var(--ch-lux-glow-gold);
+  transform: translateY(-2px);
+}
+
+body.ch-body-gastro-shop .ch-gastro-item__name {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+body.ch-body-gastro-shop .ch-gastro-item__desc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+body.ch-body-gastro-shop .ch-gastro-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ch-color-accent-gold);
+}
+
+/* --- 7) Product specs, stock indicator, add-to-cart ------------------------ */
+body.ch-body-gastro-shop .ch-gastro-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+}
+
+body.ch-body-gastro-shop .ch-gastro-specs__row {
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--ch-radius-pill);
+  background-color: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+}
+
+body.ch-body-gastro-shop .ch-gastro-specs dt { color: var(--ch-color-muted); }
+body.ch-body-gastro-shop .ch-gastro-specs dd { margin: 0; color: var(--ch-color-text); }
+
+body.ch-body-gastro-shop .ch-gastro-stock { font-size: 0.78rem; color: var(--ch-color-success); white-space: nowrap; }
+
+body.ch-body-gastro-shop .ch-gastro-stock--out {
+  color: var(--ch-color-error);
+}
+
+body.ch-body-gastro-shop .ch-gastro-add {
+  border-color: var(--ch-lux-hairline);
+  color: var(--ch-color-accent-gold);
+}
+
+body.ch-body-gastro-shop .ch-gastro-add:hover,
+body.ch-body-gastro-shop .ch-gastro-add:focus-visible {
+  background-image: var(--ch-lux-gradient-gold);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+}
+
+/* --- 8) Shop cart panel ---------------------------------------------------- */
+body.ch-body-gastro-shop .ch-shop-cart__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: var(--ch-space-3);
+}
+
+body.ch-body-gastro-shop .ch-shop-cart__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-3);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--ch-radius-sm);
+  background-color: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+}
+
+body.ch-body-gastro-shop .ch-shop-cart__name { flex: 1; }
+
+body.ch-body-gastro-shop .ch-shop-cart__price {
+  color: var(--ch-color-accent-gold);
+  font-weight: 600;
+}
+
+body.ch-body-gastro-shop .ch-shop-cart__total {
+  margin: 0.3rem 0 0;
+  font-weight: 700;
+  color: var(--ch-color-accent-gold);
+}
+
+/* --- 9) Lounge reservation two-step selector (seite=bar) ------------------- */
+body.ch-body-gastro-shop .ch-step-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  margin-bottom: var(--ch-space-3);
+}
+
+body.ch-body-gastro-shop .ch-step-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 1rem;
+  border-radius: var(--ch-radius-pill);
+  border: 1px solid var(--ch-color-line);
+  background-color: var(--ch-color-surface-2);
+  color: var(--ch-color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+body.ch-body-gastro-shop .ch-step-tab:hover,
+body.ch-body-gastro-shop .ch-step-tab:focus-visible {
+  border-color: var(--ch-lux-hairline);
+  color: var(--ch-color-accent-gold);
+}
+
+body.ch-body-gastro-shop .ch-step-tab.is-active {
+  background-image: var(--ch-gradient-brand);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+}
+
+body.ch-body-gastro-shop .ch-slot-panel[hidden] { display: none; }
+
+body.ch-body-gastro-shop .ch-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+body.ch-body-gastro-shop .ch-slot-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--ch-radius-sm);
+  border: 1px solid var(--ch-color-line);
+  background-color: var(--ch-color-surface-2);
+  color: var(--ch-color-text);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+body.ch-body-gastro-shop .ch-slot-chip:hover,
+body.ch-body-gastro-shop .ch-slot-chip:focus-visible {
+  border-color: var(--ch-lux-hairline);
+  color: var(--ch-color-accent-gold);
+}
+
+body.ch-body-gastro-shop .ch-slot-chip:has(input:checked),
+body.ch-body-gastro-shop .ch-slot-chip.is-selected {
+  background-image: var(--ch-lux-gradient-gold);
+  color: var(--ch-lux-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+body.ch-body-gastro-shop .ch-slot-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- 10) Responsive touch-ups ---------------------------------------------- */
+@media (max-width: 720px) {
+  body.ch-body-gastro-shop .ch-gastro-grid { grid-template-columns: 1fr; }
+  body.ch-body-gastro-shop .ch-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ch-body-gastro-shop .ch-gastro-item,
+  body.ch-body-gastro-shop .ch-chip,
+  body.ch-body-gastro-shop .ch-step-tab,
+  body.ch-body-gastro-shop .ch-slot-chip { transition: none; }
+  body.ch-body-gastro-shop .ch-gastro-item:hover { transform: none; }
+}

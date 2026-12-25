@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
 <?php if (empty($inAdminShell)) :
     ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Gutscheine', 'Admin Interface: Vouchers')) ?></h1><?php
@@ -26,8 +27,13 @@ endforeach; ?>
     </div>
 <?php endif; ?>
 
-<section class="ch-card ch-mb">
-    <h2 class="ch-card__title"><?= e(__t('Neuen Gutschein generieren', 'Generate new voucher')) ?></h2>
+<!-- Rev. 95: collapsible accordion cards for the voucher generator and list. -->
+<?php mc_accordion_start(
+    'voucher-new',
+    __t('Neuen Gutschein generieren', 'Generate new voucher'),
+    __t('Neu', 'New'),
+    'gift'
+); ?>
     <form class="ch-form" method="post" action="<?= e(seite('admin_vouchers')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="generieren">
@@ -55,10 +61,14 @@ endforeach; ?>
             Der Code wird kryptografisch sicher erzeugt (random_int) und ist sofort einlösbar.
         </p>
     </form>
-</section>
+<?php mc_accordion_end(); ?>
 
-<section class="ch-card">
-    <h2 class="ch-card__title"><?= e(__t('Alle Gutscheine', 'All vouchers')) ?> (<?= count($gutscheine) ?>)</h2>
+<?php mc_accordion_start(
+    'voucher-list',
+    __t('Alle Gutscheine', 'All vouchers'),
+    count($gutscheine) . ' ' . __t('Gutscheine', 'vouchers'),
+    'ticket'
+); ?>
     <?php if ($gutscheine === []) : ?>
         <div class="ch-empty">
             <span class="ch-empty__icon" aria-hidden="true"><?= icon('gift') ?></span>
@@ -119,4 +129,4 @@ endforeach; ?>
             </table>
         </div>
     <?php endif; ?>
-</section>
+<?php mc_accordion_end(); ?>

@@ -94,15 +94,46 @@ declare(strict_types=1);
         <form class="ch-form" method="post" action="<?= e(seite('bar')) ?>#bar-lounge">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="lounge_reservieren">
-            <fieldset class="ch-field">
-                <legend class="ch-label"><?= e(__t('Zeitfenster', 'Time slot')) ?></legend>
-                <?php foreach ($barLoungeSlots as $slot) : ?>
-                    <label>
-                        <input type="radio" name="slot" value="<?= e((string)$slot['key']) ?>" required>
-                        <?= e((string)$slot['label']) ?>
-                    </label><br>
+            <?php
+            // Rev. 98: two-step selector — Step 1 date tabs, Step 2 time-slot chips.
+            $barTage = [];
+            foreach ($barLoungeSlots as $slot) {
+                $barTagKey = substr((string)$slot['start'], 0, 10);
+                $barTage[$barTagKey][] = $slot;
+            }
+            ?>
+            <div class="ch-field">
+                <span class="ch-label"><?= e(__t('Schritt 1 · Datum wählen', 'Step 1 · Choose a date')) ?></span>
+                <div class="ch-step-tabs" role="tablist"
+                     aria-label="<?= e(__t('Datum wählen', 'Choose a date')) ?>" data-slot-tabs>
+                    <?php $barErsterTag = true; foreach ($barTage as $barTagKey => $barTagSlots) : ?>
+                        <button type="button" class="ch-step-tab<?= $barErsterTag ? ' is-active' : '' ?>"
+                                role="tab" aria-selected="<?= $barErsterTag ? 'true' : 'false' ?>"
+                                data-slot-tab="<?= e($barTagKey) ?>">
+                            <?= e(date('d.m.Y', strtotime($barTagKey))) ?>
+                        </button>
+                    <?php $barErsterTag = false; endforeach; ?>
+                </div>
+            </div>
+            <div class="ch-field">
+                <span class="ch-label"><?= e(__t('Schritt 2 · Zeitfenster wählen', 'Step 2 · Choose a time slot')) ?></span>
+                <?php foreach ($barTage as $barTagKey => $barTagSlots) : ?>
+                    <div class="ch-slot-panel" data-slot-panel="<?= e($barTagKey) ?>">
+                        <div class="ch-slot-grid">
+                            <?php foreach ($barTagSlots as $slot) : ?>
+                                <?php
+                                $slotVon = substr((string)$slot['start'], 11, 5);
+                                $slotBis = substr((string)$slot['end'], 11, 5);
+                                ?>
+                                <label class="ch-slot-chip">
+                                    <input type="radio" name="slot" value="<?= e((string)$slot['key']) ?>" required>
+                                    <span><?= e($slotVon) ?>–<?= e($slotBis) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
-            </fieldset>
+            </div>
             <div class="ch-form-row">
                 <div class="ch-field">
                     <label class="ch-label" for="bar-lname"><?= e(__t('Name', 'Name')) ?></label>

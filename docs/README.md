@@ -33,6 +33,9 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | Safe production updates | [`operations/safe_updates.md`](operations/safe_updates.md) |
 | Backup & recovery | [`operations/backup_recovery.md`](operations/backup_recovery.md) |
 | FinOps ledger & effort report | [`finops/ledger.md`](finops/ledger.md) · [`04_status_and_history/effort_estimate_ai_vs_developers.md`](04_status_and_history/effort_estimate_ai_vs_developers.md) |
+| Management Center redesign & SSO audit (Rev. 92) | [`01_project_requirements/requirement_mgmt_center_redesign/`](01_project_requirements/requirement_mgmt_center_redesign/) |
+| Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`01_project_requirements/requirement_webadmin_rbac_and_main_test_account/`](01_project_requirements/requirement_webadmin_rbac_and_main_test_account/) |
+| Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/) |
 
 ---
 
@@ -169,3 +172,23 @@ archive consolidation.*
 - Unified catalog UI: shared accordion partial `app/views/gastro_catalog.php` +
   `app/assets/js/gastronomie.js` on Restaurant / Bar & Lounge / Snacks & Getränke;
   top-level "Gastronomie" header dropdown with active states (header + footer).
+
+## Rev. 92 additions (2026-12-25)
+
+- LDAP role consolidation 60 → 16 roles across the 6 departments; legacy `ou=groups`
+  tier (10 groups) removed; QA seed bug fixed.
+- Wave register + full old→new mapping & permission matrix:
+  [`01_project_topics/00_OPEN_TOPICS/Rev92_LDAP_Role_Consolidation/`](01_project_topics/00_OPEN_TOPICS/Rev92_LDAP_Role_Consolidation/00_EXECUTION_PLAN.md)
+  (`00_EXECUTION_PLAN.md` · `01_role_mapping_and_permission_matrix.md`).
+- Updated credentials: [`../dev_and_test/credentials/01_ldap_accounts.md`](../dev_and_test/credentials/01_ldap_accounts.md).
+
+## Rev. 93 additions (2026-12-25)
+
+- Website-Admin section: the Rev. 92 RBAC rule is now reflected in the docs — ADR-Rev83-02
+  revised (`mgmt` / mapped permission; `cinewebadmin` optional, no longer required),
+  credentials updated: [`../dev_and_test/credentials/02_app_accounts.md`](../dev_and_test/credentials/02_app_accounts.md)
+  + [`credentials.json`](../dev_and_test/credentials/credentials.json).
+- Main test account seed: `Test` / `test@example.org` is an active CineClub member —
+  year, Platinum, 999999 loyalty points (`app/cli/seed_test_data.php`).
+- Requirement + completion report:
+  [`01_project_requirements/requirement_webadmin_rbac_and_main_test_account/`](01_project_requirements/requirement_webadmin_rbac_and_main_test_account/).

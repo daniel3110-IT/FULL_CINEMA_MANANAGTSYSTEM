@@ -133,3 +133,60 @@
         setOpen(acc, false);
     });
 })();
+
+/**
+ * Rev. 98: standalone collapsible accordions outside the catalog root
+ * (Dinner/Seasonal menus, In-Seat Dining) — same ch-acc markup, own toggle.
+ */
+(function () {
+    'use strict';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-acc-solo]'), function (acc) {
+        var toggle = acc.querySelector('[data-acc-solo-toggle]');
+        var body = acc.querySelector('[data-acc-solo-body]');
+        if (!toggle || !body) {
+            return;
+        }
+        function setOpen(open) {
+            acc.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            body.hidden = !open;
+        }
+        toggle.addEventListener('click', function () {
+            setOpen(!acc.classList.contains('is-open'));
+        });
+        setOpen(false);
+    });
+})();
+
+/**
+ * Rev. 98: two-step lounge reservation selector (seite=bar) — Step 1 date tabs
+ * switch the visible Step 2 time-slot chip panel. Without JS all panels stay
+ * visible (the date tabs then act as plain anchors).
+ */
+(function () {
+    'use strict';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slot-tabs]'), function (tabs) {
+        var scope = tabs.closest('form') || document;
+        var panels = Array.prototype.slice.call(scope.querySelectorAll('[data-slot-panel]'));
+        var tabButtons = Array.prototype.slice.call(tabs.querySelectorAll('[data-slot-tab]'));
+        if (panels.length === 0 || tabButtons.length === 0) {
+            return;
+        }
+        function activate(key) {
+            tabButtons.forEach(function (tab) {
+                var on = tab.getAttribute('data-slot-tab') === key;
+                tab.classList.toggle('is-active', on);
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            panels.forEach(function (panel) {
+                panel.hidden = panel.getAttribute('data-slot-panel') !== key;
+            });
+        }
+        tabButtons.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                activate(tab.getAttribute('data-slot-tab'));
+            });
+        });
+        activate(panels[0].getAttribute('data-slot-panel'));
+    });
+})();

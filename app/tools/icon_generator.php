@@ -69,6 +69,10 @@ $icons = [
     'weather'  => 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.5 5.5l1.4 1.4 M17.1 17.1l1.4 1.4 M18.5 5.5l-1.4 1.4 M6.9 17.1l-1.4 1.4',
     'qr'       => 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2v2h-2z M14 18h2v2h-2z M18 18h2v2h-2z',
     'led'      => 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 13.5a1.5 1.5 0 1 0 .01 0',
+    // Rev. 98: Gastronomie & Shop module — shopping bag, apparel, tech chip.
+    'shop'     => 'M6 8h12l1.2 12H4.8z M9 8V6a3 3 0 0 1 6 0v2',
+    'shirt'    => 'M8 4l4 2 4-2 4 4-2 2-2-1v11H8V9l-2 1-2-2z',
+    'chip'     => 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
 ];
 
 $ziel = __DIR__ . '/../assets/img/icons';

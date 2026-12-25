@@ -47,7 +47,9 @@ class GastronomySchemaTest(unittest.TestCase):
         self.assertIn("INSERT IGNORE INTO `DiningTable`", self.sql)
 
     def test_permission_seed(self) -> None:
-        self.assertIn("(1, 'restaurant.manage'), (5, 'restaurant.manage')", self.sql)
+        # Rev. 92: consolidated union seeds (previously role-ID 1 + 5).
+        self.assertIn("(1,'restaurant.manage')", self.sql)
+        self.assertIn("(4,'restaurant.manage')", self.sql)
 
 
 class GastronomyLibTest(unittest.TestCase):

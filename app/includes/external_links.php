@@ -3,10 +3,11 @@
 /**
  * Rev. 60B: External SaaS link helpers — ${ENV} URL resolution + group gating.
  *
- * Group names in ExternerLink.LdapGruppe mirror the PersonalRolle keys
- * (box_office, admission, …) which also match the LDAP group names
- * (test_credentials.md §7.3). Resolution uses benutzer_rollen() — the same
- * data the RBAC layer uses — so the page keeps working when LDAP is OFF.
+ * Group names in ExternerLink.LdapGruppe mirror the roles.key_name keys
+ * (boxoffice_sales, usher_guest_service, … — Rev. 92, 16 consolidated roles)
+ * which also match the LDAP role CNs under ou=roles. Resolution uses
+ * benutzer_rollen() — the same data the RBAC layer uses — so the page keeps
+ * working when LDAP is OFF.
  */
 
 declare(strict_types=1);
@@ -103,20 +104,22 @@ function externe_links_fuer_mich(): array
     return $sichtbar;
 }
 
-/** Known group names for the admin form (PersonalRolle keys + admins). @return list<string> */
+/** Known group names for the admin form (role keys, Rev. 92). @return list<string> */
 function externe_link_gruppen_katalog(): array
 {
-    $katalog = ['admins'];
+    $katalog = [];
     try {
         foreach (pdo()->query('SELECT key_name FROM roles ORDER BY sort_order')->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $katalog[] = (string)$r['key_name'];
         }
     } catch (Throwable) {
-        // older DB without PersonalRolle → fall back to the documented set
-        $katalog = array_merge($katalog, [
-            'theater_management', 'program_planning', 'box_office', 'admission',
-            'concessions_bar', 'projectionists', 'marketing_events', 'accounting',
-        ]);
+        // older DB without roles table → fall back to the documented 16 role keys
+        $katalog = [
+            'cinema_management', 'program_booking', 'finance_controlling', 'admin_it_compliance',
+            'marketing_crm_pr', 'events_b2b_vip', 'customer_support', 'boxoffice_sales',
+            'usher_guest_service', 'concessions_bar', 'restaurant_catering', 'kitchen_stewarding',
+            'entertainment_host', 'projection_media_tech', 'facility_logistics', 'safety_security_haccp',
+        ];
     }
     return array_values(array_unique($katalog));
 }

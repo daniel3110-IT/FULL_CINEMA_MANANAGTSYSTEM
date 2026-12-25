@@ -19,7 +19,7 @@ ch_integration (ext)  OpenLDAP · Authentik (SSO IdP) · Nextcloud · Stalwart �
 |---|---|---|---|---|
 | core-api | `api` | `/api/v1`, `/api/v2`, internal service API | none (tokens) | holds DB creds; OpenAPI v2 contract |
 | public-web | `public` | 27 public/auth routes only | `CINEHAUSSESS_PUBLIC` | customer login only (rejects staff roles) |
-| admin-suite | `admin` | management + admin + migrated website-admin routes | `CINEHAUSSESS_ADMIN` | SSO (LDAP) for internal mgmt; `cinewebadmin` local form for Website-Admin area |
+| admin-suite | `admin` | management + admin + migrated website-admin routes | `CINEHAUSSESS_ADMIN` | SSO (LDAP) for internal mgmt and the Website-Admin area (RBAC, Rev. 92); optional local `cinewebadmin` |
 | pos-kiosk | `pos` | `admin_pos, admin_pos_bon, admin_scan, sso, sso_callback, logout` | `CINEHAUSSESS_POS` | kiosk session flag; SSO-only; dark luxury UI |
 | cinema-control | `control` | `cinema_control` + status API | `CINEHAUSSESS_CONTROL` | SSO (admins); read-only orchestration status |
 | dev ports (S10) | — | `docker-compose.apps.yml`: core-api **8097** · public-web **8081** · admin-suite **8098** · pos-kiosk **8099** · cinema-control **8100** | — | separate compose project `cinehaus-apps` on the external `cinehaus-dev_ch_core/ch_edge` + `cinehaus_integration` networks; start `db` from the main stack first |
@@ -56,7 +56,8 @@ proves it (grep: no DB env in non-core services).
 ## 5. Auth (see `07_AUTH_DOMAINS_SPEC.md`)
 
 Customers (local, public only) · Staff/Admins (LDAP via Authentik OIDC SSO; internal mgmt, POS,
-control) · `cinewebadmin` (dedicated local account, Website-Admin only; no mgmt short-circuit).
+control) · `cinewebadmin` (optional local account; the Website-Admin area follows RBAC since
+Rev. 92 — no exclusive identity).
 Kiosk: `kiosk=1` session flag → `route_guard()` denies everything outside the POS allowlist.
 
 ## 6. Dolibarr ERP integration (S17)

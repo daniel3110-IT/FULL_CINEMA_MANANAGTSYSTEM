@@ -1680,44 +1680,10 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO `roles` (`role_id`, `key_name`, `label`, `sort_order`) VALUES
-  (1, 'theater_management', 'Theaterleitung',        1),
-  (2, 'program_planning',   'Programmplanung',       2),
-  (3, 'box_office',         'Kasse',                 3),
-  (4, 'admission',          'Einlass',               4),
-  (5, 'concessions_bar',    'Bar & Snacks',          5),
-  (6, 'projectionists',     'Vorführung/Technik',    6),
-  (7, 'marketing_events',   'Marketing & Events',    7),
-  (8, 'accounting',         'Buchhaltung',           8);
-
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'dashboard.view'), (1, 'stats.view'), (1, 'employees.view'),
-  (1, 'screenings.view'), (1, 'management.view'),
-  (2, 'films.manage'), (2, 'screenings.manage'), (2, 'halls.view'),
-  (2, 'planner.gantt'),
-  (3, 'pos.use'), (3, 'bookings.create'), (3, 'bookings.cancel'),
-  (3, 'vouchers.redeem'), (3, 'bookings.view'),
-  (4, 'bookings.view'), (4, 'bookings.checkin'),
-  (5, 'snacks.manage'), (5, 'bar.manage'), (5, 'lounge.packages'),
-  (6, 'screenings.view'), (6, 'halls.status'), (6, 'sops.view'),
-  (7, 'news.manage'), (7, 'specials.manage'), (7, 'events.manage'),
-  (7, 'rss.manage'),
-  (8, 'payments.view'), (8, 'invoices.view'), (8, 'receipts.preview'),
-  (8, 'exports.csv'), (8, 'members.view');
-
--- G5-02 (C-04, Rev. 45): missing rights — idempotent.
--- guestbook.moderate is assigned to marketing_events (role 7).
--- The following rights are mgmt-only by design (global-admin short-circuit in
--- hat_recht()); they are intentionally NOT bound to any employee role:
--- system.manage, employees.manage, ai.manage, knowledge.manage, api.manage,
--- nextcloud.manage, containers.view.
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (7, 'guestbook.moderate');
-
--- Rev. 45 (G6-03): Employee-KI-Werkzeug – permission `ai.use` für ausgewählte Rollen
--- (Theaterleitung, Programmplanung, Kasse, Marketing & Events; mgmt hat es ohnehin).
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'ai.use'), (2, 'ai.use'), (3, 'ai.use'), (7, 'ai.use');
+-- Rev. 92: the former Rev. 39 8-role seed block (legacy role names + legacy
+-- role_permissions seeds) was REMOVED. The authoritative catalogue is the
+-- 16 consolidated roles + permission unions seeded at the end of this file
+-- (search: "Rev. 92: 60 granular roles consolidated into 16 operational roles").
 
 -- ---------------------------------------------------------------------------
 -- Test & demo data (static parts – client order Rev. 30: ALL test data in
@@ -2186,12 +2152,8 @@ CREATE TABLE IF NOT EXISTS `pos_payments` (
   KEY `idx_pos_payment_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Kasse role (`box_office`, roles ID 3) gets pos.use (idempotent guard)
-INSERT INTO `role_permissions` (`role_id`, `permission`)
-SELECT 3, 'pos.use' FROM DUAL
-WHERE NOT EXISTS (
-  SELECT 1 FROM `role_permissions` WHERE `role_id` = 3 AND `permission` = 'pos.use'
-);
+-- Rev. 92: legacy pos.use seed (role ID 3 = old box_office) removed —
+-- pos.use is now part of the consolidated union seeds (boxoffice_sales etc.).
 
 -- ===========================================================================
 -- Rev. 60B (T3.1): external SaaS link registry + links permissions
@@ -2220,12 +2182,8 @@ VALUES
 UPDATE `external_links` SET `description` = 'Groupware & Dateien'
  WHERE `id` = 1 AND `description` = 'Gruppenware & Dateien';
 
--- links.use for every staff role (idempotent guard)
-INSERT INTO `role_permissions` (`role_id`, `permission`)
-SELECT pr.role_id, 'links.use' FROM `roles` pr
-WHERE NOT EXISTS (
-  SELECT 1 FROM `role_permissions` rr WHERE rr.role_id = pr.role_id AND rr.permission = 'links.use'
-);
+-- Rev. 92: blanket links.use seed removed — links.use is now part of every
+-- consolidated role's union seed (16 roles, at the end of this file).
 
 
 -- ===========================================================================
@@ -2503,15 +2461,10 @@ INSERT IGNORE INTO `configurations` (`key_name`,`value`,`description`) VALUES
  ('loyalty_tier_rabatt_aktiv','0','Rev. 63: Stufen-Rabatt (TreueStufe.RabattProzent) im Checkout aktiv (0=aus, Default)');
 
 -- ===========================================================================
--- Rev. 67 (WP3): accounting subpage (Buchungen / Rechnungswesen) —
--- the Buchhaltung role (roles 8) gets accounting.view; Admin (mgmt)
--- keeps access via the hat_rolle('mgmt') short-circuit. Idempotent guard.
+-- Rev. 67 (WP3): accounting subpage (Buchungen / Rechnungswesen).
+-- Rev. 92: legacy accounting.view seed (role ID 8) removed — covered by the
+-- finance_controlling union seed. Admin (mgmt) keeps the short-circuit.
 -- ===========================================================================
-INSERT INTO `role_permissions` (`role_id`, `permission`)
-SELECT 8, 'accounting.view' FROM DUAL
-WHERE NOT EXISTS (
-  SELECT 1 FROM `role_permissions` WHERE `role_id` = 8 AND `permission` = 'accounting.view'
-);
 
 -- ===========================================================================
 -- Rev. 71 (Slice 1): Country-specific VAT (Umsatzsteuer) — configurable country
@@ -2607,18 +2560,8 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('accounting_datev_mapping',    '{}', 'Rev. 73: DATEV-Spaltenmapping (JSON)');
 
 -- Rev. 73: Time tracking + accounting export permissions.
---   timetracking.view   → all 8 employee roles (self clock-in/out in the
---                         Management-Interface "Zeiterfassung" page).
---   timetracking.manage → Theaterleitung (1) + Buchhaltung (8): clock for
---                         others + see all employees (mgmt short-circuits too).
---   accounting.export   → Buchhaltung (8): structured exports.
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'timetracking.view'), (1, 'timetracking.manage'),
-  (2, 'timetracking.view'), (3, 'timetracking.view'),
-  (4, 'timetracking.view'), (5, 'timetracking.view'),
-  (6, 'timetracking.view'), (7, 'timetracking.view'),
-  (8, 'timetracking.view'), (8, 'timetracking.manage'),
-  (8, 'accounting.export');
+-- Rev. 92: legacy role-ID seeds removed — timetracking.view/manage and
+-- accounting.export are covered by the consolidated union seeds (roles 1-4).
 
 -- Rev. 73 marker replaced by the Rev. 80 status marker below.
 
@@ -2641,27 +2584,12 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('mitarbeiter_rabatt_bedingungen', 'Nur fuer aktive Mitarbeiter:innen; nicht mit anderen Rabatten kombinierbar; Ausweis an der Kasse erforderlich.', 'Rev. 80: Mitarbeiterrabatt Nutzungsbedingungen');
 
 -- ===========================================================================
--- Rev. 71: Cinema Control Center + extended RBAC permissions (idempotent)
---   * cinema_control    – mgmt-ONLY by design (no employee role is bound; the
---                         global-admin short-circuit in hat_recht() is the only
---                         grant — same pattern as system.manage/api.manage).
---   * hardware.manage   – theater_management (1), projectionists (6)
---   * chaos.inject      – projectionists (6)
---   * emergency.trigger – theater_management (1), projectionists (6)
---   * shift.handover    – theater_management (1), box_office (3)
---   * concessions.use   – box_office (3), concessions_bar (5)
---   * b2b.manage        – marketing_events (7)
---   * auditor.readonly  – accounting (8): render-only mode (darf_schreiben())
---   * tickets.scan      – admission (4): admin_scan gate queue
+-- Rev. 71: Cinema Control Center + extended RBAC permissions.
+-- Rev. 92: the legacy role-ID seeds were REMOVED — hardware.manage,
+-- chaos.inject, emergency.trigger, shift.handover, concessions.use,
+-- b2b.manage, auditor.readonly, tickets.scan and cinema_control are part of
+-- the consolidated 16-role union seeds at the end of this file.
 -- ===========================================================================
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'hardware.manage'), (1, 'emergency.trigger'), (1, 'shift.handover'),
-  (3, 'shift.handover'), (3, 'concessions.use'),
-  (4, 'tickets.scan'),
-  (5, 'concessions.use'),
-  (6, 'hardware.manage'), (6, 'chaos.inject'), (6, 'emergency.trigger'),
-  (7, 'b2b.manage'),
-  (8, 'auditor.readonly');
 
 SELECT 'cinehausdb.sql OK (Rev. 71)' AS status;
 
@@ -2959,9 +2887,8 @@ INSERT IGNORE INTO `dining_tables` (`dining_table_id`, `label`, `area`, `seats`,
 SELECT 'cinehausdb.sql OK (Rev. 84 S2a gastronomy)' AS status;
 
 -- Rev. 84 (S2c): gastronomy permission bindings.
---   restaurant.manage → Theaterleitung (1) + Bar & Snacks (5); mgmt short-circuits.
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'restaurant.manage'), (5, 'restaurant.manage');
+-- Rev. 92: legacy role-ID seed removed — restaurant.manage is part of the
+-- consolidated union seeds (e.g. roles 1, 4, 9, 11, 12, 16).
 
 SELECT 'cinehausdb.sql OK (Rev. 84 S2c gastronomy rbac)' AS status;
 
@@ -3056,10 +2983,8 @@ INSERT IGNORE INTO `bar_drinks`
  'popcorn', NULL, NULL, 7.50, 1, 120);
 
 -- Rev. 84 (S3c): bar permission bindings.
---   bar.manage    → Theaterleitung (1) + Bar & Snacks (5); mgmt short-circuits.
---   bar.preorders → Bar & Snacks (5): pickup queue handling.
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'bar.manage'), (5, 'bar.manage'), (5, 'bar.preorders');
+-- Rev. 92: legacy role-ID seed removed — bar.manage / bar.preorders are part
+-- of the consolidated union seeds (bar.manage: 1, 4, 10, 15; preorders: 4, 9).
 
 SELECT 'cinehausdb.sql OK (Rev. 84 S3a bar)' AS status;
 
@@ -3204,10 +3129,8 @@ INSERT IGNORE INTO `ops_zones` (`id`, `code`, `label`, `label_en`, `kind`, `sort
   (6, 'bar',     'Bar',                  'Bar',                  'bar',     60);
 
 -- Rev. 84 (S5d): operations board permission bindings.
---   floors.view   → Theaterleitung (1), Bar & Snacks (5), Vorführung/Technik (6)
---   floors.manage → Theaterleitung (1); mgmt short-circuits.
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'floors.view'), (1, 'floors.manage'), (5, 'floors.view'), (6, 'floors.view');
+-- Rev. 92: legacy role-ID seed removed — floors.view / floors.manage are part
+-- of the consolidated union seeds (view: 1, 2, 4, 15; manage: 1, 15, 16).
 
 SELECT 'cinehausdb.sql OK (Rev. 84 S5a modes+zones)' AS status;
 
@@ -3215,7 +3138,7 @@ SELECT 'cinehausdb.sql OK (Rev. 84 S5a modes+zones)' AS status;
 -- Rev. 84 (S6): management AI visibility scopes + Talk permission (guarded).
 --   * wiki_articles.visibility enum(public|staff|mgmt|accounting) — the RAG
 --     retrieval filters chunks by the caller's RBAC rights (S6c).
---   * talk.use → Theaterleitung (1), Kasse (3), Bar & Snacks (5), Technik (6).
+--   * talk.use → consolidated union seeds (roles 1, 2, 4); Rev. 92.
 -- ===========================================================================
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
@@ -3226,8 +3149,8 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
-  (1, 'talk.use'), (3, 'talk.use'), (5, 'talk.use'), (6, 'talk.use');
+-- Rev. 92: legacy role-ID seed removed — talk.use is part of the
+-- consolidated union seeds (roles 1, 2, 4).
 
 -- Rev. 84 (S6b): curated Talk handover channels (JSON: [{label, token}]).
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
@@ -3441,7 +3364,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET @sql = (SELECT IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='reservations' AND COLUMN_NAME='template_key')=0, 'ALTER TABLE `reservations` ADD COLUMN `template_key` varchar(60) NULL', 'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Rev. 85 (S3c): seed 6 departments + 60 roles (bilingual labels). Remaps legacy IDs 1-8 in place.
+-- Rev. 85 (S3c) / Rev. 92: seed the 6 departments (bilingual labels).
 INSERT INTO `departments` (`department_id`,`key_name`,`label_de`,`label_en`,`description_de`,`description_en`,`sort_order`) VALUES
 (1,'dept_executive_admin_backoffice','Führung & Verwaltung','Executive & Back Office','Leitung, Verwaltung, Finanzen, IT','Management, administration, finance, IT',1),
 (2,'dept_marketing_events_b2b','Marketing, Events & B2B','Marketing, Events & B2B','Marketing, Events, B2B & Schule','Marketing, events, B2B & school',2),
@@ -3456,130 +3379,98 @@ INSERT INTO `department_permissions` (`department_id`,`permission`) VALUES
 (4,'restaurant.manage'),(4,'snacks.manage'),(5,'specials.manage'),(5,'fanshop.use'),(6,'hardware.manage'),(6,'floors.view')
 ON DUPLICATE KEY UPDATE `permission`=VALUES(`permission`);
 
+-- Rev. 92: 60 granular roles consolidated into 16 operational roles (6 departments).
+-- Removes retired role rows (17-60) + the legacy permission mappings before the
+-- consolidated seed below (idempotent; single role-seed source).
+DELETE FROM `role_permissions` WHERE `role_id` BETWEEN 1 AND 60;
+DELETE FROM `roles` WHERE `role_id` BETWEEN 17 AND 60;
+-- Purge the 8 legacy Rev. 39 role names (key collision guard: concessions_bar).
+DELETE FROM `roles` WHERE `key_name` IN ('theater_management','program_planning','box_office',
+  'admission','concessions_bar','projectionists','marketing_events','accounting');
+-- Key-collision guard: Rev. 85 stored 'cinema_management' at role_id 2; the
+-- consolidation moves it to role_id 1 — remove the old row before the upsert.
+DELETE FROM `roles` WHERE `key_name` = 'cinema_management' AND `role_id` <> 1;
+
 INSERT INTO `roles` (`role_id`,`key_name`,`label`,`sort_order`,`department_id`,`label_de`,`label_en`) VALUES
-(1,'super_admin','Super Admin',1,1,'Super-Admin','Super Admin'),
-(2,'cinema_management','Cinema Management',2,1,'Kinoleitung','Cinema Management'),
-(3,'duty_shift_supervisor','Duty Shift Supervisor',3,1,'Schichtleitung','Duty Shift Supervisor'),
-(4,'administration','Administration',4,1,'Verwaltung','Administration'),
-(5,'staff_trainer_onboarding','Staff Trainer & Onboarding',5,1,'Schulung & Onboarding','Staff Trainer & Onboarding'),
-(6,'scheduling_planning','Scheduling & Planning',6,1,'Programmplanung','Scheduling & Planning'),
-(7,'film_distributor_liaison','Film Distributor Liaison',7,1,'Verleih-Koordination','Film Distributor Liaison'),
-(8,'accounting_finance','Accounting & Finance',8,1,'Buchhaltung & Finanzen','Accounting & Finance'),
-(9,'cash_vault_control','Cash Vault Control',9,1,'Tresor & Kassenkontrolle','Cash Vault Control'),
-(10,'audit_revenue_assurance','Audit & Revenue Assurance',10,1,'Revision & Erlössicherung','Audit & Revenue Assurance'),
-(11,'procurement_purchasing','Procurement & Purchasing',11,1,'Einkauf & Beschaffung','Procurement & Purchasing'),
-(12,'inventory_stock_control','Inventory & Stock Control',12,1,'Bestand & Lagerkontrolle','Inventory & Stock Control'),
-(13,'data_privacy_compliance','Data Privacy & Compliance',13,1,'Datenschutz & Compliance','Data Privacy & Compliance'),
-(14,'it_support','IT Support',14,1,'IT-Support','IT Support'),
-(15,'marketing_campaigns','Marketing Campaigns',15,2,'Marketing-Kampagnen','Marketing Campaigns'),
-(16,'digital_performance_marketing','Digital Performance Marketing',16,2,'Digitales Performance-Marketing','Digital Performance Marketing'),
-(17,'loyalty_crm_manager','Loyalty & CRM Manager',17,2,'Treue- & CRM-Management','Loyalty & CRM Manager'),
-(18,'pr_press_sponsorship','PR, Press & Sponsorship',18,2,'PR, Presse & Sponsoring','PR, Press & Sponsorship'),
-(19,'live_events_premieres','Live Events & Premieres',19,2,'Live-Events & Premieren','Live Events & Premieres'),
-(20,'b2b_corporate_events','B2B Corporate Events',20,2,'B2B-Firmenevents','B2B Corporate Events'),
-(21,'school_education_coordinator','School & Education Coordinator',21,2,'Schul- & Bildungskoordination','School & Education Coordinator'),
-(22,'artist_vip_relations','Artist & VIP Relations',22,2,'Künstler- & VIP-Betreuung','Artist & VIP Relations'),
-(23,'accreditation_guestlist_desk','Accreditation & Guestlist Desk',23,2,'Akkreditierung & Gästeliste','Accreditation & Guestlist Desk'),
-(24,'content_social_media','Content & Social Media',24,2,'Content & Social Media','Content & Social Media'),
-(25,'customer_care_support','Customer Care & Support',25,2,'Kundenservice & Support','Customer Care & Support'),
-(26,'ticketing_boxoffice','Ticketing & Box Office',26,3,'Kasse & Ticketing','Ticketing & Box Office'),
-(27,'voucher_gift_desk','Voucher & Gift Desk',27,3,'Gutschein- & Geschenkservice','Voucher & Gift Desk'),
-(28,'merch_fan_shop','Merch & Fan Shop',28,3,'Merch & Fan-Shop','Merch & Fan Shop'),
-(29,'guest_service_ushers','Guest Service & Ushers',29,3,'Einlass & Gästebetreuung','Guest Service & Ushers'),
-(30,'accessibility_inclusion_guide','Accessibility & Inclusion Guide',30,3,'Barrierefreiheit & Inklusion','Accessibility & Inclusion Guide'),
-(31,'vip_inseat_service','VIP In-Seat Service',31,3,'VIP-Platzservice','VIP In-Seat Service'),
-(32,'cloakroom_lost_found','Cloakroom & Lost & Found',32,3,'Garderobe & Fundsachen','Cloakroom & Lost & Found'),
-(33,'youth_protection_compliance','Youth Protection Compliance',33,3,'Jugendschutz-Compliance','Youth Protection Compliance'),
-(34,'restaurant_dining_service','Restaurant Dining Service',34,4,'Restaurant-Service','Restaurant Dining Service'),
-(35,'kitchen_hot_food','Kitchen Hot Food',35,4,'Küche & Warmküche','Kitchen Hot Food'),
-(36,'event_banquet_catering','Event Banquet Catering',36,4,'Event- & Bankett-Catering','Event Banquet Catering'),
-(37,'backshop_bakery','Backshop & Bakery',37,4,'Backshop & Bäckerei','Backshop & Bakery'),
-(38,'popcorn_nachos_production','Popcorn & Nachos Production',38,4,'Popcorn- & Nachos-Produktion','Popcorn & Nachos Production'),
-(39,'bar_cocktail_lounge','Bar & Cocktail Lounge',39,4,'Bar & Cocktail-Lounge','Bar & Cocktail Lounge'),
-(40,'cafe_dessert_gelato','Café, Dessert & Gelato',40,4,'Café, Dessert & Eis','Café, Dessert & Gelato'),
-(41,'concessions_counter','Concessions Counter',41,4,'Snack- & Getränketheke','Concessions Counter'),
-(42,'stewarding_dishwashing','Stewarding & Dishwashing',42,4,'Stewarding & Spülküche','Stewarding & Dishwashing'),
-(43,'kids_birthday_animation','Kids Birthday & Animation',43,5,'Kindergeburtstag & Animation','Kids Birthday & Animation'),
-(44,'arcade_vr_esports','Arcade, VR & Esports',44,5,'Arcade, VR & E-Sports','Arcade, VR & Esports'),
-(45,'photo_souvenir_point','Photo & Souvenir Point',45,5,'Foto- & Souvenir-Point','Photo & Souvenir Point'),
-(46,'projection_cinema_tech','Projection & Cinema Tech',46,6,'Vorführung & Kinotechnik','Projection & Cinema Tech'),
-(47,'premium_format_imax_3d','Premium Format IMAX & 3D',47,6,'Premium-Formate IMAX & 3D','Premium Format IMAX & 3D'),
-(48,'film_print_archive_courier','Film Print Archive & Courier',48,6,'Filmarchiv & Kurier','Film Print Archive & Courier'),
-(49,'stage_live_event_tech','Stage & Live Event Tech',49,6,'Bühnen- & Eventtechnik','Stage & Live Event Tech'),
-(50,'digital_signage_media_ops','Digital Signage & Media Ops',50,6,'Digital Signage & Medienbetrieb','Digital Signage & Media Ops'),
-(51,'warehouse_logistics','Warehouse & Logistics',51,6,'Lager & Logistik','Warehouse & Logistics'),
-(52,'quality_hygiene_officer','Quality & Hygiene Officer',52,6,'Qualität & Hygiene (HACCP)','Quality & Hygiene Officer'),
-(53,'cleaning_housekeeping','Cleaning & Housekeeping',53,6,'Reinigung & Housekeeping','Cleaning & Housekeeping'),
-(54,'waste_disposal_recycling','Waste Disposal & Recycling',54,6,'Entsorgung & Recycling','Waste Disposal & Recycling'),
-(55,'facility_building_tech','Facility & Building Tech',55,6,'Gebäude- & Haustechnik','Facility & Building Tech'),
-(56,'refrigeration_dispensing_tech','Refrigeration & Dispensing Tech',56,6,'Kühl- & Zapftechnik','Refrigeration & Dispensing Tech'),
-(57,'upholstery_seating_carpentry','Upholstery, Seating & Carpentry',57,6,'Polsterei, Sitze & Schreinerei','Upholstery, Seating & Carpentry'),
-(58,'parking_exterior_grounds','Parking & Exterior Grounds',58,6,'Parken & Außenanlagen','Parking & Exterior Grounds'),
-(59,'fire_safety_first_aid','Fire Safety & First Aid',59,6,'Brandschutz & Erste Hilfe','Fire Safety & First Aid'),
-(60,'security_access_control','Security & Access Control',60,6,'Security & Zutrittskontrolle','Security & Access Control')
+(1,'cinema_management','Cinema Management',1,1,'Kinoleitung','Cinema Management'),
+(2,'program_booking','Program & Booking',2,1,'Programm & Buchung','Program & Booking'),
+(3,'finance_controlling','Finance & Controlling',3,1,'Finanzen & Controlling','Finance & Controlling'),
+(4,'admin_it_compliance','Administration, IT & Compliance',4,1,'Verwaltung, IT & Compliance','Administration, IT & Compliance'),
+(5,'marketing_crm_pr','Marketing, CRM & PR',5,2,'Marketing, CRM & PR','Marketing, CRM & PR'),
+(6,'events_b2b_vip','Events, B2B & VIP',6,2,'Events, B2B & VIP','Events, B2B & VIP'),
+(7,'customer_support','Customer Support',7,2,'Kundenservice','Customer Support'),
+(8,'boxoffice_sales','Box Office & Sales',8,3,'Kasse & Verkauf','Box Office & Sales'),
+(9,'usher_guest_service','Usher & Guest Service',9,3,'Einlass & Gästeservice','Usher & Guest Service'),
+(10,'concessions_bar','Concessions & Bar',10,4,'Theke & Bar','Concessions & Bar'),
+(11,'restaurant_catering','Restaurant & Catering',11,4,'Restaurant & Catering','Restaurant & Catering'),
+(12,'kitchen_stewarding','Kitchen & Stewarding',12,4,'Küche & Stewarding','Kitchen & Stewarding'),
+(13,'entertainment_host','Entertainment Host',13,5,'Entertainment & Animation','Entertainment Host'),
+(14,'projection_media_tech','Projection & Media Tech',14,6,'Vorführung & Medientechnik','Projection & Media Tech'),
+(15,'facility_logistics','Facility & Logistics',15,6,'Facility & Logistik','Facility & Logistics'),
+(16,'safety_security_haccp','Safety, Security & HACCP',16,6,'Sicherheit, HSE & HACCP','Safety, Security & HACCP')
 ON DUPLICATE KEY UPDATE `key_name`=VALUES(`key_name`),`label`=VALUES(`label`),`sort_order`=VALUES(`sort_order`),`department_id`=VALUES(`department_id`),`label_de`=VALUES(`label_de`),`label_en`=VALUES(`label_en`);
 
--- Rev. 85 (S3d): role -> permission bindings (union engine base). super_admin uses mgmt short-circuit.
-INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
-(2,'management.view'),(2,'stats.view'),(2,'screenings.manage'),(2,'employees.view'),
-(3,'pos.manage'),(3,'shift.handover'),(3,'employees.view'),(3,'floors.view'),
-(4,'employees.manage'),(4,'iam.manage'),(4,'employees.view'),
-(5,'employees.view'),(5,'knowledge.manage'),
-(6,'screenings.manage'),(6,'planner.gantt'),(6,'films.manage'),
-(7,'films.manage'),(7,'stats.view'),
-(8,'accounting.view'),(8,'accounting.manage'),(8,'receipts.preview'),
-(9,'pos.manage'),(9,'accounting.view'),
-(10,'auditor.readonly'),(10,'stats.view'),
-(11,'services.manage'),(11,'erp.manage'),
-(12,'snacks.manage'),(12,'erp.manage'),
-(13,'system.manage'),(13,'auditor.readonly'),
-(14,'system.manage'),(14,'services.manage'),(14,'api.manage'),
-(15,'news.manage'),(15,'specials.manage'),
-(16,'news.manage'),(16,'stats.view'),
-(17,'loyalty.manage'),(17,'bookings.view'),
-(18,'news.manage'),(18,'gallery.manage'),
-(19,'specials.manage'),(19,'screenings.manage'),
-(20,'b2b.manage'),(20,'organization.manage'),
-(21,'b2b.manage'),(21,'organization.manage'),
-(22,'bookings.view'),(22,'specials.manage'),
-(23,'bookings.checkin'),(23,'tickets.scan'),
-(24,'news.manage'),(24,'gallery.manage'),
-(25,'bookings.view'),(25,'guestbook.moderate'),
-(26,'pos.use'),(26,'bookings.view'),
-(27,'vouchers.redeem'),(27,'bookings.view'),
-(28,'fanshop.manage'),(28,'fanshop.use'),
-(29,'tickets.scan'),(29,'bookings.checkin'),
-(30,'tickets.scan'),(30,'bookings.view'),
-(31,'restaurant.manage'),(31,'bar.preorders'),
-(32,'bookings.view'),
-(33,'tickets.scan'),(33,'auditor.readonly'),
-(34,'restaurant.manage'),(34,'pos.use'),
-(35,'restaurant.manage'),
-(36,'restaurant.manage'),(36,'b2b.manage'),
-(37,'snacks.manage'),(37,'restaurant.manage'),
-(38,'snacks.manage'),
-(39,'bar.manage'),(39,'pos.use'),
-(40,'snacks.manage'),(40,'bar.manage'),
-(41,'concessions.use'),(41,'pos.use'),
-(42,'restaurant.manage'),
-(43,'specials.manage'),(43,'bookings.view'),
-(44,'fanshop.use'),(44,'pos.use'),
-(45,'gallery.manage'),(45,'fanshop.use'),
-(46,'hardware.manage'),(46,'cinema_control'),
-(47,'hardware.manage'),(47,'halltech.manage'),
-(48,'films.manage'),
-(49,'hardware.manage'),(49,'specials.manage'),
-(50,'gallery.manage'),(50,'hardware.manage'),
-(51,'snacks.manage'),(51,'erp.manage'),
-(52,'auditor.readonly'),(52,'restaurant.manage'),
-(53,'floors.view'),
-(54,'floors.view'),
-(55,'hardware.manage'),(55,'floors.manage'),
-(56,'hardware.manage'),(56,'bar.manage'),
-(57,'hardware.manage'),
-(58,'floors.view'),
-(59,'emergency.trigger'),(59,'floors.manage'),
-(60,'emergency.trigger'),(60,'tickets.scan');
+-- Rev. 92 (consolidated union): every one of the 16 operational roles carries the
+-- full permission UNION of the sub-roles it replaces (old 60-role catalogue),
+-- incl. the blanket links.use grant that applied to every staff role.
+-- Role 1 cinema_management replaces super_admin + cinema_management + duty_shift_supervisor.
+INSERT INTO `role_permissions` (`role_id`,`permission`) VALUES
+-- 1 cinema_management (super_admin + cinema_management + duty_shift_supervisor)
+(1,'ai.use'),(1,'bar.manage'),(1,'bookings.cancel'),(1,'bookings.create'),(1,'bookings.view'),
+(1,'concessions.use'),(1,'dashboard.view'),(1,'emergency.trigger'),(1,'employees.view'),(1,'films.manage'),
+(1,'floors.manage'),(1,'floors.view'),(1,'halls.view'),(1,'hardware.manage'),(1,'links.use'),
+(1,'management.view'),(1,'planner.gantt'),(1,'pos.manage'),(1,'pos.use'),(1,'restaurant.manage'),
+(1,'screenings.manage'),(1,'screenings.view'),(1,'shift.handover'),(1,'stats.view'),(1,'talk.use'),
+(1,'timetracking.manage'),(1,'timetracking.view'),(1,'vouchers.redeem'),
+-- 2 program_booking (scheduling_planning + film_distributor_liaison)
+(2,'ai.use'),(2,'b2b.manage'),(2,'chaos.inject'),(2,'emergency.trigger'),(2,'events.manage'),
+(2,'films.manage'),(2,'floors.view'),(2,'guestbook.moderate'),(2,'halls.status'),(2,'hardware.manage'),
+(2,'links.use'),(2,'news.manage'),(2,'planner.gantt'),(2,'rss.manage'),(2,'screenings.manage'),
+(2,'screenings.view'),(2,'sops.view'),(2,'specials.manage'),(2,'stats.view'),(2,'talk.use'),
+(2,'timetracking.view'),
+-- 3 finance_controlling (accounting/finance + cash/vault + audit + procurement + inventory)
+(3,'accounting.export'),(3,'accounting.manage'),(3,'accounting.view'),(3,'auditor.readonly'),
+(3,'erp.manage'),(3,'exports.csv'),(3,'invoices.view'),(3,'links.use'),(3,'members.view'),
+(3,'payments.view'),(3,'pos.manage'),(3,'receipts.preview'),(3,'services.manage'),(3,'snacks.manage'),
+(3,'stats.view'),(3,'timetracking.manage'),(3,'timetracking.view'),
+-- 4 admin_it_compliance (administration + training + privacy + IT support)
+(4,'api.manage'),(4,'auditor.readonly'),(4,'bar.manage'),(4,'bar.preorders'),(4,'bookings.checkin'),
+(4,'bookings.view'),(4,'concessions.use'),(4,'employees.manage'),(4,'employees.view'),(4,'floors.view'),
+(4,'iam.manage'),(4,'knowledge.manage'),(4,'links.use'),(4,'lounge.packages'),(4,'restaurant.manage'),
+(4,'services.manage'),(4,'snacks.manage'),(4,'system.manage'),(4,'talk.use'),(4,'tickets.scan'),
+(4,'timetracking.view'),
+-- 5 marketing_crm_pr (campaigns + digital + loyalty/crm + pr/press + content/social)
+(5,'bookings.view'),(5,'gallery.manage'),(5,'links.use'),(5,'loyalty.manage'),(5,'news.manage'),
+(5,'specials.manage'),(5,'stats.view'),
+-- 6 events_b2b_vip (live events + b2b + school + artist/vip + accreditation)
+(6,'b2b.manage'),(6,'bookings.checkin'),(6,'bookings.view'),(6,'links.use'),(6,'organization.manage'),
+(6,'screenings.manage'),(6,'specials.manage'),(6,'tickets.scan'),
+-- 7 customer_support (customer_care_support)
+(7,'bookings.view'),(7,'guestbook.moderate'),(7,'links.use'),
+-- 8 boxoffice_sales (ticketing_boxoffice + voucher_gift_desk + merch_fan_shop)
+(8,'bookings.view'),(8,'fanshop.manage'),(8,'fanshop.use'),(8,'links.use'),(8,'pos.use'),
+(8,'vouchers.redeem'),
+-- 9 usher_guest_service (ushers + accessibility + vip in-seat + cloakroom + youth protection)
+(9,'auditor.readonly'),(9,'bar.preorders'),(9,'bookings.checkin'),(9,'bookings.view'),(9,'links.use'),
+(9,'restaurant.manage'),(9,'tickets.scan'),
+-- 10 concessions_bar (popcorn production + concessions counter + bar lounge + cafe/dessert)
+(10,'bar.manage'),(10,'concessions.use'),(10,'links.use'),(10,'pos.use'),(10,'snacks.manage'),
+-- 11 restaurant_catering (restaurant dining service + event banquet catering)
+(11,'b2b.manage'),(11,'links.use'),(11,'pos.use'),(11,'restaurant.manage'),
+-- 12 kitchen_stewarding (kitchen hot food + backshop/bakery + stewarding/dishwashing)
+(12,'links.use'),(12,'restaurant.manage'),(12,'snacks.manage'),
+-- 13 entertainment_host (kids birthday animation + arcade/vr/esports + photo/souvenir)
+(13,'bookings.view'),(13,'fanshop.use'),(13,'gallery.manage'),(13,'links.use'),(13,'pos.use'),
+(13,'specials.manage'),
+-- 14 projection_media_tech (projection + premium formats + archive/courier + stage tech + signage)
+(14,'cinema_control'),(14,'films.manage'),(14,'gallery.manage'),(14,'halltech.manage'),
+(14,'hardware.manage'),(14,'links.use'),(14,'specials.manage'),
+-- 15 facility_logistics (warehouse + cleaning + waste + building tech + refrigeration + upholstery + parking)
+(15,'bar.manage'),(15,'erp.manage'),(15,'floors.manage'),(15,'floors.view'),(15,'hardware.manage'),
+(15,'links.use'),(15,'snacks.manage'),
+-- 16 safety_security_haccp (quality/hygiene + fire safety/first aid + security access)
+(16,'auditor.readonly'),(16,'emergency.trigger'),(16,'floors.manage'),(16,'links.use'),
+(16,'restaurant.manage'),(16,'tickets.scan');
 
 -- Rev. 85 (S3e): showtime editions, document templates (de/en), multi-instance service registry.
 INSERT INTO `showtime_editions` (`edition_id`,`edition_key`,`label_de`,`label_en`,`description_de`,`description_en`,`requires_hall_tech`,`sort_order`) VALUES

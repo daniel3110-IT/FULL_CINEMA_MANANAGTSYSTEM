@@ -24,9 +24,12 @@
 set -euo pipefail
 
 DEV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROJECT="cinehaus-dev"
+# Rev. 92: compose project = cinemagsys-dev (compose `name:`), volume keys
+# cinemagsys_ldap_data / cinemagsys_ldap_config -> docker prefixes them with
+# the project name. (The former cinehaus-dev_ldap_* names were stale leftovers.)
+PROJECT="cinemagsys-dev"
 CONTAINER="cinemagsys-ldap"
-VOLUMES=("${PROJECT}_ldap_data" "${PROJECT}_ldap_config")
+VOLUMES=("${PROJECT}_cinemagsys_ldap_data" "${PROJECT}_cinemagsys_ldap_config")
 BESTAETIGT=0
 
 info() { printf '[ldap-reset] %s\n' "$*"; }

@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 // Rev. 71: Cinema Control Center standalone shell — close the minimal document (see header.php).
-if (((string)($aktiv ?? '')) === 'cinema_control') {
+// Rev. 94: includes the login/logout routes of the control container.
+$ccShellFooter = ((string)($aktiv ?? '')) === 'cinema_control'
+    || (function_exists('app_modus') && app_modus() === 'control'
+        && in_array((string)($aktiv ?? ''), ['login', 'logout'], true));
+if ($ccShellFooter) {
     ?></main>
 </body>
 </html><?php
@@ -11,7 +15,11 @@ if (((string)($aktiv ?? '')) === 'cinema_control') {
 }
 
 // Rev. 60A (T2.1): POS standalone shell — close the minimal document (see header.php).
-if (in_array((string)($aktiv ?? ''), ['admin_pos', 'admin_pos_bon'], true)) {
+// Rev. 94: includes the login/logout routes of the POS container.
+$posShellFooter = in_array((string)($aktiv ?? ''), ['admin_pos', 'admin_pos_bon', 'kiosk'], true)
+    || (function_exists('app_modus') && app_modus() === 'pos'
+        && in_array((string)($aktiv ?? ''), ['login', 'logout'], true));
+if ($posShellFooter) {
     ?></main>
 </body>
 </html><?php

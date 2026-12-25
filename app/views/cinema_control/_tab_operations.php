@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 $ccEndpoint = seite('cinema_control') . '&api=action';
+$ccReadOnly = $ccReadOnly ?? false;
 $ccHwButtons = [
     'lighting' => ['preset' => 'Preset', 'dimmed' => 'Dimmed', 'feature' => 'Feature',
                    'clean' => 'Clean', 'full' => 'Full'],
@@ -18,6 +19,19 @@ $ccHwButtons = [
     'av'       => ['dcp' => 'DCP', 'hdmi1' => 'HDMI1', 'hdmi2' => 'HDMI2',
                    'wireless_mic' => 'Mic', 'off' => 'Off'],
 ];
+// Rev. 94: operational live states (PLAYING / STANDBY / READY / WARNING / FAULT).
+$ccStateMap = [
+    'Feature'     => ['PLAYING', 'playing'],
+    'trailer_url' => ['PLAYING', 'playing'],
+    'Credits'     => ['PLAYING', 'playing'],
+    'Preset'      => ['READY', 'ready'],
+    'Standby'     => ['STANDBY', 'standby'],
+    'Cleaning'    => ['STANDBY', 'standby'],
+];
+$ccKdmByHall = [];
+foreach (($kdm ?? []) as $kdmRow) {
+    $ccKdmByHall[(string)($kdmRow['SaalName'] ?? '')] = $kdmRow;
+}
 ?>
 <input type="hidden" id="cc-csrf" value="<?= e(csrf_token()) ?>">
 <input type="hidden" id="cc-endpoint" value="<?= e($ccEndpoint) ?>">
@@ -36,10 +50,27 @@ $ccHwButtons = [
             <?php foreach ($hallen as $saal) :
                 $idSaal = (int)($saal['hall_id'] ?? 0);
                 $state = (string)($saal['state'] ?? 'Standby');
-                $badgeClass = in_array($state, ['Feature', 'trailer_url'], true)
-                    ? 'ch-cc-badge--live' : 'ch-cc-badge--idle';
+                [$stateLabel, $stateClass] = $ccStateMap[$state] ?? ['STANDBY', 'standby'];
+                // Progress bar from the timecode "elapsed / duration min".
+                $prozent = 0;
+                if (preg_match('/(\d+)\s*\/\s*(\d+)/', (string)($saal['timecode'] ?? ''), $mm)) {
+                    $dauer = max(1, (int)$mm[2]);
+                    $prozent = max(0, min(100, (int)round(100 * (int)$mm[1] / $dauer)));
+                }
+                $laeuft = $stateClass === 'playing';
+                $projLabel = $laeuft
+                    ? __t('Laser · aktiv', 'Laser · active')
+                    : __t('Laser · Bereitschaft', 'Laser · standby');
+                $soundLabel = $laeuft ? 'Dolby Atmos · −18 dB' : '7.1 · −∞ dB';
+                $kdmRow = $ccKdmByHall[(string)($saal['name'] ?? '')] ?? null;
+                $kdmAmpel = (string)($kdmRow['ampel'] ?? 'none');
+                $kdmLabel = $kdmRow !== null
+                    ? (($kdmRow['valid_until'] ?? '') !== ''
+                        ? __t('KDM gültig bis ', 'KDM valid until ') . (string)$kdmRow['valid_until']
+                        : __t('KDM ohne Ablaufdatum', 'KDM without expiry'))
+                    : __t('Keine KDM', 'No KDM');
             ?>
-                <article class="ch-cc-tile" data-hall="<?= $idSaal ?>">
+                <article class="ch-cc-tile ch-cc-tile--<?= e($stateClass) ?>" data-hall="<?= $idSaal ?>">
                     <h3 class="ch-cc-tile__name">
                         <?= e((string)($saal['name'] ?? ('Saal ' . $idSaal))) ?>
                     </h3>
@@ -48,16 +79,28 @@ $ccHwButtons = [
                         <?= e((string)(int)($saal['plaetze'] ?? 0)) ?>
                         <?= e(__t('Plätze', 'seats')) ?>
                     </p>
+                    <p class="ch-cc-tile__state">
+                        <span class="ch-cc-badge ch-cc-badge--<?= e($stateClass) ?>"><?= e($stateLabel) ?></span>
+                    </p>
                     <?php if (($saal['film'] ?? '') !== '') : ?>
                         <p class="ch-cc-tile__film">
                             <?= e((string)$saal['film']) ?> ·
                             <?= e((string)$saal['beginn']) ?> ·
                             <?= e((string)$saal['timecode']) ?>
                         </p>
+                        <div class="ch-cc-progress" role="progressbar"
+                             aria-valuenow="<?= $prozent ?>" aria-valuemin="0" aria-valuemax="100"
+                             aria-label="<?= e(__t('Fortschritt', 'Progress')) ?>">
+                            <span class="ch-cc-progress__bar" style="width: <?= $prozent ?>%"></span>
+                        </div>
                     <?php endif; ?>
-                    <p class="ch-cc-tile__state">
-                        <span class="ch-cc-badge <?= e($badgeClass) ?>"><?= e($state) ?></span>
-                    </p>
+                    <ul class="ch-cc-hwstatus">
+                        <li><?= e(__t('Projektor', 'Projector')) ?>: <strong><?= e($projLabel) ?></strong></li>
+                        <li><?= e(__t('Ton', 'Sound')) ?>: <strong><?= e($soundLabel) ?></strong></li>
+                        <li><?= e(__t('KDM', 'KDM')) ?>:
+                            <span class="ch-cc-dot ch-cc-dot--<?= e($kdmAmpel) ?>"></span>
+                            <strong><?= e($kdmLabel) ?></strong></li>
+                    </ul>
                     <p class="ch-cc-tile__meta">
                         <?= e(__t('Verkauft', 'Sold')) ?>:
                         <strong><?= (int)($saal['sold'] ?? 0) ?></strong> ·
@@ -73,12 +116,19 @@ $ccHwButtons = [
                                             data-cc-hw="1"
                                             data-hall="<?= $idSaal ?>"
                                             data-device="<?= e($device) ?>"
-                                            data-command="<?= e($cmd) ?>">
+                                            data-command="<?= e($cmd) ?>"
+                                            <?= $ccReadOnly ? 'disabled aria-disabled="true"' : '' ?>>
                                         <?= e($label) ?>
                                     </button>
                                 <?php endforeach; ?>
                             </div>
                         <?php endforeach; ?>
+                        <?php // Rev. 94: guarded Emergency Stop per auditorium. ?>
+                        <button type="button" class="ch-cc-action ch-cc-action--danger"
+                                data-cc-action="emergency" data-type="evac" data-hall="<?= $idSaal ?>"
+                                <?= $ccReadOnly ? 'disabled aria-disabled="true"' : '' ?>>
+                            <?= e(__t('Notfall-Stopp', 'Emergency stop')) ?>
+                        </button>
                     </div>
                 </article>
             <?php endforeach; ?>

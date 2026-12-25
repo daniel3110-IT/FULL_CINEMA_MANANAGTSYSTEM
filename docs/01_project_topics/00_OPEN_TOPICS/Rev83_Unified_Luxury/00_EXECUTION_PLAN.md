@@ -17,7 +17,7 @@ Python **CinemaControlSystem** → bilingual sweep → docs truth-sync.
 | ID | Decision | Source |
 |---|---|---|
 | D1 / ADR-01 | **Option B**: one shared PHP codebase, 5 isolated container app-modes, internal REST only | Human choice (PLAN) |
-| ADR-02 | Website-Admin section is exclusive to the dedicated local `cinewebadmin` account (no LDAP/SSO access) | Human clarification |
+| ADR-02 | Website-Admin section is exclusive to the dedicated local `cinewebadmin` account (no LDAP/SSO access) — **revised by Rev. 92: RBAC (`mgmt` / mapped permission; `cinewebadmin` optional)** | Human clarification |
 | ADR-03 | The website's Admin/Management section migrates into the internal Admin/Management suite | Human clarification |
 | ADR-04 | Dark luxury POS (overrides Rev. 69 light) · Shift Scheduling re-add (overrides Rev. 57 removal) · bilingual admin (overrides AGENT.md §9.3) | Human task + clarification |
 | D2 | Open-Air weather: simulator-first; live Open-Meteo only after separate approval | Default (PLAN) |

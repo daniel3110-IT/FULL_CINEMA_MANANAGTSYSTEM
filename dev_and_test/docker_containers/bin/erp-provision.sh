@@ -40,6 +40,23 @@ for db in "$DOLI_DB" "$IN_DB"; do
     log "database ensured on $ERP_CT: $db (grant to $DB_USER)"
 done
 
+# Rev. 97: ensure a real random Laravel APP_KEY for Invoice Ninja — the old
+# all-zero placeholder caused an early crash → ERR_CONNECTION_REFUSED on :8093.
+cur_key="$(grep -E '^INVOICE_NINJA_APP_KEY=' "$ENV_FILE" | tail -1 | cut -d= -f2- || true)"
+case "$cur_key" in
+    base64:*AAAAAAAA*|"")
+        new_key="base64:$(openssl rand -base64 32)"
+        if grep -qE '^INVOICE_NINJA_APP_KEY=' "$ENV_FILE"; then
+            awk -v k="INVOICE_NINJA_APP_KEY" -v v="$new_key" \
+                'BEGIN{FS="="} $1==k{$0=k"="v} {print}' "$ENV_FILE" > "$ENV_FILE.tmp" \
+                && mv "$ENV_FILE.tmp" "$ENV_FILE"
+        else
+            printf 'INVOICE_NINJA_APP_KEY=%s\n' "$new_key" >> "$ENV_FILE"
+        fi
+        log "Generated a fresh INVOICE_NINJA_APP_KEY in .env — restart invoice-ninja afterwards."
+        ;;
+esac
+
 log "ERP databases ready — start the stack with: docker compose --profile erp up -d"
 log "Dolibarr      : http://127.0.0.1:8092 (admin from .env DOLIBARR_ADMIN_*)"
 log "Invoice Ninja : http://127.0.0.1:8093"

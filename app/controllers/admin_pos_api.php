@@ -17,6 +17,10 @@ require_once __DIR__ . '/../includes/pricing_rules.php';
 require_once __DIR__ . '/../includes/pos_tariff.php';
 require_once __DIR__ . '/../includes/pos_snacks.php';   // Rev. 69 (Slice 1): POS snack cart pricing
 require_once __DIR__ . '/../includes/numbers.php';
+// Rev. 97: checkout endpoint — session, atomic booking and seat locks.
+require_once __DIR__ . '/../includes/pos_session.php';
+require_once __DIR__ . '/../includes/pos_booking.php';
+require_once __DIR__ . '/../includes/seats_lock.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -133,6 +137,88 @@ if ($api === 'preis') {
         'netto' => $ust['netto'],
         'ust' => $ust['ust'],
         'ustSatz' => (float)konfiguration('ust_satz_prozent', '19'),
+    ]);
+}
+
+if ($api === 'checkout') {
+    // Rev. 97: JSON checkout — mirrors controllers/admin_pos.php `bezahlen`, but
+    // returns {success, change, receipt_id} | {success:false, error} for the
+    // POS workspace (toast notifications instead of silent failures).
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        pos_api_ausgabe(['success' => false, 'error' => 'POST required.']);
+    }
+    csrf_verify($_POST['csrf_token'] ?? null);
+    $benutzerId = (int)(benutzer_id() ?? 0);
+    $zahlungsart = (string)($_POST['zahlungsart'] ?? '');
+    $gegeben = max(0.0, (float)str_replace(',', '.', (string)($_POST['gegeben'] ?? '0')));
+    $screeningPost = (int)($_POST['screening'] ?? 0);
+    $sitzeRoh = $_POST['sitze'] ?? [];
+    $sitzeListe = is_array($sitzeRoh) ? $sitzeRoh : (preg_split('/[,\s]+/', (string)$sitzeRoh) ?: []);
+    $sitze = [];
+    foreach ($sitzeListe as $teil) {
+        if (preg_match('/^\d{1,3}-\d{1,3}$/', (string)$teil)) {
+            $sitze[(string)$teil] = true;
+        }
+    }
+    $sitze = array_keys($sitze);
+    $tarife = pos_tarife_bereinigen($_POST['tarife'] ?? []);
+    $snacks = pos_snacks_bereinigen($_POST['snacks'] ?? []);
+
+    // Rev. 97: always ensure an active register session before recording cash.
+    if (pos_session_offen($benutzerId) === null) {
+        pos_session_eroeffnen($benutzerId, 0.0);
+    }
+
+    if ($sitze === [] && $snacks === []) {
+        pos_api_ausgabe(['success' => false, 'error' => __t(
+            'Kein Warenkorb aktiv – bitte Sitze oder Snacks auswählen.',
+            'No active cart – please select seats or snacks.'
+        )]);
+    }
+    if ($sitze === []) {
+        $ergebnis = pos_snack_verkauf_abschliessen($snacks, $zahlungsart, $gegeben, $benutzerId);
+        if (!$ergebnis['ok']) {
+            pos_api_ausgabe([
+                'success' => false,
+                'error'   => (string)($ergebnis['fehler'] ?? 'Zahlung fehlgeschlagen.'),
+            ]);
+        }
+        unset($_SESSION['pos_warenkorb']);
+        audit('kassen_verkauf', 'Reservierung#' . (int)$ergebnis['reservierung_id'],
+            'snack ' . number_format((float)$ergebnis['summe'], 2, '.', ''));
+        pos_api_ausgabe([
+            'success'    => true,
+            'change'     => (float)$ergebnis['rueckgeld'],
+            'receipt_id' => (int)$ergebnis['zahlung_id'],
+            'total'      => (float)$ergebnis['summe'],
+        ]);
+    }
+    if ($screeningPost < 1) {
+        pos_api_ausgabe(['success' => false, 'error' => __t(
+            'Kein Warenkorb aktiv – bitte Sitze auswählen.',
+            'No active cart – please select seats.'
+        )]);
+    }
+    $sperre = sitz_sperren($screeningPost, $sitze, $benutzerId);
+    if ($sperre['already_locked'] !== []) {
+        pos_api_ausgabe(['success' => false, 'error' => __t(
+            'Mindestens ein Sitz ist bereits gesperrt/belegt: ',
+            'At least one seat is already locked/booked: '
+        ) . implode(', ', $sperre['already_locked'])]);
+    }
+    $ergebnis = pos_buchung_abschliessen($screeningPost, $sitze, $zahlungsart, $gegeben, $benutzerId, $tarife, $snacks);
+    if (!$ergebnis['ok']) {
+        sitz_entsperren($screeningPost, $sitze);
+        pos_api_ausgabe(['success' => false, 'error' => (string)($ergebnis['fehler'] ?? 'Zahlung fehlgeschlagen.')]);
+    }
+    unset($_SESSION['pos_warenkorb']);
+    audit('kassen_verkauf', 'Reservierung#' . (int)$ergebnis['reservierung_id'],
+        $zahlungsart . ' ' . number_format((float)$ergebnis['summe'], 2, '.', ''));
+    pos_api_ausgabe([
+        'success'    => true,
+        'change'     => (float)$ergebnis['rueckgeld'],
+        'receipt_id' => (int)$ergebnis['zahlung_id'],
+        'total'      => (float)$ergebnis['summe'],
     ]);
 }
 

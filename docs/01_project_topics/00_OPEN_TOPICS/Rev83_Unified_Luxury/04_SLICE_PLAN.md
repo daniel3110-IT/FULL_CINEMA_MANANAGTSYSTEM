@@ -3,6 +3,9 @@
 > Each slice = full 8-gate loop (`workflows/05-vertical-slice-protocol.md`): analyze → specify → plan
 > → implement → unit-test → integration-test → layout/UI-verify → regression-check.
 > Status: `TODO` · `WIP` · `CODE DONE` (implemented; runtime gates UNVERIFIED — shell outage) · `DONE`.
+> **Rev. 92 revision (2026-12-25):** the Website-Admin guard is now RBAC (`mgmt` / mapped
+> permission; `cinewebadmin` optional) — see `05_DECISIONS_ADR.md` ADR-Rev83-02 revision; the
+> S8/S17/S21 bullets below describe the original implementation.
 
 ## Wave 0 — Foundation & P0 repair
 

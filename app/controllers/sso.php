@@ -103,6 +103,12 @@ if ($aktion === 'einloesen') {
         ));
     }
     benutzer_eingeloggt((int)$treffer['member_id'], (string)$treffer['role']);
+    // Rev. 92: POS container sessions are kiosk sessions (same parity as the
+    // direct login in controllers/login.php) — a container hand-off into the
+    // POS Kiosk stays inside the POS scope.
+    if (function_exists('app_modus') && app_modus() === 'pos') {
+        $_SESSION['kiosk'] = 1;
+    }
     audit('login', $email, 'SSO (Container → Web)');
     // Rev. 89: land on the container's own entry route (admin → admin_panel /
     // management, pos → admin_pos, control → cinema_control, public → home) —

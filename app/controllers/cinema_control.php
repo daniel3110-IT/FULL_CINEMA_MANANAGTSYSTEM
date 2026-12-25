@@ -40,13 +40,21 @@ $simAktiv  = integration_enabled('sim_cinema_control')
     || integration_enabled('sim_chaos_engine');
 
 // Two integrated tabs: Live Operations + Simulation & Dev-Lab Control Deck.
+// Rev. 94: + Playlist & Automation Cue Timeline + DCP content & KDM tracker.
 $tabs = [
     'operations' => __t('Live-Betrieb', 'Live Operations'),
+    'timeline'   => __t('Cue-Timeline', 'Cue timeline'),
+    'dcpkdm'     => __t('DCP & KDM', 'DCP & KDM'),
     'simdeck'    => __t('Simulation & Dev-Lab', 'Simulation & Dev-Lab'),
 ];
 $aktiverTab = (string)($_GET['tab'] ?? 'operations');
 if (!isset($tabs[$aktiverTab])) {
     $aktiverTab = 'operations';
 }
+
+// Rev. 94: RBAC — technik / super_admin get the full control set; a read-only
+// manager (auditor.readonly / no write right) sees the cards with disabled
+// hardware buttons. Server-side truth stays in controllers/cinema_control_api.php.
+$ccReadOnly = !darf_schreiben();
 
 $renderView = true;

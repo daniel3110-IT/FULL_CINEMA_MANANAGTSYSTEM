@@ -1,76 +1,111 @@
 <?php
 
 /**
- * View: admin_launcher (Rev. 89) — Management Center → Services & Launcher.
- * Variables: $launcherEntries (RBAC-filtered list from
- * app/includes/service_launcher.php via controllers/admin_launcher.php).
+ * View: admin_launcher (Rev. 89; Rev. 95 accordion + tile cleanup) —
+ * Management Center → Services & Launcher.
+ * Variables: $launcherIntern / $launcherExtern (RBAC-filtered from
+ * app/includes/service_launcher.php) and $ncPortale.
+ *
+ * Security (Rev. 95): raw SSO URLs and hand-off tokens are NEVER rendered as
+ * visible text — the URL only lives in the action link's href attribute.
  */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/ui_accordion.php';
+
+/** Clean service tile: icon, title, 1-line description, status, action link. */
+$svcTile = static function (array $entry): void {
+    $url = (string)($entry['url'] ?? '');
+    $online = trim($url) !== '';
+    $desc = (string)($entry['desc'] ?? '');
+    ?>
+    <article class="svc-tile">
+        <span class="svc-tile__head">
+            <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$entry['icon']) ?></span>
+            <span class="svc-tile__status<?= $online ? ' svc-tile__status--online' : '' ?>">
+                <?= e($online ? __t('Online', 'Online') : __t('Nicht konfiguriert', 'Not configured')) ?>
+            </span>
+        </span>
+        <h3 class="svc-tile__name"><?= e((string)$entry['label']) ?></h3>
+        <?php if ($desc !== '') : ?><p class="svc-tile__desc"><?= e($desc) ?></p><?php endif; ?>
+        <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e($url) ?>"
+           target="_blank" rel="noopener noreferrer">
+            <?= e(__t('App öffnen', 'Open app')) ?> ↗
+        </a>
+    </article>
+    <?php
+};
 ?>
 <?php if (empty($inAdminShell)) : ?>
 <h1 class="ch-title"><?= e(__t('Services & Launcher', 'Services & launcher')) ?></h1>
 <?php endif; ?>
 
-<section class="ch-card ch-mb" aria-labelledby="launcher-title">
-    <h2 class="ch-card__title" id="launcher-title">
-        <?= icon('key') ?> <?= e(__t('Services & Launcher', 'Services & launcher')) ?>
-    </h2>
-    <p class="ch-text-muted">
-        <?= e(__t(
-            'Zentrale Sprungpunkte in alle verbundenen Dienste. Sichtbarkeit folgt '
-            . 'dem RBAC: nur Dienste mit passendem Recht werden angezeigt; die '
-            . 'Anmeldung läuft über OpenLDAP / Authentik SSO.',
-            'Central deep-links into all connected services. Visibility follows '
-            . 'RBAC: only services with a matching permission are shown; sign-in '
-            . 'runs via OpenLDAP / Authentik SSO.'
-        )) ?>
-    </p>
-
-    <?php if ($launcherEntries === []) : ?>
-        <p class="ch-text-muted"><?= e(__t('Keine Dienste freigeschaltet.', 'No services unlocked.')) ?></p>
-    <?php else : ?>
-        <div class="svc-launcher">
-            <?php foreach ($launcherEntries as $entry) : ?>
-                <a class="svc-card" href="<?= e((string)$entry['url']) ?>"
-                   target="_blank" rel="noopener noreferrer">
-                    <span class="svc-card__name">
-                        <?= icon((string)$entry['icon']) ?> <?= e((string)$entry['label']) ?>
-                    </span>
-                    <span class="svc-card__url"><?= e((string)$entry['url']) ?></span>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+<?php // Rev. 92/95: card-based launcher split into Internal Services / Apps,
+      // External Systems & Portals and Nextcloud Apps (registry: service_launcher.php). ?>
+<?php if ($launcherIntern === [] && $launcherExtern === [] && empty($ncPortale)) : ?>
+<section class="ch-card ch-mb">
+    <p class="ch-text-muted"><?= e(__t('Keine Dienste freigeschaltet.', 'No services unlocked.')) ?></p>
 </section>
+<?php endif; ?>
 
-<?php // Rev. 89: Management Center ↔ Nextcloud cross-links — deep-links open in a
-      // new window; visibility is role-based (externe_portale.php gates). ?>
-<?php if (!empty($ncPortale)) : ?>
-<section class="ch-card ch-mb" aria-labelledby="launcher-nc-title">
-    <h2 class="ch-card__title" id="launcher-nc-title">
-        <?= icon('key') ?>
-        <?= e(__t('Nextcloud Apps (rollenbasiert)', 'Nextcloud apps (role-based)')) ?>
-    </h2>
+<?php if ($launcherIntern !== []) : ?>
+<?php mc_accordion_start(
+    'launcher-internal',
+    __t('Interne Dienste & Apps', 'Internal services & apps'),
+    count($launcherIntern) . ' ' . __t('Apps', 'apps'),
+    'key'
+); ?>
     <p class="ch-text-muted">
         <?= e(__t(
-            'Direktsprünge in die Nextcloud-Groupware (Kalender/Plan, Mail, Tasks, '
-            . 'Docs, Deck, Talk, Kontakte). Jeder Link öffnet in einem neuen Fenster; '
-            . 'die Sichtbarkeit folgt der Rolle (RBAC) — mgmt sieht alle Einträge.',
-            'Deep-links into the Nextcloud groupware (calendar/plan, mail, tasks, '
-            . 'docs, deck, talk, contacts). Every link opens in a new window; '
-            . 'visibility follows the role (RBAC) — mgmt sees all entries.'
+            'Die Split-Stack-Anwendungen des CineHouse-Systems – Anmeldung erfolgt '
+            . 'für LDAP-Accounts automatisch per SSO.',
+            'The CineHouse split-stack applications – LDAP accounts are signed in '
+            . 'automatically via SSO.'
         )) ?>
     </p>
-    <div class="ch-stack-inline" role="group"
-         aria-label="<?= e(__t('Nextcloud Apps öffnen', 'Open Nextcloud apps')) ?>">
+    <div class="svc-launcher">
+        <?php foreach ($launcherIntern as $entry) : $svcTile($entry); endforeach; ?>
+    </div>
+<?php mc_accordion_end(); ?>
+<?php endif; ?>
+
+<?php if ($launcherExtern !== []) : ?>
+<?php mc_accordion_start(
+    'launcher-external',
+    __t('Externe Systeme & Portale', 'External systems & portals'),
+    count($launcherExtern) . ' ' . __t('Systeme', 'systems'),
+    'key'
+); ?>
+    <div class="svc-launcher">
+        <?php foreach ($launcherExtern as $entry) : $svcTile($entry); endforeach; ?>
+    </div>
+<?php mc_accordion_end(); ?>
+<?php endif; ?>
+
+<?php // Rev. 89/95: Management Center ↔ Nextcloud cross-links as an independent
+      // collapsible card; visibility is role-based (externe_portale.php gates). ?>
+<?php if (!empty($ncPortale)) : ?>
+<?php mc_accordion_start(
+    'launcher-nextcloud',
+    __t('Nextcloud Apps (rollenbasiert)', 'Nextcloud apps (role-based)'),
+    count($ncPortale) . ' ' . __t('Apps', 'apps'),
+    'key'
+); ?>
+    <div class="svc-launcher">
         <?php foreach ($ncPortale as $portal) : ?>
-            <?php // "nextcloud" opens as primary; all links open in a new window/tab. ?>
-            <a class="ch-btn ch-btn--small<?= ($portal['key'] ?? '') === 'nextcloud' ? ' ch-btn--primary' : '' ?>"
-               href="<?= e((string)$portal['url']) ?>" target="_blank" rel="noopener noreferrer">
-                <?= icon((string)$portal['icon']) ?> <?= e((string)$portal['label']) ?>
-            </a>
+            <article class="svc-tile">
+                <span class="svc-tile__head">
+                    <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$portal['icon']) ?></span>
+                    <span class="svc-tile__status svc-tile__status--online"><?= e(__t('Online', 'Online')) ?></span>
+                </span>
+                <h3 class="svc-tile__name"><?= e((string)$portal['label']) ?></h3>
+                <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e((string)$portal['url']) ?>"
+                   target="_blank" rel="noopener noreferrer">
+                    <?= e(__t('App öffnen', 'Open app')) ?> ↗
+                </a>
+            </article>
         <?php endforeach; ?>
     </div>
-</section>
+<?php mc_accordion_end(); ?>
 <?php endif; ?>

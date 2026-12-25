@@ -46,6 +46,8 @@ dedicated `erp-db`, MQTT bus, Dozzle, pos-simulator + 4 host mocks (flags: `inte
 | Rev. 85 ContainerControl standalone | completed (`03_completion_report.md`, 530 tests green) |
 | Rev. 85 IAM/i18n/multi-instance hub | **code landed** (12 tables, 9 routes, `seed_rev85/` 7 modules, permission union `auth.php:419`, orchestrator + sync services, 6 service instances seeded); wave docs synced 2026-12-24 by this audit |
 | Rev. 91 cinemagsys rename | done: DB `cinemagsys`, English schema (tables/columns/indexes/constraints), `Benutzer`→`members` (`member_id`), `cinemagsys-*` containers/volumes/network — docs in `../01_project_topics/10_cinemagsys_schema_migration/` |
+| Rev. 92 LDAP role consolidation | done: 60 → 16 consolidated roles (`ou=roles`), legacy `ou=groups` tier (10 groups) removed, QA seed bug fixed; SQL `roles`/`role_permissions`, NC provisioning + auth checks updated — wave docs in `../01_project_topics/00_OPEN_TOPICS/Rev92_LDAP_Role_Consolidation/` |
+| Rev. 93 Website-Admin RBAC docs + main test account seed | done (2026-12-25): ADR-Rev83-02 revised (Website-Admin follows RBAC — `mgmt` / mapped permission; `cinewebadmin` optional, no longer required), credentials + prod runbook aligned; main test account `Test` / `test@example.org` = active CineClub member (year, Platinum, 999999 points) |
 
 ## 4. Open items (from the Deepdrift audit)
 

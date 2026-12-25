@@ -108,17 +108,18 @@ $mitglieder = [];
 // --- 1) Six documented edge-case accounts (IDs 2001–2006) -------------------
 // [ID, Email, Name, Punkte, Mitgliedschaft, Aktiv, Geburtsdatum, Ort, PLZ, Sprache]
 $spezial = [
-    [2001, 'standard.mitglied@example.org', 'CineClub Standard',  120,  'jahr',  1,
+    // Rev. 94: name = Benutzername (email local part) — username OR email login.
+    [2001, 'standard.mitglied@example.org', 'standard.mitglied',  120,  'jahr',  1,
         '1990-03-15', 'Frankfurt am Main', '60311', 'DE'],
-    [2002, 'vip.mitglied@example.org',      'CineClub VIP',       2300, 'jahr',  1,
+    [2002, 'vip.mitglied@example.org',      'vip.mitglied',       2300, 'jahr',  1,
         '1985-07-22', 'Bad Homburg',       '61348', 'OV'],
-    [2003, 'platinum.mitglied@example.org', 'CineClub Platin',    5200, 'jahr',  1,
+    [2003, 'platinum.mitglied@example.org', 'platinum.mitglied',  5200, 'jahr',  1,
         '1978-11-02', 'Frankfurt am Main', '60311', 'OmU'],
-    [2004, 'minor.mitglied@example.org',    'CineClub Minor',     40,   'keine', 1,
+    [2004, 'minor.mitglied@example.org',    'minor.mitglied',     40,   'keine', 1,
         '2012-05-14', 'Nidderau',          '61194', 'DE'],
-    [2005, 'expired.mitglied@example.org',  'CineClub Abgelaufen', 800, 'jahr', 1,
+    [2005, 'expired.mitglied@example.org',  'expired.mitglied',   800,  'jahr',  1,
         '1968-01-30', 'Hanau',             '63450', 'DE'],
-    [2006, 'inactive.mitglied@example.org', 'CineClub Inaktiv',   0,    'keine', 0,
+    [2006, 'inactive.mitglied@example.org', 'inactive.mitglied',  0,    'keine', 0,
         '1995-09-09', 'Offenbach am Main', '63065', 'DE'],
 ];
 foreach ($spezial as [$id, $email, $name, $punkte, $mitg, $aktiv, $dob, $ort, $plz, $sprache]) {
@@ -175,8 +176,9 @@ $barrierePool = ['rollstuhl', 'hoerbeeintraechtigt', 'sehbeeintraechtigt', 'unte
 
 for ($n = 1; $n <= 144; $n++) {
     $id = 2006 + $n;                                  // 2007–2150
-    $name = $vornamen[mt_rand(0, count($vornamen) - 1)] . ' '
-        . $nachnamen[mt_rand(0, count($nachnamen) - 1)];
+    // Rev. 94: username = email local part (mitglied2007 … mitglied2150) so the
+    // generic CineClub demo members can log in with username OR email.
+    $name = sprintf('mitglied%04d', $id);
     $punkte = match (true) {
         mt_rand(1, 100) <= 60 => mt_rand(0, 400),
         mt_rand(1, 100) <= 60 => mt_rand(400, 1499),

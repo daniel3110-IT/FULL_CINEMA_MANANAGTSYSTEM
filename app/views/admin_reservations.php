@@ -7,14 +7,19 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
 <?php if (empty($inAdminShell)) :
     ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Reservierungen', 'Admin Interface: Reservations')) ?></h1><?php
 endif; ?>
 
-<?php // Rev. 58: flat overview of ALL reservations + dynamic top filter bar (default). ?>
-<section class="ch-card ch-mb" aria-labelledby="res-alle-titel">
-    <h2 class="ch-card__title" id="res-alle-titel"><?= e(__t('Alle Reservierungen', 'All reservations')) ?> (<?= (int)$gesamtRes ?>)</h2>
+<?php // Rev. 58/95: flat overview of ALL reservations in a collapsible accordion card. ?>
+<?php mc_accordion_start(
+    'res-all',
+    __t('Alle Reservierungen', 'All reservations'),
+    (int)$gesamtRes . ' ' . __t('Reservierungen', 'reservations'),
+    'seat'
+); ?>
     <form class="ch-filterbar" method="get" action="index.php" role="search">
         <input type="hidden" name="seite" value="admin_reservations">
         <div class="ch-field">
@@ -89,12 +94,15 @@ endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>
-</section>
+<?php mc_accordion_end(); ?>
 
-<?php // Rev. 58: the two classic views are collapsible now (default closed). ?>
-<details class="ch-card ch-mb ch-details-card">
-    <summary><?= e(__t('Ansicht pro Vorstellung (Sitzplan)', 'View per screening (seat map)')) ?></summary>
-    <div class="ch-mb"></div>
+<?php // Rev. 58/95: the two classic views are collapsible accordion cards (default closed). ?>
+<?php mc_accordion_start(
+    'res-screening',
+    __t('Ansicht pro Vorstellung (Sitzplan)', 'View per screening (seat map)'),
+    __t('Sitzplan', 'Seat map'),
+    'seat'
+); ?>
 <form class="ch-form ch-form--inline" method="get" action="index.php">
     <input type="hidden" name="seite" value="admin_reservierungen">
     <div class="ch-field">
@@ -174,11 +182,14 @@ endif; ?>
         <?php endif; ?>
     </section>
 <?php endif; ?>
-</details>
+<?php mc_accordion_end(); ?>
 
-<details class="ch-card ch-details-card">
-    <summary><?= e(__t('Übersicht pro Benutzer', 'Overview per user')) ?></summary>
-    <div class="ch-mb"></div>
+<?php mc_accordion_start(
+    'res-user',
+    __t('Übersicht pro Benutzer', 'Overview per user'),
+    __t('Benutzer', 'Users'),
+    'user'
+); ?>
     <form class="ch-form ch-form--inline" method="get" action="index.php">
         <input type="hidden" name="seite" value="admin_reservierungen">
         <div class="ch-field">
@@ -252,4 +263,4 @@ endif; ?>
             )) ?>
         </p>
     <?php endif; ?>
-</details>
+<?php mc_accordion_end(); ?>

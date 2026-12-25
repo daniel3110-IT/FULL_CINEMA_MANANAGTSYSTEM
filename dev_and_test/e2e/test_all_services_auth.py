@@ -449,7 +449,7 @@ def web_accounts(creds, directory) -> list:
         if p:
             accounts.append({
                 "label": uid, "login": p["mail"], "password": creds["staff_pass"],
-                "expect_admin": "admins" in p["groups"],
+                "expect_admin": "cinema_management" in p["groups"],
             })
     for staff in creds["website_only_staff"]:
         accounts.append({"label": staff["username"], "login": staff["username"],
@@ -496,14 +496,16 @@ class TestOpenLDAP:
 
     def test_group_memberships(self, directory):
         by_uid = {p["uid"]: set(p["groups"]) for p in directory["people"]}
+        # Rev. 92: legacy ou=groups names mapped to the 16 consolidated role CNs
+        # (ou=roles) — the legacy group tier was removed completely.
         expected = {
-            "admin": {"admins"},
-            "david.krause": {"admins", "theater_management", "program_planning"},
-            "lena.bergmann": {"box_office"},
-            "miriam.schultz": {"admission", "concessions_bar"},
-            "tim.rauber": {"projectionists"},
-            "robert.kuhn": {"projectionists"},
-            "evelyn.sommer": {"marketing_events"},
+            "super_admin": {"cinema_management"},
+            "david.krause": {"cinema_management", "program_booking"},
+            "lena.bergmann": {"boxoffice_sales"},
+            "miriam.schultz": {"usher_guest_service", "concessions_bar"},
+            "tim.rauber": {"projection_media_tech"},
+            "robert.kuhn": {"projection_media_tech"},
+            "evelyn.sommer": {"marketing_crm_pr"},
         }
         problems = []
         for uid, exp in expected.items():
@@ -640,11 +642,12 @@ class TestPhpLdapadmin:
         assert "Failed to Authenticate" in body or "Invalid Username or Password" in body
 
     def test_permission_boundary_admins_group(self, directory):
-        """Write access is granted via cn=admins; staff are not members."""
+        """Rev. 92: write access is granted via the cinema_management role CN."""
         by_uid = {p["uid"]: set(p["groups"]) for p in directory["people"]}
-        assert "admins" in by_uid.get("admin", set())
-        assert "admins" in by_uid.get("david.krause", set()) if "david.krause" in by_uid else True
-        assert "admins" not in by_uid.get("lena.bergmann", set())
+        assert "cinema_management" in by_uid.get("super_admin", set())
+        assert "cinema_management" in by_uid.get("david.krause", set()) \
+            if "david.krause" in by_uid else True
+        assert "cinema_management" not in by_uid.get("lena.bergmann", set())
 
 
 # --------------------------------------------------------------------------- #
@@ -716,8 +719,9 @@ class TestNextcloudAPI:
             if (data.get("email") or "").lower() != (person["mail"] or "").lower():
                 failures.append(f"{uid}: email {data.get('email')!r} != {person['mail']!r}")
             groups = data.get("groups") or []
-            if "admins" in person["groups"] and not any(g.startswith("admins") for g in groups):
-                failures.append(f"{uid}: expected admins* group, got {groups}")
+            if "cinema_management" in person["groups"] \
+                    and not any(g.startswith("cinema_management") for g in groups):
+                failures.append(f"{uid}: expected cinema_management group, got {groups}")
         assert not failures, "; ".join(failures)
 
     def test_file_operations_roundtrip(self, creds):

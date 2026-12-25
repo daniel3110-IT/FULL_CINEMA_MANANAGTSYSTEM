@@ -186,13 +186,13 @@ final class LdapClient
         if (!$r['ok']) {
             return ['ok' => false, 'data' => [], 'error' => $r['error']];
         }
-        // Rev. 87: Rev. 85 two-tier DIT — query roles + departments + the
-        // deprecated legacy ou=groups so the admin overview lists the 60 role
-        // groups and 6 department groups again.
+        // Rev. 92: two-tier DIT — ou=roles (16 consolidated roles) + the
+        // 6 ou=departments groups. The deprecated legacy ou=groups tier
+        // was removed completely.
         $gruppen = [];
         $seen = [];
         $anyOk = false;
-        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+        foreach (['ou=roles', 'ou=departments'] as $ou) {
             $res = @ldap_search(
                 $this->conn,
                 $ou . ',' . $this->baseDn,
@@ -364,11 +364,11 @@ final class LdapClient
      * Groups (cn) of a user via uniqueMember search.
      * (No memberof overlay needed – always works.)
      *
-     * Rev. 87: the Rev. 85 two-tier DIT stores role groups under `ou=roles`
-     * and departments under `ou=departments` (`ou=groups` is the deprecated
-     * legacy alias). Searching only `ou=groups` returned no groups for the
-     * 253 Rev. 85 staff → zero roles after login. All three bases are queried
-     * (missing OUs in older DITs are skipped gracefully) and results deduped.
+     * Rev. 92: the two-tier DIT stores the 16 consolidated role groups under
+     * `ou=roles` and the 6 department groups under `ou=departments`. The
+     * deprecated legacy ou=groups tier was removed (Rev. 92). Both bases are
+     * queried (missing OUs in older DITs are skipped gracefully) and results
+     * deduped.
      * @return list<string>
      */
     public function gruppenVon(string $dn): array
@@ -378,7 +378,7 @@ final class LdapClient
         }
         $dnEsc = $this->filterWert($dn);
         $gruppen = [];
-        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+        foreach (['ou=roles', 'ou=departments'] as $ou) {
             $res = @ldap_search(
                 $this->conn,
                 $ou . ',' . $this->baseDn,
@@ -492,13 +492,13 @@ final class LdapClient
     }
 
     /**
-     * Rev. 87: resolve a group cn to its DN across the Rev. 85 tiers
-     * (ou=roles → ou=departments → legacy ou=groups). Null when not found.
+     * Rev. 92: resolve a group cn to its DN across the two-tier DIT
+     * (ou=roles → ou=departments). Null when not found.
      */
     private function gruppeDn(string $gruppe): ?string
     {
         $esc = $this->filterWert($gruppe);
-        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+        foreach (['ou=roles', 'ou=departments'] as $ou) {
             $res = @ldap_search(
                 $this->conn,
                 $ou . ',' . $this->baseDn,

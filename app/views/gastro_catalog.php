@@ -58,7 +58,11 @@ $gcatCountTpl = '%d ' . __t('Artikel', 'items');
             <section class="ch-acc" data-gastro-acc data-cat="<?= e($gcatKey) ?>">
                 <button type="button" class="ch-acc__head" data-gastro-acc-toggle
                         aria-expanded="false" aria-controls="gastro-acc-<?= e($gcatScope . '-' . $gcatKey) ?>">
+                    <span class="ch-acc__icon" aria-hidden="true"><?= icon(gastro_category_icon($gcatScope, $gcatKey)) ?></span>
                     <span class="ch-acc__title"><?= e((string)($gcatGroup['label'] ?? '')) ?></span>
+                    <?php if (!empty($gcatGroup['shared'])) : ?>
+                        <span class="ch-badge ch-badge--lux ch-acc__tag"><?= e(__t('Bar-Karte', 'Bar menu')) ?></span>
+                    <?php endif; ?>
                     <span class="ch-acc__count" data-gastro-acc-count>
                         <?= e(sprintf($gcatCountTpl, count((array)($gcatGroup['items'] ?? [])))) ?>
                     </span>
@@ -93,15 +97,43 @@ $gcatCountTpl = '%d ' . __t('Artikel', 'items');
                                             <?php endif; ?>
                                         </p>
                                     <?php endif; ?>
+                                    <?php // Rev. 98: technical product specifications (shop items). ?>
+                                    <?php if (!empty($item['specs']) && is_array($item['specs'])) : ?>
+                                        <dl class="ch-gastro-specs">
+                                            <?php foreach ($item['specs'] as $specKey => $specVal) : ?>
+                                                <div class="ch-gastro-specs__row">
+                                                    <dt><?= e((string)$specKey) ?></dt>
+                                                    <dd><?= e((string)$specVal) ?></dd>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </dl>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="ch-gastro-item__side">
                                     <strong class="ch-gastro-price">
                                         <?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €
                                     </strong>
+                                    <?php // Rev. 98: stock availability indicator (shop items). ?>
+                                    <?php if (isset($item['stock'])) : ?>
+                                        <span class="ch-gastro-stock<?= (int)$item['stock'] > 0 ? '' : ' ch-gastro-stock--out' ?>">
+                                            <?= e((int)$item['stock'] > 0
+                                                ? sprintf(__t('Auf Lager: %d', 'In stock: %d'), (int)$item['stock'])
+                                                : __t('Ausverkauft', 'Sold out')) ?>
+                                        </span>
+                                    <?php endif; ?>
                                     <?php if (!empty($item['combi'])) : ?>
                                         <a class="ch-btn ch-gastro-combi" href="<?= e(seite('combo')) ?>">
                                             <?= e(__t('+ Kombi', '+ Combo')) ?>
                                         </a>
+                                    <?php endif; ?>
+                                    <?php // Rev. 98: shop add-to-cart action (client-side cart, shop_cart.js). ?>
+                                    <?php if ($gcatScope === 'shop' && (int)($item['stock'] ?? 0) > 0) : ?>
+                                        <button type="button" class="ch-btn ch-btn--small ch-gastro-add"
+                                                data-shop-add="<?= (int)$item['id'] ?>"
+                                                data-shop-name="<?= e((string)$item['name']) ?>"
+                                                data-shop-price="<?= e(number_format((float)$item['price'], 2, '.', '')) ?>">
+                                            <?= e(__t('In den Korb', 'Add to cart')) ?>
+                                        </button>
                                     <?php endif; ?>
                                 </div>
                             </article>

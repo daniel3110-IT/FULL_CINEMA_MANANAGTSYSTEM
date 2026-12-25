@@ -65,6 +65,8 @@ enum Seite: string
     case Deals                = 'deals';
     case Vouchers           = 'vouchers';
     case Snacks               = 'snacks';
+    // Rev. 98: public cinema merchandise & gift shop (Gastronomie & Shop -> Shop).
+    case Shop                 = 'shop';
     case Combo                = 'combo';
     // Rev. 8: Phase 3 – Filmdetails & Accessibility
     case Film                 = 'film';
@@ -98,6 +100,8 @@ enum Seite: string
     case AdminPos             = 'admin_pos';
     case AdminPosBon          = 'admin_pos_bon';
     case AdminPosConfig       = 'admin_pos_config';
+    // Rev. 97: standalone customer self-service kiosk (was the POS kiosk tab).
+    case Kiosk                = 'kiosk';
     // Rev. 60B: external SaaS link registry (admin CRUD + management view).
     case AdminExternalLinks   = 'admin_external_links';
     case AdminSaasLinks       = 'admin_saas_links';
@@ -183,6 +187,8 @@ enum Seite: string
     case MyAccount          = 'my_account';
     case AdminLauncher      = 'admin_launcher';
     case AdminSimContainers = 'admin_sim_containers';
+    // Rev. 94: dark-mode Groups & Roles manager (Management Center).
+    case AdminGroupsRoles   = 'admin_groups_roles';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
@@ -213,6 +219,7 @@ enum Seite: string
             self::Deals              => 'Deals – CINEHAUS',
             self::Vouchers         => 'Vouchers – CINEHAUS',
             self::Snacks             => 'Snacks & Getränke – CINEHAUS',
+            self::Shop               => 'Shop – CINEHAUS',
             self::Combo              => 'Combo-Builder – CINEHAUS',
             self::Film               => 'Filmdetails – CINEHAUS',
             self::Accessibility   => 'Accessibility – CINEHAUS',
@@ -235,6 +242,7 @@ enum Seite: string
             self::AdminPos           => 'Kassensystem – CINEHAUS',
             self::AdminPosBon        => 'Kassensystem: Bon – CINEHAUS',
             self::AdminPosConfig     => 'Admin-Interface: POS-Konfiguration – CINEHAUS',
+            self::Kiosk              => 'Self-Service Kiosk – CINEHAUS',
             self::AdminExternalLinks => 'Admin-Interface: Externe Links – CINEHAUS',
             self::AdminSaasLinks     => 'Management-Interface: Externe Systeme – CINEHAUS',
             self::AdminPortale       => 'Management-Interface: Externe Portale – CINEHAUS',
@@ -290,6 +298,8 @@ enum Seite: string
             self::MyAccount          => 'Mein Konto – CINEHAUS',
             self::AdminLauncher      => 'Management Center: Services – CINEHAUS',
             self::AdminSimContainers => 'Management Center: Simulation & Test Containers – CINEHAUS',
+            // Rev. 94: Groups & Roles manager.
+            self::AdminGroupsRoles   => 'Management Center: Gruppen & Rollen – CINEHAUS',
         };
     }
 }
@@ -425,7 +435,8 @@ $navigation = true;
 
 // Rev. 48.6 / Rev. 60A: the standalone Kassensystem views (sale + receipt print)
 // are their own web-app views — no public site navigation, no Admin-Interface shell.
-if ($roh === 'admin_pos' || $roh === 'admin_pos_bon') {
+// Rev. 97: + standalone customer kiosk (fullscreen, no admin controls).
+if ($roh === 'admin_pos' || $roh === 'admin_pos_bon' || $roh === 'kiosk') {
     $navigation = false;
 }
 
@@ -475,6 +486,8 @@ $adminShellRoutes = [
     'my_account',            // employee self-service hub (Mein Konto)
     'admin_launcher',        // unified app launcher (RBAC-filtered deep-links)
     'admin_sim_containers',  // Simulation & Test Containers (admins only)
+    // Rev. 94: dark-mode Groups & Roles manager.
+    'admin_groups_roles',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

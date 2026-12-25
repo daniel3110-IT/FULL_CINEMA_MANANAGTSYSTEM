@@ -114,7 +114,9 @@ class MgmtRoutesTest(unittest.TestCase):
 
     def test_talk_permission_seed(self) -> None:
         sql = (APP / "sql" / "cinehausdb.sql").read_text(encoding="utf-8")
-        self.assertIn("(1, 'talk.use'), (3, 'talk.use'), (5, 'talk.use'), (6, 'talk.use')", sql)
+        # Rev. 92: consolidated union seeds (roles 1, 2, 4).
+        self.assertIn("(1,'talk.use')", sql)
+        self.assertIn("(4,'talk.use')", sql)
 
     def test_line_caps(self) -> None:
         for rel in ("includes/talk_client.php", "includes/mgmt_ai.php",

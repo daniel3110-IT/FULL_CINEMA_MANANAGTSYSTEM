@@ -81,7 +81,12 @@ impl StateModel {
         let Some(svc) = registry.services.get(sid) else {
             return false;
         };
-        if !self.switch.get(sid).copied().unwrap_or(false) {
+        let own_on = self.switch.get(sid).copied().unwrap_or(false);
+        // Rev. 94: dependencies are auto-implied — if a switched-ON service needs
+        // this one (transitively), it is effective too. Start All and single
+        // toggles therefore always bring up the full dependency chain
+        // (e.g. dolibarr ON -> erp-db is started even when its switch is off).
+        if !own_on && !self.required_by_on_service(registry, sid) {
             return false;
         }
         seen.insert(sid.to_string());
@@ -91,6 +96,26 @@ impl StateModel {
             .all(|parent| self.effective_rec(registry, parent, seen));
         seen.remove(sid);
         ok
+    }
+
+    /// Rev. 94: is `sid` a (transitive) dependency of any switched-ON service?
+    fn required_by_on_service(&self, registry: &Registry, sid: &str) -> bool {
+        fn reach(registry: &Registry, from: &str, target: &str, depth: usize) -> bool {
+            if depth > 8 {
+                return false;
+            }
+            let Some(svc) = registry.services.get(from) else {
+                return false;
+            };
+            svc.depends_on
+                .iter()
+                .any(|d| d == target || reach(registry, d, target, depth + 1))
+        }
+        registry.all().iter().any(|svc| {
+            svc.id != sid
+                && self.switch.get(&svc.id).copied().unwrap_or(false)
+                && reach(registry, &svc.id, sid, 0)
+        })
     }
 
     #[allow(dead_code)] // parity API (legacy state helpers)

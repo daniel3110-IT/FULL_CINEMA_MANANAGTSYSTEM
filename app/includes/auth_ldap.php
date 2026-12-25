@@ -100,10 +100,10 @@ function ldap_benutzer_provisionieren(array $profil, array $gruppen): ?array
     }
     $name = trim((string)($profil['cn'] ?? '')) ?: $uid;
     $mail = trim((string)($profil['mail'] ?? '')) ?: null;
-    // Rev. 87: Rev. 85 DIT — the super_admin person is a member of every
-    // ou=roles group incl. the `super_admin` role group; accept both markers.
-    $istAdmin = in_array('admins', $gruppen, true)
-        || in_array('super_admin', $gruppen, true);
+    // Rev. 92: 16-role DIT — cinema_management is the consolidated admin role
+    // (replaces the revoked `admins` legacy group and the former super_admin
+    // role group). uid=super_admin is a member of all 16 roles + 6 departments.
+    $istAdmin = in_array('cinema_management', $gruppen, true);
     $rolle = $istAdmin ? 'mgmt' : 'mitarbeiter';
 
     try {

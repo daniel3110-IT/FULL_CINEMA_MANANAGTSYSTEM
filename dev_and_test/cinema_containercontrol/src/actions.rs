@@ -161,7 +161,51 @@ pub async fn start_services(
         log.push(&msg);
         log.push("\n");
         if res.rc != 0 {
-            rc_total = res.rc;
+            // Rev. 94: "Start All" must never be blocked by ONE failing service.
+            // The combined `up` aborts completely as soon as a single service
+            // fails (build/pull/health error) — e.g. Dolibarr/Invoice Ninja were
+            // never created because a simulator failed. Fall back to isolated
+            // per-service starts: everything that CAN start will start.
+            log.push(&format!(
+                "[stack] combined start failed (rc {}) — retrying each service isolated\n",
+                res.rc
+            ));
+            let env_file = paths::dev_env_file();
+            let mut failed: Vec<String> = Vec::new();
+            for sid in &compose_sids {
+                let single = vec![sid.clone()];
+                let mut one_args = profile_args(registry, &single);
+                one_args.push("up".into());
+                one_args.push("-d".into());
+                if build {
+                    one_args.push("--build".into());
+                }
+                one_args.extend(compose_names(registry, &single));
+                let one = transport
+                    .run(
+                        &compose_argv(&files, Some(&env_file), &one_args),
+                        600,
+                        Some(&cwd),
+                    )
+                    .await;
+                if one.rc != 0 {
+                    failed.push(sid.clone());
+                    log.push(&format!("[stack] {sid}: FAILED (rc {})\n", one.rc));
+                    log.push(&one.out);
+                    log.push("\n");
+                } else {
+                    log.push(&format!("[stack] {sid}: started (isolated)\n"));
+                }
+            }
+            if failed.is_empty() {
+                rc_total = 0;
+            } else {
+                rc_total = res.rc;
+                log.push(&format!(
+                    "[stack] isolated retry finished — failed service(s): {}\n",
+                    failed.join(", ")
+                ));
+            }
         }
     }
     #[allow(clippy::single_element_loop)] // Rev. 87: apps merged into dev — quickdev stays the only extra stack

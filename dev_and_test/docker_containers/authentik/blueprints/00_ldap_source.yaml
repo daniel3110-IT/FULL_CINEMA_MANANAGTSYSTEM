@@ -3,7 +3,7 @@
 #
 # Connects Authentik directly to the existing OpenLDAP container (service `ldap`
 # on the internal ch_integration network) as the user/group federation source.
-# Users and the role groups (admins, theater_management, …) are synced, so the
+# Users and the 16 consolidated role groups (ou=roles) are synced, so the
 # Authentik directory stays identical to the CINEHAUS/LDAP IAM truth.
 #
 # Applied automatically by bin/authentik-provision.sh on first boot.
@@ -28,7 +28,8 @@ entries:
       # Only inetOrgPerson accounts under ou=people are synced.
       user_object_filter: "(objectClass=inetOrgPerson)"
       additional_user_dn: "ou=people"
-      additional_group_dn: "ou=groups"
+      # Rev. 92: 16 role groups live under ou=roles (legacy ou=groups removed).
+      additional_group_dn: "ou=roles"
       object_class: "inetOrgPerson"
       username_field: "uid"
       user_path_template: "users"

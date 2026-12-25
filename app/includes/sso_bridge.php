@@ -37,10 +37,14 @@ function sso_aktiv(): bool
     return integration_enabled('sso') && strlen(sso_secret()) >= 16;
 }
 
-/** Token lifetime in seconds (env CINEHAUS_SSO_TTL, default 120; 30..600). */
+/**
+ * Token lifetime in seconds (env CINEHAUS_SSO_TTL, default 300; 30..600).
+ * Rev. 94: default raised 120 → 300 s — launcher links opened a few minutes
+ * later previously failed with "SSO-Anmeldung fehlgeschlagen" (expired token).
+ */
 function sso_ttl(): int
 {
-    $ttl = (int)(getenv('CINEHAUS_SSO_TTL') ?: 120);
+    $ttl = (int)(getenv('CINEHAUS_SSO_TTL') ?: 300);
     return max(30, min(600, $ttl));
 }
 

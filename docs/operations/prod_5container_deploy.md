@@ -53,7 +53,7 @@ docker compose --env-file .env.prod -f docker-compose.prod.apps.yml up -d --buil
 docker compose --env-file .env.prod -f docker-compose.prod.apps.yml ps      # all healthy
 ```
 
-Then create the Website-Admin account (the ONLY identity for the Website-Admin area):
+Then create the Website-Admin account (the ONLY identity for the Website-Admin area) — optional since Rev. 92 (the Website-Admin route group follows RBAC: `mgmt` / mapped permission; `cinewebadmin` is no longer required):
 
 ```bash
 docker exec -e KINO_WEBADMIN_PASSWORD='<from .env.prod>' cinehaus-admin-suite \
@@ -73,8 +73,8 @@ docker exec -e KINO_WEBADMIN_PASSWORD='<from .env.prod>' cinehaus-admin-suite \
 | internal API (token) | `curl -s -H 'X-Service-Token: <public-token>' 'http://127.0.0.1:8094/api/internal.php?pfad=internal/v1/health'` | `{"data":{"status":"ok","db":true…}}` |
 | isolation smoke | on 8091 open `?seite=faq` | 404 (public route not served by admin container) |
 | kiosk lockdown | login on 8092 → open `?seite=admin_panel` | 403/404 |
-| website admin | login as `cinewebadmin` on 8091 → `?seite=admin_panel` | 200 |
-| LDAP admin denied | LDAP login on 8091 → `?seite=admin_panel` | 403 |
+| website admin | login as `super_admin` (LDAP) on 8091 → `?seite=admin_panel` | 200 |
+| LDAP staff without permission | login as `emp001` on 8091 → `?seite=admin_panel` | 403 |
 
 ## 7. Reverse proxy (TLS) — operator-managed
 
@@ -122,5 +122,5 @@ docker exec cinehaus-db mariadb -u root -p"$KINO_DB_ROOT_PASS" < app/sql/cinehau
 - [ ] `KINO_SECURE_COOKIES=1` behind TLS
 - [ ] DB has **no** host port (internal network only)
 - [ ] Only 127.0.0.1 ports published; UFW/firewall blocks 8090–8094 externally
-- [ ] `cinewebadmin` password rotated via `ensure_webadmin.php` (argon2id)
+- [ ] optional: `cinewebadmin` password rotated via `ensure_webadmin.php` (argon2id) — not required since Rev. 92 (Website-Admin is RBAC)
 - [ ] Service tokens ≥ 16 chars, distinct per container

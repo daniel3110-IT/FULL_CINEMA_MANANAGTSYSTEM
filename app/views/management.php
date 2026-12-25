@@ -1,12 +1,13 @@
 <?php
 
 /**
- * View: management (G8-02 Phase 3) – reine Ausgabe.
+ * View: management (G8-02 Phase 3; Rev. 95 accordion refactor) – reine Ausgabe.
  * Variables are provided by the controller (app/controllers/management.php).
  */
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
 <?php $mgmtIstAdmin = hat_rolle('mgmt'); ?>
 <?php // Rev. 57: route "management" renders inside the unified panel shell
@@ -23,82 +24,118 @@ declare(strict_types=1);
     <span class="ch-badge"><?= e(__t('Rolle', 'Role')) ?>: <?= e($meineRolle) ?></span>
 </div>
 
-<header class="ch-panel-header">
-    <nav class="ch-breadcrumb" aria-label="Breadcrumb">
-        <a href="<?= e(seite('home')) ?>"><?= e(__t('Startseite', 'Home')) ?></a>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page"><?= e(__t('Management-Interface', 'Management Interface')) ?></span>
-    </nav>
-    <h1 class="ch-title"><?= e(__t('Management-Interface', 'Management Interface')) ?></h1>
-    <p class="ch-panel-header__kontext">
-        <?= e(__t('Management-Übersicht – Navigation über die Seitenleiste.', 'Management overview – navigation via the sidebar.')) ?>
-        · <?= e(__t('Rolle', 'Role')) ?>: <strong><?= e($meineRolle) ?></strong>
-        · <a href="<?= e(seite('account')) ?>"><?= e(__t('Konto', 'Account')) ?></a>
-    </p>
-</header>
 <?php endif; ?>
 
-<!-- Rev. 59 (T1.4): "Was ist jetzt zu tun?" is the first content section. -->
-<?php // Rev. 73: content sections are collapsible (<details>) — default COLLAPSED. ?>
-<details class="ch-card ch-mb">
-    <summary class="ch-card__title">Was ist jetzt zu tun?</summary>
-    <?php if ($aufgaben === []) : ?>
-        <div class="ch-empty">
-            <span class="ch-empty__icon" aria-hidden="true"><?= icon('check') ?></span>
-            <span class="ch-empty__titel">Keine offenen Aufgaben</span>
-            <span class="ch-empty__text">
-                Für Ihre Rolle sind derzeit keine Aufgaben oder Aufgabenrechte hinterlegt.
-            </span>
-        </div>
-    <?php else : ?>
-        <div class="ch-grid ch-grid--kpi">
-            <?php foreach ($aufgaben as $a) : ?>
-                <div class="ch-kpi">
-                    <span class="ch-kpi__kopf">
-                        <span class="ch-kpi__marke"><?= e($a['label']) ?></span>
+<!-- Rev. 59 (T1.4) + Rev. 92 + Rev. 95: Management Center dashboard — every
+     section is an independent collapsible accordion card (collapsed by default),
+     with a compact summary badge in the collapsed header. -->
+<div class="mc-dashboard">
+    <?php // Rev. 94/95: unified KPI grid in a collapsible card. ?>
+    <?php if ($kennzahlen !== []) : ?>
+    <?php mc_accordion_start(
+        'kpi',
+        __t('Kennzahlen auf einen Blick', 'Key figures at a glance'),
+        count($kennzahlen) . ' ' . __t('Kennzahlen', 'key figures'),
+        'star'
+    ); ?>
+        <div class="mc-kpis">
+            <?php foreach ($kennzahlen as $k) : ?>
+                <a class="ch-kpi ch-kpi--link mc-kpi" href="<?= e((string)$k['link']) ?>">
+                    <span class="mc-kpi__kopf">
+                        <span class="mc-kpi__icon" aria-hidden="true"><?= icon((string)$k['icon']) ?></span>
+                        <span class="mc-kpi__label"><?= e((string)$k['label']) ?></span>
                     </span>
-                    <span class="ch-kpi__wert"><?= (int)$a['anzahl'] ?></span>
-                    <a class="ch-btn ch-btn--small ch-kpi__aktion" href="<?= e($a['link']) ?>"><?= e($a['btn']) ?></a>
-                </div>
+                    <span class="mc-kpi__wert"><?= e((string)$k['wert']) ?></span>
+                </a>
             <?php endforeach; ?>
         </div>
+    <?php mc_accordion_end(); ?>
     <?php endif; ?>
-</details>
 
-<?php // Rev. 66 (Slice 3): "Kennzahlen & Statistiken" moved into the Auswertung
-      // section (sidebar group "Auswertung" → admin_statistics page). The former
-      // "Meine Rechte (nur lesend)" card was removed completely (client request). ?>
-
-<?php // Rev. 57: the redundant "Bereiche" card grid was removed — navigation now
-      // lives exclusively in the unified sidebar menu (management_nav.php, rendered
-      // by the shared panel shell). ?>
-
-<details class="ch-card ch-mb">
-    <summary class="ch-card__title">KI-Werkzeug: Mitarbeiter-Assistent</summary>
-    <?php if (!$kiToolErlaubt) : ?>
-        <div class="ch-alert ch-alert--info" role="status">
-            Kein Zugriff – für dieses Werkzeug ist das Recht <code>ai.use</code> erforderlich.
+    <?php // Rev. 94: action bar first (+ Neue Vorstellung · Ticket scannen · Kasse öffnen). ?>
+    <?php if ($schnellzugriff !== []) : ?>
+    <?php mc_accordion_start(
+        'quick',
+        __t('Schnellzugriff', 'Quick access'),
+        count($schnellzugriff) . ' ' . __t('Verknüpfungen', 'links'),
+        'key'
+    ); ?>
+        <div class="mc-widgets">
+            <?php foreach ($schnellzugriff as $w) : ?>
+                <a class="mc-widget" href="<?= e((string)$w['link']) ?>">
+                    <span class="mc-widget__icon" aria-hidden="true"><?= icon((string)$w['icon']) ?></span>
+                    <span class="mc-widget__label"><?= e((string)$w['label']) ?></span>
+                </a>
+            <?php endforeach; ?>
         </div>
-    <?php else : ?>
-        <?php if ($kiToolFehler !== null) : ?>
-            <div class="ch-alert ch-alert--error" role="alert"><?= e($kiToolFehler) ?></div>
-        <?php endif; ?>
-        <?php if ($kiToolAntwort !== null) : ?>
-            <div class="ch-alert ch-alert--success" role="status">
-                <strong>Antwort:</strong> <?= e($kiToolAntwort) ?>
-            </div>
-        <?php endif; ?>
-        <form class="ch-form" method="post" action="<?= e(seite('management')) ?>">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <input type="hidden" name="aktion" value="ki_assistent">
-            <div class="ch-field">
-                <label class="ch-label" for="ki-prompt">Frage an den Assistenten</label>
-                <textarea class="ch-input" id="ki-prompt" name="prompt" rows="2" maxlength="1000" required></textarea>
-            </div>
-            <button class="ch-btn ch-btn--primary" type="submit"><?= icon('star') ?> Fragen</button>
-        </form>
+    <?php mc_accordion_end(); ?>
     <?php endif; ?>
-</details>
+
+    <?php // Rev. 94: compact task list (former 4-box grid replaced). ?>
+    <?php mc_accordion_start(
+        'tasks',
+        __t('Was ist jetzt zu tun?', 'What to do now?'),
+        count($aufgaben) . ' ' . __t('Aufgaben', 'tasks'),
+        'check'
+    ); ?>
+        <?php if ($aufgaben === []) : ?>
+            <div class="ch-empty">
+                <span class="ch-empty__icon" aria-hidden="true"><?= icon('check') ?></span>
+                <span class="ch-empty__titel">Keine offenen Aufgaben</span>
+                <span class="ch-empty__text">
+                    Für Ihre Rolle sind derzeit keine Aufgaben oder Aufgabenrechte hinterlegt.
+                </span>
+            </div>
+        <?php else : ?>
+            <ul class="mc-tasklist">
+                <?php foreach ($aufgaben as $a) : ?>
+                    <?php // Rev. 95: urgency differentiated — accent only for urgent moderation alerts. ?>
+                    <li class="mc-tasklist__item<?= !empty($a['urgent']) ? ' is-urgent' : '' ?>">
+                        <span class="mc-tasklist__label"><?= e($a['label']) ?></span>
+                        <span class="mc-tasklist__count"><?= (int)$a['anzahl'] ?></span>
+                        <a class="ch-btn ch-btn--small<?= !empty($a['urgent']) ? ' ch-btn--primary' : '' ?>"
+                           href="<?= e($a['link']) ?>">
+                            <?= e($a['btn']) ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    <?php mc_accordion_end(); ?>
+
+    <?php // Rev. 95: staff AI tool as its own collapsible accordion card. ?>
+    <?php mc_accordion_start(
+        'ai',
+        __t('KI-Werkzeug: Mitarbeiter-Assistent', 'AI tool: staff assistant'),
+        $kiToolErlaubt ? __t('aktiv', 'active') : __t('gesperrt', 'locked'),
+        'sparkle'
+    ); ?>
+        <?php if (!$kiToolErlaubt) : ?>
+            <div class="ch-alert ch-alert--info" role="status">
+                Kein Zugriff – für dieses Werkzeug ist das Recht <code>ai.use</code> erforderlich.
+            </div>
+        <?php else : ?>
+            <?php if ($kiToolFehler !== null) : ?>
+                <div class="ch-alert ch-alert--error" role="alert"><?= e($kiToolFehler) ?></div>
+            <?php endif; ?>
+            <?php if ($kiToolAntwort !== null) : ?>
+                <div class="ch-alert ch-alert--success" role="status">
+                    <strong>Antwort:</strong> <?= e($kiToolAntwort) ?>
+                </div>
+            <?php endif; ?>
+            <form class="ch-form" method="post" action="<?= e(seite('management')) ?>">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="aktion" value="ki_assistent">
+                <div class="ch-field">
+                    <label class="ch-label" for="ki-prompt">Frage an den Assistenten</label>
+                    <textarea class="ch-input" id="ki-prompt" name="prompt" rows="2"
+                              maxlength="1000" required></textarea>
+                </div>
+                <button class="ch-btn ch-btn--primary" type="submit"><?= icon('star') ?> Fragen</button>
+            </form>
+        <?php endif; ?>
+    <?php mc_accordion_end(); ?>
+</div>
 
 <?php // Rev. 57: closing tags of the former inline ch-panel-layout wrapper removed
       // (the shared panel shell provides the layout). ?>

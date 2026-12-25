@@ -5,7 +5,8 @@
 # Usage:  bash dev_and_test/docker_containers/bin/stack.sh <start|stop|clean|status|help>
 #
 #   start   legacy cleanup + LDAP LDIF render + docker compose --profile sso
-#           up -d --build + status + HTTP checks (:8081 :8098 :8099 :8100 :9000)
+#           --profile nextcloud --profile erp up -d --build + status + HTTP
+#           checks (:8081 :8098 :8099 :8100 :9000 :8080 :8092 :8093)
 #   stop    docker compose --profile "*" down --remove-orphans     (volumes kept)
 #   clean   docker compose --profile "*" down --remove-orphans -v  (WIPES volumes)
 #   status  docker compose ps                                      (read-only)
@@ -33,9 +34,10 @@ Usage: bash ${SCRIPT_NAME} <command>
 
 Commands:
   start    Clean up legacy cinehaus-apps orphans + legacy 'web', render LDAP
-           LDIFs (bin/preflight.sh), docker compose --profile sso up -d --build,
-           print docker compose ps and HTTP checks
-           (:8081 :8098 :8099 :8100 :9000/-/health/live/).
+           LDIFs (bin/preflight.sh), docker compose --profile sso
+           --profile nextcloud --profile erp up -d --build, print docker
+           compose ps and HTTP checks (:8081 :8098 :8099 :8100 :9000
+           :8080 :8092 Dolibarr :8093 Invoice Ninja).
   stop     docker compose --profile "*" down --remove-orphans
            (containers + networks removed; volumes KEPT).
   clean    docker compose --profile "*" down --remove-orphans -v
@@ -94,8 +96,12 @@ cmd_start() {
     fi
 
     # 4) start / rebuild the full stack: db -> ldap + 5 apps split + authentik x4
-    info "docker compose --profile sso up -d --build"
-    docker compose --profile sso up -d --build
+    # Rev. 94: NEXTCLOUD (:8080) and ERP (erp-db + Dolibarr :8092 + Invoice
+    # Ninja :8093) profiles are started too — previously only `sso` was passed,
+    # so Dolibarr/Invoice Ninja stayed unreachable after a fresh start
+    # (ERR_CONNECTION_REFUSED on :8092/:8093).
+    info "docker compose --profile sso --profile nextcloud --profile erp up -d --build"
+    docker compose --profile sso --profile nextcloud --profile erp up -d --build
 
     # 5) read-only status
     docker compose ps
@@ -109,7 +115,10 @@ cmd_start() {
             "http://localhost:8098/" \
             "http://localhost:8099/" \
             "http://localhost:8100/" \
-            "http://localhost:9000/-/health/live/"; do
+            "http://localhost:9000/-/health/live/" \
+            "http://localhost:8080/status.php" \
+            "http://localhost:8092/" \
+            "http://localhost:8093/"; do
             line="$(curl -sI --max-time 5 "$url" 2>/dev/null | head -1 || true)"
             if [ -n "$line" ]; then
                 printf '  %-42s %s\n' "$url" "$line"

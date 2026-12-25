@@ -31,7 +31,9 @@ class ModeSchemaTest(unittest.TestCase):
     def test_ops_zone_and_permissions(self) -> None:
         self.assertIn("CREATE TABLE IF NOT EXISTS `OpsZone`", self.sql)
         self.assertIn("(4, 'club',    'Member Club 15'", self.sql)
-        self.assertIn("(1, 'floors.view'), (1, 'floors.manage'), (5, 'floors.view'), (6, 'floors.view')", self.sql)
+        # Rev. 92: consolidated union seeds (floors.view 1/2/4/15, manage 1/15/16).
+        self.assertIn("(1,'floors.manage')", self.sql)
+        self.assertIn("(16,'floors.manage')", self.sql)
 
 
 class ModeSessionTest(unittest.TestCase):

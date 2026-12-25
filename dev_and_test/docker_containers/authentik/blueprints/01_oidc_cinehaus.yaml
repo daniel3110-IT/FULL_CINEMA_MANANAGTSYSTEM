@@ -33,7 +33,9 @@ entries:
       # Include the user's Authentik groups as a `groups` claim for RBAC mapping.
       sub_mode: user_username
       include_claims_in_id_token: true
-      access_token_validity: hours=1
+      # Rev. 97: 4-hour access tokens (was 1 h) so users are not logged out
+      # prematurely; silent refresh extends the session on page reload.
+      access_token_validity: hours=4
       refresh_token_validity: days=30
       authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]

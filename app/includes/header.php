@@ -21,8 +21,15 @@ $angemeldet = benutzer();
 
 // Rev. 71: Cinema Control Center (cinema_control) — standalone admin dark
 // control room with its own minimal document shell, no public header/nav/footer.
-if (((string)($aktiv ?? '')) === 'cinema_control') {
+// Rev. 94: the login/logout routes of the control container render inside the
+// same dark shell (no public header/footer with dead navigation links).
+$ccShellAktiv = ((string)($aktiv ?? '')) === 'cinema_control'
+    || (function_exists('app_modus') && app_modus() === 'control'
+        && in_array((string)($aktiv ?? ''), ['login', 'logout'], true));
+if ($ccShellAktiv) {
     $ccCssVer = (int)(@filemtime(__DIR__ . '/../assets/css/cinema_control.css') ?: 1);
+    // Rev. 94: TMS UI layer (rich cards, quick-switch, cue timeline, DCP/KDM).
+    $ccUiVer = (int)(@filemtime(__DIR__ . '/../assets/css/cinema_control_ui.css') ?: 1);
     ?><!DOCTYPE html>
 <html lang="<?= i18n_sprache() ?>">
 <head>
@@ -32,6 +39,7 @@ if (((string)($aktiv ?? '')) === 'cinema_control') {
     <link rel="icon" type="image/svg+xml" href="<?= CINEMA_ASSETS_WEB ?>/logo/favicon.svg">
 <?= css_links() ?>
     <link rel="stylesheet" href="assets/css/cinema_control.css?v=<?= $ccCssVer ?>">
+    <link rel="stylesheet" href="assets/css/cinema_control_ui.css?v=<?= $ccUiVer ?>">
 </head>
 <body class="ch-cc-body">
 <?php
@@ -88,7 +96,10 @@ if (((string)($aktiv ?? '')) === 'cinema_control') {
 
 // Rev. 60A (T2.1): the Kassensystem (admin_pos / admin_pos_bon) is a standalone
 // workspace — own minimal document shell, no public header/nav/footer/hero.
-$posSeite = in_array((string)($aktiv ?? ''), ['admin_pos', 'admin_pos_bon'], true);
+// Rev. 94: login/logout on the POS container render inside the same minimal shell.
+$posSeite = in_array((string)($aktiv ?? ''), ['admin_pos', 'admin_pos_bon', 'kiosk'], true)
+    || (function_exists('app_modus') && app_modus() === 'pos'
+        && in_array((string)($aktiv ?? ''), ['login', 'logout'], true));
 if ($posSeite) {
     ?><!DOCTYPE html>
 <?php // Rev. 83 (ADR-Rev83-04a): POS renders in the dark Boutique Cinema theme (default). ?>
@@ -103,11 +114,21 @@ if ($posSeite) {
     <link rel="stylesheet" href="assets/css/pos.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/pos.css') ?: 1) ?>">
     <?php // Rev. 68 (Slice 1): 3-column POS workspace styles (uses --ch-pos-* tokens). ?>
     <link rel="stylesheet" href="assets/css/pos_workspace.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/pos_workspace.css') ?: 1) ?>">
+    <?php // Rev. 94: premium station layer (switcher, context panels, kiosk lock). ?>
+    <link rel="stylesheet" href="assets/css/pos_stations.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/pos_stations.css') ?: 1) ?>">
+    <?php // Rev. 97: full-width 70/30 redesign (catalog grid, numpad, live search). ?>
+    <link rel="stylesheet" href="assets/css/pos_redesign.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/pos_redesign.css') ?: 1) ?>">
 </head>
 <body class="ch-pos-body">
 <main class="ch-pos-main" id="inhalt">
-<?php if ((string)($aktiv ?? '') === 'admin_pos') : ?>
+<?php if ((string)($aktiv ?? '') === 'admin_pos' || (string)($aktiv ?? '') === 'kiosk') : ?>
     <script src="assets/js/pos_workspace.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_workspace.js') ?: 1) ?>" defer></script>
+    <?php // Rev. 94: context-scoped station rendering (show only active station panels). ?>
+    <script src="assets/js/pos_stations.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_stations.js') ?: 1) ?>" defer></script>
+    <?php // Rev. 97: JSON checkout + toast notifications. ?>
+    <script src="assets/js/pos_checkout.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_checkout.js') ?: 1) ?>" defer></script>
+    <?php // Rev. 97: touch numpad, live search, unified category chips. ?>
+    <script src="assets/js/pos_numpad.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_numpad.js') ?: 1) ?>" defer></script>
 <?php endif; ?>
 <?php
     return;
@@ -126,8 +147,13 @@ if ($posSeite) {
     <?php // Rev. 81: every design-system stylesheet gets its own <link> + ?v=filemtime (css_links()). ?>
 <?= css_links() ?>
     <link rel="stylesheet" href="assets/css/consent.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/consent.css') ?: 1) ?>">
+    <?php // Rev. 98: unified Gastronomie & Shop module layout — loaded ONLY on the
+          // four scoped pages (gastronomie, bar, snacks, shop); unrelated pages untouched. ?>
+    <?php if (in_array((string)($aktiv ?? ''), ['gastronomie', 'bar', 'snacks', 'shop'], true)) : ?>
+    <link rel="stylesheet" href="assets/css/gastro-shop-layout.css?v=<?= (int)(@filemtime(__DIR__ . '/../assets/css/gastro-shop-layout.css') ?: 1) ?>">
+    <?php endif; ?>
 </head>
-<body>
+<body<?= in_array((string)($aktiv ?? ''), ['gastronomie', 'bar', 'snacks', 'shop'], true) ? ' class="ch-body-gastro-shop"' : '' ?>>
 <?php require __DIR__ . '/env_banner.php'; // Rev. 84 (S5b): dev/sim banner ?>
 <a class="ch-skip" href="#inhalt">Zum Inhalt springen</a>
 <?php
@@ -147,6 +173,13 @@ if ($angemeldet !== null) {
         ? (string)$angemeldet['name']
         : (string)($angemeldet['email'] ?? 'Konto');
 }
+// Rev. 92: role indicator for the Management Center profile badge.
+$mcRolle = (string)($angemeldet['role'] ?? '');
+$mcRolleLabel = match ($mcRolle) {
+    'mgmt'        => __t('Super Admin', 'Super Admin'),
+    'mitarbeiter' => __t('Mitarbeiter', 'Employee'),
+    default       => __t('Kunde', 'Customer'),
+};
 // Rev. 89: signed SSO hand-off back to the Cinema Website for LDAP accounts.
 $mcHandoff = $angemeldet !== null
     && strtolower((string)($angemeldet['auth_source'] ?? '')) === 'ldap';
@@ -165,15 +198,41 @@ $mcWebsiteUrl = $mcHandoff
         </a>
     </div>
     <div class="ch-header__tools">
+        <?php // Rev. 92: command palette trigger (opens the Ctrl/⌘+K palette on panel pages). ?>
+        <?php if (!empty($inAdminShell)) : ?>
+            <button class="ch-btn ch-btn--small ch-cmd-trigger" type="button" data-cmd-open
+                    title="<?= e(__t('Befehlspalette (Strg/⌘ + K)', 'Command palette (Ctrl/⌘ + K)')) ?>">
+                ⌘K <?= e(__t('Befehlspalette', 'Command palette')) ?>
+            </button>
+        <?php endif; ?>
         <a class="ch-btn ch-btn--small ch-lang-toggle" hreflang="<?= e($mcSprache) ?>"
            href="<?= e(i18n_sprachlink($mcSprache, $mcZielRoute)) ?>">
             <?= i18n_flagge($mcSprache) ?> <?= e($mcSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
         </a>
         <?php if ($mcName !== '') : ?>
-            <span class="ch-konto-chip ch-konto-chip--static">
-                <span class="ch-konto-chip__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($mcName, 0, 1))) ?></span>
-                <span class="ch-konto-chip__name"><?= e($mcName) ?></span>
-            </span>
+            <?php // Rev. 92: profile badge with role indicator + profile/logout dropdown. ?>
+            <details class="ch-nav__details ch-konto-chip-details">
+                <summary class="ch-konto-chip" aria-label="<?= e(__t('Konto', 'Account') . ': ' . $mcName) ?>">
+                    <span class="ch-konto-chip__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($mcName, 0, 1))) ?></span>
+                    <span class="ch-konto-chip__name"><?= e($mcName) ?></span>
+                    <span class="ch-konto-chip__rolle"><?= e($mcRolleLabel) ?></span>
+                </summary>
+                <ul class="ch-nav__sub">
+                    <li>
+                        <a class="ch-nav__link" href="<?= e(seite('my_account')) ?>">
+                            <?= icon('user') ?><?= __t('Mein Konto', 'My account') ?>
+                        </a>
+                    </li>
+                    <li>
+                        <form class="ch-nav__form" method="post" action="<?= e(seite('logout')) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <button class="ch-nav__link ch-nav__link--abmelden" type="submit">
+                                <?= icon('logout') ?><?= __t('Abmelden', 'Log out') ?>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </details>
         <?php else : ?>
             <a class="ch-btn ch-btn--small" href="<?= e(seite('login')) ?>">
                 <?= icon('lock') ?> <?= __t('Anmelden', 'Log in') ?>
@@ -230,10 +289,12 @@ $mcWebsiteUrl = $mcHandoff
                 'vouchers' => [__t('Gutscheine', 'Vouchers'), 'gift'],
             ];
             // Rev. 88: top-level "Gastronomie" dropdown (restaurant, bar, snacks).
+            // Rev. 98: renamed to "Gastronomie & Shop" + new Shop entry (seite=shop).
             $gastroNav = [
                 'gastronomie' => [__t('Restaurant', 'Restaurant'), 'drink'],
                 'bar' => [__t('Bar & Lounge', 'Bar & Lounge'), 'cocktail'],
                 'snacks' => [__t('Snacks & Getränke', 'Snacks & Drinks'), 'popcorn'],
+                'shop' => [__t('Shop', 'Shop'), 'shop'],
             ];
             $infoNav = [
                 'seating_chart'        => [__t('Saalplan', 'Seating chart'), 'seat'],
@@ -281,7 +342,7 @@ $mcWebsiteUrl = $mcHandoff
             <li class="ch-nav__dropdown">
                 <details class="ch-nav__details" <?= $gastroAktiv ? 'open' : '' ?>>
                     <summary class="ch-nav__link<?= $gastroAktiv ? ' is-active' : '' ?>">
-                        <?= icon('drink') ?><?= __t('Gastronomie', 'Gastronomy') ?>
+                        <?= icon('shop') ?><?= __t('Gastronomie & Shop', 'Gastronomy & Shop') ?>
                     </summary>
                     <ul class="ch-nav__sub">
                         <?php foreach ($gastroNav as $ziel => [$label, $iconName]) : ?>
@@ -414,6 +475,8 @@ $vollBreite = $panelShell
     || $aktivRoute === 'management';
 $mainKlasse = 'ch-container'
     . ($vollBreite ? ' ch-container--full' : '')
-    . ($panelShell ? ' ch-container--panel' : '');
+    . ($panelShell ? ' ch-container--panel' : '')
+    // Rev. 91: login page — flex-centres the login card in the viewport area below the nav.
+    . ($aktivRoute === 'login' ? ' ch-login-page' : '');
 ?>
 <main class="<?= $mainKlasse ?>" id="inhalt">

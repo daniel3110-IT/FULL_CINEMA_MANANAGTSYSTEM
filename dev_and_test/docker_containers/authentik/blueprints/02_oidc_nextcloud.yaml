@@ -29,7 +29,8 @@ entries:
         - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
       sub_mode: user_email
       include_claims_in_id_token: true
-      access_token_validity: hours=1
+      # Rev. 97: 4-hour access tokens (was 1 h) for seamless Nextcloud SSO.
+      access_token_validity: hours=4
       refresh_token_validity: days=30
       authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]

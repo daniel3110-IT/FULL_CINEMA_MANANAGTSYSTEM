@@ -1,0 +1,255 @@
+/* ===========================================================================
+   CineHouse Corporate Design — ch-theme.css (Rev. 94)
+   Single source for the unified split-stack look: deep dark surfaces,
+   high-contrast typography, the signature pink-orange gradient and shared
+   button/badge/card helpers. Spec: docs/corporate-design-system.md.
+   Consumed by Management Center (:8098), CinemaControl (:8100) and POS (:8099).
+   =========================================================================== */
+
+:root {
+  /* Deep dark surfaces (Rev. 94) */
+  --ch-surface-0: #0f1117;
+  --ch-surface-1: #13161f;
+  --ch-surface-2: #191d28;
+  --ch-surface-3: #252a37;
+  /* High-contrast typography */
+  --ch-text-hi: #e2e8f0;
+  --ch-text-lo: #94a3b8;
+  /* Signature CineHouse gradient (white text passes AA+) */
+  --ch-gradient-primary: linear-gradient(90deg, #e11d48, #f97316);
+  /* Operational state colours */
+  --ch-color-warning: #fbbf24;
+}
+
+/* --- Shared button helpers (new alias classes, existing ch-btn--* untouched) */
+.ch-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.05rem;
+  border: 0;
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-gradient-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 40px;
+}
+
+.ch-btn-primary:hover,
+.ch-btn-primary:focus-visible {
+  filter: brightness(1.08);
+  text-decoration: none;
+}
+
+.ch-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: transparent;
+  color: var(--ch-text-hi);
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 36px;
+}
+
+.ch-btn-ghost:hover,
+.ch-btn-ghost:focus-visible {
+  border-color: var(--ch-color-accent);
+}
+
+/* --- Shared badge helpers */
+.ch-badge--ok     { background: rgba(52, 211, 153, 0.16); color: #34d399; }
+.ch-badge--warn   { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+.ch-badge--err    { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+.ch-badge--info   { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
+.ch-badge--accent { background: var(--ch-gradient-primary); color: #fff; }
+
+/* --- Centered 403 permission notice (authenticated, inside the viewport) */
+.ch-forbidden {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.6rem;
+}
+
+/* --- Management Center dashboard: unified 4-card KPI grid (Rev. 94) */
+.mc-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.mc-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+  min-height: 128px;
+  padding: 1rem 1.1rem;
+  background: var(--ch-surface-1);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  text-decoration: none;
+  color: var(--ch-text-hi);
+}
+
+.mc-kpi:hover,
+.mc-kpi:focus-visible {
+  border-color: var(--ch-color-accent);
+  text-decoration: none;
+}
+
+.mc-kpi__kopf { display: flex; align-items: center; gap: 0.5rem; }
+.mc-kpi__icon { display: inline-flex; color: var(--ch-color-accent); }
+.mc-kpi__label { font-size: 0.9rem; color: var(--ch-text-lo); }
+.mc-kpi__wert { font-size: 2.1rem; font-weight: 700; line-height: 1.1; color: var(--ch-text-hi); }
+
+/* --- Compact task list (replaces the former 4-box grid) */
+.mc-tasklist { list-style: none; margin: 0; padding: 0; }
+
+.mc-tasklist__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.25rem;
+  border-bottom: 1px solid var(--ch-color-line);
+}
+
+.mc-tasklist__item:last-child { border-bottom: 0; }
+.mc-tasklist__label { flex: 1 1 auto; color: var(--ch-text-hi); }
+.mc-tasklist__count { font-weight: 700; font-size: 1.1rem; color: var(--ch-text-hi); }
+
+/* --- Dark-mode admin container (Gruppen & Rollen page, Rev. 94) */
+.ch-admin-container {
+  background: var(--ch-surface-1);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  padding: 1rem 1.1rem;
+}
+
+.ch-gr__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.ch-gr__suche { flex: 1 1 240px; }
+.ch-gr__filter { flex: 0 0 170px; }
+
+.ch-gr__neu { position: relative; margin-left: auto; }
+.ch-gr__neu > summary { list-style: none; }
+.ch-gr__neu > summary::-webkit-details-marker { display: none; }
+
+.ch-gr__neuform {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 260px;
+  padding: 0.9rem;
+  background: var(--ch-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-gr__table { width: 100%; border-collapse: collapse; }
+.ch-gr__table th,
+.ch-gr__table td {
+  padding: 0.55rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-color-line);
+  color: var(--ch-text-hi);
+}
+
+.ch-gr__table thead th { color: var(--ch-text-lo); font-weight: 600; font-size: 0.85rem; }
+.ch-gr__label { margin-left: 0.4rem; color: var(--ch-text-lo); }
+
+.ch-gr__editor { position: relative; }
+.ch-gr__editor > summary { list-style: none; }
+.ch-gr__editor > summary::-webkit-details-marker { display: none; }
+
+/* Slide-over editor panel */
+.ch-gr__panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(420px, 92vw);
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 60;
+  padding: 1.2rem;
+  background: var(--ch-surface-0);
+  border-left: 1px solid var(--ch-color-line);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-gr__panel h3 { margin: 0 0 0.75rem; color: var(--ch-text-hi); }
+.ch-gr__panel form { display: flex; flex-direction: column; gap: 0.55rem; }
+
+.ch-gr__rollen,
+.ch-gr__rechte {
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  padding: 0.6rem 0.75rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ch-gr__rollen label,
+.ch-gr__rechte label { display: flex; align-items: center; gap: 0.45rem; color: var(--ch-text-hi); }
+
+/* --- Schedule filter bar: compact horizontal chips + inline apply button */
+.ch-filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; }
+
+.ch-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.ch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-surface-1);
+  color: var(--ch-text-hi);
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ch-chip input { accent-color: var(--ch-color-accent); margin: 0; }
+.ch-chip:has(input:checked) { border-color: var(--ch-color-accent); background: var(--ch-surface-2); }
+
+.ch-filterbar__saele { flex: 1 1 320px; }
+.ch-filterbar > button[type="submit"] { margin-left: auto; }
+
+/* --- Toggleable colour legend popover (multi-hall films) */
+.ch-legend > summary { list-style: none; cursor: pointer; }
+.ch-legend > summary::-webkit-details-marker { display: none; }
+
+.ch-legend__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.4rem 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ch-legend__item { display: flex; align-items: center; gap: 0.45rem; }

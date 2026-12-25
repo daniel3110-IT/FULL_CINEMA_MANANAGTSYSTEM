@@ -154,6 +154,18 @@ if ($benutzer === null) {
 }
 
 benutzer_eingeloggt((int)$benutzer['member_id'], (string)$benutzer['role']);
+// Rev. 97: store the refresh token + expiry so session_start_secure() can
+// silently renew the access token on page reloads (4-hour SSO session).
+if (!empty($tokens['refresh_token'])) {
+    $_SESSION['sso_refresh_token'] = (string)$tokens['refresh_token'];
+}
+$_SESSION['sso_access_token'] = $accessToken;
+$_SESSION['sso_token_exp'] = time() + max(60, (int)($tokens['expires_in'] ?? 14400));
+// Rev. 92: POS container sessions are kiosk sessions (parity with the direct
+// login in controllers/login.php).
+if (function_exists('app_modus') && app_modus() === 'pos') {
+    $_SESSION['kiosk'] = 1;
+}
 audit('login', $email, 'Authentik SSO, Rolle: ' . (string)$benutzer['role']);
 // Rev. 89: container-aware fallback (admin → admin_panel/management, pos →
 // admin_pos, control → cinema_control, public → home) instead of hard "home".

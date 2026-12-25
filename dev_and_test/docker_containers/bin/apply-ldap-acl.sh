@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
-# CINEHAUS – OpenLDAP ACL: grant the `cn=admins` group full read/write (Rev. 44)
+# CINEHAUS – OpenLDAP ACL: grant the `cn=cinema_management` role full read/write
+# (Rev. 44; Rev. 92: consolidated admin role replaces the legacy cn=admins group)
 #
-# Goal: members of cn=admins,ou=groups,dc=cinehaus,dc=local (e.g. uid=admin)
-# get full read/write in the data subtree, so they can administer via
-# phpLDAPadmin without using the root cn=admin,dc=cinehaus,dc=local account.
+# Goal: members of cn=cinema_management,ou=roles,dc=cinehaus,dc=local
+# (e.g. uid=super_admin, uid=admin) get full read/write in the data subtree,
+# so they can administer via phpLDAPadmin without the root account.
 #
 # The ACL is applied to the mdb database in cn=config (persists in the
 # ldap_config volume). It is IDEMPOTENT: running it again replaces the whole
@@ -22,7 +23,7 @@ ENV_FILE="$DEV_DIR/.env"
 CONTAINER="cinemagsys-ldap"
 ACL_DIR="$DEV_DIR/ldap/acl"
 BASE_DN="dc=cinehaus,dc=local"
-ADMINS_GROUP="cn=admins,ou=groups,dc=cinehaus,dc=local"
+ADMINS_GROUP="cn=cinema_management,ou=roles,dc=cinehaus,dc=local"
 ADMIN_DN="uid=admin,ou=people,dc=cinehaus,dc=local"
 YES=0
 

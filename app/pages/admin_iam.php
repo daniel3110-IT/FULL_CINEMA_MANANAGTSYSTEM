@@ -1,5 +1,5 @@
 <?php
-/** Rev. 85 admin_iam: bilingual 60-role registry + departments + LDAP staff (read view). */
+/** Rev. 92 admin_iam: bilingual 16-role registry + departments + LDAP staff (read view). */
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/i18n.php';
 $roles = pdo()->query('SELECT r.role_id, r.key_name, r.label_de, r.label_en, r.department_id, d.label_de AS DeptDe, d.label_en AS DeptEn FROM roles r LEFT JOIN departments d ON d.department_id = r.department_id ORDER BY r.sort_order')->fetchAll(PDO::FETCH_ASSOC);

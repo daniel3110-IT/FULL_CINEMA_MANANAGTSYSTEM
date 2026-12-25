@@ -54,7 +54,8 @@ class Rev82SsoConfigTest(unittest.TestCase):
     def test_default_role_map_covers_rbac_roles(self) -> None:
         for role in ("'mgmt'", "'mitarbeiter'", "'kunde'"):
             self.assertIn(role, self.config)
-        self.assertIn("'admins'", self.config)
+        # Rev. 92: cinema_management is the consolidated admin role (was admins).
+        self.assertIn("'cinema_management'", self.config)
         self.assertIn("=> 'mgmt'", self.config)
 
     def test_client_class_and_methods(self) -> None:

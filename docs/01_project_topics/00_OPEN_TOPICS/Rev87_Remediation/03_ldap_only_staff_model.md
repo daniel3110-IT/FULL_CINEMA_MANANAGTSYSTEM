@@ -9,8 +9,9 @@ Status: **implemented** (Rev. 87) · Scope: Auth model (Dev/Test)
   remain.
 - **Customers and members** keep local DB accounts (argon2id hashes,
   `Kunde#2026x` in seeds).
-- **`cinewebadmin`** stays the single local break-glass Website-Admin account
-  (ADR-Rev83-02, `KINO_WEBADMIN_LOGIN` / `KINO_WEBADMIN_PASSWORD` in `.env`).
+- **`cinewebadmin`** is an optional local break-glass account — the former Website-Admin
+  exclusivity (ADR-Rev83-02) was revised by Rev. 92 (the Admin-Interface group follows
+  RBAC). `KINO_WEBADMIN_LOGIN` / `KINO_WEBADMIN_PASSWORD` stay optional in `.env`.
 
 ## LDAP staff accounts (see `dev_and_test/credentials/01_ldap_accounts.md`)
 
@@ -66,9 +67,11 @@ Fixes in `app/includes/ldap_client.php`:
 - Admin routes stay guarded by `seiten_recht_map()` + `route_guard()`;
   permissions come from `MitarbeiterRolle` (LDAP-synced, `Quelle='ldap'`) +
   department inheritance — no local-staff-only checks exist.
-- The Website-Admin route group (`webadmin_seiten()`) remains exclusive to the
-  local `cinewebadmin` identity (ADR-Rev83-02) — LDAP staff are denied there by
-  design; everything else in the Admin Suite (:8098) works with LDAP groups.
+- The Website-Admin route group (`webadmin_seiten()`) follows RBAC since Rev. 92
+  (ADR-Rev83-02 revised): `mgmt` (LDAP `super_admin`) and holders of the mapped
+  permission (`seiten_recht_map()`) are admitted; the optional local
+  `cinewebadmin` account is no longer required. Everything else in the Admin
+  Suite (:8098) works with LDAP groups as before.
 
 ## Acceptance
 

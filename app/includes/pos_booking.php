@@ -111,6 +111,13 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
     $snackSumme = round((float)$snackInfo['summe'], 2);
     $summe = round($summe + $snackSumme, 2);
 
+    // Rev. 97: cash tendered is optional — an empty numpad field defaults to the
+    // exact total (no more "cash not sufficient" failures on missing input).
+    if ($zahlungsart === 'bar' && $gegeben <= 0.0) {
+        $gegeben = $summe;
+    }
+    $gegeben = round($gegeben, 2);
+
     // Payment validation (before the transaction) — Rev. 61: routes through the
     // cinehaus-pos-simulator container when the pos_sim flag is ON, else local helpers.
     $zahlung = pos_zahlung_gateway($zahlungsart, $summe, $gegeben);
@@ -166,12 +173,14 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
             'INSERT INTO pos_payments (transaction_id, payment_method, amount, amount_given, change_returned, terminal_ref, status)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
+        // Rev. 97: strict dot-decimal strings for DECIMAL inserts (never locale
+        // commas — a comma string would fail the SQL insert or round wrong).
         $zStmt->execute([
             $transaktionId,
             $zahlungsart,
-            $summe,
-            $zahlungsart === 'bar' ? round($gegeben, 2) : null,
-            $zahlungsart === 'bar' ? (float)$zahlung['rueckgeld'] : null,
+            number_format($summe, 2, '.', ''),
+            $zahlungsart === 'bar' ? number_format($gegeben, 2, '.', '') : null,
+            $zahlungsart === 'bar' ? number_format((float)$zahlung['rueckgeld'], 2, '.', '') : null,
             $zahlungsart === 'karte' ? (string)($zahlung['terminal_ref'] ?? '') : null,
             $zahlungsart === 'karte' ? 'simuliert' : 'bestaetigt',
         ]);
@@ -237,6 +246,12 @@ function pos_snack_verkauf_abschliessen(array $snacks, string $zahlungsart, floa
     }
     $summe = round((float)$snackInfo['summe'], 2);
 
+    // Rev. 97: same cash default as the seat checkout — empty means exact.
+    if ($zahlungsart === 'bar' && $gegeben <= 0.0) {
+        $gegeben = $summe;
+    }
+    $gegeben = round($gegeben, 2);
+
     $zahlung = pos_zahlung_gateway($zahlungsart, $summe, $gegeben);
     if (!$zahlung['ok']) {
         return ['ok' => false, 'fehler' => (string)($zahlung['fehler'] ?? 'Zahlung fehlgeschlagen.'), 'summe' => $summe, 'rueckgeld' => 0.0];
@@ -276,12 +291,13 @@ function pos_snack_verkauf_abschliessen(array $snacks, string $zahlungsart, floa
             'INSERT INTO pos_payments (transaction_id, payment_method, amount, amount_given, change_returned, terminal_ref, status)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
+        // Rev. 97: strict dot-decimal strings (see seat checkout above).
         $zStmt->execute([
             $transaktionId,
             $zahlungsart,
-            $summe,
-            $zahlungsart === 'bar' ? round($gegeben, 2) : null,
-            $zahlungsart === 'bar' ? (float)$zahlung['rueckgeld'] : null,
+            number_format($summe, 2, '.', ''),
+            $zahlungsart === 'bar' ? number_format($gegeben, 2, '.', '') : null,
+            $zahlungsart === 'bar' ? number_format((float)$zahlung['rueckgeld'], 2, '.', '') : null,
             $zahlungsart === 'karte' ? (string)($zahlung['terminal_ref'] ?? '') : null,
             $zahlungsart === 'karte' ? 'simuliert' : 'bestaetigt',
         ]);

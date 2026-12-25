@@ -151,3 +151,126 @@
     text-align: left;
     border-bottom: 1px solid var(--ch-border, rgba(255, 255, 255, 0.1));
 }
+
+/* ---------------------------------------------------------------------------
+ * Rev. 92: Management Center employee login screen (:8098)
+ * ------------------------------------------------------------------------- */
+.ch-login--mc .ch-login__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--ch-space-3);
+}
+
+.ch-login--mc .ch-login__subtitle {
+    margin: 0 0 var(--ch-space-4);
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.ch-login--mc .ch-title {
+    text-align: center;
+}
+
+.ch-login--mc .ch-login__back {
+    text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Rev. 92: Management Center sidebar — heading + live filter
+ * ------------------------------------------------------------------------- */
+.ch-panel-nav__kopf {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ch-color-muted);
+}
+
+.ch-panel-nav__suche {
+    width: 100%;
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Rev. 92: Management Center dashboard — KPI row, quick-access widgets
+ * ------------------------------------------------------------------------- */
+.mc-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.mc-section__titel {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+    color: var(--ch-color-text);
+}
+
+.mc-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+}
+
+.mc-widget {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 0.9rem;
+    color: var(--ch-color-text);
+    background: var(--ch-color-surface-2);
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.mc-widget:hover,
+.mc-widget:focus-visible {
+    border-color: var(--ch-color-accent);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.mc-widget__icon {
+    display: inline-flex;
+    color: var(--ch-color-accent);
+}
+
+.mc-widget__label {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+/* Rev. 92: launcher cards — icon + name row and section sub-title. */
+.svc-card__kopf {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.svc-card__icon {
+    display: inline-flex;
+    color: var(--ch-color-accent);
+}
+
+.svc-launcher__untertitel {
+    margin: 1rem 0 0.25rem;
+    font-size: 0.95rem;
+    color: var(--ch-color-text);
+}
+
+/* Rev. 92: profile/logout dropdown anchor in the Management Center top bar. */
+.ch-header--mgmtcenter .ch-konto-chip-details {
+    position: relative;
+}
+
+.ch-header--mgmtcenter .ch-konto-chip-details .ch-nav__sub {
+    right: 0;
+    left: auto;
+}

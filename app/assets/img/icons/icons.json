@@ -198,5 +198,20 @@
         "viewBox": "0 0 24 24",
         "strokeWidth": 1.6,
         "d": "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 13.5a1.5 1.5 0 1 0 .01 0"
+    },
+    "shop": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.6,
+        "d": "M6 8h12l1.2 12H4.8z M9 8V6a3 3 0 0 1 6 0v2"
+    },
+    "shirt": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.6,
+        "d": "M8 4l4 2 4-2 4 4-2 2-2-1v11H8V9l-2 1-2-2z"
+    },
+    "chip": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.6,
+        "d": "M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"
     }
 }

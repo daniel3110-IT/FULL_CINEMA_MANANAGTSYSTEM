@@ -18,8 +18,8 @@ require_once __DIR__ . '/../includes/app_mode.php';      // Rev. 83: app-mode (a
 $fehler = null;
 
 // Rev. 89: two account-type buttons decide the auth path — NO cross-check:
-//   "Mitglied (lokal)"     → local customer DB only (LDAP never queried → fast)
-//   "Mitarbeiter (LDAP)"   → LDAP first; local STAFF fallback (cinewebadmin)
+//   "Benutzer" (local)     → local customer DB only (LDAP never queried → fast)
+//   "Mitarbeiter" (LDAP)   → LDAP first; local STAFF fallback (cinewebadmin)
 //   "?webadmin=1"          → dedicated local cinewebadmin entry (ADR-Rev83-02)
 // Generic errors stay (no user enumeration); the chosen tab is kept on the
 // re-rendered form. Mode defaults: admin/pos/control → mitarbeiter, public → kunde.
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (login_gesperrt($email)) {
         $fehler = 'zu viele Fehlversuche';   // wird unten generisch verschleiert
     } else {
-        // Rev. 89: only the "Mitarbeiter (LDAP)" button talks to LDAP.
+        // Rev. 89: only the "Mitarbeiter" (LDAP) button talks to LDAP.
         // Mitglied/Website-Admin tabs are local-only → no LDAP roundtrip, no
         // cross-check (fast + deterministic). LDAP-first within the staff tab:
         // identifiers unknown to LDAP fall through to the LOCAL STAFF path
@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $b = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
             // Rev. 89: account type must match the chosen tab —
-            // "Mitglied" accepts ONLY local customer accounts (kunde);
+            // "Benutzer" accepts ONLY local customer accounts (kunde);
             // "Mitarbeiter"/"Website-Admin" accept ONLY staff (never kunde).
             $tabTypOk = $b !== null
                 && (($loginTab === 'kunde') === ((string)$b['role'] === 'kunde'));

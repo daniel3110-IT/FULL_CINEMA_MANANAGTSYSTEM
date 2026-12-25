@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""generate_ldap_staff.py - Rev. 85 S4: deterministic LDIF generator (Dev/Test, fictional).
+"""generate_ldap_staff.py - Rev. 92: deterministic LDIF generator (Dev/Test, fictional).
 
-Generates two-tier DIT content (6 departments, 60 role groups, super_admin + qa01/qa02,
-emp001..emp250 with 2-4 roles) into chunked LDIF files (<550 lines each) under
-dev_and_test/docker_containers/ldap/generated/. Deterministic (random.Random(85)); idempotent.
+Generates two-tier DIT content (6 departments, 16 consolidated role groups,
+super_admin + qa01/qa02, emp001..emp250 with 2-3 roles) into chunked LDIF files
+(<550 lines each) under dev_and_test/docker_containers/ldap/generated/.
+Deterministic (random.Random(85)); idempotent.
 Usage: python3 dev_and_test/tools_dev/generate_ldap_staff.py
 """
 import random
@@ -22,34 +23,25 @@ DEPARTMENTS = [
     (6, "dept_tech_facility_safety"),
 ]
 
+# Rev. 92: 60 granular roles consolidated into 16 operational roles (6 departments).
+# super_admin is no longer a role key — uid=super_admin stays the root admin user
+# and remains a uniqueMember of all 16 roles + all 6 departments.
 ROLES_BY_DEPT = {
-    1: ["super_admin", "cinema_management", "duty_shift_supervisor", "administration",
-        "staff_trainer_onboarding", "scheduling_planning", "film_distributor_liaison",
-        "accounting_finance", "cash_vault_control", "audit_revenue_assurance",
-        "procurement_purchasing", "inventory_stock_control", "data_privacy_compliance", "it_support"],
-    2: ["marketing_campaigns", "digital_performance_marketing", "loyalty_crm_manager",
-        "pr_press_sponsorship", "live_events_premieres", "b2b_corporate_events",
-        "school_education_coordinator", "artist_vip_relations", "accreditation_guestlist_desk",
-        "content_social_media", "customer_care_support"],
-    3: ["ticketing_boxoffice", "voucher_gift_desk", "merch_fan_shop", "guest_service_ushers",
-        "accessibility_inclusion_guide", "vip_inseat_service", "cloakroom_lost_found",
-        "youth_protection_compliance"],
-    4: ["restaurant_dining_service", "kitchen_hot_food", "event_banquet_catering",
-        "backshop_bakery", "popcorn_nachos_production", "bar_cocktail_lounge",
-        "cafe_dessert_gelato", "concessions_counter", "stewarding_dishwashing"],
-    5: ["kids_birthday_animation", "arcade_vr_esports", "photo_souvenir_point"],
-    6: ["projection_cinema_tech", "premium_format_imax_3d", "film_print_archive_courier",
-        "stage_live_event_tech", "digital_signage_media_ops", "warehouse_logistics",
-        "quality_hygiene_officer", "cleaning_housekeeping", "waste_disposal_recycling",
-        "facility_building_tech", "refrigeration_dispensing_tech", "upholstery_seating_carpentry",
-        "parking_exterior_grounds", "fire_safety_first_aid", "security_access_control"],
+    1: ["cinema_management", "program_booking", "finance_controlling", "admin_it_compliance"],
+    2: ["marketing_crm_pr", "events_b2b_vip", "customer_support"],
+    3: ["boxoffice_sales", "usher_guest_service"],
+    4: ["concessions_bar", "restaurant_catering", "kitchen_stewarding"],
+    5: ["entertainment_host"],
+    6: ["projection_media_tech", "facility_logistics", "safety_security_haccp"],
 }
 ALL_ROLES = [r for d in DEPARTMENTS for r in ROLES_BY_DEPT[d[0]]]
 
+# Rev. 92: QA accounts are mapped onto the 16 consolidated role keys
+# (qa01: dept-1 focus; qa02: cross-department boundary).
 QA_ROLES = {
-    "qa01": ["cinema_management", "accounting_finance", "audit_revenue_assurance", "it_support"],
-    "qa02": ["duty_shift_supervisor", "ticketing_boxoffice", "restaurant_dining_service",
-             "projection_cinema_tech"],
+    "qa01": ["cinema_management", "finance_controlling", "admin_it_compliance"],
+    "qa02": ["cinema_management", "boxoffice_sales", "restaurant_catering",
+             "projection_media_tech"],
 }
 GIVEN = ["Anna", "Ben", "Clara", "David", "Elena", "Felix", "Greta", "Hannes", "Ida", "Jonas",
          "Klara", "Lukas", "Mia", "Noah", "Olga", "Paul", "Quirin", "Rosa", "Simon", "Tina",
@@ -138,7 +130,7 @@ def main():
     for cn in ALL_ROLES:
         role_lines += [
             f"dn: {role_dn(cn)}", "objectClass: top", "objectClass: groupOfUniqueNames",
-            f"cn: {cn}", "description: Operational role (Rev. 85)",
+            f"cn: {cn}", "description: Operational role (Rev. 92 consolidated)",
             f"uniqueMember: {person_dn('super_admin')}", "",
         ]
     write_chunks(gdir, "16_roles", role_lines)
@@ -185,9 +177,12 @@ def main():
     for cn, uid in memberships:
         mem_lines += [f"dn: {role_dn(cn)}", "changetype: modify", "add: uniqueMember",
                       f"uniqueMember: {person_dn(uid)}", ""]
-    for cn in QA_ROLES["qa01"] + QA_ROLES["qa02"]:
-        mem_lines += [f"dn: {role_dn(cn)}", "changetype: modify", "add: uniqueMember",
-                      f"uniqueMember: {person_dn('qa01')}", ""]
+    # Rev. 92 (bug fix): QA memberships are split per account — qa01 and qa02
+    # each get only their own role list (previously both lists went to qa01).
+    for q_uid, q_roles in QA_ROLES.items():
+        for cn in q_roles:
+            mem_lines += [f"dn: {role_dn(cn)}", "changetype: modify", "add: uniqueMember",
+                          f"uniqueMember: {person_dn(q_uid)}", ""]
     write_chunks(gdir, "30_role_members", mem_lines)
 
     dep_lines = []

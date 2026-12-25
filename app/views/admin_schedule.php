@@ -46,20 +46,39 @@ endforeach; ?>
     ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
 endforeach; ?>
 
+<?php // Rev. 97: 1-year schedule generator — all halls, active + archive films. ?>
+<form class="ch-filterbar" method="post" action="<?= e(seite('admin_schedule')) ?>">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="aktion" value="generate_1year">
+    <div class="ch-field">
+        <button class="ch-btn ch-btn--primary" type="submit">
+            <?= e(__t('1-Jahres-Spielplan erzeugen (alle Säle)', 'Generate 1-year schedule (all halls)')) ?>
+        </button>
+        <span class="ch-pos-sub"><?= e(__t(
+            '365 Tage · aktive + Archiv-Filme · konfliktfrei · idempotent',
+            '365 days · active + archive films · conflict-free · idempotent'
+        )) ?></span>
+    </div>
+</form>
+
 <?php // Rev. 58: persistent top filter bar — halls + film, applies to BOTH panels. ?>
 <form class="ch-filterbar" method="get" action="index.php" role="search">
     <input type="hidden" name="seite" value="admin_schedule">
     <?php if ($editModus) : ?><input type="hidden" name="modus" value="bearbeiten"><?php endif; ?>
-    <fieldset class="ch-field" style="border:0;padding:0;margin:0;">
-        <legend class="ch-label"><?= e(__t('Säle', 'Auditoriums')) ?></legend>
-        <?php foreach ($saete as $s) : ?>
-            <label style="margin-right:.75rem;white-space:nowrap;">
-                <input type="checkbox" name="saal[]" value="<?= (int)$s['hall_id'] ?>"
-                    <?= in_array((int)$s['hall_id'], $filterSaal, true) ? 'checked' : '' ?>>
-                <?= e($s['name']) ?>
-            </label>
-        <?php endforeach; ?>
-    </fieldset>
+    <?php // Rev. 94: compact horizontal auditorium filter chips (replaces the
+          // tall vertical checkbox list); the Filtern button sits inline right. ?>
+    <div class="ch-field ch-filterbar__saele">
+        <span class="ch-label"><?= e(__t('Säle', 'Auditoriums')) ?></span>
+        <div class="ch-chips" role="group" aria-label="<?= e(__t('Säle filtern', 'Filter auditoriums')) ?>">
+            <?php foreach ($saete as $s) : ?>
+                <label class="ch-chip">
+                    <input type="checkbox" name="saal[]" value="<?= (int)$s['hall_id'] ?>"
+                        <?= in_array((int)$s['hall_id'], $filterSaal, true) ? 'checked' : '' ?>>
+                    <span><?= e($s['name']) ?></span>
+                </label>
+            <?php endforeach; ?>
+        </div>
+    </div>
     <div class="ch-field">
         <label class="ch-label" for="plan-film"><?= e(__t('Film', 'Film')) ?></label>
         <select class="ch-input" id="plan-film" name="film">
@@ -102,13 +121,26 @@ endforeach; ?>
     <?php endif; ?>
 </form>
 
+<?php // Rev. 94: the cramped inline "Mehrsaal-Filme" list became a toggleable
+      // "Farblegende anzeigen" popover with a responsive 3–4 column grid. ?>
 <?php if ($filmSaalBadges !== []) : ?>
-    <p class="ch-stack-inline" aria-label="<?= e(__t('Filme in mehreren Sälen', 'Films in multiple auditoriums')) ?>">
-        <strong><?= e(__t('Mehrsaal-Filme:', 'Multi-hall films:')) ?></strong>
-        <?php foreach ($filmSaalBadges as $fb) : ?>
-            <span class="ch-badge"><?= e($fb['titel']) ?> · <?= count($fb['saele']) ?> <?= e(__t('Säle', 'halls')) ?> (<?= e(implode(', ', $fb['saele'])) ?>)</span>
-        <?php endforeach; ?>
-    </p>
+    <details class="ch-legend">
+        <summary class="ch-btn ch-btn--small">
+            <?= icon('info') ?> <?= e(__t('Farblegende anzeigen', 'Show colour legend')) ?>
+        </summary>
+        <ul class="ch-legend__grid"
+            aria-label="<?= e(__t('Filme in mehreren Sälen', 'Films in multiple auditoriums')) ?>">
+            <?php foreach ($filmSaalBadges as $fb) : ?>
+                <li class="ch-legend__item">
+                    <span class="ch-badge"><?= e($fb['titel']) ?></span>
+                    <small class="ch-text-muted">
+                        <?= count($fb['saele']) ?> <?= e(__t('Säle', 'halls')) ?>
+                        (<?= e(implode(', ', $fb['saele'])) ?>)
+                    </small>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </details>
 <?php endif; ?>
 
 <?php // Panel 1: Kinoplan (collapsible accordion). ?>

@@ -164,6 +164,33 @@ final class AuthentikSsoClient
         return ['ok' => true, 'data' => $res['data'], 'error' => ''];
     }
 
+    /**
+     * Rev. 97: Silent token refresh — swap a refresh token for a fresh access
+     * token so the SSO session survives page reloads (4-hour lifetime).
+     * @return array{ok:bool,data:mixed,error:string}
+     */
+    public function refreshToken(string $refreshToken): array
+    {
+        $d = $this->discover();
+        if (!$d['ok']) {
+            return ['ok' => false, 'data' => null, 'error' => $d['error']];
+        }
+        $tokenEndpoint = (string)($d['data']['token_endpoint'] ?? '');
+        if ($tokenEndpoint === '') {
+            return ['ok' => false, 'data' => null, 'error' => 'No token_endpoint.'];
+        }
+        $res = $this->http($tokenEndpoint, 'POST', [
+            'grant_type'    => 'refresh_token',
+            'refresh_token' => $refreshToken,
+            'client_id'     => (string)$this->konfig['client_id'],
+            'client_secret' => (string)$this->konfig['client_secret'],
+        ], ['Accept: application/json']);
+        if (!$res['ok'] || !is_array($res['data'])) {
+            return ['ok' => false, 'data' => null, 'error' => 'Token refresh failed (' . $res['code'] . ').'];
+        }
+        return ['ok' => true, 'data' => $res['data'], 'error' => ''];
+    }
+
     /** Fetch userinfo claims (incl. groups) for an access token. */
     public function userInfo(string $accessToken): array
     {

@@ -10,7 +10,7 @@ declare(strict_types=1);
 ?>
         <!-- LEFT: movie + showtime selector (date tabs, no dropdown) -->
         <?php // Rev. 80: collapsible film-select bar (ein-/ausklappbar, sessionStorage-persisted). ?>
-        <details class="ch-pos-filmselect" id="pos-filmselect-toggle" open>
+        <details class="ch-pos-filmselect" id="pos-filmselect-toggle" data-pos-panel="kasse" open>
             <summary class="ch-pos-filmselect__toggle">
                 <span><?= e(__t('Filme & Vorstellungen', 'Films & showtimes')) ?></span>
                 <span class="ch-pos-filmselect__arrow" aria-hidden="true">▼</span>

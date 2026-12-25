@@ -246,7 +246,9 @@ if docker compose ps --status running ldap 2>/dev/null | grep -q ldap; then
     occ ldap:set-config "$CFG" ldapPort 389
     occ ldap:set-config "$CFG" ldapBase "dc=cinehaus,dc=local"
     occ ldap:set-config "$CFG" ldapBaseUsers "ou=people,dc=cinehaus,dc=local"
-    occ ldap:set-config "$CFG" ldapBaseGroups "ou=groups,dc=cinehaus,dc=local"
+    # Rev. 92: group base = base DN (finds the 16 ou=roles + 6 ou=departments
+    # groups); the legacy ou=groups tier was removed completely.
+    occ ldap:set-config "$CFG" ldapBaseGroups "dc=cinehaus,dc=local"
     occ ldap:set-config "$CFG" ldapAgentName "cn=svc_nextcloud,ou=services,dc=cinehaus,dc=local"
     occ ldap:set-config "$CFG" ldapAgentPassword "$LDAP_NC_BIND_PASS"
     occ ldap:set-config "$CFG" ldapUserFilter "(objectClass=inetOrgPerson)"
@@ -259,15 +261,18 @@ if docker compose ps --status running ldap 2>/dev/null | grep -q ldap; then
     occ ldap:set-config "$CFG" ldapConfigurationActive 1
     occ ldap:test-config "$CFG" || log "WARNUNG: ldap:test-config nicht OK (LDIF gerendert?)"
 
-    for group in admins theater_management program_planning box_office admission \
-                 concessions_bar projectionists marketing_events accounting; do
+    # Rev. 92: 16 consolidated roles (ou=roles) as local NC groups.
+    for group in cinema_management program_booking finance_controlling admin_it_compliance \
+                 marketing_crm_pr events_b2b_vip customer_support boxoffice_sales \
+                 usher_guest_service concessions_bar restaurant_catering kitchen_stewarding \
+                 entertainment_host projection_media_tech facility_logistics safety_security_haccp; do
         occ group:add "$group" >/dev/null 2>&1 || true
     done
 
-    # LDAP-Admins idempotent in die lokale NC-Gruppe "admin" spiegeln.
+    # Rev. 92: LDAP admins (cinema_management role) → local NC "admin" group.
     ADMIN_UIDS="$(docker compose exec -T ldap ldapsearch -x \
         -D "cn=admin,dc=cinehaus,dc=local" -w "$LDAP_ADMIN_PASS" \
-        -b "ou=groups,dc=cinehaus,dc=local" "(cn=admins)" uniqueMember 2>/dev/null \
+        -b "ou=roles,dc=cinehaus,dc=local" "(cn=cinema_management)" uniqueMember 2>/dev/null \
         | grep -E '^uniqueMember:' | sed -E 's/.*uid=([^,]+),.*/\1/' || true)"
     for uid in $ADMIN_UIDS; do
         occ user:add "$uid" >/dev/null 2>&1 || true
@@ -294,13 +299,14 @@ if docker compose ps --status running ldap 2>/dev/null | grep -q ldap; then
             fi
             log "Groupfolder $name -> $group ($perm) [id=${folder_id:-?}]"
         }
-        ensure_folder "Leitung"       theater_management write
-        ensure_folder "Programm"      program_planning   write
-        ensure_folder "SOPs"          projectionists     read
-        ensure_folder "Technik"       projectionists     write
-        ensure_folder "Marketing"     marketing_events   write
-        ensure_folder "Buchhaltung"   accounting         write
-        ensure_folder "Schichtplaene" box_office         read
+        # Rev. 92: group folders mapped to the 16 consolidated role CNs.
+        ensure_folder "Leitung"       cinema_management      write
+        ensure_folder "Programm"      program_booking        write
+        ensure_folder "SOPs"          projection_media_tech  read
+        ensure_folder "Technik"       projection_media_tech  write
+        ensure_folder "Marketing"     marketing_crm_pr       write
+        ensure_folder "Buchhaltung"   finance_controlling    write
+        ensure_folder "Schichtplaene" boxoffice_sales        read
     fi
 else
     log "HINWEIS: ldap-Service läuft nicht – user_ldap übersprungen (Profil: identity)."

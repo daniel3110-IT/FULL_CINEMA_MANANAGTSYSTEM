@@ -228,6 +228,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Rev. 97: "Generate 1-Year Schedule" — 365 days across ALL halls, mixing
+    // active + archive films, conflict-free and idempotent.
+    if ($aktion === 'generate_1year') {
+        require_once __DIR__ . '/../includes/schedule_generator.php';
+        try {
+            $stats = schedule_1year_generieren(['tage' => 365]);
+            $erfolg[] = __t('1-Jahres-Spielplan erzeugt: ', '1-year schedule generated: ')
+                . (int)$stats['angelegt'] . ' ' . __t('Vorstellungen', 'screenings')
+                . ' · ' . (int)$stats['uebersprungen'] . ' ' . __t('Saal-Tage übersprungen', 'hall-days skipped');
+            audit('spielplan_1jahr_generiert', 'screenings', (int)$stats['angelegt'] . ' Vorstellungen');
+        } catch (Throwable $ex) {
+            $fehler[] = __t('Spielplan-Generierung fehlgeschlagen: ', 'Schedule generation failed: ')
+                . $ex->getMessage();
+        }
+    }
+
     // Rev. 58: every successful schedule write invalidates the schedule cache
     // (Kinoplan list AND Zeitplan Gantt share the tag `schedule`).
     if ($erfolg !== []) {
@@ -314,12 +330,30 @@ $tagesEndeMin   = 24 * 60;
 $fensterMin     = $tagesEndeMin - $tagesBeginnMin;
 
 $raster = [];
+// Rev. 94: per-screening seat occupancy for the timeline hover tooltips.
+$belegungJeScreening = [];
+try {
+    $bStmt = pdo()->prepare(
+        'SELECT rs.screening_id, COUNT(*) AS n
+           FROM reservation_seats rs
+           JOIN screenings s ON s.screening_id = rs.screening_id
+          WHERE s.date BETWEEN ? AND ?
+          GROUP BY rs.screening_id'
+    );
+    $bStmt->execute([$von, $bis]);
+    foreach ($bStmt->fetchAll(PDO::FETCH_ASSOC) as $bz) {
+        $belegungJeScreening[(int)$bz['screening_id']] = (int)$bz['n'];
+    }
+} catch (Throwable) {
+    $belegungJeScreening = [];
+}
 foreach ($vorfuehrungen as $v) {
     $startUhr = (int)substr((string)$v['screening_time'], 0, 2) * 60 + (int)substr((string)$v['screening_time'], 3, 2);
     $dauer = $laufzeitMinuten((string)$v['duration']) + 15;
     $raster[(int)$v['hall_id']][(string)$v['date']][] = [
         'id' => (int)$v['screening_id'], 'titel' => (string)$v['title'],
         'start' => $startUhr, 'ende' => $startUhr + $dauer, 'uhr' => (string)$v['screening_time'],
+        'belegt' => $belegungJeScreening[(int)$v['screening_id']] ?? 0,
     ];
 }
 

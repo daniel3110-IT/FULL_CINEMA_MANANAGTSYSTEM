@@ -113,7 +113,9 @@ $pMonat = (float)konfiguration('mitglied_preis_monat', '4.90');
 for ($i = 1; $i <= 20; $i++) {
     $id   = 179 + $i;                              // IDs 180–199
     $typ  = ($i % 2 === 0) ? 'monat' : 'jahr';     // alternating: 181=jahr, 180=monat, …
-    $name = 'Mitglied ' . str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+    // Rev. 94: username = email local part (mitglied01 … mitglied20) so the
+    // demo members can log in with their username OR email address.
+    $name = 'mitglied' . str_pad((string)$i, 2, '0', STR_PAD_LEFT);
     $insBen->execute([$id,
                       'mitglied' . str_pad((string)$i, 2, '0', STR_PAD_LEFT) . '@example.org',
                       $name, $hashKunde, 'kunde']);

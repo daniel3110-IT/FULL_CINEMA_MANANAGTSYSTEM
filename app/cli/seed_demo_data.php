@@ -62,8 +62,11 @@ $stmtBen = pdo()->prepare(
 $benutzerIds = [];
 for ($i = 0; $i < 20; $i++) {
     $id = 201 + $i;
-    $name = $vornamen[$i] . ' ' . $nnamen[$i];
-    $email = 'demo.' . strtolower($vornamen[$i]) . '.' . ($i + 1) . '@example.org';
+    // Rev. 94: username = email local part (demo.<vorname>.<nr>) — login accepts
+    // the username OR the email address (members.name = Benutzername).
+    $slug = 'demo.' . strtolower($vornamen[$i]) . '.' . ($i + 1);
+    $name = $slug;
+    $email = $slug . '@example.org';
     $stmtBen->execute([$id, $email, $name, $hash]);
     $benutzerIds[] = $id;
 }

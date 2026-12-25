@@ -1,17 +1,14 @@
 <?php
 
 /**
- * Rev. 88: unified gastronomy catalog assembly (restaurant | bar | snacks).
- * Source priority: Dolibarr REST via dolibarr_gastro.php (5-min JSON cache) →
- * stale cache → legacy DB catalog (MenuItem/BarDrink/Snack) so the pages keep
- * rendering when the ERP is off. Shape: scope, source (dolibarr|cache|db),
- * categories [key, label, items[id, ref, name, description, dietary,
- * allergens, price, vat, combi]].
+ * Rev. 88/98: unified gastronomy catalog (restaurant | bar | snacks | shop) —
+ * Dolibarr REST (dolibarr_gastro.php, 5-min cache) → stale cache → DB fallback.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/dolibarr_gastro.php';
+require_once __DIR__ . '/gastro_shop_catalog.php';   // Rev. 98: shop layer + beverage merge
 
 /**
  * Scope definition: Dolibarr category labels per scope (order = display order).
@@ -50,6 +47,7 @@ function gastro_catalog_scopes(): array
                 'kino_sparmenues'  => ['Kino-Sparmenüs', 'Cinema Value Menus'],
             ],
         ],
+        'shop' => gastro_shop_scope_definition(),   // Rev. 98: cinema shop scope
     ];
 }
 
@@ -63,6 +61,10 @@ function gastro_scope_pills(string $scope): array
             ['vegetarisch', 'Vegetarisch', 'Vegetarian'],
             ['vegan', 'Vegan', 'Vegan'],
             ['glutenfrei', 'Glutenfrei', 'Gluten-free'],
+            // Rev. 98: shared Bar beverages are merged into the restaurant scope
+            // (single source of truth) — their tags stay filterable here too.
+            ['alkoholfrei', 'Alkoholfrei', 'Alcohol-free'],
+            ['signature', 'Signature', 'Signature'],
         ],
         'bar' => [
             $all,
@@ -79,14 +81,13 @@ function gastro_scope_pills(string $scope): array
             ['suess', 'Süß', 'Sweet'],
             ['salzig', 'Salzig', 'Salty'],
         ],
+        // Rev. 98: shop filter pills (see gastro_shop_catalog.php).
+        'shop' => gastro_shop_pills(),
     ];
     return $pills[$scope] ?? [$all];
 }
 
-/**
- * Load the catalog for a scope. Clears the Dolibarr cache first when a
- * management user requests ?cache_clear=1 on any gastronomy page.
- */
+/** Load the catalog for a scope (clears the Dolibarr cache on ?cache_clear=1 for mgmt). */
 function gastro_catalog_load(string $scope): array
 {
     if (isset($_GET['cache_clear']) && function_exists('hat_rolle') && hat_rolle('mgmt')) {
@@ -94,7 +95,8 @@ function gastro_catalog_load(string $scope): array
     }
     $erp = gastro_catalog_from_dolibarr($scope);
     if ($erp !== null) {
-        return $erp;
+        // Rev. 98: Dolibarr shop items get local stock/specs/item_id merged in.
+        return $scope === 'shop' ? gastro_shop_enrich_catalog($erp) : $erp;
     }
     return [
         'scope'      => $scope,
@@ -217,6 +219,8 @@ function gastro_catalog_fallback(string $scope): array
         'restaurant' => gastro_catalog_fallback_restaurant(),
         'bar'        => gastro_catalog_fallback_bar(),
         'snacks'     => gastro_catalog_fallback_snacks(),
+        // Rev. 98: cinema merchandise shop (fanshop_items table).
+        'shop'       => gastro_catalog_fallback_shop(),
         default      => [],
     };
 }
@@ -225,12 +229,10 @@ function gastro_catalog_fallback(string $scope): array
 function gastro_catalog_db_tags(array $tags): array
 {
     $map = [
-        'vegetarian' => 'vegetarisch', 'vegetarisch' => 'vegetarisch',
-        'vegan' => 'vegan',
+        'vegetarian' => 'vegetarisch', 'vegetarisch' => 'vegetarisch', 'vegan' => 'vegan',
         'gluten_free' => 'glutenfrei', 'glutenfrei' => 'glutenfrei',
-        'alcohol_free' => 'alkoholfrei', 'alkoholfrei' => 'alkoholfrei',
-        'signature' => 'signature', 'sweet' => 'suess', 'suess' => 'suess',
-        'salzig' => 'salzig', 'salty' => 'salzig',
+        'alcohol_free' => 'alkoholfrei', 'alkoholfrei' => 'alkoholfrei', 'signature' => 'signature',
+        'sweet' => 'suess', 'suess' => 'suess', 'salzig' => 'salzig', 'salty' => 'salzig',
     ];
     $out = [];
     foreach ($tags as $t) {

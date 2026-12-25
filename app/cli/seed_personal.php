@@ -76,7 +76,7 @@ for ($i = 1; $i <= 8; $i++) {
     $insBen->execute([
         109 + $i,                      // IDs 110–117
         'test' . $i . '@example.org',
-        'Test Kunde ' . $i,
+        'test' . $i,                   // Rev. 94: username (Benutzername) — login by username OR email
         $hashKunde,
         'kunde',
     ]);
@@ -94,9 +94,10 @@ printf("8 Testkunden angelegt (IDs 110–117, Login: test1@example.org … test8
 // --- 5) 2 Mitglieder-Konten (IDs 140–141, Passwort "test") -------------------
 $pdo = pdo();
 $mitglieder = [
-    [140, 'mitglied@example.org',       'Member Annual',  'jahr',  -365, 365,
+    // Rev. 94: name = Benutzername (mitglied / mitglied.monat) — username OR email login.
+    [140, 'mitglied@example.org',       'mitglied',       'jahr',  -365, 365,
         konfiguration('mitglied_preis_jahr', '49.00')],
-    [141, 'mitglied.monat@example.org', 'Member Monthly', 'monat',  -15,  15,
+    [141, 'mitglied.monat@example.org', 'mitglied.monat', 'monat',  -15,  15,
         konfiguration('mitglied_preis_monat', '4.90')],
 ];
 foreach ($mitglieder as [$id, $email, $name, $typ, $vonTage, $bisTage, $preis]) {

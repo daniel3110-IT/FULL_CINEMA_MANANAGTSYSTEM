@@ -36,7 +36,9 @@ class BarSchemaTest(unittest.TestCase):
         self.assertIn("(12, 'snack', 'Truffle Popcorn'", self.sql)
 
     def test_permission_seeds(self) -> None:
-        self.assertIn("(1, 'bar.manage'), (5, 'bar.manage'), (5, 'bar.preorders')", self.sql)
+        # Rev. 92: consolidated union seeds (bar.manage 1/4/10/15, preorders 4/9).
+        self.assertIn("(1,'bar.manage')", self.sql)
+        self.assertIn("(4,'bar.preorders')", self.sql)
 
 
 class BarLibTest(unittest.TestCase):

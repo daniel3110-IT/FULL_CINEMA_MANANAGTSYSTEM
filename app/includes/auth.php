@@ -76,8 +76,12 @@ function session_start_secure(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    // Rev. 97: 4-hour persistence (14400 s) — cookie + GC match so a browser
+    // refresh never drops the SSO session prematurely.
+    $sessionLebensdauer = 14400;
+    @ini_set('session.gc_maxlifetime', (string)$sessionLebensdauer);
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $sessionLebensdauer,
         'path'     => '/',
         'httponly' => true,
         'samesite' => 'Lax',
@@ -95,8 +99,9 @@ function session_start_secure(): void
     session_name($cookieNamen[$modusName] ?? 'CINEHAUSSESS');
     session_start();
 
-    // Inactivity timeout: 30 minutes without activity → logged out.
-    $timeout = 1800;
+    // Rev. 97: inactivity timeout raised to 4 hours (was 30 min) — matches the
+    // Authentik access-token lifetime so page reloads keep the SSO session.
+    $timeout = 14400;
     if (
         isset($_SESSION['letzter_aktivitaet'])
         && (time() - (int)$_SESSION['letzter_aktivitaet']) > $timeout
@@ -106,6 +111,28 @@ function session_start_secure(): void
         session_regenerate_id(true);
     }
     $_SESSION['letzter_aktivitaet'] = time();
+
+    // Rev. 97: silent OIDC token refresh — when the stored access token is
+    // about to expire, renew it with the refresh token so the user stays
+    // signed in across page reloads (best-effort, never fatal).
+    if (!empty($_SESSION['sso_refresh_token'])
+        && (int)($_SESSION['sso_token_exp'] ?? 0) <= time() + 60) {
+        try {
+            require_once __DIR__ . '/sso_client.php';
+            $ssoClient = new AuthentikSsoClient();
+            $ssoRefresh = $ssoClient->refreshToken((string)$_SESSION['sso_refresh_token']);
+            if ($ssoRefresh['ok'] && is_array($ssoRefresh['data'])) {
+                $_SESSION['sso_access_token'] = (string)($ssoRefresh['data']['access_token'] ?? '');
+                if (!empty($ssoRefresh['data']['refresh_token'])) {
+                    $_SESSION['sso_refresh_token'] = (string)$ssoRefresh['data']['refresh_token'];
+                }
+                $expIn = (int)($ssoRefresh['data']['expires_in'] ?? 14400);
+                $_SESSION['sso_token_exp'] = time() + max(60, $expIn);
+            }
+        } catch (Throwable) {
+            // Degrade silently — the local session stays valid.
+        }
+    }
 }
 
 /** Password hash (argon2id where available). */
@@ -186,11 +213,12 @@ function ist_personal(): bool
 }
 
 // ---------------------------------------------------------------------------
-// Rev. 83 (ADR-Rev83-02): Website-Admin identity. The Website-Admin section
+// Rev. 83 (ADR-Rev83-02) — Website-Admin identity. The Website-Admin section
 // (former Admin-Interface: admin_panel, users, employees, system, integrations)
-// is exclusive to ONE dedicated local account — `cinewebadmin`
-// (env KINO_WEBADMIN_LOGIN, default "cinewebadmin"). LDAP/SSO admins and
-// employees are explicitly NOT admitted: no mgmt short-circuit for this area.
+// is RBAC-gated since Rev. 92: `ist_webadmin()` (optional local account
+// `cinewebadmin`, env KINO_WEBADMIN_LOGIN) OR `mgmt` OR the mapped permission
+// (`route_guard()`). The dedicated `cinewebadmin` account is no longer required
+// (ADR-Rev83-02 revised by Rev. 92).
 // ---------------------------------------------------------------------------
 
 /** Configured cinewebadmin login identifier (default: cinewebadmin). */
@@ -200,7 +228,7 @@ function webadmin_kennung(): string
     return $v !== '' ? $v : 'cinewebadmin';
 }
 
-/** Is the current session the dedicated Website-Admin account? (Rev. 83) */
+/** Is the current session the dedicated local Website-Admin account? (Rev. 83; optional since Rev. 92) */
 function ist_webadmin(): bool
 {
     $b = benutzer();
@@ -334,9 +362,10 @@ function seiten_recht_map(): array
 {
     return [
         'admin_panel'        => 'dashboard.view',
-        // Rev. 60A: standalone Kassensystem – the Kasse role (box_office) holds pos.use.
+        // Rev. 60A: standalone Kassensystem – the boxoffice_sales role holds pos.use.
         'admin_pos'          => 'pos.use',
         'admin_pos_bon'      => 'pos.use',
+        'kiosk'              => 'pos.use',
         'admin_pos_config'   => 'pos.manage',
         // Rev. 60B: external SaaS links (admin CRUD + management view).
         'admin_external_links' => 'links.manage',
@@ -412,6 +441,8 @@ function seiten_recht_map(): array
         'my_account'           => 'account.self',
         'admin_launcher'       => 'launcher.use',
         'admin_sim_containers' => 'containers.manage',
+        // Rev. 94: dark-mode Groups & Roles manager (IAM permission, mgmt short-circuit).
+        'admin_groups_roles'   => 'iam.manage',
     ];
 }
 
@@ -510,7 +541,8 @@ function requireRecht(string $recht): void
         return;
     }
     http_response_code(403);
-    echo '<main class="ch-container ch-stack">'
+    // Rev. 94: ch-forbidden centers the authenticated 403 notice in the viewport.
+    echo '<main class="ch-container ch-stack ch-forbidden">'
        . '<h1>Zugriff verweigert (403)</h1>'
        . '<p>Diese Seite benötigt das Recht <strong>' . e($recht) . '</strong>.</p>'
        . '<p><a class="ch-btn ch-btn--primary" href="' . e(seite('login')) . '">Anmelden</a> '
@@ -538,8 +570,9 @@ function requireRolle(string $rolle): void
     }
     http_response_code(403);
     // Rev. 52 (Q-1): toter Ternary – beide Zweige waren identisch.
+    // Rev. 94: ch-forbidden centers the authenticated 403 notice in the viewport.
     $ziel = seite('login');
-    echo '<main class="ch-container ch-stack">'
+    echo '<main class="ch-container ch-stack ch-forbidden">'
        . '<h1>Zugriff verweigert (403)</h1>'
        . '<p>Diese Seite benötigt die Rolle <strong>' . e($rolle) . '</strong>.</p>'
        . '<p><a class="ch-btn ch-btn--primary" href="' . e($ziel) . '">Anmelden</a> '
@@ -581,19 +614,47 @@ function route_guard(string $route): void
            . e(__t('Zum Kassensystem', 'To the box office system')) . '</a></p></main>';
         exit;
     }
-    // Rev. 83 (ADR-Rev83-02/03): the Website-Admin route group is exclusive to
-    // the dedicated local `cinewebadmin` account — the mgmt short-circuit does
-    // NOT apply here (LDAP/SSO admins and employees are denied).
+    // Rev. 92: Management Center (:8098, CINEHAUS_APP_MODE=admin) — an
+    // unauthenticated visitor is sent to the dedicated employee login screen
+    // instead of seeing a raw 403 error wall.
+    // Rev. 94: the same applies to the POS Kiosk (:8099) and the
+    // CinemaControlSystem Center (:8100) containers — previously an
+    // unauthenticated visit there (e.g. opened directly, or an expired SSO
+    // hand-off token) showed a raw 403 "Zugriff verweigert" instead of the
+    // staff login form. After login the container lands on its own entry
+    // route (admin_pos / cinema_control). The monolith keeps its 403 responses.
+    $modusGuard = function_exists('app_modus') ? app_modus() : 'all';
+    if ($route !== '' && in_array($modusGuard, ['admin', 'pos', 'control'], true)
+        && benutzer() === null
+        && !in_array($route, [
+            'login', 'logout', 'sso', 'sso_callback',
+            'chat_mgmt_send', 'chat_mgmt_status',
+        ], true)) {
+        $loginParams = ['rolle' => 'mitarbeiter'];
+        $startRoute = function_exists('modus_start_route') ? modus_start_route() : 'management';
+        if ($route !== $startRoute && $route !== 'management') {
+            $loginParams['redirect'] = $route;
+        }
+        umleitung(seite('login', $loginParams));
+    }
+    // Rev. 83 (ADR-Rev83-02/03) + Rev. 92: the Admin-Interface route group now
+    // follows RBAC — the dedicated local `cinewebadmin` account keeps access
+    // and global admins ('mgmt') or a session holding the mapped permission are
+    // admitted as well (Management Center integration of the Admin Interface).
+    // Every other account stays denied (fail-closed).
     if (in_array($route, webadmin_seiten(), true)) {
-        if (ist_webadmin()) {
+        $webadminRecht = seiten_recht_map()[$route] ?? null;
+        if (ist_webadmin()
+            || hat_rolle('mgmt')
+            || ($webadminRecht !== null && hat_recht($webadminRecht))) {
             return;
         }
         http_response_code(403);
         $t403 = e(__t('Zugriff verweigert (403)', 'Access denied (403)'));
         echo '<main class="ch-container ch-stack"><h1>' . $t403 . '</h1>'
            . '<p>' . e(__t(
-               'Die Website-Administration ist dem Konto cinewebadmin vorbehalten.',
-               'The website administration is reserved for the cinewebadmin account.'
+               'Die Website-Administration ist dem Konto cinewebadmin oder einem Administrator vorbehalten.',
+               'The website administration is reserved for the cinewebadmin account or an administrator.'
            )) . '</p>'
            . '<p><a class="ch-btn ch-btn--primary" href="'
            . e(seite('login', ['webadmin' => '1'])) . '">'

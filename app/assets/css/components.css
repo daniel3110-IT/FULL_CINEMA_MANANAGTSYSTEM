@@ -1079,6 +1079,34 @@
   text-align: center;
   font-weight: 600;
 }
+
+/* Rev. 91: login page — centred card column below the navigation bar.
+   `.ch-login-page` lives on <main> (header.php); heading, tab switcher and
+   form share one 480px max-width and are flex-centred horizontally + vertically. */
+.ch-container.ch-login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - var(--ch-header-h));
+  padding-block: var(--ch-space-5);
+}
+.ch-login {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+}
+.ch-login .ch-title {
+  margin: 0 0 var(--ch-space-3);
+  text-align: center;
+}
+.ch-login .ch-title::after {
+  margin-inline: auto;   /* centre the luxury gold rule under "Anmelden" */
+}
+.ch-login .ch-login-toggle { width: 100%; }
+.ch-login .ch-form { width: 100%; max-width: none; }
+.ch-login .ch-alert { margin-block: 0 var(--ch-space-3); }
 .ch-payment-card {
   display: flex;
   justify-content: space-between;

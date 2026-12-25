@@ -113,7 +113,15 @@ foreach ($scripte as $skript) {
     exec(PHP_BINARY . ' ' . escapeshellarg($pfad) . ' 2>&1', $zeilen, $code);
     echo implode("\n", $zeilen) . "\n";
     $text = implode("\n", $zeilen);
-    if ($code !== 0 || str_contains($text, 'Verbindungsfehler') || str_contains($text, 'fehlgeschlagen')) {
+    // Rev. 94: detect REAL failures only — exit code, connect failure, or the
+    // seeders' fatal messages. A generic substring "fehlgeschlagen" matched
+    // benign per-scenario error_log lines (stderr -> 2>&1) and aborted the
+    // chain although the seeder itself succeeded.
+    $echterFehler = $code !== 0
+        || str_contains($text, 'Verbindungsfehler')
+        || str_contains($text, 'Seeding fehlgeschlagen')
+        || str_contains($text, 'Cleanup fehlgeschlagen');
+    if ($echterFehler) {
         fwrite(STDERR, "{$skript} fehlgeschlagen (Exit-Code {$code}) – Kette abgebrochen.\n");
         $fehler++;
         break;   // chain must not continue after a failure

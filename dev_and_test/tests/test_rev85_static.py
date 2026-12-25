@@ -22,8 +22,10 @@ class Rev85SchemaTest(unittest.TestCase):
         sql = read("app/sql/cinehausdb.sql")
         self.assertIn("dept_executive_admin_backoffice", sql)
         self.assertIn("dept_tech_facility_safety", sql)
-        self.assertIn("security_access_control", sql)
-        self.assertIn("(60,'security_access_control'", sql)
+        # Rev. 92: 60 granular roles consolidated into 16 operational roles.
+        self.assertIn("(1,'cinema_management'", sql)
+        self.assertIn("(16,'safety_security_haccp'", sql)
+        self.assertIn("'facility_logistics'", sql)
 
     def test_showtime_editions_and_templates(self):
         sql = read("app/sql/cinehausdb.sql")
@@ -63,7 +65,8 @@ class Rev85IamTest(unittest.TestCase):
             people += f.read_text(encoding="utf-8").count("dn: uid=")
         self.assertEqual(people, 253)
         roles_txt = (g / "16_roles_01.ldif").read_text(encoding="utf-8")
-        self.assertGreaterEqual(roles_txt.count("cn="), 60)
+        # Rev. 92: 60 granular roles consolidated into 16 operational roles.
+        self.assertEqual(roles_txt.count("dn: cn="), 16)
 
 
 class Rev85LibsTest(unittest.TestCase):

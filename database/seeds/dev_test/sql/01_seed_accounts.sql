@@ -27,15 +27,16 @@ DELETE FROM employees  WHERE member_id BETWEEN 110 AND 199;
 DELETE FROM members     WHERE member_id BETWEEN 110 AND 199;
 
 -- 1) 8 Testkunden (IDs 110–117, Passwort Kunde#2026x) ---------------------
+-- Rev. 94: name = Benutzername (test1 … test8) — username OR email login.
 INSERT INTO `members` (`member_id`, `email`, `name`, `password_hash`, `role`, `is_active`) VALUES
-  (110, 'test1@example.org', 'Test Kunde 1', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (111, 'test2@example.org', 'Test Kunde 2', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (112, 'test3@example.org', 'Test Kunde 3', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (113, 'test4@example.org', 'Test Kunde 4', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (114, 'test5@example.org', 'Test Kunde 5', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (115, 'test6@example.org', 'Test Kunde 6', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (116, 'test7@example.org', 'Test Kunde 7', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (117, 'test8@example.org', 'Test Kunde 8', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
+  (110, 'test1@example.org', 'test1', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (111, 'test2@example.org', 'test2', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (112, 'test3@example.org', 'test3', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (113, 'test4@example.org', 'test4', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (114, 'test5@example.org', 'test5', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (115, 'test6@example.org', 'test6', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (116, 'test7@example.org', 'test7', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (117, 'test8@example.org', 'test8', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
 
 -- 2) 4 employees-Konten (IDs 120–123, gemeinsames Passwort Personal#26)
 --    zwei ohne E-mail → Demo des Username-Only-Logins für Personal
@@ -63,9 +64,10 @@ INSERT IGNORE INTO `employees` (`member_id`, `employee_number`, `role`, `created
  WHERE `email` = 'admin@cinehaus.local';
 
 -- 4) 2 Mitglieder-Konten (IDs 140–141, Passwort Kunde#2026x) ---------------
+-- Rev. 94: name = Benutzername (mitglied · mitglied.monat) — username OR email login.
 INSERT INTO `members` (`member_id`, `email`, `name`, `password_hash`, `role`, `is_active`) VALUES
-  (140, 'mitglied@example.org', 'Member Annual', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (141, 'mitglied.monat@example.org', 'Member Monthly', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
+  (140, 'mitglied@example.org', 'mitglied', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (141, 'mitglied.monat@example.org', 'mitglied.monat', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
 UPDATE `members` SET `membership_type` = 'jahr',
   `member_since` = DATE_SUB(CURDATE(), INTERVAL 365 DAY),
   `member_until`  = DATE_ADD(CURDATE(), INTERVAL 365 DAY) WHERE `member_id` = 140;
@@ -101,27 +103,29 @@ INSERT IGNORE INTO `employees` (`member_id`, `employee_number`, `role`, `departm
 
 -- 7) 20 Mitglieder (IDs 180–199, Passwort Kunde#2026x) ----------------------
 --    gültig ab dem nächsten Montag bis 31.12.2050 (Kundenauftrag)
+-- Rev. 94: name = Benutzername (mitglied01 … mitglied20) — login accepts the
+-- username OR the email address (controllers/login.php: WHERE email = ? OR name = ?).
 INSERT INTO `members` (`member_id`, `email`, `name`, `password_hash`, `role`, `is_active`) VALUES
-  (180, 'mitglied01@example.org', 'Mitglied 01', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (181, 'mitglied02@example.org', 'Mitglied 02', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (182, 'mitglied03@example.org', 'Mitglied 03', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (183, 'mitglied04@example.org', 'Mitglied 04', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (184, 'mitglied05@example.org', 'Mitglied 05', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (185, 'mitglied06@example.org', 'Mitglied 06', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (186, 'mitglied07@example.org', 'Mitglied 07', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (187, 'mitglied08@example.org', 'Mitglied 08', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (188, 'mitglied09@example.org', 'Mitglied 09', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (189, 'mitglied10@example.org', 'Mitglied 10', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (190, 'mitglied11@example.org', 'Mitglied 11', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (191, 'mitglied12@example.org', 'Mitglied 12', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (192, 'mitglied13@example.org', 'Mitglied 13', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (193, 'mitglied14@example.org', 'Mitglied 14', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (194, 'mitglied15@example.org', 'Mitglied 15', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (195, 'mitglied16@example.org', 'Mitglied 16', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (196, 'mitglied17@example.org', 'Mitglied 17', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (197, 'mitglied18@example.org', 'Mitglied 18', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (198, 'mitglied19@example.org', 'Mitglied 19', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
-  (199, 'mitglied20@example.org', 'Mitglied 20', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
+  (180, 'mitglied01@example.org', 'mitglied01', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (181, 'mitglied02@example.org', 'mitglied02', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (182, 'mitglied03@example.org', 'mitglied03', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (183, 'mitglied04@example.org', 'mitglied04', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (184, 'mitglied05@example.org', 'mitglied05', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (185, 'mitglied06@example.org', 'mitglied06', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (186, 'mitglied07@example.org', 'mitglied07', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (187, 'mitglied08@example.org', 'mitglied08', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (188, 'mitglied09@example.org', 'mitglied09', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (189, 'mitglied10@example.org', 'mitglied10', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (190, 'mitglied11@example.org', 'mitglied11', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (191, 'mitglied12@example.org', 'mitglied12', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (192, 'mitglied13@example.org', 'mitglied13', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (193, 'mitglied14@example.org', 'mitglied14', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (194, 'mitglied15@example.org', 'mitglied15', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (195, 'mitglied16@example.org', 'mitglied16', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (196, 'mitglied17@example.org', 'mitglied17', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (197, 'mitglied18@example.org', 'mitglied18', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (198, 'mitglied19@example.org', 'mitglied19', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1),
+  (199, 'mitglied20@example.org', 'mitglied20', '$argon2id$v=19$m=65536,t=4,p=1$FyPEDA9kcsZgIl1o/ElsQg$r69735rCeIwkgK9skM8/wxPu9BaTa5o0eIqdu1pfLQs', 'kunde', 1);
 -- membership_type: nächster Montag (0 Tage wenn heute Montag) bis 2050-12-31
 UPDATE `members` SET
   `membership_type` = IF(MOD(`member_id`, 2) = 0, 'monat', 'jahr'),

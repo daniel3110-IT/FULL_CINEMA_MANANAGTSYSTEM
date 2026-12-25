@@ -1,0 +1,145 @@
+/* ===========================================================================
+   CinemaControlSystem Center — TMS UI layer (Rev. 94)
+   Rich auditorium live cards, quick-switch tabs, cue timeline, DCP/KDM tracker.
+   Spec: docs/cinemacontrol-tms-ui-spec.md · tokens: ch-theme.css.
+   =========================================================================== */
+
+/* --- Auditorium quick-switch tabs ---------------------------------------- */
+.ch-cc-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+
+.ch-cc-quick__tab {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-surface-1);
+  color: var(--ch-text-hi);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ch-cc-quick__tab.is-active {
+  background: var(--ch-gradient-primary);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ch-cc-readonly { margin: 0; color: var(--ch-color-warning); font-size: 0.85rem; }
+
+/* --- Operational live-state badges --------------------------------------- */
+.ch-cc-badge--playing { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+.ch-cc-badge--standby { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+.ch-cc-badge--ready   { background: rgba(96, 165, 250, 0.18); color: #60a5fa; }
+.ch-cc-badge--warning { background: rgba(251, 191, 36, 0.25); color: #fbbf24; }
+.ch-cc-badge--fault   { background: rgba(248, 113, 113, 0.25); color: #f87171; }
+
+.ch-cc-tile--playing { border-color: rgba(52, 211, 153, 0.55); }
+
+/* --- Movie progress bar --------------------------------------------------- */
+.ch-cc-progress {
+  position: relative;
+  height: 8px;
+  margin: 0.35rem 0 0.5rem;
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-surface-3);
+  overflow: hidden;
+}
+
+.ch-cc-progress__bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--ch-radius-pill);
+  background: var(--ch-gradient-primary);
+}
+
+/* --- Hardware status list (projector / sound / KDM) ---------------------- */
+.ch-cc-hwstatus {
+  list-style: none;
+  margin: 0.35rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ch-text-lo);
+}
+
+.ch-cc-hwstatus strong { color: var(--ch-text-hi); }
+.ch-cc-hwstatus .ch-cc-dot { display: inline-block; margin-right: 0.25rem; }
+
+/* --- Playlist & automation cue timeline ----------------------------------- */
+.ch-cc-tl {
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--ch-surface-1);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+}
+
+.ch-cc-tl__title { margin: 0 0 0.5rem; font-size: 1rem; color: var(--ch-text-hi); }
+
+.ch-cc-tl__track {
+  position: relative;
+  height: 34px;
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-surface-0);
+  overflow: hidden;
+}
+
+.ch-cc-tl__seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.ch-cc-tl__seg--ads     { background: #475569; }
+.ch-cc-tl__seg--trailer { background: #2563eb; }
+.ch-cc-tl__seg--feature { background: var(--ch-gradient-primary); }
+.ch-cc-tl__seg--credits { background: #7c3aed; }
+
+.ch-cc-tl__cue {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fbbf24;
+  z-index: 2;
+}
+
+.ch-cc-tl__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  z-index: 3;
+}
+
+.ch-cc-tl__cues { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0 0; }
+
+/* Rev. 97: collapsible grouped module switcher (Management Center parity) */
+.ch-cc-modules { margin: 0.5rem 0 0.75rem; }
+.ch-cc-modules__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.4rem;
+    padding: 0.5rem 0.25rem 0.25rem;
+}
+.ch-cc-modules .ch-panel-nav__link {
+    display: block;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+    text-decoration: none;
+    color: inherit;
+}
+.ch-cc-modules .ch-panel-nav__link:hover { background: rgba(255, 255, 255, 0.08); }

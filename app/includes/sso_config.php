@@ -22,29 +22,35 @@ require_once __DIR__ . '/../db.php';        // konfiguration()
 require_once __DIR__ . '/integrations.php';  // integration_enabled() / integration_source()
 require_once __DIR__ . '/secrets.php';       // secret_entschluesseln()
 
-/** Default group → role mapping (Authentik/LDAP groups → CINEHAUS RBAC roles). */
+/** Default group → role mapping (Authentik/LDAP groups → CINEHAUS RBAC roles; Rev. 92). */
 function authentik_default_role_map(): array
 {
     return [
-        // global admin
-        'admins'               => 'mgmt',
-        'mgmt'                 => 'mgmt',
-        'cinehaus-mgmt'        => 'mgmt',
-        // 8 employee role groups (PersonalRolle keys = LDAP cn)
-        'theater_management'   => 'mitarbeiter',
-        'program_planning'     => 'mitarbeiter',
-        'box_office'           => 'mitarbeiter',
-        'admission'            => 'mitarbeiter',
-        'concessions_bar'      => 'mitarbeiter',
-        'projectionists'       => 'mitarbeiter',
-        'marketing_events'     => 'mitarbeiter',
-        'accounting'           => 'mitarbeiter',
-        'service_staff'        => 'mitarbeiter',
-        'mitarbeiter'          => 'mitarbeiter',
-        'cinehaus-mitarbeiter' => 'mitarbeiter',
+        // global admin (consolidated admin role, replaces legacy admins group)
+        'cinema_management'     => 'mgmt',
+        'mgmt'                  => 'mgmt',
+        'cinehaus-mgmt'         => 'mgmt',
+        // 16 consolidated role groups (roles.key_name = LDAP cn under ou=roles)
+        'program_booking'       => 'mitarbeiter',
+        'finance_controlling'   => 'mitarbeiter',
+        'admin_it_compliance'   => 'mitarbeiter',
+        'marketing_crm_pr'      => 'mitarbeiter',
+        'events_b2b_vip'        => 'mitarbeiter',
+        'customer_support'      => 'mitarbeiter',
+        'boxoffice_sales'       => 'mitarbeiter',
+        'usher_guest_service'   => 'mitarbeiter',
+        'concessions_bar'       => 'mitarbeiter',
+        'restaurant_catering'   => 'mitarbeiter',
+        'kitchen_stewarding'    => 'mitarbeiter',
+        'entertainment_host'    => 'mitarbeiter',
+        'projection_media_tech' => 'mitarbeiter',
+        'facility_logistics'    => 'mitarbeiter',
+        'safety_security_haccp' => 'mitarbeiter',
+        'mitarbeiter'           => 'mitarbeiter',
+        'cinehaus-mitarbeiter'  => 'mitarbeiter',
         // customers
-        'kunde'                => 'kunde',
-        'cinehaus-kunde'       => 'kunde',
+        'kunde'                 => 'kunde',
+        'cinehaus-kunde'        => 'kunde',
     ];
 }
 

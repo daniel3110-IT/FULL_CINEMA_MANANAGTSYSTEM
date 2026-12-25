@@ -1,0 +1,192 @@
+/* ============================================================================
+   CINEHAUS POS – Rev. 97 full-width redesign
+   - 100% viewport width, 70/30 split: left catalog (films + gastronomy),
+     right fixed cart + numpad + payment panel.
+   - Live search bar, unified category filter chips, touch numpad,
+     table selector and toast notifications.
+   ============================================================================ */
+
+/* Full-width shell (no centered narrow container) */
+.ch-pos-main {
+    max-width: none !important;
+    width: 100%;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+/* 70 / 30 split: first two columns (film select + workspace) = ~70%,
+   cart/payment column = ~30%. */
+.ch-pos-layout {
+    width: 100%;
+    grid-template-columns: minmax(210px, 25%) minmax(0, 45%) minmax(340px, 30%);
+    gap: 0.75rem;
+    align-items: start;
+}
+
+.ch-pos-col--rechts {
+    position: sticky;
+    top: 0.5rem;
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+}
+
+/* ---- Unified catalog header: live search + category chips ------------- */
+.ch-pos-catalog-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.ch-pos-live-search {
+    flex: 1 1 16rem;
+    min-width: 12rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 12, 20, 0.55);
+    color: inherit;
+    font-size: 1rem;
+}
+
+.ch-pos-cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.ch-pos-cat-chip {
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.ch-pos-cat-chip.is-active {
+    background: linear-gradient(135deg, var(--ch-accent, #c8102e), #e8a33d);
+    border-color: transparent;
+    color: #0b0b10;
+    font-weight: 600;
+}
+
+.ch-pos-cat-chip__count {
+    margin-left: 0.35rem;
+    opacity: 0.7;
+    font-size: 0.75rem;
+}
+
+/* ---- Touch numpad (right cart panel) ----------------------------------- */
+.ch-pos-numpad {
+    margin-top: 0.75rem;
+    padding: 0.6rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.ch-pos-numpad__display {
+    width: 100%;
+    margin-bottom: 0.4rem;
+    padding: 0.6rem;
+    text-align: right;
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 12, 20, 0.6);
+    color: inherit;
+}
+
+.ch-pos-numpad__status {
+    display: block;
+    min-height: 1.1rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    opacity: 0.85;
+    text-align: right;
+}
+
+.ch-pos-numpad__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+}
+
+.ch-pos-numpad__key {
+    padding: 0.55rem 0.25rem;
+    border-radius: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ch-pos-numpad__key:active {
+    transform: scale(0.97);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.ch-pos-numpad__key--wide { grid-column: span 3; }
+.ch-pos-numpad__key--accent {
+    background: linear-gradient(135deg, #1c7c54, #2f9e6b);
+    border-color: transparent;
+    color: #fff;
+}
+
+/* ---- Toast notifications ------------------------------------------------ */
+.ch-pos-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.4rem;
+    transform: translateX(-50%);
+    z-index: 9999;
+    max-width: min(90vw, 44rem);
+    padding: 0.75rem 1.2rem;
+    border-radius: 0.55rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ch-pos-toast--success { background: #1c7c54; color: #fff; }
+.ch-pos-toast--error { background: #a8232d; color: #fff; }
+
+/* ---- Restaurant: table selector (Table 1-12 vs. Counter) ---------------- */
+.ch-pos-table-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.ch-pos-table-select select {
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 12, 20, 0.6);
+    color: inherit;
+    font-size: 0.95rem;
+}
+
+.ch-pos-table.is-selected {
+    outline: 2px solid var(--ch-accent, #e8a33d);
+    outline-offset: 2px;
+}
+
+/* ---- Responsive fallbacks ----------------------------------------------- */
+@media (max-width: 1100px) {
+    .ch-pos-layout { grid-template-columns: minmax(180px, 30%) minmax(0, 70%); }
+    .ch-pos-col--rechts { grid-column: 1 / -1; position: static; max-height: none; }
+}
+
+@media (max-width: 760px) {
+    .ch-pos-layout { grid-template-columns: 1fr; }
+}
