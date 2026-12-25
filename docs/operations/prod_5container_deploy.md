@@ -4,7 +4,7 @@
 > **Files:** `docker-compose.prod.apps.yml` · `scripts/prod_5container_preflight.sh`
 > **Related:** [`production_runbook.md`](production_runbook.md) · [`backup_recovery.md`](backup_recovery.md) · [`safe_updates.md`](safe_updates.md)
 > **Dev/Test:** the same 5-container split exists for development in
-> `dev_and_test/docker_dev/docker-compose.apps.yml` — one-command automation:
+> `dev_and_test/docker_containers/docker-compose.apps.yml` — one-command automation:
 > `bash dev_and_test/bin/rev83_setup.sh --yes` and `bash dev_and_test/tests/verify_rev83.sh`.
 
 ## 1. Prerequisites (one VM)

@@ -52,7 +52,7 @@ fi
 
 # 4) POS payment simulator container (Rev. 61) — optional (Docker)
 if [ "${SKIP_DOCKER:-0}" != "1" ] && command -v docker >/dev/null 2>&1; then
-    run "pos-simulator up"     bash -c 'cd dev_and_test/docker_dev && docker compose --profile sim up -d --build pos-simulator'
+    run "pos-simulator up"     bash -c 'cd dev_and_test/docker_containers && docker compose --profile sim up -d --build pos-simulator'
     run "pos-simulator health" bash -c 'for i in $(seq 1 20); do curl -fsS http://127.0.0.1:9090/health >/dev/null 2>&1 && curl -fsS http://127.0.0.1:9090/health && exit 0; sleep 1; done; exit 1'
     run "pos-simulator card"   bash -c 'curl -fsS -X POST http://127.0.0.1:9090/api/v1/payments/card/authorize -H "Content-Type: application/json" -d "{\"transaction_id\":\"VERIFY-1\",\"idempotency_key\":\"verify-1\",\"amount_cents\":1299,\"currency\":\"EUR\",\"terminal_id\":\"TERM-01\"}" | grep -q "\"status\": \"approved\""'
     run "pos-simulator cash"   bash -c 'curl -fsS -X POST http://127.0.0.1:9090/api/v1/payments/cash/settle -H "Content-Type: application/json" -d "{\"transaction_id\":\"VERIFY-2\",\"idempotency_key\":\"verify-2\",\"amount_due_cents\":1299,\"amount_tendered_cents\":2000,\"register_id\":\"KASSE-01\"}" | grep -q "\"change_cents\": 701"'

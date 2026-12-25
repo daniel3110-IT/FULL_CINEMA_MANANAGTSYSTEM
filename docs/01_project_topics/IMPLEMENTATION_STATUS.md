@@ -218,3 +218,10 @@ Qwen4 Max $16.30.
 `guidelines/CODE_GUIDELINES.md`) were fully translated to English on 2026-12-21.
 
 Rev. 63 static suite + runner green. Host-bound checks remain honestly `UNVERIFIED`.
+
+## 10. Later waves & Deepdrift audit (status pointer, 2026-12-24)
+
+Later waves live in their wave folders: Rev. 83 (00_OPEN_TOPICS/Rev83_Unified_Luxury/),
+Rev. 84 (09_COMPLETION_REPORT), Rev. 85 IAM + ContainerControl (code landed; docs synced
+2026-12-24), Deepdrift audit (docs/Deepdrift_Reports/01..06; P0-P5 roadmap in report 06).
+Measured 2026-12-24: 96 routes, 89 tables, 38 sim services, 63 container targets; 530 unittest green.

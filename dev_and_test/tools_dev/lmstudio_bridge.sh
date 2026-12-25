@@ -15,7 +15,7 @@
 #   bash dev_and_test/tools_dev/lmstudio_bridge.sh --status   # nur prüfen
 #
 # Env: LMS_BIN (Default ~/.lmstudio/bin/lms), LMS_PORT (Default 1234),
-#      LMS_CONTAINER (Default cinehaus-web, nur für die Container-Probe).
+#      LMS_CONTAINER (Default cinemagsys-web, nur für die Container-Probe).
 # Hinweis: "Verbindung testen" im Admin-Interface nutzt /models – genau das
 # prüft die Container-Probe am Ende.
 # =============================================================================
@@ -23,7 +23,7 @@ set -euo pipefail
 
 LMS_BIN="${LMS_BIN:-$HOME/.lmstudio/bin/lms}"
 LMS_PORT="${LMS_PORT:-1234}"
-LMS_CONTAINER="${LMS_CONTAINER:-cinehaus-web}"
+LMS_CONTAINER="${LMS_CONTAINER:-cinemagsys-web}"
 AKTION="${1:-start}"
 
 # Docker-Gateway = IP, die Container als host.docker.internal sehen.

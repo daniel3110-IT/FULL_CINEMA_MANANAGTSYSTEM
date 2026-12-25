@@ -114,7 +114,7 @@ class Rev64AssetGeneratorTest(unittest.TestCase):
         self.assertEqual(self.cat.film_slug("Die letzte Fähre"), "Die_letzte_Faehre")
         self.assertEqual(self.cat.film_slug("Küstenwache: Sturmflut"), "Kuestenwache_Sturmflut")
         self.assertEqual(self.cat.film_slug("2001: A Space Odyssey"), "2001_A_Space_Odyssey")
-        self.assertEqual(self.cat.film_slug("!!!"), "Film")
+        self.assertEqual(self.cat.film_slug("!!!"), "films")
 
     def test_icon_generator_smoke(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -201,12 +201,12 @@ class Rev64BackupScriptTest(unittest.TestCase):
             tsv.write_text("ID_Benutzer\tName\n2001\tCineClub Standard\n2002\tNULL\n",
                            encoding="utf-8")
             r = subprocess.run([sys.executable, str(helper), "jsonify",
-                                str(tsv), str(out), "Benutzer"], capture_output=True, text=True)
+                                str(tsv), str(out), "members"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             data = json.loads(out.read_text("utf-8"))
-            self.assertEqual(data["table"], "Benutzer")
+            self.assertEqual(data["table"], "members")
             self.assertEqual(data["row_count"], 2)
-            self.assertIsNone(data["rows"][1]["Name"])
+            self.assertIsNone(data["rows"][1]["name"])
 
 
 class Rev64DocsSyncTest(unittest.TestCase):

@@ -172,7 +172,7 @@ Kept in `app/` (production UI): `cinema_assets/{logo,chat,content}` (10 files) a
 - `.env` templates: no media/storage environment variables exist or were added —
   the media model is filesystem-based (`media_paths.php` constants +
   `seed_media_assets.py`); documented in `docs/setup/media_assets.md`.
-- Follow-up fix (stack start `rc=1`): `dev_and_test/docker_dev/docker-compose.yml`
+- Follow-up fix (stack start `rc=1`): `dev_and_test/docker_containers/docker-compose.yml`
   pos-simulator build context corrected `../../services/…` →
   `../services/pos_payment_simulator` (stale since the Rev. 46 consolidation;
   compose failed with `unable to prepare context`). All other compose build

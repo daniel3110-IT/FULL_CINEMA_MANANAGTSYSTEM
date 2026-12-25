@@ -117,7 +117,7 @@ flags so the deck renders only when dev/simulation features are active.
 ### 5.1 Live Container Health & Status Matrix
 
 - Calls the Docker proxy/stack model view (read-only) via `cinema_control_lib.php::sim_matrix()`
-  reading from `dev_and_test/docker_dev/stack_registry.json` + optional live probe.
+  reading from `dev_and_test/docker_containers/stack_registry.json` + optional live probe.
 - Rows per simulator: name, group, status dot, mapped port, pop-out link to the
   simulator's own web UI (`http://127.0.0.1:<port>`).
 - Status sources: Docker proxy read endpoint (if available) else HTTP `HEAD /health`

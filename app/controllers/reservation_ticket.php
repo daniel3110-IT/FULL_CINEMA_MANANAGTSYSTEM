@@ -19,8 +19,8 @@ require_once __DIR__ . '/../includes/receipt.php';   // Rev. 24: Zahlung + Beleg
 require_once __DIR__ . '/../includes/members.php';   // Rev. 27: Mitgliederrabatt (Opt-in)
 
 // G8-02 Phase 3: Filmoptionen vollstaendig vorladen (View darf keinen DB-Cursor iterieren).
-$filmeOptionen = pdo()->query('SELECT ID_Film, Titel, Preis FROM Film '
-    . 'WHERE Aktiv = 1 ORDER BY Titel')->fetchAll(PDO::FETCH_ASSOC);
+$filmeOptionen = pdo()->query('SELECT film_id, title, price FROM films '
+    . 'WHERE is_active = 1 ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
 
 $filmId = filter_var(
     $_GET['film'] ?? ($_POST['film'] ?? 0),
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Always fetch film + price from the DB (never trust the client).
     $film = null;
     if ($filmId !== false) {
-        $stmt = pdo()->prepare('SELECT ID_Film, Titel, Preis FROM Film WHERE ID_Film = ? AND Aktiv = 1');
+        $stmt = pdo()->prepare('SELECT film_id, title, price FROM films WHERE film_id = ? AND is_active = 1');
         $stmt->execute([$filmId]);
         $film = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
     }
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler[] = 'Bitte einen Film aus dem Programm wählen.';
     }
 
-    $preissumme = $film !== null ? round((float)$film['Preis'] * $menge, 2) : 0.0;
+    $preissumme = $film !== null ? round((float)$film['price'] * $menge, 2) : 0.0;
 
     // Validate voucher code (server-side; discount from DB values).
     $rabatt = 0.0;
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!gutschein_ist_einloesbar($gutschein)) {
             $fehler[] = 'Der Gutscheincode „' . $gutscheinCode . '“ ist ungültig oder wurde bereits eingelöst.';
         } else {
-            $gutscheinId = (int)$gutschein['ID'];
+            $gutscheinId = (int)$gutschein['id'];
             $rabatt = gutschein_rabatt($gutschein, $preissumme);
         }
     }
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         pdo()->beginTransaction();
         try {
             $resStmt = pdo()->prepare(
-                'INSERT INTO Reservierung (Name, Mail, Anzahl, GesamtPreis, ID_Gutschein)
+                'INSERT INTO reservations (name, mail, quantity, total_price, voucher_id)
                  VALUES (?, ?, ?, ?, ?)'
             );
             $resStmt->execute([$name, $mail, $menge, $gesamt, $gutscheinId]);
@@ -102,17 +102,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $belegInfo   = beleg_nach_buchung((int)$resId);
             $belegFehler = $belegInfo['fehler'];
             $zusammenfassung = [
-                'Film'       => (string)$film['Titel'],
+                'films'       => (string)$film['title'],
                 'Menge'      => $menge,
                 'Preissumme' => $preissumme,
                 'Rabatt'     => $rabatt,
                 'Gesamt'     => $gesamt,
-                'BuchungsNummer' => (string)($belegInfo['buchungs_nummer'] ?? ''),
+                'booking_number' => (string)($belegInfo['buchungs_nummer'] ?? ''),
             ];
             audit(
                 'reservierung_ticket',
                 'Reservierung#' . $resId,
-                $menge . '× ' . $film['Titel'] . ($rabatt > 0 ? ' (Gutschein −' . number_format($rabatt, 2) . ' €)' : '')
+                $menge . '× ' . $film['title'] . ($rabatt > 0 ? ' (Gutschein −' . number_format($rabatt, 2) . ' €)' : '')
             );
         } catch (RuntimeException $e) {
             pdo()->rollBack();

@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'kueche_toggle') {
         $neu = konfiguration('gastro_kitchen_open', '1') === '1' ? '0' : '1';
         $stmt = pdo()->prepare(
-            "UPDATE Konfiguration SET Wert = ? WHERE Schlüssel = 'gastro_kitchen_open'"
+            "UPDATE configurations SET value = ? WHERE key_name = 'gastro_kitchen_open'"
         );
         $stmt->execute([$neu]);
         audit('gastro_kueche_status', 'gastro_kitchen_open', $neu === '1' ? 'offen' : 'geschlossen');
@@ -56,9 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($restFehler === []) {
             try {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO MenuItem
-                        (Category, Name, NameEn, Description, DescriptionEn, Dietary,
-                         Allergens, Price, InSeat, Active, SortOrder)
+                    'INSERT INTO menu_items
+                        (category, name, name_en, description, description_en, dietary,
+                         allergens, price, in_seat, is_active, sort_order)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0)'
                 );
                 $stmt->execute([
@@ -80,9 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($aktion === 'menuitem_status') {
-        $itemId = (int)($_POST['ID_MenuItem'] ?? 0);
+        $itemId = (int)($_POST['id'] ?? 0);
         if ($itemId > 0) {
-            $stmt = pdo()->prepare('UPDATE MenuItem SET Active = 1 - Active WHERE ID_MenuItem = ?');
+            $stmt = pdo()->prepare('UPDATE menu_items SET is_active = 1 - is_active WHERE id = ?');
             $stmt->execute([$itemId]);
             audit('menuitem_status', '#' . $itemId, 'Active toggled');
             umleitung(seite('admin_restaurant') . '&ok=1');
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO MenuPlan (Kind, Title, Description, Courses, Price, Active)
+                    'INSERT INTO menu_plans (kind, title, description, courses, price, is_active)
                      VALUES (?, ?, ?, ?, ?, 1)'
                 );
                 $stmt->execute([
@@ -117,10 +117,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($aktion === 'reservierung_status') {
-        $resId  = (int)($_POST['ID_TableReservation'] ?? 0);
+        $resId  = (int)($_POST['id'] ?? 0);
         $status = (string)($_POST['status'] ?? '');
         if ($resId > 0 && in_array($status, ['confirmed', 'cancelled'], true)) {
-            $stmt = pdo()->prepare('UPDATE TableReservation SET Status = ? WHERE ID_TableReservation = ?');
+            $stmt = pdo()->prepare('UPDATE table_reservations SET status = ? WHERE id = ?');
             $stmt->execute([$status, $resId]);
             audit('tischreservierung_status', '#' . $resId, $status);
             umleitung(seite('admin_restaurant') . '&ok=1');
@@ -138,19 +138,19 @@ $restPlaene = [];
 $restReservierungen = [];
 try {
     $restItems = pdo()->query(
-        'SELECT ID_MenuItem, Category, Name, Price, InSeat, Active
-           FROM MenuItem ORDER BY Category, SortOrder, ID_MenuItem LIMIT 200'
+        'SELECT id, category, name, price, in_seat, is_active
+           FROM menu_items ORDER BY category, sort_order, id LIMIT 200'
     )->fetchAll(PDO::FETCH_ASSOC);
     $restPlaene = pdo()->query(
-        'SELECT ID_MenuPlan, Kind, Title, Courses, Price, Active
-           FROM MenuPlan ORDER BY Kind, ID_MenuPlan LIMIT 100'
+        'SELECT id, kind, title, courses, price, is_active
+           FROM menu_plans ORDER BY kind, id LIMIT 100'
     )->fetchAll(PDO::FETCH_ASSOC);
     $restReservierungen = pdo()->query(
-        'SELECT r.ID_TableReservation, r.GuestName, r.GuestEmail, r.PartySize, r.Area,
-                r.SlotStart, r.Kind, r.Status, r.RecordMode, t.Label AS TableLabel
-           FROM TableReservation r
-           LEFT JOIN DiningTable t ON t.ID_DiningTable = r.ID_DiningTable
-          ORDER BY r.SlotStart DESC LIMIT 100'
+        'SELECT r.id, r.guest_name, r.guest_email, r.party_size, r.area,
+                r.slot_start, r.kind, r.status, r.record_mode, t.label AS TableLabel
+           FROM table_reservations r
+           LEFT JOIN dining_tables t ON t.dining_table_id = r.dining_table_id
+          ORDER BY r.slot_start DESC LIMIT 100'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     error_log('[admin_restaurant] query: ' . $e->getMessage());

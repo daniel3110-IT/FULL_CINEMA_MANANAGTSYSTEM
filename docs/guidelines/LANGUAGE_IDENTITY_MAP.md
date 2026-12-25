@@ -61,12 +61,12 @@ wave: `merkliste_add` → `watchlist_add`, `merkliste_remove` → `watchlist_rem
 |---|---|
 | `Films` (0-byte root file) | Deepdrift audit B-3 junk; no references |
 | `docker-compose.yml.bak` (root) | tracked backup; no functional references |
-| `dev_and_test/docker_dev/docker-compose.yml.bak` | tracked backup; no functional references |
+| `dev_and_test/docker_containers/docker-compose.yml.bak` | tracked backup; no functional references |
 | `dev_and_test/tools_dev/stack_registry.json.bak` | tracked backup; no functional references |
 
 Retained on purpose: root `cinehaus_control_gui.py` + `stalwart_service.py`
 (referenced by `docs/03_guides/STALWART_MAIL_DOCKER.md`); local untracked
-`dev_and_test/docker_dev/.env.bak` (operator-local backup, gitignored).
+`dev_and_test/docker_containers/.env.bak` (operator-local backup, gitignored).
 
 ## 2. Intentionally retained German identifiers (deferred rename)
 

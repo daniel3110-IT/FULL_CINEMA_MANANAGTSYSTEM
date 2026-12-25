@@ -33,20 +33,20 @@ function qr_payload_erzeugen(array $reservierung, string $key): string
     $seats = [];
     try {
         $seatStmt = pdo()->prepare(
-            'SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Reservierung = ?'
+            'SELECT seat_row, seat_column FROM reservation_seats WHERE reservation_id = ?'
         );
-        $seatStmt->execute([(int)$reservierung['ID_Reservierung']]);
+        $seatStmt->execute([(int)$reservierung['reservation_id']]);
         while ($s = $seatStmt->fetch(PDO::FETCH_ASSOC)) {
-            $seats[] = [(int)$s['Reihe'], (int)$s['Spalte']];
+            $seats[] = [(int)$s['seat_row'], (int)$s['seat_column']];
         }
     } catch (PDOException) {
         // seat table missing → payload without seats still verifies
     }
 
     $payload = json_encode([
-        'r'     => (int)$reservierung['ID_Reservierung'],
-        'c'     => (string)($reservierung['BuchungsNummer'] ?? ''),
-        's'     => (int)($reservierung['ID_Auffuehrung'] ?? 0),
+        'r'     => (int)$reservierung['reservation_id'],
+        'c'     => (string)($reservierung['booking_number'] ?? ''),
+        's'     => (int)($reservierung['screening_id'] ?? 0),
         'seats' => $seats,
         't'     => time(),
     ], JSON_UNESCAPED_UNICODE);
@@ -93,8 +93,8 @@ function qr_hash_fuer_reservierung(int $resId): ?string
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Reservierung, ID_Auffuehrung, BuchungsNummer, Status
-               FROM Reservierung WHERE ID_Reservierung = ?'
+            'SELECT reservation_id, screening_id, booking_number, status
+               FROM reservations WHERE reservation_id = ?'
         );
         $stmt->execute([$resId]);
         $res = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -102,7 +102,7 @@ function qr_hash_fuer_reservierung(int $resId): ?string
             return null;
         }
         $qrJson = qr_payload_erzeugen($res, $key);
-        pdo()->prepare('UPDATE Reservierung SET QrHash = ? WHERE ID_Reservierung = ?')->execute([$qrJson, $resId]);
+        pdo()->prepare('UPDATE reservations SET qr_hash = ? WHERE reservation_id = ?')->execute([$qrJson, $resId]);
         return $qrJson;
     } catch (PDOException) {
         // QrHash column not migrated yet → no e-ticket, booking unaffected.

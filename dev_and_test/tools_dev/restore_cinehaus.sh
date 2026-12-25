@@ -38,7 +38,7 @@ if [ ! -f "$BACKUP_DIR/db_full.sql" ] || [ ! -f "$BACKUP_DIR/SHA256SUMS" ]; then
     exit 1
 fi
 
-DB_NAME="${KINO_DB_NAME:-cinodamenDB}"
+DB_NAME="${KINO_DB_NAME:-cinemagsys}"
 if [ -f "$BACKUP_DIR/backup_metadata.json" ]; then
     META_DB="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("db_name",""))' \
         "$BACKUP_DIR/backup_metadata.json" 2>/dev/null || true)"

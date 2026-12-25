@@ -50,7 +50,7 @@
                     if (d && d.antwort) {
                         append('ai', d.antwort, d.quellen || []);
                     } else {
-                        var msg = (d && d.error && d.error.message) || 'Fehler';
+                        var msg = (d && d.error && d.error.message) || 'error_message';
                         append('ai', 'KI derzeit nicht verfügbar: ' + msg, null);
                     }
                 })

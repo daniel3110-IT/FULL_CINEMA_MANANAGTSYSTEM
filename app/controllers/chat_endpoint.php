@@ -118,8 +118,8 @@ if ($roh === 'chat_kontakt') {
 
     $sid = session_id();
     $stmt = pdo()->prepare(
-        'SELECT COUNT(*) AS n FROM KontaktAnfrage
-         WHERE Session_ID = ? AND Zeit > (NOW() - INTERVAL 10 MINUTE)'
+        'SELECT COUNT(*) AS n FROM contact_requests
+         WHERE session_id = ? AND created_at > (NOW() - INTERVAL 10 MINUTE)'
     );
     $stmt->execute([$sid]);
     if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] >= 5) {
@@ -127,7 +127,7 @@ if ($roh === 'chat_kontakt') {
     }
 
     $stmt = pdo()->prepare(
-        'INSERT INTO KontaktAnfrage (Session_ID, Name, Email, Nachricht) VALUES (?, ?, ?, ?)'
+        'INSERT INTO contact_requests (session_id, name, email, message) VALUES (?, ?, ?, ?)'
     );
     $stmt->execute([$sid, $name, $email, $nachricht]);
 
@@ -156,14 +156,14 @@ if (!ki_aktiv()) {
 
 $sid = session_id();
 // Account binding (P12): logged-in conversations belong to the user account,
-// so they are also found via ID_Benutzer in addition to the session.
+// so they are also found via member_id in addition to the session.
 $uid = benutzer_id();
 
-// Rate-Limit: maximal 20 Nutzerfragen je Session/Konto in 10 min (LoginVersuch-Analogie).
+// Rate-Limit: maximal 20 Nutzerfragen je Session/Konto in 10 min (login_attempts-Analogie).
 $stmt = pdo()->prepare(
-    "SELECT COUNT(*) AS n FROM ChatNachricht
-     WHERE (Session_ID = ? OR ID_Benutzer = ?) AND Rolle = 'user'
-       AND Erstellt > (NOW() - INTERVAL 10 MINUTE)"
+    "SELECT COUNT(*) AS n FROM chat_messages
+     WHERE (session_id = ? OR member_id = ?) AND role = 'user'
+       AND created_at > (NOW() - INTERVAL 10 MINUTE)"
 );
 $stmt->execute([$sid, $uid]);
 $zeileChatLimit = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -175,9 +175,9 @@ if ((int)(is_array($zeileChatLimit) ? ($zeileChatLimit['n'] ?? 0) : 0) >= 20) {
 $ipChat = (string)($_SERVER['REMOTE_ADDR'] ?? '?');
 try {
     $stmtIpChat = pdo()->prepare(
-        "SELECT COUNT(*) AS n FROM ApiZugriff
-          WHERE IP = ? AND Endpunkt = 'chat_send'
-            AND Zeit > (NOW() - INTERVAL 10 MINUTE)"
+        "SELECT COUNT(*) AS n FROM api_access_logs
+          WHERE ip_address = ? AND endpoint = 'chat_send'
+            AND created_at > (NOW() - INTERVAL 10 MINUTE)"
     );
     $stmtIpChat->execute([$ipChat]);
     $zeileIpChat = $stmtIpChat->fetch(PDO::FETCH_ASSOC);
@@ -188,7 +188,7 @@ try {
     // ApiZugriff-Tabelle fehlt → IP-Limit ueberspringen.
 }
 try {
-    pdo()->prepare('INSERT INTO ApiZugriff (IP, Endpunkt, Erfolg) VALUES (?, ?, ?)')
+    pdo()->prepare('INSERT INTO api_access_logs (ip_address, endpoint, success) VALUES (?, ?, ?)')
         ->execute([$ipChat, 'chat_send', 1]);
 } catch (Throwable) {
     // Log-Tabelle fehlt → ignorieren.
@@ -197,37 +197,37 @@ try {
 // History of the last 10 messages of this session/account (oldest first).
 $verlauf = [];
 $stmt = pdo()->prepare(
-    'SELECT Rolle, Inhalt FROM ChatNachricht
-     WHERE Session_ID = ? OR ID_Benutzer = ?
-     ORDER BY ID_Chat DESC LIMIT 10'
+    'SELECT role, content FROM chat_messages
+     WHERE session_id = ? OR member_id = ?
+     ORDER BY chat_id DESC LIMIT 10'
 );
 $stmt->execute([$sid, $uid]);
 foreach (array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)) as $zeile) {
-    if ($zeile['Rolle'] !== 'system') {
-        $verlauf[] = ['role' => (string)$zeile['Rolle'], 'content' => (string)$zeile['Inhalt']];
+    if ($zeile['role'] !== 'system') {
+        $verlauf[] = ['role' => (string)$zeile['role'], 'content' => (string)$zeile['content']];
     }
 }
 
 // Day context: today's screenings (compact so the prompt stays small).
 $programmZeilen = [];
 $rest = pdo()->query(
-    'SELECT f.Titel, a.Uhrzeit, s.Name AS Saalname
-     FROM Auffuehrung a
-     LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-     LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-     WHERE a.Datum = CURDATE()
-     ORDER BY a.Uhrzeit
+    'SELECT f.title, a.screening_time, s.name AS Saalname
+     FROM screenings a
+     LEFT JOIN films f ON f.film_id = a.film_id
+     LEFT JOIN halls s ON s.hall_id = a.hall_id
+     WHERE a.date = CURDATE()
+     ORDER BY a.screening_time
      LIMIT 20'
 );
 while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
-    $titelFilm = (string)($zeile['Titel'] ?? '');
+    $titelFilm = (string)($zeile['title'] ?? '');
     if ($titelFilm === '') {
         $titelFilm = 'Special-Vorstellung';
     }
     $saalName = (string)($zeile['Saalname'] ?? '');
     $programmZeilen[] = sprintf(
         '- %s Uhr: „%s"%s',
-        date('H:i', strtotime((string)$zeile['Uhrzeit'])),
+        date('H:i', strtotime((string)$zeile['screening_time'])),
         $titelFilm,
         $saalName !== '' ? ' (Saal ' . $saalName . ')' : ''
     );
@@ -287,7 +287,7 @@ try {
 // Persist both messages (widget history; account binding when logged in).
 foreach ([['user', $frage], ['assistant', $ergebnis['antwort']]] as [$rolle, $inhalt]) {
     $stmt = pdo()->prepare(
-        'INSERT INTO ChatNachricht (Session_ID, ID_Benutzer, Rolle, Inhalt) VALUES (?, ?, ?, ?)'
+        'INSERT INTO chat_messages (session_id, member_id, role, content) VALUES (?, ?, ?, ?)'
     );
     $stmt->execute([$sid, $uid, $rolle, $inhalt]);
 }

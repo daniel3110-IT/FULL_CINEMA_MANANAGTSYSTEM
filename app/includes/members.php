@@ -33,7 +33,7 @@ function mitglied_guard_staff(?array $user): ?array
     if ($user === null) {
         return null; // no user = no membership context needed
     }
-    if (in_array((string)$user['Rolle'], ['mgmt', 'mitarbeiter'], true)) {
+    if (in_array((string)$user['role'], ['mgmt', 'mitarbeiter'], true)) {
         return ['ok' => false, 'detail' => 'Membership operations are not available for staff accounts.'];
     }
     return null;
@@ -69,29 +69,29 @@ function mitglied_status(?int $benutzerId): array
     // Rev. P2 (B-17): NO UPDATE in a getter (read side-effect) and no
     // interpolated query. Expired = inactive (read-only); a cron cleans up.
     $idSicher = (int)$benutzerId;
-    $stmt = pdo()->prepare('SELECT Mitgliedschaft, MitgliedSeit, MitgliedBis FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT membership_type, member_since, member_until FROM members WHERE member_id = ?');
     $stmt->execute([$idSicher]);
     $zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
-    if (!is_array($zeile) || $zeile['Mitgliedschaft'] === 'keine') {
+    if (!is_array($zeile) || $zeile['membership_type'] === 'keine') {
         return $leer;
     }
     // Lazy-Ablauf (nur lesend): abgelaufenes MitgliedBis gilt als inaktiv.
-    if ($zeile['MitgliedBis'] !== null && strtotime((string)$zeile['MitgliedBis']) < strtotime('today')) {
+    if ($zeile['member_until'] !== null && strtotime((string)$zeile['member_until']) < strtotime('today')) {
         error_log('[mitglied_status] abgelaufene Mitgliedschaft Benutzer#' . $idSicher
-            . ' bis ' . (string)$zeile['MitgliedBis'] . ' – Cron-Bereinigung empfohlen.');
+            . ' bis ' . (string)$zeile['member_until'] . ' – Cron-Bereinigung empfohlen.');
         return $leer;
     }
     $abo = pdo()->prepare(
-        'SELECT Status FROM MitgliedAbo WHERE ID_Benutzer = ? ORDER BY ID_Abo DESC LIMIT 1'
+        'SELECT status FROM subscriptions WHERE member_id = ? ORDER BY id DESC LIMIT 1'
     );
     $abo->execute([$idSicher]);
     $aboZeile = ($abo->fetch(PDO::FETCH_ASSOC) ?: null);
     return [
         'ist'        => true,
-        'typ'        => (string)$zeile['Mitgliedschaft'],
-        'bis'        => $zeile['MitgliedBis'] !== null ? (string)$zeile['MitgliedBis'] : null,
-        'gekuendigt' => is_array($aboZeile) && $aboZeile['Status'] === 'gekuendigt',
-        'seit'       => $zeile['MitgliedSeit'] !== null ? (string)$zeile['MitgliedSeit'] : null,
+        'typ'        => (string)$zeile['membership_type'],
+        'bis'        => $zeile['member_until'] !== null ? (string)$zeile['member_until'] : null,
+        'gekuendigt' => is_array($aboZeile) && $aboZeile['status'] === 'gekuendigt',
+        'seit'       => $zeile['member_since'] !== null ? (string)$zeile['member_since'] : null,
     ];
 }
 
@@ -159,16 +159,16 @@ function mitglied_beitreten(int $benutzerId, string $typ): array
         $pdoInstanz->beginTransaction();
 
         $pdoInstanz->prepare(
-            "UPDATE MitgliedAbo SET Status = 'abgelaufen' WHERE ID_Benutzer = ? AND Status = 'aktiv'"
+            "UPDATE subscriptions SET status = 'abgelaufen' WHERE member_id = ? AND status = 'aktiv'"
         )->execute([$idSicher]);
 
         $upd = $pdoInstanz->prepare(
-            'UPDATE Benutzer SET `Mitgliedschaft` = ?, `MitgliedSeit` = ?, `MitgliedBis` = ? WHERE `ID_Benutzer` = ?'
+            'UPDATE members SET `membership_type` = ?, `member_since` = ?, `member_until` = ? WHERE `member_id` = ?'
         );
         $upd->execute([$typ, $start, $bis, $idSicher]);
 
         $abo = $pdoInstanz->prepare(
-            'INSERT INTO MitgliedAbo (ID_Benutzer, Typ, Status, StartDatum, GueltigBis, Preis, TransaktionId)
+            'INSERT INTO subscriptions (member_id, type, status, start_date, valid_until, price, transaction_id)
              VALUES (?, ?, \'aktiv\', ?, ?, ?, ?)'
         );
         $abo->execute([$idSicher, $typ, $start, $bis, $preis, $txnfeld]);
@@ -202,7 +202,7 @@ function mitglied_beitreten(int $benutzerId, string $typ): array
 function mitglied_kuendigen(int $benutzerId): array
 {
     $stmt = pdo()->prepare(
-        "UPDATE MitgliedAbo SET Status = 'gekuendigt' WHERE ID_Benutzer = ? AND Status = 'aktiv'"
+        "UPDATE subscriptions SET status = 'gekuendigt' WHERE member_id = ? AND status = 'aktiv'"
     );
     $stmt->execute([$benutzerId]);
     if ((int)$stmt->rowCount() === 0) {

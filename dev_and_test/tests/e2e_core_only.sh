@@ -13,7 +13,7 @@
 #   bash dev_and_test/tests/e2e_core_only.sh [BASE_URL]
 # Default BASE_URL: http://localhost:8081
 #
-# Voraussetzungen: dev_and_test/docker_dev ohne Profile gestartet (web + db), DB importiert.
+# Voraussetzungen: dev_and_test/docker_containers ohne Profile gestartet (web + db), DB importiert.
 # Exit: 0 = Gate grün, 1 = mindestens ein Verstoß.
 # =============================================================================
 set -euo pipefail

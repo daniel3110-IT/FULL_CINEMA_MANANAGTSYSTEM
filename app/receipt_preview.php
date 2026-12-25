@@ -30,9 +30,9 @@ if ($rechnungId === false) {
 $darfSehen = hat_recht('receipts.preview');
 if (!$darfSehen && benutzer_id() !== null) {
     $eigStmt = pdo()->prepare(
-        'SELECT 1 FROM Rechnung re
-           JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung
-          WHERE re.ID_Rechnung = ? AND r.ID_Benutzer = ?'
+        'SELECT 1 FROM invoices re
+           JOIN reservations r ON r.reservation_id = re.reservation_id
+          WHERE re.id = ? AND r.member_id = ?'
     );
     $eigStmt->execute([$rechnungId, (int)benutzer_id()]);
     $darfSehen = $eigStmt->fetchColumn() !== false;
@@ -42,17 +42,17 @@ if (!$darfSehen) {
     exit('Zugriff verweigert: Berechtigung receipts.preview erforderlich.');
 }
 
-$stmt = pdo()->prepare('SELECT RechnungsNummer, PdfPfad FROM Rechnung WHERE ID_Rechnung = ?');
+$stmt = pdo()->prepare('SELECT invoice_number, pdf_path FROM invoices WHERE id = ?');
 $stmt->execute([$rechnungId]);
 $zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
-if ($zeile === null || empty($zeile['PdfPfad'])) {
+if ($zeile === null || empty($zeile['pdf_path'])) {
     http_response_code(404);
     exit('Kein PDF für diese Rechnung hinterlegt (Rev. 26: Beleg muss erzeugt sein).');
 }
 
 // whitelist: relative path MUST start with 'receipts/' and end with .pdf;
 // the resolved path must lie within app/ (no path traversal).
-$relPfad = (string)$zeile['PdfPfad'];
+$relPfad = (string)$zeile['pdf_path'];
 $datei   = realpath(__DIR__ . '/' . $relPfad);
 if (
     $datei === false
@@ -67,13 +67,13 @@ if (
 if (!function_exists('audit')) {
     // audit() comes from auth.php (already included); fallback only for completeness.
 } else {
-    audit('beleg_vorschau_angezeigt', 'Rechnung#' . $rechnungId, (string)$zeile['RechnungsNummer']);
+    audit('beleg_vorschau_angezeigt', 'Rechnung#' . $rechnungId, (string)$zeile['invoice_number']);
 }
 
 // Rev. 69 (Slice 3): optional download via ?dl=1 (default inline preview).
 $disposition = isset($_GET['dl']) ? 'attachment' : 'inline';
 header('Content-Type: application/pdf');
-header('Content-Disposition: ' . $disposition . '; filename="Beleg_' . preg_replace('/[^A-Za-z0-9._-]/', '_', (string)$zeile['RechnungsNummer']) . '.pdf"');
+header('Content-Disposition: ' . $disposition . '; filename="Beleg_' . preg_replace('/[^A-Za-z0-9._-]/', '_', (string)$zeile['invoice_number']) . '.pdf"');
 header('Content-Length: ' . (string)filesize($datei));
 header('X-Frame-Options: SAMEORIGIN');
 readfile($datei);

@@ -43,52 +43,52 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit(1);
 }
 
-$stmt = pdo()->prepare('SELECT ID_Benutzer, Name, Email FROM Benutzer WHERE Email = ?');
+$stmt = pdo()->prepare('SELECT member_id, name, email FROM members WHERE email = ?');
 $stmt->execute([$email]);
 $benutzer = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 if ($benutzer === null) {
     fwrite(STDERR, "Kein Benutzer mit E-Mail „{$email}“ gefunden.\n");
     exit(1);
 }
-$idBenutzer = (int)$benutzer['ID_Benutzer'];
-echo "Benutzer #$idBenutzer („" . ($benutzer['Name'] ?? '') . "“, $email) – Modus: "
+$idBenutzer = (int)$benutzer['member_id'];
+echo "Benutzer #$idBenutzer („" . ($benutzer['name'] ?? '') . "“, $email) – Modus: "
    . ($anonymisiert ? 'ANONYMISIEREN' : 'LÖSCHEN') . "\n";
 
 pdo()->beginTransaction();
 try {
     // 1) Reservations: remove personal reference, history keeps aggregates.
     $stmt = pdo()->prepare(
-        "UPDATE Reservierung SET Name = 'Anonymisiert', Mail = NULL WHERE ID_Benutzer = ?"
+        "UPDATE reservations SET name = 'Anonymisiert', mail = NULL WHERE member_id = ?"
     );
     $stmt->execute([$idBenutzer]);
     echo "  Reservierungen anonymisiert: " . $stmt->rowCount() . "\n";
 
     // 1b) Rev. 46 (M4): guestbook/reviews – remove personal reference.
-    //     ID_Benutzer is nulled (rated stars remain as an aggregate).
+    //     member_id is nulled (rated stars remain as an aggregate).
     $stmt = pdo()->prepare(
-        "UPDATE gaestebuch SET name = 'Anonymisiert', mail = NULL, ID_Benutzer = NULL
-          WHERE ID_Benutzer = ? OR mail = ?"
+        "UPDATE reviews SET name = 'Anonymisiert', mail = NULL, member_id = NULL
+          WHERE member_id = ? OR mail = ?"
     );
     $stmt->execute([$idBenutzer, $email]);
     echo "  Gästebuch-Einträge anonymisiert: " . $stmt->rowCount() . "\n";
 
     // 2) Delete chat history (account binding).
-    $stmt = pdo()->prepare('DELETE FROM ChatNachricht WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('DELETE FROM chat_messages WHERE member_id = ?');
     $stmt->execute([$idBenutzer]);
     echo "  ChatNachrichten gelöscht: " . $stmt->rowCount() . "\n";
 
     // 3) Delete contact requests (by email).
-    $stmt = pdo()->prepare('DELETE FROM KontaktAnfrage WHERE Email = ?');
+    $stmt = pdo()->prepare('DELETE FROM contact_requests WHERE email = ?');
     $stmt->execute([$email]);
     echo "  KontaktAnfragen gelöscht: " . $stmt->rowCount() . "\n";
 
     // 4) Delete login attempts (by email).
-    $stmt = pdo()->prepare('DELETE FROM LoginVersuch WHERE Email = ?');
+    $stmt = pdo()->prepare('DELETE FROM login_attempts WHERE email = ?');
     $stmt->execute([$email]);
     echo "  LoginVersuche gelöscht: " . $stmt->rowCount() . "\n";
 
     // 5) Delete vouchers (owner gone; open balances expire).
-    $stmt = pdo()->prepare('DELETE FROM Gutschein WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('DELETE FROM vouchers WHERE member_id = ?');
     $stmt->execute([$idBenutzer]);
     echo "  Gutscheine gelöscht: " . $stmt->rowCount() . "\n";
 
@@ -96,7 +96,7 @@ try {
     if ($anonymisiert) {
         $pseudonymEmail = 'geloescht-' . $idBenutzer . '@anonym.invalid';
         $stmt = pdo()->prepare(
-            'UPDATE Benutzer SET Name = ?, Email = ?, PassHash = ?, Aktiv = 0 WHERE ID_Benutzer = ?'
+            'UPDATE members SET name = ?, email = ?, password_hash = ?, is_active = 0 WHERE member_id = ?'
         );
         $nameAnon = 'Anonymisiert #' . $idBenutzer;
         // Replace PassHash with an unusable value (login impossible).
@@ -104,7 +104,7 @@ try {
         $stmt->execute([$nameAnon, $pseudonymEmail, $passAnon, $idBenutzer]);
         echo "  Benutzer anonymisiert (Pseudonym-Login deaktiviert, Aktiv=0).\n";
     } else {
-        $stmt = pdo()->prepare('DELETE FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('DELETE FROM members WHERE member_id = ?');
         $stmt->execute([$idBenutzer]);
         echo "  Benutzer gelöscht (" . $stmt->rowCount() . " Zeile).\n";
     }

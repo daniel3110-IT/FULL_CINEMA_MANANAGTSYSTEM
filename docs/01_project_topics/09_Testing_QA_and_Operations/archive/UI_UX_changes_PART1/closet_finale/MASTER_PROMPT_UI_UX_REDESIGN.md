@@ -12,15 +12,15 @@ You are an elite Principal Product Designer, Frontend Architect, and Technical D
 
 ## DIRECTORY & CONTEXT MAPPING
 1. **Target Working Directory:**
-   `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX`
+   `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX`
 2. **Primary Research & Design Reference:**
    `cinema_ui_ux_research.md` (located in the target directory or `/docs` — locate and ingest this as the foundational source of truth for aesthetics, layout patterns, typography, color tokens, and UX flows).
 3. **Local Project Templates (MANDATORY BASELINE):**
-   - `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/00_PROJECT_TEMPLATES`
-   - `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/00_PROJECT_TEMPLATES`
+   - `$PROJECT_ROOT/docs/00_PROJECT_TEMPLATES`
+   - `$WORKSPACE/00_PROJECT_TEMPLATES`
    *(Inspect both template directories first. All generated `.md` specifications, plans, architecture docs, and checklists MUST strictly follow the formatting, frontmatter, and structural conventions defined in these templates).*
 4. **Global Project Documentation & Agent Rules:**
-   - `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs`
+   - `$PROJECT_ROOT/docs`
    - Root/Docs `AGENT.md` (and related rule/context files).
 
 ---

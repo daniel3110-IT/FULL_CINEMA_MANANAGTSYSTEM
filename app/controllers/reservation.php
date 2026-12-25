@@ -6,7 +6,7 @@
  * Click leads to the "auffuehrung" page with a filtered film ID (prepared statement there).
  */
 
-$ergebnisse = pdo()->query('SELECT ID_Film, Titel FROM Film WHERE Aktiv = 1 ORDER BY Titel')
+$ergebnisse = pdo()->query('SELECT film_id, title FROM films WHERE is_active = 1 ORDER BY title')
     ->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.

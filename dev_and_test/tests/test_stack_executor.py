@@ -83,7 +83,7 @@ class StackExecutorTest(unittest.TestCase):
         spawn.assert_not_called()
 
     def test_compose_uses_the_resolved_layout_aware_compose_dir(self) -> None:
-        """Rev. 47: compose must run in dev_and_test/docker_dev, not docker/dev."""
+        """Rev. 47: compose must run in dev_and_test/docker_containers, not docker/dev."""
         commands = stack_executor.plan_commands(self.model)
         cwds = [cwd for cwd, argv in commands if argv[:2] == ["docker", "compose"]]
         self.assertEqual(cwds, [str(stack_model.COMPOSE_DIR)])

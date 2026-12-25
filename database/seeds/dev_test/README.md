@@ -67,3 +67,14 @@ Docker quick stack: `bash scripts/test_setup.sh --with-demo`
 
 `seed_manifest.json` lists every seeder with its path, type, and ID band —
 machine-readable for tooling (Control Center, CI, future Testcontainers).
+
+## 5. Additional seed orchestrators (Rev. 71–85)
+
+- `php app/cli/seed_massive.php` — massive deterministic dataset (customers 50000+,
+  LDAP staff 80000+, F&B 90000+, movies 95000+; bands in `seed_manifest.json`).
+- `php app/cli/seed_rev85.php [--only=a,b] [--reset]` — Rev. 85 modules: `ldap_staff`,
+  `customers_orgs`, `fnb_catalog`, `fanshop`, `movies_imdb`, `news_events`, `hall_tech`.
+- `php app/cli/seed_sim_test_data.php [--benutzer=N]` — payment/receipt simulation
+  records (optional, not part of the `seed_all.php` chain).
+- Note: the `seed_all.php` header docblock still lists only 5 seeders — the actual chain
+  runs 10 (table §1); docblock fix tracked in Deepdrift report 04 (B-08).

@@ -17,8 +17,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = REPO / "dev_and_test" / "tools_dev"
-DB_CONTAINER = "cinehaus-db"
-DEV_ENV = REPO / "dev_and_test" / "docker_dev" / ".env"
+DB_CONTAINER = "cinemagsys-db"
+DEV_ENV = REPO / "dev_and_test" / "docker_containers" / ".env"
 
 
 def _env_value(key: str) -> str:
@@ -48,7 +48,7 @@ def db_status() -> int:
     if not rows:
         return 1
     root_pw = _env_value("MARIADB_ROOT_PASS")
-    for table in ("Film", "Benutzer", "Reservierung", "Schicht"):
+    for table in ("films", "members", "reservations", "shifts"):
         cmd = ["docker", "exec", "-e", f"MYSQL_PWD={root_pw}", DB_CONTAINER,
                "mariadb", "--protocol=socket", "-u", "root", "-N", "-B",
                "-e", f"SELECT COUNT(*) FROM {table};"]

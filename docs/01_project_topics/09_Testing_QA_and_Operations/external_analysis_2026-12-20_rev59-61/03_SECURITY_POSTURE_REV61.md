@@ -13,7 +13,7 @@
 
 ## 2. Dev/Test vs. Production boundary
 
-- **Container `cinehaus-pos-simulator`** only exists in the Dev stack (`dev_and_test/docker_dev/docker-compose.yml`, profile `sim`), loopback-bound `127.0.0.1:9090`. No production compose file references `services/` or the `sim` profile.
+- **Container `cinehaus-pos-simulator`** only exists in the Dev stack (`dev_and_test/docker_containers/docker-compose.yml`, profile `sim`), loopback-bound `127.0.0.1:9090`. No production compose file references `services/` or the `sim` profile.
 - **PHP gateway** (`pos_payment_client.php`): network call only when `integration_enabled('pos_sim')` **and** `POS_SIM_BASE_URL` is non-empty. Resolution order: `integrations.json` → `CINEHAUS_INTEGRATION_POS_SIM` → default **OFF**. Flag OFF/empty → local helpers, zero network.
 - **`terminal_offline` fallback:** unreachable container degrades to local `pos_zahlung_bar/karte` (core-first; the booking flow stays consistent).
 - **Credentials:** fictional only under `dev_and_test/credentials/` (`credentials.json` is the machine-readable source). Root `test_credentials.md` is a pointer. Real secrets remain `.env`-only. `GUIDE_Production.md` documents the exclusion.

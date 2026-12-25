@@ -15,7 +15,7 @@ Covers — static, no PHP runtime needed:
   Q-6   session_regenerate_id(true) on timeout
   Q-7/8 CURLOPT_CONNECTTIMEOUT in ki_post()/webhook_senden()
   N-02  nc-provision.sh DB role sync
-  DV-4  LAMP vhost cinodamenDB + PHP 8.5 + _SASS path
+  DV-4  LAMP vhost cinemagsys + PHP 8.5 + _SASS path
   DV-5  Nextcloud image tag comment aligned
   DV-11 backup directory env override (KINO_BACKUP_DIR)
   UI-2  breakpoint contract tokens
@@ -125,24 +125,24 @@ class Php85HygieneTest(unittest.TestCase):
 
 class DevopsP2Test(unittest.TestCase):
     def test_n02_db_role_sync(self) -> None:
-        sh = src("dev_and_test/docker_dev/bin/nc-provision.sh")
+        sh = src("dev_and_test/docker_containers/bin/nc-provision.sh")
         self.assertIn("pg_isready", sh)
         self.assertIn("ALTER ROLE", sh)
 
     def test_n02_stale_config_repair(self) -> None:
-        sh = src("dev_and_test/docker_dev/bin/nc-provision.sh")
+        sh = src("dev_and_test/docker_containers/bin/nc-provision.sh")
         self.assertIn("config.php.stale-", sh)
         self.assertIn("occ maintenance:install", sh)
         self.assertIn("dbtype", sh)
 
     def test_dv4_lamp_vhost(self) -> None:
         conf = src("docker/local-apache/cinehaus.local.conf")
-        self.assertIn("SetEnv KINO_DB_NAME cinodamenDB", conf)
+        self.assertIn("SetEnv KINO_DB_NAME cinemagsys", conf)
         self.assertIn("PHP 8.5", conf)
         self.assertIn("FULL_CINEMA_MANANAGTSYSTEM/app", conf)
 
     def test_dv5_nextcloud_comment_matches_image(self) -> None:
-        dc = src("dev_and_test/docker_dev/docker-compose.yml")
+        dc = src("dev_and_test/docker_containers/docker-compose.yml")
         self.assertIn("image: nextcloud:35-apache", dc)
         self.assertNotIn("Nextcloud 30-apache", dc)
 

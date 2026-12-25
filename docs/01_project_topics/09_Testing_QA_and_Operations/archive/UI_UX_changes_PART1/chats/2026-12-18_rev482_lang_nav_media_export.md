@@ -55,7 +55,7 @@ unverändert, CSS nur über Tokens, Touch-Ziele >= 44 px.
 ## 3. Verifikation (Docker-Dev-Stack, http://localhost:8081)
 
 > Hinweis: Container waren zwischenzeitlich weg (Port 8081 refused).
-> Neu gestartet via `dev_and_test/docker_dev/bin/preflight.sh` + `docker compose up -d`
+> Neu gestartet via `dev_and_test/docker_containers/bin/preflight.sh` + `docker compose up -d`
 > (`cinehaus-web` healthy, `cinehaus-db` healthy). Danach alle Gates erneut gruen.
 
 | Gate | Ergebnis |

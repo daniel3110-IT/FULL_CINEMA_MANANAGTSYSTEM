@@ -106,7 +106,7 @@ flowchart LR
         QC["includes/query_cache.php\nfile JSON TTL + tag invalidation"]
         STAT["includes/statistics_lib.php\nunified statistics"]
     end
-    DB[("MariaDB cinodamenDB\nSitzsperre · KassenSession · KassenTransaktion\nKassenZahlung · ExternerLink")]
+    DB[("MariaDB cinemagsys\nSitzsperre · KassenSession · KassenTransaktion\nKassenZahlung · ExternerLink")]
     SIM["dev_and_test/simulations/\npos_terminal_state.json"]
     GUI["cinehaus_control_gui.py\n3 groups + POS simulator"]
     UI1 --> IDX --> SHELL --> MNAV & ANAV
@@ -143,117 +143,15 @@ Full implementation spec: [`_project-templates/01_ui_navigation_stats_receipts.m
 - **Speed:** `.htaccess` static `Cache-Control: public, max-age=604800` (Apache ETag default),
   `defer` on `copyright.js`, stats fragment cache, keep `session_write_close()` before probes.
 
-### 5.2 Workstream W2 — Standalone Kassensystem (Rev. 60A)
+### 5.2 Workstream W2 — Standalone Kassensystem (Rev. 60A, condensed)
 
-Full implementation spec: [`_project-templates/02_kassensystem_pos_and_seat_booking.md`](../02_Architecture_and_SystemDesign/slice_blueprints/02_kassensystem_pos_and_seat_booking.md)
-(incl. state machine, invariants, 5 register modules, admin config, edge-case matrix).
-
-#### 5.2.1 Checkout sequence
-
-```mermaid
-sequenceDiagram
-    actor Cashier as Kassierer (box_office)
-    participant POS as admin_pos (standalone)
-    participant LOCK as seats_lock.php
-    participant PAY as pos_payment.php
-    participant DB as MariaDB
-
-    Cashier->>POS: Film → Uhrzeit → Saal wählen
-    POS->>DB: Auffuehrung + belegte Sitze + Sitzsperre lesen
-    POS-->>Cashier: Saalplan (frei / belegt / gesperrt)
-    Cashier->>POS: Sitze auswählen
-    POS->>LOCK: sitz_sperren(Auffuehrung, Sitze, benutzer_id())
-    LOCK->>DB: INSERT IGNORE Sitzsperre (TTL 5 min)
-    alt Sitz bereits gesperrt/belegt
-        LOCK-->>POS: already_locked
-        POS-->>Cashier: Hinweis, Sitz bleibt deaktiviert
-    else Sperre erfolgreich
-        Cashier->>POS: Zahlungsart Bar oder Karte
-        alt Bar
-            POS->>PAY: pos_zahlung_bar(summe, gegeben)
-            PAY-->>POS: rueckgeld oder Fehler (gegeben < summe)
-        else Karte
-            POS->>PAY: pos_zahlung_karte(summe, modus)
-            PAY->>PAY: pos_terminal_state.json (Dev/Test only)
-            PAY-->>POS: ok | reject | timeout
-        end
-        POS->>DB: BEGIN → Reservierung + KassenTransaktion + KassenZahlung → COMMIT
-        POS->>LOCK: sitz_entsperren(Auffuehrung, Sitze)
-        POS-->>Cashier: Bon (admin_pos_bon) + Rückgeld
-    end
-```
-
-#### 5.2.2 Routes & RBAC
-
-| Route | Enum case | Guard | Shell |
-|---|---|---|---|
-| `admin_pos` | `AdminPos` (exists) | `pos.use` (NEW; replaces `dashboard.view`) | standalone (`$navigation=false`, not in `$adminShellRoutes`) |
-| `admin_pos_bon` | `AdminPosBon` (NEW) | `pos.use` | standalone print view |
-| `admin_pos_config` | `AdminPosConfig` (NEW) | `pos.manage` | Admin-Interface shell (nav: System & Einstellungen) |
-
-RBAC: permission `pos.use` seeded to `PersonalRolle` ID 3 (`box_office` = the **Kasse** role);
-`mgmt` passes via the R-1 short-circuit in `route_guard()`; `kunde`/anonymous → 403.
-
-#### 5.2.3 Schema changes (append to `app/sql/cinehausdb.sql`, idempotent)
-
-```sql
-CREATE TABLE IF NOT EXISTS `KassenSession` (
-  `ID_KassenSession` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `ID_Benutzer`      bigint(20) UNSIGNED NOT NULL,
-  `EroeffnetAm`      datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `GeschlossenAm`    datetime NULL,
-  `Startbestand`     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-  `Status`           enum('offen','geschlossen') NOT NULL DEFAULT 'offen',
-  `Notiz`            varchar(255) NULL,
-  PRIMARY KEY (`ID_KassenSession`),
-  KEY `IDX_KassenSession_Status` (`Status`),
-  KEY `IDX_KassenSession_Benutzer` (`ID_Benutzer`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `KassenTransaktion` (
-  `ID_KassenTransaktion` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `ID_KassenSession`     bigint(20) UNSIGNED NOT NULL,
-  `ID_Reservierung`      bigint(20) UNSIGNED NULL,
-  `ID_Benutzer`          bigint(20) UNSIGNED NOT NULL,
-  `Typ`                  enum('ticket','snack','combo','storno') NOT NULL DEFAULT 'ticket',
-  `BetragBrutto`         DECIMAL(10,2) NOT NULL,
-  `Waehrung`             char(3) NOT NULL DEFAULT 'EUR',
-  `ErstelltAm`           datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`ID_KassenTransaktion`),
-  KEY `IDX_KassenTransaktion_Session` (`ID_KassenSession`),
-  KEY `IDX_KassenTransaktion_Reservierung` (`ID_Reservierung`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `KassenZahlung` (
-  `ID_KassenZahlung`     bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `ID_KassenTransaktion` bigint(20) UNSIGNED NOT NULL,
-  `Zahlungsart`          enum('bar','karte') NOT NULL,
-  `Betrag`               DECIMAL(10,2) NOT NULL,
-  `Gegeben`              DECIMAL(10,2) NULL,
-  `Rueckgeld`            DECIMAL(10,2) NULL,
-  `TerminalRef`          varchar(64) NULL,
-  `Status`               enum('simuliert','bestaetigt','fehlgeschlagen') NOT NULL DEFAULT 'simuliert',
-  `Zeit`                 datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`ID_KassenZahlung`),
-  KEY `IDX_KassenZahlung_Transaktion` (`ID_KassenTransaktion`),
-  KEY `IDX_KassenZahlung_Zeit` (`Zeit`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT IGNORE INTO `RolleRecht` (`ID_Rolle`, `Recht`) VALUES (3, 'pos.use');
-```
-
-> **ACT guard rails:** verify the exact columns of `RolleRecht` (`ID_Rolle`, `Recht`) and the
-> `Reservierung` insert shape in `app/controllers/seats.php` by grep **before** writing; the
-> `Sitzsperre` table is **not** modified (reused unchanged via `includes/seats_lock.php`).
-
-#### 5.2.4 Visual design (muted palette)
-
-`app/assets/css/pos.css` (linked only on `admin_pos`), tokens added to `tokens.css`:
-`--ch-pos-bg #12151b`, `--ch-pos-surface #181c26`, `--ch-pos-surface-2 #1f2531`,
-`--ch-pos-line rgba(148,163,204,0.12)`, `--ch-pos-text #cfd6e4`, `--ch-pos-muted #8a93a6`,
-`--ch-pos-accent #8f2f33`, `--ch-pos-accent-soft #b04a4f` — derived from the main site palette
-but desaturated (eye-friendly for cashier shifts). Top-right: `← Zurück zum Management-Interface`.
-
+Delivered: standalone POS workspace `?seite=admin_pos` (interactive seat map, split pay,
+bar/card, receipts `admin_pos_bon`, config `admin_pos_config`, scan `admin_scan`), sessions
+(`KassenSession`/`KassenTransaktion`/`KassenZahlung`), provider abstraction with simulation
+(`pos_payment.php`, `pos_terminal_state.json`), Rev. 61 pos-simulator (:9090), Rev. 71 control
+center integration, Rev. 72 POS fixes. Remaining POS improvements: Deepdrift report 05
+(sections 4 and 6). Blueprint: `02_Architecture_and_SystemDesign/slice_blueprints/
+02_kassensystem_pos_and_seat_booking.md`; original spec text is in git history.
 ### 5.3 Workstream W3 — External SaaS links + LDAP gating (Rev. 60B)
 
 Full implementation spec: [`_project-templates/03_external_saas_links_and_ldap.md`](../02_Architecture_and_SystemDesign/slice_blueprints/03_external_saas_links_and_ldap.md).

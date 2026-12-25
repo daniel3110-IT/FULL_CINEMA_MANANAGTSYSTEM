@@ -10,7 +10,7 @@
             <span class="ch-kpi__marke"><?= e(__t('Mitarbeiterrabatt', 'Staff discount')) ?></span>
         </div>
         <div class="ch-kpi">
-            <span class="ch-kpi__wert"><?= e($b['Rolle'] === 'mgmt'
+            <span class="ch-kpi__wert"><?= e($b['role'] === 'mgmt'
                 ? __t('Admin', 'Admin') : __t('Mitarbeiter', 'Staff')) ?></span>
             <span class="ch-kpi__marke"><?= e(__t('Berechtigung', 'Eligibility')) ?></span>
         </div>

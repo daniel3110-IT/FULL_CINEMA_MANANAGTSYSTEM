@@ -29,18 +29,18 @@ require __DIR__ . '/../db.php';
 // Data from the DB
 // ---------------------------------------------------------------------------
 $saele = pdo()->query(
-    'SELECT ID_Saal, Name, Typ, Formate FROM Saal ORDER BY ID_Saal'
+    'SELECT hall_id, name, type, formats FROM halls ORDER BY hall_id'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $klasseFarben = [];
-$res = pdo()->query('SELECT ID_Klasse, Name, Farbe FROM Sitzklasse')->fetchAll(PDO::FETCH_ASSOC);
+$res = pdo()->query('SELECT seat_class_id, name, color_hex FROM seat_classes')->fetchAll(PDO::FETCH_ASSOC);
 foreach ($res as $k) {
-    $klasseFarben[(int)$k['ID_Klasse']] = ['name' => (string)$k['Name'], 'farbe' => (string)$k['Farbe']];
+    $klasseFarben[(int)$k['seat_class_id']] = ['name' => (string)$k['name'], 'farbe' => (string)$k['color_hex']];
 }
 
 $paarZuschlag = 0.0;
-$res = pdo()->query("SELECT Wert FROM Konfiguration WHERE Schlüssel = 'paar_zuschlag'")->fetch(PDO::FETCH_ASSOC);
-$paarZuschlag = (float)($res['Wert'] ?? 0);
+$res = pdo()->query("SELECT value FROM configurations WHERE key_name = 'paar_zuschlag'")->fetch(PDO::FETCH_ASSOC);
+$paarZuschlag = (float)($res['value'] ?? 0);
 
 // ---------------------------------------------------------------------------
 // Layout-Konstanten (alle SVGs gleiches Raster)
@@ -67,18 +67,19 @@ function typ_text(string $typ): string
         'gross'  => 'großer Saal',
         'imax'   => 'IMAX-Saal',
         'lounge' => 'Luxus-Lounge',
+        'club'   => 'Member Club',
         default  => 'kleiner Saal',
     };
 }
 
 $erzeugt = 0;
 foreach ($saele as $saal) {
-    $idSaal = (int)$saal['ID_Saal'];
+    $idSaal = (int)$saal['hall_id'];
 
     // Sitze dieses Saals holen
     $stmt = pdo()->prepare(
-        'SELECT Reihe, Spalte, ID_Klasse, Sitztyp, PaarGruppe FROM Platz
-         WHERE ID_Saal = ? ORDER BY Reihe, Spalte'
+        'SELECT seat_row, seat_column, seat_class_id, seat_type, pair_group FROM seats
+         WHERE hall_id = ? ORDER BY seat_row, seat_column'
     );
     $stmt->execute([$idSaal]);
     $sitze = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -91,8 +92,8 @@ foreach ($saele as $saal) {
     $maxReihe = 0;
     $maxSpalte = 0;
     foreach ($sitze as $s) {
-        $maxReihe = max($maxReihe, (int)$s['Reihe']);
-        $maxSpalte = max($maxSpalte, (int)$s['Spalte']);
+        $maxReihe = max($maxReihe, (int)$s['seat_row']);
+        $maxSpalte = max($maxSpalte, (int)$s['seat_column']);
     }
 
     $spaltenBreite = $maxSpalte * $SITZ + ($maxSpalte - 1) * $LUECKE;
@@ -102,8 +103,8 @@ foreach ($saele as $saal) {
     $hoehe = $KOPF + $reihenBreite + $RAND + $LEGENDE;
 
     $svg = [];
-    $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $breite . ' ' . $hoehe . '" role="img" aria-label="Sitzplan ' . esc($saal['Name']) . '">';
-    $svg[] = '<title>' . esc($saal['Name']) . ' – Sitzplan (' . count($sitze) . ' Plätze)</title>';
+    $svg[] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $breite . ' ' . $hoehe . '" role="img" aria-label="Sitzplan ' . esc($saal['name']) . '">';
+    $svg[] = '<title>' . esc($saal['name']) . ' – Sitzplan (' . count($sitze) . ' Plätze)</title>';
 
     // Background (transparent; fits the dark page)
     $svg[] = '<rect width="100%" height="100%" fill="none"/>';
@@ -111,13 +112,13 @@ foreach ($saele as $saal) {
     // Header: title + capacity
     $paarAnzahl = 0;
     foreach ($sitze as $s) {
-        $paarAnzahl += ((string)$s['Sitztyp'] === 'paar') ? 1 : 0;
+        $paarAnzahl += ((string)$s['seat_type'] === 'paar') ? 1 : 0;
     }
-    $svg[] = '<text x="' . ($breite / 2) . '" y="30" text-anchor="middle" fill="#f2f2f5" font-family="system-ui,sans-serif" font-size="20" font-weight="700">' . esc($saal['Name']) . '</text>';
+    $svg[] = '<text x="' . ($breite / 2) . '" y="30" text-anchor="middle" fill="#f2f2f5" font-family="system-ui,sans-serif" font-size="20" font-weight="700">' . esc($saal['name']) . '</text>';
     $paarText = ((int)($paarAnzahl / 2) === 1) ? '1 Pärchensitz' : (int)($paarAnzahl / 2) . ' Pärchensitze';
-    $formateText = ((string)($saal['Formate'] ?? '2D') === '2D+3D') ? ' · 2D + 3D' : '';
+    $formateText = ((string)($saal['formats'] ?? '2D') === '2D+3D') ? ' · 2D + 3D' : '';
     $svg[] = '<text x="' . ($breite / 2) . '" y="52" text-anchor="middle" fill="#a5a5b0" font-family="system-ui,sans-serif" font-size="13">'
-        . count($sitze) . ' Plätze · ' . $paarText . ' · ' . typ_text((string)$saal['Typ']) . $formateText
+        . count($sitze) . ' Plätze · ' . $paarText . ' · ' . typ_text((string)$saal['type']) . $formateText
         . ($paarZuschlag > 0 ? ' · Pärchenzuschlag ' . number_format($paarZuschlag, 2, ',', '.') . ' €' : '')
         . '</text>';
 
@@ -130,10 +131,10 @@ foreach ($saele as $saal) {
     // Seat grid: row by row (y deterministic from the row number)
     $gemalt = [];
     foreach ($sitze as $s) {
-        $reihe = (int)$s['Reihe'];
-        $spalte = (int)$s['Spalte'];
-        $klasse = (int)$s['ID_Klasse'];
-        $istPaar = (string)$s['Sitztyp'] === 'paar';
+        $reihe = (int)$s['seat_row'];
+        $spalte = (int)$s['seat_column'];
+        $klasse = (int)$s['seat_class_id'];
+        $istPaar = (string)$s['seat_type'] === 'paar';
 
         $y = $KOPF + ($reihe - 1) * ($SITZ + $REIHEN_ABSTAND);
 
@@ -171,7 +172,7 @@ foreach ($saele as $saal) {
     }
     file_put_contents($zielDir . '/hall_' . $idSaal . '.svg', implode("\n", $svg));
     $erzeugt++;
-    printf("  hall_%d.svg  %-16s %3d Sitze, %d Pärchensitze\n", $idSaal, $saal['Name'], count($sitze), $paarAnzahl / 2);
+    printf("  hall_%d.svg  %-16s %3d Sitze, %d Pärchensitze\n", $idSaal, $saal['name'], count($sitze), $paarAnzahl / 2);
 }
 
 printf("Fertig: %d SVG-Saalpläne in assets/img/cinema_assets/halls/\n", $erzeugt);

@@ -110,48 +110,14 @@ The system is **mobile-first**, but the breakpoints are not centralised as token
 
 ### 2.1 UI layers
 
-```mermaid
-flowchart TB
-    subgraph Tokens["1 · Tokens (tokens.css)"]
-        T1["--ch-color-*"] --- T2["--ch-space-1..6"] --- T3["--ch-radius-*"] --- T4["--ch-shadow-*"] --- T5["--ch-font*"] --- T6["--ch-z-*"]
-    end
-    subgraph Base["2 · Base (base.css, fonts.css)"]
-        B1["Reset, body, h1–h4, a, img, :focus-visible, reduced-motion"]
-    end
-    subgraph Layout["3 · Layout (layout.css)"]
-        L1[".ch-container"] --- L2[".ch-grid(--filme|--2)"] --- L3[".ch-stack(-inline)"] --- L4[".ch-form-row"]
-    end
-    subgraph Comp["4 · Components (components.css, chat.css, consent.css, seating_chart.css)"]
-        C1["Shell: .ch-nav, .ch-panel-nav, .ch-konto-chip, .ch-footer, .ch-skip"]
-        C2["Content: .ch-card, .ch-hero, .ch-gallery, .ch-filmdetail, .ch-table"]
-        C3["Form: .ch-form, .ch-field, .ch-input, .ch-btn"]
-        C4["Feedback: .ch-alert, .ch-badge, .ch-toast, .ch-modal"]
-        C5["Domain: .sitzplan/.sitz, .ch-slot, .ch-kombi-*, .ch-code, .ch-chat-*"]
-    end
-    subgraph Util["5 · Utilities (utilities.css)"]
-        U1[".ch-text-muted/-danger/-center, .ch-visually-hidden, .ch-img"]
-    end
-    Tokens --> Base --> Layout --> Comp --> Util
-```
-
-The order is fixed in the entry stylesheet `assets/css/cinehaus.css` as a native `@import` chain
-(no bundler):
-
-```css
-@import url("fonts.css");
-@import url("tokens.css");
-@import url("base.css");
-@import url("layout.css");
-@import url("components.css");
-@import url("chat.css");
-@import url("utilities.css");
-@import url("seating_chart.css");
-```
-
-`consent.css` is included separately in `header.php`. `style.css` (prefix `--kp-*`,
-Bootstrap overrides from the school project "Filmpalast KinoX") is **no longer referenced by
-any PHP file** — dead code, a deletion candidate.
-
+1. **Shell** - `header.php`/`footer.php`; public shell vs admin shell (`admin_panel_shell.php`
+   with `$panelAktiv`/`$inAdminShell`), management nav + admin nav partials.
+2. **Sections** - `<main>` container, hero bands, panel/card grids (`ch-panel`), toolbars.
+3. **Components** - `ch-*` classes from `components.css` (buttons, badges, chips, alerts,
+   tables, tabs, forms, accordions, modals, toasts).
+4. **Token layer** - `tokens.css` custom properties; brand layers `cinehaus.css`, `cinehouse.css`
+   (Rev. 84 obsidian/crimson-amber), `luxury.css`. Route-scoped sheets: `pos.css` +
+   `pos_workspace.css`, `seating_chart.css`, `cinema_control.css`, `chat.css`.
 ### 2.2 Component catalogue
 
 | Component | Classes / modifiers / states | Reuse (examples) |
@@ -256,49 +222,12 @@ only a preview (comment in `combo.js`: "the voucher is NOT deducted client-side"
 
 ## 3. Styling & tokens
 
-### 3.1 Colour tokens (complete, from `tokens.css`)
+### 3.1 Colour tokens
 
-| Token | Value | Role |
-|---|---|---|
-| `--ch-color-accent` | `#e50914` | brand red: primary button, active nav link, toast edge |
-| `--ch-color-accent-soft` | `#ff5a5f` | links, focus ring, hero kicker |
-| `--ch-color-accent-gold` | `#f5c518` | optional second accent (premium/specials) |
-| `--ch-color-bg` | `#0b0e14` | page background (ink-navy) |
-| `--ch-color-surface` | `#141926` | cards, dropdowns, alerts |
-| `--ch-color-surface-2` | `#1d2434` | inputs, buttons, table header |
-| `--ch-color-text` | `#eef1f8` | body text |
-| `--ch-color-muted` | `#9aa3b5` | labels, metadata |
-| `--ch-color-line` | `rgba(148,163,204,0.16)` | borders/dividers |
-| `--ch-color-success` | `#34d399` | success, online dot |
-| `--ch-color-error` | `#f87171` | error, danger button |
-| `--ch-color-info` | `#60a5fa` | info alert, "reserviert" badge |
-| `--ch-gradient-akzent` | `135deg #e50914 → #a50610` | avatar in the account chip |
-| `--ch-gradient-flaeche` | `180deg #1d2434 → #141926` | optional surfaces |
-| `--ch-color-on-accent` | `#ffffff` | text/icon on accent surfaces (Rev. 48) |
-| `--ch-nav-bg` | `rgba(16,16,20,0.94)` | sticky main navigation (Rev. 48) |
-| `--ch-footer-bg` | `rgba(0,0,0,0.55)` | footer surface (Rev. 48) |
-| `--ch-overlay-bg` | `rgba(0,0,0,0.60)` | modal/palette overlay (Rev. 48) |
-| `--ch-btn-bg-hover` | `#2c2c36` | button hover (Rev. 48) |
-| `--ch-btn-primary-bg-hover` | `#c40810` | primary button hover (Rev. 48) |
-| `--ch-table-row-alt` | `rgba(255,255,255,0.02)` | zebra row (Rev. 48) |
-| `--ch-table-row-hover` | `rgba(229,9,20,0.08)` | table hover (Rev. 48) |
-| `--ch-hero-tint` | `rgba(229,9,20,0.12)` | hero gradient (Rev. 48) |
-| `--ch-logo-glow` | `rgba(229,9,20,0.35)` | logo drop shadow (Rev. 48) |
-| `--ch-body-glow` | `rgba(229,9,20,0.18)` | body background glow (Rev. 48) |
-
-**Contrast (measured per WCAG 2.1, documented in
-`open-design-extension/skills/design-token-architect/references/wcag-checklist.md` in the neighbouring workspace):**
-text/bg 17.08 · text/surface 15.52 · muted/bg 7.62 · gold/bg 11.85 · success/bg 10.05 ·
-error/bg 6.98 · info/bg 7.60 → all AA. **Exception:** accent/bg = 4.03 → red only for large
-text and UI surfaces, never for body text.
-
-**Domain colours outside the tokens:**
-
-- Seat categories: colour from the DB (`Sitzklasse.Farbe`), set as an inline custom property
-  `--sitz-farbe`; fallback `#0d6efd`.
-- Hall colours: `saal_farbe()` in `app/db.php` maps German colour names (rot, blau, grün, gold,
-  platin …) to hex values, unknown → `#757575`.
-
+Canonical source: `app/assets/css/tokens.css` (CSS custom properties `--ch-*`; groups: surfaces,
+text, brand, state, POS `--ch-pos-*`). Brand layers: `cinehaus.css` (classic) - `cinehouse.css`
+(Rev. 84: canvas `#090A0F`/`#12141D`, crimson-amber gradient, `.ch-scope-lux`) - `luxury.css`.
+Reference the file - do not duplicate token lists in docs.
 ### 3.2 Typography
 
 | Token | Value | Usage |
@@ -372,119 +301,24 @@ The font ships as a variable TTF (`assets/fonts/OpenSans.ttf`, ~520 KB, licence 
 
 ## 4. UX flows & interaction patterns
 
-### 4.1 Navigation model
-
-```mermaid
-flowchart LR
-    subgraph Public["Public main nav (.ch-nav)"]
-        H[Home] --- P[Program] --- N[News]
-        A["Offers ▾<br/>Specials · Deals · Vouchers · Snacks"]
-        I["Info ▾<br/>Seating chart · Reviews · Imprint"]
-        L["Log in / Sign up<br/>or account chip ▾"]
-        S["Language toggle (EN · English / DE · Deutsch)"]
-    end
-    subgraph Staff["Staff (ist_personal())"]
-        MP["Button: Admin panel (mgmt) / Management (mitarbeiter)"]
-    end
-    subgraph Admin["Admin panel nav (.ch-panel-nav, mgmt only; Rev. 41)"]
-        G1[Statistics] --- G2[Home] --- G3[Programming] --- G4[Sales] --- G5[Catalogue] --- G6[House] --- G7[System]
-    end
-    Public --> Staff --> Admin
-```
-
-Pattern: flat core pages, service content in native `<details>` clusters (work without JS),
-footer navigation as a "safety net" (repeats all main destinations). Rev. 48.2: **single language
-toggle** (`.ch-lang-toggle`) switches directly between DE and EN;
-language switch via `?sprache=de|en` with PRG redirect to the same URL, current route + query
-are preserved.
-
-### 4.2 Core journey: book a ticket (incl. combo builder)
-
-```mermaid
-sequenceDiagram
-    actor U as Visitor
-    participant P as program.php / film.php
-    participant S as seats.php
-    participant JS as seats.js + combo.js
-    participant L as login.php
-    participant DB as MariaDB
-    participant R as receipt.php (payment, PDF, mail)
-
-    U->>P: choose film & time slot (.ch-slot)
-    P->>S: GET ?seite=seats&screening=ID[&modus=combo]
-    S->>DB: seat + seat class + Res_beinh_Platz (booked)
-    S-->>U: seat grid (.sitz, booked = disabled)
-    U->>JS: click seats (max. 10), choose snacks
-    JS-->>U: live subtotal (preview only)
-    U->>S: POST seats + csrf_token (+ snack[], gutschein_code)
-    alt not logged in
-        S->>L: redirect_nach_login_merken() → login
-        L-->>S: back to the screening after login
-    end
-    S->>DB: re-check seats/prices, compute total server-side
-    S->>DB: TRANSACTION: reservation, Res_beinh_Platz, Res_position, redeem voucher
-    alt UNIQUE violation (1062)
-        DB-->>S: rollback → "seat was just booked"
-    end
-    S->>R: beleg_nach_buchung() (never throws)
-    R-->>U: confirmation, booking number B-YYYY-#####, PDF/mail (or outbox)
-```
-
-UX principles of this flow (from the code):
-
-- **Never trust the client:** total, couple surcharge (`konfiguration('paar_zuschlag')`),
-  voucher, combo and member discounts are recomputed in the POST.
-- **Preserve state after login:** `redirect_nach_login_merken()` + whitelist-checked
-  `?redirect=` (no open redirect).
-- **Graceful degradation:** payment/PDF/mail failures land in `$belegFehler`, the booking stays
-  valid; without a payment simulator "pay at the box office" applies (`zahlung_offline_modus()`).
-- **Make domain rules visible:** lounge halls without a special link → 403 with explanatory text.
-
-### 4.3 AI chat journey ("Kinobot")
-
-```mermaid
-stateDiagram-v2
-    [*] --> Hidden: LLM flag OFF or ki_aktiv=0 or health() fail
-    [*] --> Dock: chat.js loaded + chat_status.aktiv
-    Dock --> Panel: click .ch-chat-knopf
-    Panel --> Send: prompt chip or free text (≤ 500 chars)
-    Send --> Working: status "Searching the knowledge base…"
-    Working --> Answer: 200 {antwort, quellen}
-    Working --> Error: 422/429/503
-    Answer --> Panel: source chips, "regenerate"
-    Panel --> Handover: "talk to a human"
-    Handover --> Panel: chat_kontakt → KontaktAnfrage (5 per 10 min)
-    Panel --> Dock: close (×)
-```
-
-### 4.4 Admin and staff journeys
-
-| Journey | Entry | Pattern |
-|---|---|---|
-| Create/archive a film | `admin_films` | CRUD table + form, "Archive" button below "Delete", archive view delete-only |
-| Plan a screening | `admin_schedule`, `admin_timeline` | form + Gantt view per hall with conflict highlighting |
-| System switches | `admin_system` | collapsible groups (AI kill switch, RSS source CRUD, security, e-mail, payment) |
-| Configure AI | `admin_ai`, `admin_knowledge` | provider type local/external/cloud, key masked (`••••1234`), connection test |
-| Employees & roles | `admin_employees` | multiple roles (8 roles), only admins create employees |
-| Infrastructure (read-only) | `admin_containers` (system & integration, Rev. 48.3), `admin_nextcloud`, `admin_api_view` | container status without actions; deep links; embedded API docs; dev/simulation badge & Docker widget removed |
-
-Every admin page starts with `requireRolle('mgmt')`; RBAC-mapped pages are additionally reachable
-via `requireRecht()`/`seiten_recht_map()` for employees with the matching permission.
-
-### 4.5 Recurring interaction patterns
-
-| Pattern | Implementation |
-|---|---|
-| PRG (post/redirect/get) | `umleitung()` clears the output buffer and sends `Location` |
-| Feedback after action | `.ch-alert--success/--error` at the top of the page |
-| Destructive action | `.ch-btn--danger` (outline, fills on hover) |
-| Status toggle | click on `.ch-badge--ok` (active/inactive) |
-| Empty states | explanatory text instead of an empty table (e.g. `combo.js`: "nothing selected yet …") |
-| Degradation without JS | `<details>` dropdowns, server forms, banner does not appear |
-| Bilingual UI | `__t('Deutsch', 'English')`; admin UI deliberately German only |
-
----
-
+- **Navigation model:** public header (Program, Kino/Klassiker, Gastro/Bar, Shop, Member-Chip);
+  account/member area with sticky tab sub-nav; admin/management double shell (`management`
+  hub + `admin_panel`); POS full-screen workspace; control center standalone shell.
+- **Booking journey:** `program -> screening -> seats` (seat lock via `Sitzsperre`, 5 min,
+  countdown) `-> reservation` (guest or member data) `-> reservation_ticket` (QR, print/save)
+  `-> Zahlung` (provider or simulation) `-> confirmation + PDF receipt + MailOutbox mail`.
+  Combo builder (`combo`) is optional during booking; loyalty redemption at checkout.
+- **AI chat journey ("Kinobot"):** floating chat widget (`chat.js`) -> `chat_send`/
+  `chat_status`/`chat_vorschlaege` endpoints -> RAG answers from `WikiArtikel`/`KiChunk` ->
+  `chat_kontakt` hands over to a contact request; management variant `admin_ai_chat`.
+- **Admin & staff journeys:** dashboard shells -> per-domain CRUD (films, schedule, snacks,
+  vouchers, reservations, employees, accounting, statistics); POS workspace (`admin_pos`) with
+  seat map, payment bar, receipts (`admin_pos_bon`), config (`admin_pos_config`); scan page
+  (`admin_scan`) for QR tickets.
+- **Recurring patterns:** table + filter row + pagination; panel topbar (back/refresh/primary
+  action); confirm dialogs (`modal.js`); toasts (`toast.js`); inline validation (`validate.js`);
+  csrf-guarded POST forms; `aria-live` status regions; DE/EN labels via `__t()`.
+- **Per-page improvement specs:** `docs/Deepdrift_Reports/05_Detailed_UI_UX_Pages_Simulations_and_Feature_Enhancements.md`.
 ## 5. Findings & recommendations (prioritised)
 
 | # | Finding (as-is) | Recommendation | Effort |

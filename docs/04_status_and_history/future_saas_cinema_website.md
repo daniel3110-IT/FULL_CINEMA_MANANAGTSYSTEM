@@ -60,7 +60,7 @@ json → env → default FULL).
 
 | Area | Today (Rev. 11) | Missing for SaaS | Effort |
 |---|---|---|---|
-| Multi-tenancy | Single-tenant (one DB `cinodamenDB`) | `ID_Mandant` in all tables + compound FKs + row scope in every query (or DB per tenant) | **XL** |
+| Multi-tenancy | Single-tenant (one DB `cinemagsys`) | `ID_Mandant` in all tables + compound FKs + row scope in every query (or DB per tenant) | **XL** |
 | Onboarding | manual seeds (`seed_mgmt`, `cinehausdb.sql`) | Wizard + template venue (9-hall template from A3) + domain setup | L |
 | Theme/branding | one design (`ch-*`, CINEHAUS logo) | Logo/color tokens per tenant (tokens.css generated at runtime), color-name halls (A3) as template | M |
 | Language | DE only (A5) | i18n + tenant languages (A5 is a prerequisite) | L |

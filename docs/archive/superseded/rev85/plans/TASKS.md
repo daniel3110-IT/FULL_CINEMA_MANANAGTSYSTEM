@@ -15,7 +15,7 @@ Legend: `[ ]` open · `[x]` done · each task has exact file target + acceptance
 
 ## Slice 3 — SSO + Docker + Control GUI
 - [x] 3.1 `app/includes/sso_bridge.php` (HMAC-SHA256 handoff tokens, TTL, timing-safe verify, handoff/logout URLs, status) + route `sso` (`app/pages/sso.php`, `app/controllers/sso.php`: status/token/weiter/einloesen/logout) + enum/title/dispatch in `app/index.php` + login.php hook (LDAP login → Nextcloud handoff) + logout.php coordinated logout.
-- [x] 3.2 Dev stack: `CINEHAUS_SSO_SECRET` / `CINEHAUS_SSO_TTL` / `CINEHAUS_SSO_HANDOFF_URL` env passthrough in `dev_and_test/docker_dev/docker-compose.yml`; `sso` flag in `integrations.json` + `integrations.example.json`; `.env.example` SSO block.
+- [x] 3.2 Dev stack: `CINEHAUS_SSO_SECRET` / `CINEHAUS_SSO_TTL` / `CINEHAUS_SSO_HANDOFF_URL` env passthrough in `dev_and_test/docker_containers/docker-compose.yml`; `sso` flag in `integrations.json` + `integrations.example.json`; `.env.example` SSO block.
 - [x] 3.3 `cinehaus_control_gui.py`: SSO helpers (`sso_flag_read/write`, `sso_env_secret_present`, `sso_verify_text`), sidebar panel "SSO & Externe Services" (Identity & Groupware context) with ON/OFF toggle + "SSO prüfen" (probes `?seite=sso&aktion=status`).
 
 ## Slice 4 — Luxury UI/UX

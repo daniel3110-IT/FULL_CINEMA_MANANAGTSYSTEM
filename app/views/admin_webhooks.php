@@ -65,16 +65,16 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($queue as $q): ?>
                 <tr>
-                    <td><?= (int)$q['ID'] ?></td>
-                    <td><?= e((string)($q['URL'] ?? ('Webhook #' . (int)$q['ID_Webhook']))) ?></td>
-                    <td><?= e((string)$q['Event']) ?></td>
-                    <td><?= (int)$q['Versuche'] ?></td>
-                    <td><?= e((string)$q['NaechsterVersuch']) ?></td>
+                    <td><?= (int)$q['id'] ?></td>
+                    <td><?= e((string)($q['url'] ?? ('Webhook #' . (int)$q['webhook_id']))) ?></td>
+                    <td><?= e((string)$q['event']) ?></td>
+                    <td><?= (int)$q['attempts'] ?></td>
+                    <td><?= e((string)$q['next_attempt_at']) ?></td>
                     <td>
                         <form method="post" style="display:inline">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="retry">
-                            <input type="hidden" name="queue_id" value="<?= (int)$q['ID'] ?>">
+                            <input type="hidden" name="queue_id" value="<?= (int)$q['id'] ?>">
                             <button class="ch-btn ch-btn--small" type="submit">
                                 <?= e(__t('Sofort erneut', 'Retry now')) ?>
                             </button>
@@ -104,9 +104,9 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($ziele as $w): ?>
                 <tr>
-                    <td><?= (int)$w['ID'] ?></td>
-                    <td><?= e((string)$w['URL']) ?></td>
-                    <td><?= (int)$w['Aktiv'] === 1 ? 'ja' : 'nein' ?></td>
+                    <td><?= (int)$w['id'] ?></td>
+                    <td><?= e((string)$w['url']) ?></td>
+                    <td><?= (int)$w['is_active'] === 1 ? 'ja' : 'nein' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

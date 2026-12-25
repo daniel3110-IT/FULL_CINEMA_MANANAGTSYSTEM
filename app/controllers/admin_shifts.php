@@ -27,7 +27,7 @@ function shift_datum_pruefen(string $wert): ?string
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
     $aktion = (string)($_POST['aktion'] ?? '');
-    $shiftId = (int)($_POST['ID_Schicht'] ?? 0);
+    $shiftId = (int)($_POST['id'] ?? 0);
 
     if ($aktion === 'schicht_anlegen') {
         $benutzerId = (int)($_POST['id_benutzer'] ?? 0);
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($shiftFehler === []) {
             try {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO Schicht (ID_Benutzer, Beginn, Ende, Notiz, Zone)
+                    'INSERT INTO shifts (member_id, start_time, end_time, note, zone)
                      VALUES (?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([
@@ -69,13 +69,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     if ($aktion === 'schicht_abbrechen' && $shiftId > 0) {
-        $stmt = pdo()->prepare("UPDATE Schicht SET Status = 'abgesagt' WHERE ID_Schicht = ?");
+        $stmt = pdo()->prepare("UPDATE shifts SET status = 'abgesagt' WHERE id = ?");
         $stmt->execute([$shiftId]);
         audit('schicht_abgesagt', '#' . $shiftId, 'Status abgesagt');
         umleitung(seite('admin_shifts') . '&ok=1');
     }
     if ($aktion === 'schicht_loeschen' && $shiftId > 0) {
-        $stmt = pdo()->prepare('DELETE FROM Schicht WHERE ID_Schicht = ?');
+        $stmt = pdo()->prepare('DELETE FROM shifts WHERE id = ?');
         $stmt->execute([$shiftId]);
         audit('schicht_geloescht', '#' . $shiftId, '');
         umleitung(seite('admin_shifts') . '&ok=1');
@@ -91,19 +91,19 @@ $schichten = [];
 $shiftAbdeckung = [];
 try {
     $shiftMitarbeiter = pdo()->query(
-        "SELECT ID_Benutzer, Name FROM Benutzer
-          WHERE Aktiv = 1 AND Rolle IN ('mitarbeiter','mgmt') ORDER BY Name"
+        "SELECT member_id, name FROM members
+          WHERE is_active = 1 AND role IN ('mitarbeiter','mgmt') ORDER BY name"
     )->fetchAll(PDO::FETCH_ASSOC);
     $schichten = pdo()->query(
-        'SELECT s.ID_Schicht, s.Beginn, s.Ende, s.Notiz, s.Zone, s.Status, b.Name AS Mitarbeiter
-           FROM Schicht s LEFT JOIN Benutzer b ON b.ID_Benutzer = s.ID_Benutzer
-          ORDER BY s.Beginn DESC LIMIT 200'
+        'SELECT s.id, s.start_time, s.end_time, s.note, s.zone, s.status, b.name AS employees
+           FROM shifts s LEFT JOIN members b ON b.member_id = s.member_id
+          ORDER BY s.start_time DESC LIMIT 200'
     )->fetchAll(PDO::FETCH_ASSOC);
     // Rev. 84 (S4b): upcoming shift coverage per zone (planning grid).
     $shiftAbdeckung = pdo()->query(
-        "SELECT COALESCE(Zone, 'kino') AS Zone, COUNT(*) AS n FROM Schicht
-          WHERE Status <> 'abgesagt' AND Beginn >= NOW()
-          GROUP BY COALESCE(Zone, 'kino') ORDER BY Zone"
+        "SELECT COALESCE(zone, 'kino') AS zone, COUNT(*) AS n FROM shifts
+          WHERE status <> 'abgesagt' AND start_time >= NOW()
+          GROUP BY COALESCE(zone, 'kino') ORDER BY zone"
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     error_log('[admin_shifts] query: ' . $e->getMessage());

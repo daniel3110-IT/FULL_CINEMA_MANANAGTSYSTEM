@@ -35,13 +35,13 @@ $floorsZoneRes = ['lounges' => 'lounge', 'club' => 'lounge', 'kitchen' => 'resta
 <section class="ch-grid ch-grid--kpi">
     <?php foreach ($floorsZonen as $zone) : ?>
         <?php
-        $kind = (string)$zone['Kind'];
+        $kind = (string)$zone['kind'];
         $shiftKey = $floorsZoneSchicht[$kind] ?? '';
         $resKey = $floorsZoneRes[$kind] ?? '';
         ?>
         <article class="ch-card">
             <h3 class="ch-card__title">
-                <?= e(__t((string)$zone['Label'], (string)($zone['LabelEn'] ?? $zone['Label']))) ?>
+                <?= e(__t((string)$zone['label'], (string)($zone['label_en'] ?? $zone['label']))) ?>
             </h3>
             <?php if ($shiftKey !== '') : ?>
                 <p><?= e(__t('Kommende Schichten', 'Upcoming shifts')) ?>:

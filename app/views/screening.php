@@ -19,12 +19,12 @@
             <tbody>
             <?php foreach ($ergebnisse as $row) : ?>
             <tr>
-                <td><?= e(substr((string)$row['Uhrzeit'], 0, 5)) ?></td>
-                <td><?= e(date('d.m.Y', strtotime((string)$row['Datum']))) ?></td>
+                <td><?= e(substr((string)$row['screening_time'], 0, 5)) ?></td>
+                <td><?= e(date('d.m.Y', strtotime((string)$row['date']))) ?></td>
                 <td><?= e($row['SaalName'] !== null ? (string)$row['SaalName'] : '-') ?></td>
                 <td>
                     <a class="ch-btn ch-btn--small ch-btn--primary"
-                       href="<?= e(seite('seats', ['screening' => (int)$row['ID_Auffuehrung']])) ?>">
+                       href="<?= e(seite('seats', ['screening' => (int)$row['screening_id']])) ?>">
                         Sitze wählen &amp; reservieren
                     </a>
                 </td>

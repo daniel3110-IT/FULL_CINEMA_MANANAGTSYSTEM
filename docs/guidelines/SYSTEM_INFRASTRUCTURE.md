@@ -32,74 +32,18 @@ function integration_guard(string $name): ?array
 }
 ```
 
-Flag resolution order: `dev_and_test/docker_dev/integrations.json` (written by the Control Center,
+Flag resolution order: `dev_and_test/docker_containers/integrations.json` (written by the Control Center,
 mounted read-only) → env `CINEHAUS_INTEGRATION_<NAME>` → default **OFF**.
 Flag names: `ldap`, `nextcloud`, `payment_sim`, `mail_sim`, `llm`, `office`, `talk` (Rev. 49: `mailcow` removed).
 
-### 1.2 High-level architecture diagram
+### 1.2 High-level architecture
 
-```mermaid
-flowchart LR
-    subgraph Client["Browser"]
-        UI["HTML (SSR) + ch-* CSS<br/>ES modules: menu, validate, modal, chat"]
-    end
-
-    subgraph Core["CORE – always active"]
-        direction TB
-        AP["Apache 2.4 + mod_php (PHP 8.5)<br/>DocumentRoot = app/"]
-        FC["index.php<br/>Front controller (enum Seite)"]
-        API["api/index.php<br/>REST v1 (GET, token)"]
-        AIAPI["api/ai.php<br/>AI concierge (POST, token)"]
-        CLI["cli/*.php<br/>seeds, cron, backup, IAM sync"]
-        INC["includes/*<br/>auth, i18n, security, payments,<br/>mail, receipt, pdf, rag, bridges"]
-        DB[("MariaDB 11.4<br/>cinodamenDB<br/>32 tables")]
-        AP --> FC & API & AIAPI
-        FC --> INC
-        API --> INC
-        CLI --> INC
-        INC -->|"PDO (utf8mb4)"| DB
-    end
-
-    subgraph Integr["INTEGRATIONS – per flag, default OFF"]
-        LDAP["OpenLDAP 1.5<br/>+ phpLDAPadmin"]
-        NC["Nextcloud 29<br/>(+ Collabora, coturn)"]
-        SIMP["Payment simulators<br/>paypal / stripe / credit_card"]
-        SIMM["Mail simulator<br/>HTTP + SMTP :2525"]
-    end
-
-    subgraph AI["AI providers (no container in the stack)"]
-        LMS["LM Studio :1234"]
-        OLL["Ollama :11434"]
-        CLOUD["OpenAI-compatible cloud"]
-        IMG["A1111 / ComfyUI / Pollinations"]
-    end
-
-    subgraph Host["Host tooling (Python)"]
-        GUI["cinehaus_control_gui.py<br/>(customtkinter)"]
-        PROXY["docker_proxy.py :9736<br/>read-only + token"]
-    end
-
-    EXT["External systems<br/>ERP / CRM / POS"]
-    TMDB["TMDB / Wikipedia<br/>(poster fetcher)"]
-    RSS["RSS feeds (DE/EN)"]
-
-    UI <-->|"HTTP :8081 dev / :8090 prod"| AP
-    INC -->|"ldap_client.php"| LDAP
-    INC -->|"nextcloud_client.php (WebDAV/CalDAV)"| NC
-    INC -->|"mail.php (SMTP)"| MC
-    INC -->|"payments.php (HTTP JSON)"| SIMP
-    INC -->|"mail.php (HTTP / SMTP)"| SIMM
-    INC -->|"llm_bridge.php / ai.php"| LMS & OLL & CLOUD
-    INC -->|"image_bridge.php"| IMG
-    INC -->|"docker_client.php (X-Proxy-Token)"| PROXY
-    GUI --> PROXY
-    GUI -->|"writes integrations.json"| Core
-    EXT -->|"X-API-Token"| API
-    INC -->|"webhooks HMAC-SHA256 (cli/webhook_cron.php)"| EXT
-    CLI --> TMDB
-    INC -->|"rss.php (60 min cache)"| RSS
-```
-
+Browser -> Apache/PHP 8.5 front controller (`app/index.php`, 96 routes) -> MVC trios
+(`pages/` -> `controllers/` -> `views/`) -> `includes/` helpers -> MariaDB `cinemagsys` (89 tables).
+Cross-cutting: RBAC (`auth.php`, permission union since Rev. 85), i18n (`__t`), switchable
+integrations (LDAP, Nextcloud, ERP, SSO, mail, AI - `integrations.json` -> env -> OFF).
+Container topology/ports/sim fleet: `DOCKER_AND_INFRASTRUCTURE.md` (repo root);
+full system map: `SYSTEM_OVERVIEW_AND_SITEMAP.md`.
 ### 1.3 Request lifecycle (web)
 
 ```mermaid
@@ -157,10 +101,10 @@ or from the Control Center. All of them abort outside the CLI with 403
 
 | Layer | Technology | Version (evidenced) | Purpose | Location |
 |---|---|---|---|---|
-| Backend language | PHP | 8.5 (`php:8.5-apache`); AGENT.md: ≥ 8.1 | whole web app, API, CLI | `Dockerfile`, `dev_and_test/docker_dev/apache/Dockerfile` |
-| Web server | Apache 2.4 + mod_php | from image | front controller, vhost, headers, deflate, caching | `docker/apache-vhost.conf`, `dev_and_test/docker_dev/apache/cinehaus-dev.conf` |
+| Backend language | PHP | 8.5 (`php:8.5-apache`); AGENT.md: ≥ 8.1 | whole web app, API, CLI | `Dockerfile`, `dev_and_test/docker_containers/apache/Dockerfile` |
+| Web server | Apache 2.4 + mod_php | from image | front controller, vhost, headers, deflate, caching | `docker/apache-vhost.conf`, `dev_and_test/docker_containers/apache/cinehaus-dev.conf` |
 | PHP extensions | `pdo_mysql`, `mysqli`, `ldap`, `intl` (prod) + `gd`, `zip`, `imagick` (dev); `curl`, `mbstring`, `xml`, `opcache` built in | – | DB, IAM, images, HTTP | Dockerfiles |
-| Database | MariaDB | 11.4 (dev) / 11 (prod) | relational data, 32 tables, InnoDB, utf8mb4 | `dev_and_test/docker_dev/docker-compose.yml`, `app/sql/cinehausdb.sql` |
+| Database | MariaDB | 11.4 (dev) / 11 (prod) | relational data, 32 tables, InnoDB, utf8mb4 | `dev_and_test/docker_containers/docker-compose.yml`, `app/sql/cinehausdb.sql` |
 | DB access | PDO + own mysqli compatibility shim | – | `pdo()` for new code, `db()` legacy | `app/db.php` |
 | Frontend | HTML (SSR), CSS custom properties, vanilla ES modules | – | UI without framework/bundler/CDN | `app/assets/` |
 | Font/icons | Open Sans (OFL, local), SVG sprite (32 icons) | – | typography, icons | `assets/fonts`, `assets/img/icons` |
@@ -171,13 +115,13 @@ or from the Control Center. All of them abort outside the CLI with 403
 | LLM providers | LM Studio :1234, Ollama :11434, llama.cpp, vLLM, OpenAI cloud | – | selectable per admin panel/env | `ki_provider_voreinstellungen()` |
 | RAG | brute-force cosine in PHP, float32 BLOB | – | knowledge base for the Kinobot | `includes/rag.php` |
 | Image AI | A1111 :7860, ComfyUI :8188, Pollinations.ai, SVG fallback | – | decorative images, poster placeholders | `includes/image_bridge.php` |
-| IAM | OpenLDAP (`osixia/openldap:1.5.0`) + phpLDAPadmin `0.9.0` | – | central identity, groups = roles | `dev_and_test/docker_dev/docker-compose.yml`, `ldap_client.php`, `auth_ldap.php` |
+| IAM | OpenLDAP (`osixia/openldap:1.5.0`) + phpLDAPadmin `0.9.0` | – | central identity, groups = roles | `dev_and_test/docker_containers/docker-compose.yml`, `ldap_client.php`, `auth_ldap.php` |
 | Groupware | Nextcloud `29-apache`, Collabora `24.04.13.2.1`, coturn `4.6.2` | – | files, calendar, office, talk | dev compose, `nextcloud_client.php` |
 | Mail server | – (Rev. 49: Mailcow completely removed) | – | `MailOutbox`/SMTP | `includes/mail.php` |
 | DB admin | phpMyAdmin `5` | – | dev tool (profile `tools`) | dev compose |
 | Simulators | Python stdlib HTTP servers in Docker | – | PayPal/Stripe/card/mail mocks | `dev_and_test/simulations/` |
 | Host tooling | Python 3.11+ (ruff `py311`), `customtkinter`, stdlib | – | Control Center GUI, Docker proxy, stack model, code audit | `tools/` |
-| Containers | Docker Compose (profiles, healthchecks, limits, networks) | – | dev + prod | `docker-compose.yml`, `dev_and_test/docker_dev/` |
+| Containers | Docker Compose (profiles, healthchecks, limits, networks) | – | dev + prod | `docker-compose.yml`, `dev_and_test/docker_containers/` |
 | Linting | `php -l`, PHP_CodeSniffer (PSR-12), ruff, `bash -n`, `dev_and_test/tools_dev/code_audit.py` | – | quality gates | `phpcs.xml.dist`, `ruff.toml` |
 | Tests | Bash+curl smoke/E2E, Python `unittest`, PHP CLI probes | – | regression | `dev_and_test/tests/` |
 | External data | TMDB API, Wikipedia (`og:image`), RSS (7 feeds) | – | posters, news | `app/tools/fetch_posters.php`, `includes/rss.php` |
@@ -194,7 +138,7 @@ or from the Control Center. All of them abort outside the CLI with 403
 - **One** idempotent file: `app/sql/cinehausdb.sql` (1,606 lines, 32 `CREATE TABLE IF NOT EXISTS`,
   48 `INSERT` blocks with static test data). Upgrades of old DBs via **guarded ALTERs**
   (`information_schema` check + `PREPARE/EXECUTE`).
-- DB name `cinodamenDB`, engine InnoDB, `utf8mb4_unicode_ci`.
+- DB name `cinemagsys`, engine InnoDB, `utf8mb4_unicode_ci`.
 - App user `cinehaus_app` has **DML only** (`app/sql/grants_cinehaus_app.sql`:
   `GRANT SELECT, INSERT, UPDATE, DELETE`). Schema changes run as root.
 - Identifiers (tables/columns) are **German and frozen** (code style guide §1).
@@ -202,88 +146,13 @@ or from the Control Center. All of them abort outside the CLI with 403
   `cinehaus_app` for `localhost` **and** `127.0.0.1` + grants),
   `01_seed_accounts.sql`, `02_seed_bulk.sql`.
 
-### 3.2 ER diagram (core domain)
+### 3.2 ER diagram & table overview
 
-```mermaid
-erDiagram
-    Film ||--o{ Auffuehrung : "shown in"
-    Saal ||--o{ Auffuehrung : "takes place in"
-    Special |o--o{ Auffuehrung : "optional (event/lounge)"
-    Saal ||--o{ Platz : "has"
-    Sitzklasse ||--o{ Platz : "categorises"
-    Auffuehrung ||--o{ Reservierung : "is booked"
-    Benutzer |o--o{ Reservierung : "books (nullable)"
-    Reservierung ||--o{ Res_beinh_Platz : "occupies (UNIQUE per screening)"
-    Auffuehrung ||--o{ Res_beinh_Platz : ""
-    Reservierung ||--o{ Res_position : "snack positions"
-    Snack ||--o{ Res_position : ""
-    Gutschein |o--o| Reservierung : "redeemed in (circular FK)"
-    Benutzer |o--o{ Gutschein : "owns"
-    Reservierung |o--o{ Zahlung : ""
-    Reservierung |o--o{ Rechnung : ""
-    Benutzer ||--o{ MitgliedAbo : "opt-in membership"
-    Benutzer ||--o| Mitarbeiter : "employee record"
-    Benutzer ||--o{ MitarbeiterRolle : "1..n roles"
-    PersonalRolle ||--o{ MitarbeiterRolle : ""
-    PersonalRolle ||--o{ RolleRecht : "permissions"
-    WikiArtikel ||--o{ KiChunk : "RAG chunks + embedding"
-    Benutzer |o--o{ AenderungsLog : "audit"
-
-    Film {
-        bigint ID_Film PK
-        varchar Titel
-        varchar TitelEn
-        int FSK
-        double Preis
-        double LogenPreis
-        enum Format "2D|3D"
-        enum Sprache "DE|OV"
-        date Premiere
-        tinyint Aktiv "soft delete/archive"
-    }
-    Reservierung {
-        bigint ID_Reservierung PK
-        bigint ID_Auffuehrung FK
-        bigint ID_Benutzer FK
-        enum Status "reserviert|abgeholt|storniert"
-        decimal GesamtPreis
-        bigint ID_Gutschein FK
-    }
-    Res_beinh_Platz {
-        bigint ID_Reservierung PK
-        int Reihe PK
-        int Spalte PK
-        bigint ID_Auffuehrung "UQ_Sitz_belegt"
-    }
-    Benutzer {
-        bigint ID_Benutzer PK
-        varchar Email "nullable, UNIQUE"
-        varchar PassHash "argon2id"
-        enum Rolle "kunde|mitarbeiter|mgmt"
-        tinyint Aktiv
-    }
-```
-
-### 3.3 Table overview (all 32)
-
-| Domain | Tables | Notes |
-|---|---|---|
-| Program | `Film`, `Saal`, `Sitzklasse`, `Platz`, `Auffuehrung`, `Special` | 9 halls (incl. IMAX + 2 lounges); `Platz` PK (Reihe, Spalte, ID_Saal), `Sitztyp` normal/paar |
-| Booking | `Reservierung`, `Res_beinh_Platz`, `Res_position`, `Gutschein`, `Snack` | `UQ_Sitz_belegt(ID_Auffuehrung, Reihe, Spalte)` prevents double-booking at DB level |
-| Payment/receipts | `Zahlung`, `Rechnung`, `MailOutbox` | `Zahlung.Anbieter` incl. `offline`, `Status` incl. `offen`; `UQ_Rechnung_Nummer` |
-| Accounts & IAM | `Benutzer`, `Mitarbeiter`, `PersonalRolle`, `RolleRecht`, `MitarbeiterRolle`, `MitgliedAbo`, `LoginVersuch` | RBAC: global admin (`mgmt`) + 8 roles; `MitarbeiterRolle.Quelle` local/ldap |
-| AI & knowledge | `WikiArtikel`, `KiChunk`, `KiLog`, `ChatNachricht`, `KontaktAnfrage` | embeddings as float32 LE BLOB |
-| Content | `News`, `gaestebuch` | news bilingual (EN optional, DE fallback) |
-| Integration/ops | `Konfiguration`, `ApiZugriff`, `Webhook`, `WebhookLog`, `AenderungsLog` | `Konfiguration` = key/value (`Wert` TEXT), admin-editable |
-
-**Number ranges** (`app/includes/numbers.php`): customer `K-######`, booking `B-YYYY-#####`,
-invoice `RE-YYYY-#####` — assigned via `MAX(...) + 1`, secured by a UNIQUE index.
-
-**Central configuration:** `konfiguration('schluessel', 'default')` reads the `Konfiguration`
-table **once per request** into a static cache. Important key groups:
-`ki_*`, `comfyui_*`, `mail_*`, `sim_*_url`, `security_*`, `mitglied_*`, `kasse_*`, `rss_quellen`,
-`paar_zuschlag`, `api_token_env`, `webhook_secret_env`, `verwaltung_bereiche`.
-
+Current schema: **89 tables** in `app/sql/cinehausdb.sql` (single idempotent file, root import,
+guarded blocks). Domain groups, relationships and per-table notes: `03_Database_and_DataModels/`
+(01_er_diagram_and_overview.md, 02_core_schemas.md). Complete table list by domain:
+`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md` section 2.1. (The former "32 tables" count is
+obsolete: Rev. 53 -> 41, Rev. 83 -> 77, Rev. 84/85 -> 89.)
 ### 3.4 Internal interfaces (browser ↔ server)
 
 | Endpoint | Method | Auth | Response | Limits |
@@ -298,96 +167,20 @@ table **once per request** into a static cache. Important key groups:
 
 ### 3.5 REST API v1 (`app/api/index.php`)
 
-Own router without session and without layout. Flow: verify token → normalise endpoint
-(`?endpunkt=` or `PATH_INFO`, prefix `v1/` is stripped) → rate limit → `GET` only.
-
-```php
-// app/api/index.php – token from env (name configurable), timing-safe comparison
-$tokenEnv   = trim(konfiguration('api_token_env', 'KINO_API_TOKEN'));
-$erwartet   = $tokenEnv !== '' ? (string)getenv($tokenEnv) : '';
-if ($erwartet === '') {
-    api_fehler(503, 'The REST API is not configured (env variable ' . $tokenEnv . ' missing).');
-}
-$token = (string)($_SERVER['HTTP_X_API_TOKEN'] ?? $_GET['token'] ?? '');
-if ($token === '' || !hash_equals($erwartet, $token)) {
-    api_fehler(401, 'Invalid API token.');
-}
-```
-
-| Endpoint | Parameter | Content | Note |
-|---|---|---|---|
-| `health` (or empty) | – | `{status, version, Zeit}` | – |
-| `filme` | – | active films | – |
-| `film` | `id` (int > 0) | detail incl. `PosterAufgeloest` | 400/404 |
-| `vorstellungen` | `von`, `bis` (Y-m-d, default today + 14 days) | screenings with hall/film | – |
-| `reservierungen` | `von`, `bis` (default −30 days) | max. 1000 | – |
-| `umsatz` | `von`, `bis` | daily aggregates bookings/revenue/cancellations | – |
-| `lager` | – | snack catalogue | – |
-| `saele` | – | halls with seats + couple seats | – |
-| `specials` | – | active specials + number of upcoming screenings | – |
-| `vouchers` | – | type/value/status (without codes) | 404 text wrongly says `gutscheine` |
-| `zahlungen`, `rechnungen` | `von`, `bis` | payment/receipt data, max. 1000 | – |
-| `mitglieder` | `status` = aktiv/gekuendigt/abgelaufen/alle | subscriptions | – |
-| `benutzer` | – | customer export (personal data) | GDPR note in code |
-| `security`, `icons` | – | hardening status, icon names | – |
-| `ldap_gruppen`, `ldap_benutzer` | – | via `LdapClient` | 503 when integration off |
-| `nc_dateien`, `nc_kalender` | `pfad` | via `NextcloudClient` (WebDAV/CalDAV) | 503 when integration off |
-
-Error format: `{"fehler": "...", "code": <http>}`. Specifications: `app/api/openapi.yaml` (v1)
-and `docs/05_openapi/cinehaus-api-v2.yaml` (OpenAPI 3.1, target v2).
-
+Auth `X-API-Token` (`KINO_API_TOKEN`), rate limit 300 req/min/IP, brute-force lockout, error
+envelope `{error:{code,message}}` + legacy `{fehler,code}`. **29 route case labels** (measured
+2026-12-24): `health`, `filme`, `film`, `archiv`/`archive`, `bar`, `gastronomie`, `saele`,
+`specials`, `vouchers`, `vorstellungen`, `reservierungen`, `reservierung`, `ki_status`, `umsatz`,
+`lager`, `zahlungen`, `rechnungen`, `mitglieder`, `security`, `icons`, `benutzer`, `ldap_gruppen`,
+`ldap_benutzer`, `nc_dateien`, `nc_kalender`, `film_ratings`, `persoenlichkeiten` (+ `ki/status`).
+Spec `app/api/openapi.yaml`; complete interface map incl. v2/internal/webhooks:
+`INTERFACES_AND_DEPRECATED_AUDIT.md` (sections 1.2-1.5).
 ### 3.6 AI integrations
 
-```mermaid
-flowchart TB
-    subgraph Callers["Callers"]
-        W["chat_endpoint.php (website widget)"]
-        C["api/ai.php (AI concierge, token)"]
-        R["rag.php (indexing + search)"]
-        G["tools/generate_ai_images.php"]
-    end
-    subgraph Layer["Abstraction (DB-first, env fallback)"]
-        AI["includes/ai.php: ki_post(), ki_embedding(), ki_chat()"]
-        LB["includes/llm_bridge.php: LlmBridge::chat()/health(), 30 s health cache"]
-        IB["includes/image_bridge.php: ImageBridge"]
-        SEC["includes/secrets.php: AES-256-CBC (KINO_SECRET_KEY)"]
-    end
-    W --> AI
-    W --> R
-    R --> AI
-    C --> LB
-    G --> IB
-    AI --> SEC
-    LB --> SEC
-    IB --> SEC
-    LB -->|"1"| P0["admin panel: Konfiguration.ki_endpoint"]
-    LB -->|"2"| P1["KINO_LLM_BASE_URL"]
-    LB -->|"3"| P2["LM Studio :1234/v1 (host.docker.internal, 127.0.0.1, 172.17.0.1)"]
-    LB -->|"4"| P3["Ollama :11434/v1"]
-    LB -->|"5 only with OPENAI_API_KEY"| P4["OPENAI_BASE_URL or api.openai.com/v1"]
-    IB --> I1["A1111 :7860 → ComfyUI :8188 → Pollinations → SVG"]
-```
-
-| Aspect | Implementation |
-|---|---|
-| Protocol | OpenAI-compatible: `POST /chat/completions`, `POST /embeddings`, `GET /models` (health) |
-| Configuration | admin panel `admin_ai`: provider type local/external/cloud, endpoint (`ki_endpoint`), model (`ki_modell`), temperature 0.7, `ki_max_tokens` 1024, `ki_rag_topk` 4, embedding model (`ki_embedding_modell`, RAG only); **no presets (Rev. 48)** — the operator enters endpoint/model themselves |
-| API keys | `Konfiguration.ki_api_key` as `enc:` + base64(IV + ciphertext); fallback: name of an env variable in `ki_api_key_env`; display masked (`••••` + last 4) |
-| Kill switch | chat appears only when `ki_aktiv` = 1 **and** flag `llm` on **and** `LlmBridge::health()` ok (`footer.php`) |
-| RAG | `rag_chunken()` (≤ 2,400 chars), embedding per chunk (`ki_embedding_modell` mandatory — Rev. 48, no fallback to the chat model), cosine over **all** chunks in PHP, threshold 0.25, top-K ≤ 20 |
-| Prompt context | last 10 messages + today's screenings + RAG excerpts (source chips) |
-| Error policy | details only in `error_log`/`KiLog`; visitors see generic texts; bridges never throw |
-| Image originality | prompt prefix "no real movie poster imitation", mandatory `.license.txt` per image |
-
-> **Finding (static, not executed — no PHP was installed in the analysis environment):**
-> `rag_artikel_indexieren()` calls `$stmt->send_long_data(3, $blob)`. The shim class
-> `DbStmt` in `app/db.php` does **not** implement this method → when (re-)indexing,
-> `Error: Call to undefined method DbStmt::send_long_data()` is to be expected.
-> **Fix recommendation:** use `pdo()->prepare(...)` with `bindValue(4, $blob, PDO::PARAM_LOB)`.
-
-> **Finding (inconsistency):** `api/ai.php` reads the token variable name from env
-> `KINO_API_TOKEN_ENV`, whereas `api/index.php` reads `Konfiguration.api_token_env`.
-
+Bridge: `includes/ai.php`, `llm_bridge.php`, `image_bridge.php`, `rag.php`; runtime = LM Studio
+(`http://localhost:1234/v1`) or any configured endpoint; contract fragment
+`app/contracts/ai_endpoint.json`; config keys in `admin_ai`; RAG knowledge in `app/knowledge/`
++ `WikiArtikel`/`KiChunk`. Details: `06_AI_and_Automation/` + `docs/API_ROUTING_MATRIX.md`.
 ### 3.7 Further external interfaces
 
 | Direction | Interface | Client | Security |
@@ -411,83 +204,16 @@ flowchart TB
 | Variant | Entry | Web | DB | Secrets |
 |---|---|---|---|---|
 | **A – host LAMP** | `tools/install_lamp_ubuntu.sh`, `docker/local-apache/cinehaus.local.conf` | host Apache, DocumentRoot `app/` (webroot is a **copy** under `/var/www/html/RecodeKI_WebsieteKino`) | local MariaDB, import as root | project `.env` or `SetEnv` per vhost |
-| **B – Docker dev** | `dev_and_test/docker_dev/docker-compose.yml` (project `cinehaus-dev`) | `cinehaus-web` :8081, bind mount `../../kino` | `cinehaus-db` MariaDB 11.4, auto-import on first start | `dev_and_test/docker_dev/.env` via `env_file` |
+| **B – Docker dev** | `dev_and_test/docker_containers/docker-compose.yml` (project `cinehaus-dev`) | `cinehaus-web` :8081, bind mount `../../kino` | `cinehaus-db` MariaDB 11.4, auto-import on first start | `dev_and_test/docker_containers/.env` via `env_file` |
 | **C – production (compose)** | `docker-compose.yml` in root (project `cinehaus-prod`) + `Dockerfile` | image `php:8.5-apache` with baked-in `app/`, :8090 loopback only | MariaDB 11, no host port | root `.env` (required values via `${VAR:?}`) |
 
-### 4.2 Dev stack (variant B) – topology
+### 4.2-4.3 Dev stack topology & local setup
 
-```mermaid
-flowchart LR
-    subgraph ch_edge["Network ch_edge (host ports 127.0.0.1 only)"]
-        WEB["web :8081"]
-        PMA["phpmyadmin :8082 (profile tools)"]
-        LAM["lam :8085 (profile identity)"]
-        NC["nextcloud :8080 (profile nextcloud)"]
-        TURN["coturn 3478/udp, 5349/tcp (profile talk)"]
-    end
-    subgraph ch_core["Network ch_core (internal: no egress)"]
-        DB[("db MariaDB 11.4")]
-    end
-    subgraph ch_integration["Network cinehaus_integration (named)"]
-        LDAP["ldap :389 (profile identity)"]
-        COL["collabora :9980 (profile office)"]
-    end
-    WEB --- DB
-    PMA --- DB
-    NC --- DB
-    WEB --- LDAP
-    LAM --- LDAP
-    NC --- COL
-    WEB -.->|"host.docker.internal"| HOST["Host: LM Studio / Ollama / docker_proxy :9736 / simulators 8181–8184"]
-```
+Full container inventory (63 targets), ports and profiles: `DOCKER_AND_INFRASTRUCTURE.md`.
+Step-by-step: `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md` section 1. Quick start:
 
-| Service | Image | Profile | Host port | CPU / RAM limit | Healthcheck |
-|---|---|---|---|---|---|
-| `web` | build `dev_and_test/docker_dev/apache` (PHP 8.5 + ext.) | – (core) | 127.0.0.1:8081 | – (Rev. 47) | `curl -fsS http://localhost/` |
-| `db` | `mariadb:11.4` | – (core) | none | – (Rev. 47) | `healthcheck.sh --connect --innodb_initialized` (start 60 s, 30 retries) |
-| `phpmyadmin` | `phpmyadmin:5` | `tools` | 127.0.0.1:8082 | – (Rev. 47) | curl |
-| `ldap` | `osixia/openldap:1.5.0` | `identity` | none | – (Rev. 47) | `ldapsearch … -s base` |
-| `lam` | `osixia/phpldapadmin:0.9.0` | `identity` | 127.0.0.1:8085 | – (Rev. 47) | waits for `ldap: service_healthy` |
-| `nextcloud` | `nextcloud:29-apache` | `nextcloud` | 127.0.0.1:8080 | – (Rev. 47) | `status.php` (start 120 s) |
-| `collabora` | `collabora/code:24.04.13.2.1` | `office` | none | – (Rev. 47) | – |
-| `coturn` | `coturn/coturn:4.6.2` | `talk` | 127.0.0.1:3478/udp, 5349/tcp | – (Rev. 47) | – |
-
-Shared rules in the compose: `restart: "no"` (never autostart), log rotation via the anchor
-`x-logging` (10 MB × 3), pinned image tags, `extra_hosts: host.docker.internal:host-gateway`.
-**Hardware:** since Rev. 47 **no CPU/RAM limits** in the compose files (the earlier Rev. 35 budget
-of 2 vCPU / 6 GB was lifted). The RAM plan values in the Control Center budget guard
-(`stack_registry.json`) are estimates, not compose caps. Rev. 49: Mailcow completely removed.
-
-### 4.3 Local setup – step by step (Docker dev)
-
-```bash
-# 1) Preflight: creates dev_and_test/docker_dev/.env + integrations.json, renders LDIF, checks ports
-bash dev_and_test/docker_dev/bin/preflight.sh
-
-# 2) Start core (web + db); DB imports app/sql/cinehausdb.sql on first start
-cd dev_and_test/docker_dev && docker compose up -d --build
-
-# 3) Optional profiles
-docker compose --profile tools up -d        # phpMyAdmin
-docker compose --profile identity up -d     # OpenLDAP + phpLDAPadmin
-docker compose --profile nextcloud up -d    # Nextcloud (then bin/nc-provision.sh)
-
-# 4) Test data (all seeders, each in its own PHP process)
-docker exec cinehaus-web php cli/seed_all.php
-
-# 5) Gates
-bash dev_and_test/tests/smoke.sh http://localhost:8081
-bash dev_and_test/tests/e2e_core_only.sh
-
-# 6) Optional: Control Center (per-container switches, RAM budget, presets, IAM sync)
-python3 dev_and_test/tools_dev/cinehaus_control_gui.py
-```
-
-DB initialisation flow: `app/sql` is mounted read-only to `/opt/cinehaus/sql`,
-`dev_and_test/docker_dev/initdb/05_cinehausdb.sh` imports the file as root, `20_nextcloud_db.sh`
-creates the Nextcloud DB with values from `.env`. Reason (Rev. 36): a single-file bind mount into
-the read-only initdb directory failed with "read-only file system".
-
+    bash dev_and_test/docker_containers/bin/preflight.sh && (cd dev_and_test/docker_containers && docker compose up -d --build)
+    docker exec cinehaus-web php cli/seed_all.php      # or: bash dev_and_test/bin/demo.sh seed
 ### 4.4 Build process
 
 There is **no** asset build (no npm, no bundler, no transpilation). "Build" means:
@@ -495,7 +221,7 @@ There is **no** asset build (no npm, no bundler, no transpilation). "Build" mean
 | Step | Command | Result |
 |---|---|---|
 | Prod image | `docker compose up -d --build` (root) | `php:8.5-apache` + `mysqli pdo_mysql ldap intl`, upload limits 8M/10M, vhost, `COPY app/` |
-| Dev image | `docker compose up -d --build` (in `dev_and_test/docker_dev`) | additionally `gd zip imagick`, `a2enmod rewrite headers deflate`, `php-dev.ini` |
+| Dev image | `docker compose up -d --build` (in `dev_and_test/docker_containers`) | additionally `gd zip imagick`, `a2enmod rewrite headers deflate`, `php-dev.ini` |
 | Generated assets | `php app/tools/icon_generator.php`, `generate_halls.php`, `generate_content_images.php` | sprite/icons, hall SVGs, illustrations (idempotent, committed) |
 | Image optimisation | `php app/cli/optimize_images.php [--apply]` | size report, WebP sidecars via `cwebp` |
 
@@ -505,7 +231,7 @@ target host; no registry push, no rollout script.
 
 ### 4.5 Environment variables (names only, no values)
 
-Source: `.env.example` (root) and `dev_and_test/docker_dev/.env.example`. `app/config.php` loads
+Source: `.env.example` (root) and `dev_and_test/docker_containers/.env.example`. `app/config.php` loads
 the root `.env` itself (own parser, no Composer package); **real environment variables always win**.
 
 | Group | Variables | Required | Used in |
@@ -533,106 +259,22 @@ in the DB.
 
 ---
 
-## 5. Security & performance
+## 5. Security & performance (condensed - bindings in `SECURITY_AUDIT.md` + report 04)
 
-### 5.1 Authentication & authorisation
-
-```mermaid
-flowchart TD
-    L["POST login (csrf_verify)"] --> G{"login_gesperrt()?<br/>≥ 5 failed attempts / 15 min"}
-    G -->|yes| F["generic error message"]
-    G -->|no| LD{"flag ldap on?"}
-    LD -->|yes| LA["ldap_anmeldung()"]
-    LA -->|"null = not responsible"| LOC
-    LA -->|"ok"| OK["benutzer_eingeloggt(): session_regenerate_id(true)"]
-    LA -->|"rejected"| F
-    LD -->|no| LOC["local: email OR name, password_verify (argon2id)"]
-    LOC -->|ok| OK
-    LOC -->|fail| F
-    OK --> A["audit('login') → AenderungsLog"]
-```
-
-| Mechanism | Implementation | File |
-|---|---|---|
-| Password hash | `password_hash()` with `PASSWORD_ARGON2ID` (fallback default) | `auth.php` |
-| Session | name `CINEHAUSSESS`, `httponly`, `SameSite=Lax`, `secure` on HTTPS, 30 min inactivity timeout, regeneration after login | `auth.php` |
-| CSRF | 32-byte token in the session, `hash_equals` | `db.php` |
-| Brute force | table `LoginVersuch`, 5 failed attempts per identifier in 15 min | `auth.php` |
-| LDAP login | LDAP first; definitive LDAP rejection → **no** local fallback | `login.php`, `auth_ldap.php` |
-| Roles | `kunde` < `mitarbeiter` < `mgmt` (`hat_rolle()`) | `auth.php` |
-| RBAC | global admin + 8 roles, permission union from `MitarbeiterRolle ⋈ RolleRecht`, page mapping `seiten_recht_map()` | `auth.php` |
-| Enforcement | `requireRolle('mgmt')` at page top (24 pages), mapped pages fall back to `hat_recht()` | `pages/admin_*.php` |
-| Open-redirect protection | `?redirect=` only for valid `Seite` enum values | `login.php` |
-| Audit | `audit(aktion, objekt, detail)` → `AenderungsLog`, never breaks the main function | `auth.php` |
-| API | `X-API-Token` from env, `hash_equals`, 300 requests/IP/min (`ApiZugriff`) | `api/index.php` |
-
-### 5.2 Transport, header and infrastructure hardening
-
-| Level | Measure | Source |
-|---|---|---|
-| App headers | `X-Frame-Options: SAMEORIGIN`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (geo/cam/mic/payment off) – switchable | `includes/security.php` |
-| App headers optional | HSTS and CSP (`'unsafe-inline'` due to inline JS/CSS), default **OFF** | `includes/security.php` |
-| Prod vhost | own CSP (`style-src 'self'`, `script-src 'self' 'unsafe-inline'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `config.php` blocked via `<Files>` | `docker/apache-vhost.conf` |
-| Dev vhost | `Options -Indexes`, `receipts/` and `_data_store/` blocked, logs to stdout/stderr | `dev_and_test/docker_dev/apache/cinehaus-dev.conf` |
-| Network | `ch_core` is `internal: true` (DB without egress), DB never published, host ports on `127.0.0.1` only | both compose files |
-| DB grants | app user DML only | `grants_cinehaus_app.sql` |
-| Docker control | web app **never** touches the Docker socket; proxy with token, strictly read-only (`/status`, `/logs`, `/containers`, `/connections`, POST → 405); container actions only via CLI/Control Center; `code_audit.py` forbids `import docker`, `/var/run/docker.sock`, `privileged:`, `devices:` | `dev_and_test/tools_dev/docker_proxy.py`, `dev_and_test/tools_dev/code_audit.py` |
-| Error output | DB error details only in `error_log`, visitors see generic messages | `app/db.php` |
-
-> **Note on duplicate headers:** in the prod image both the vhost (`DENY`) and `security.php`
-> (`SAMEORIGIN`) set `X-Frame-Options`. `security.php` checks only PHP's `headers_list()`, not the
-> values set by Apache via `Header always set` → the browser may receive two conflicting headers
-> (and two CSPs when the app CSP is enabled). **Recommendation:** set headers in exactly one place.
-
-### 5.3 Rate limiting (overview)
-
-| Area | Limit | Storage |
-|---|---|---|
-| Login | 5 failed attempts per e-mail/name in 15 min | `LoginVersuch` |
-| REST API | 300 requests per IP in 1 min | `ApiZugriff` |
-| Chat messages | 20 per session in 10 min | `ChatNachricht` |
-| Chat handover | 5 per session in 10 min | `KontaktAnfrage` |
-| AI concierge `api/ai.php` | **no** dedicated limit (token only) | – |
-
-### 5.4 Caching
-
-| Cache | Level | TTL | File |
-|---|---|---|---|
-| `Konfiguration` | static per request | request | `db.php::konfiguration()` |
-| User / permissions | static per request | request | `auth.php::benutzer()`, `rechte_laden()` |
-| Integration flags | static per request | request | `integrations.php` |
-| LLM health | static class property | 30 s (effective only within one request) | `LlmBridge::HEALTH_TTL_SECONDS` |
-| RSS aggregate | file `app/cache/rss_news.json` | 60 min | `includes/rss.php` |
-| Static assets | `mod_expires` / `Cache-Control` | images 30 days, CSS/JS 7 days (prod) / 30 days (dev) | vhosts |
-| OPcache | PHP | dev: `revalidate_freq=0` | `php-dev.ini` |
-| Compression | `mod_deflate` | – | vhosts |
-
-### 5.5 Known bottlenecks & risks
-
-| # | Topic | Cause in code | Effect | Recommendation |
-|---|---|---|---|---|
-| P-1 | Footer health probe | with the LLM flag active, `footer.php` calls `LlmBridge::health()` on **every** page; the cache is a static property and does not survive the request; up to 6 candidates × 2–3 s timeout | several seconds TTFB per page view when the provider is unreachable | cache the result across processes (file/DB/APCu) or decide the widget asynchronously via `chat_status` |
-| P-2 | RAG search | loads **all** chunks incl. BLOB, cosine in PHP | O(n) per question, memory grows linearly | vector index (e.g. MariaDB `VECTOR` type from 11.7 or external vector DB) |
-| P-3 | Log/limit tables | `ApiZugriff`, `LoginVersuch`, `ChatNachricht`, `AenderungsLog` grow without bound | `COUNT(*)` for limits gets slower | cron prune + indexes on (IP, time) |
-| P-4 | Number ranges | `MAX(...) + 1` | race under concurrency (UNIQUE protects, but then throws) | sequence table with `SELECT … FOR UPDATE` |
-| P-5 | Legacy shim | `db()` emulates mysqli over PDO (265 `db()->` vs. 100 `pdo()->` calls) | double abstraction, missing methods (`send_long_data`) | migrate step by step to `pdo()` |
-| P-6 | Web font | variable TTF ~520 KB | first paint on mobile | WOFF2 subset |
-| P-7 | Synchronous HTTP | payment via `file_get_contents` (6 s timeout) in the request | checkout latency | decouple like `MailOutbox` |
-| P-8 | AI concierge | `api/ai.php` without its own rate limit | cost risk with cloud providers | limit like `ApiZugriff` |
-
-### 5.6 Security findings of this analysis (repository hygiene)
-
-> `.env` file contents were **not** read or reproduced — only the Git index and ignore rules
-> were inspected.
-
-| # | Finding | Evidence | Risk | Recommendation |
-|---|---|---|---|---|
-| S-1 | `.env` and `dev_and_test/docker_dev/.env` **were** tracked in the Git index | `git ls-files`; commits `9cea090`, `011e9d1`, `94c0886` | local secrets in history | **Rev. 41:** `git rm --cached` + ignore fix; rotate contained secrets, clean history (`git filter-repo`) |
-| S-2 | `.gitignore` did not work: comments were **on the same line** as the pattern; Git only treats `#` at line start as a comment | `git check-ignore --no-index` → `.env`, `dev_and_test/docker_dev/.env`, `app/config.php`, `dev_and_test/tools_dev/.docker_proxy_token` **not ignored** | every new secret file would be committed | **Rev. 41 fixed:** comments on their own lines (see `.gitignore`) |
-| S-3 | SQL dump `app/backups/cinehaus_20261212_133640.sql` tracked, contains password hashes | `git ls-files` | offline cracking (demo accounts) | remove; fix ignore rule (S-2) |
-| S-4 | `app/config.php` tracked although listed in `.gitignore` | `git ls-files` | low (file is secret-free) | document intent or remove the pattern |
-| S-5 | `LDAP_TLS=false`, Nextcloud/Collabora without TLS | dev compose | dev only; plaintext in prod | TLS/StartTLS for prod |
-| S-6 | Fallback secrets in dev compose (`COLLABORA_ADMIN_PASS:-…`, `TURN_SECRET:-…`) | dev compose | weak defaults without `.env` | `:?` mandatory syntax as in the prod compose |
-| S-7 | Emergency mode in `secrets.php`: without `KINO_SECRET_KEY` only base64 (`plain:`); AES-CBC without MAC | `includes/secrets.php` | equivalent to plaintext, not tamper-proof | refuse to store without a key; `aes-256-gcm` |
-| S-8 | `?token=` allowed as query parameter (API, AI API) | `api/index.php`, `api/ai.php` | token in access logs/proxies | allow headers only |
+- **Auth:** roles `kunde` < `mitarbeiter` < `mgmt` + RBAC (`hat_recht()`/`requireRecht()`/
+  `seiten_recht_map()`); Rev. 85 permission union (roles + department rights); argon2id hashes;
+  login lockout + `LoginVersuch`; session login-domains per app-mode.
+- **Transport/headers:** security-header toggles via `Konfiguration` (`security_*`); CSRF
+  (`csrf_token`/`csrf_verify`) on forms + API v2 incl. DELETE; HMAC-signed webhooks;
+  secrets only in `.env` (live `config.php` and `test_credentials.md` gitignored).
+- **Rate limits:** API v1 300 req/min/IP; brute-force lockout; internal API requires
+  `X-Service-Token` (>=16 chars).
+- **Caching:** `includes/query_cache.php` (file-based json under `app/cache/query/`) + OPcache;
+  asset pipeline `optimize_images.php`.
+- **Known bottlenecks & risks:** 24 over-length source files (>350 lines), dual container
+  registries (55 vs 63), S16 data-gateway transitional (`CINEHAUS_DATA_MODE=direct`), dev-default
+  secrets in ERP/IN compose, unpinned prod images - full register + fixes:
+  `docs/Deepdrift_Reports/04_Bugs_Errors_and_Performance_Optimization.md`.
+- **Repo hygiene:** secrets never in docs/commits; `dev_and_test/` is non-production; prod stays
+  AI-free (AGENTS.md section 2e).
 

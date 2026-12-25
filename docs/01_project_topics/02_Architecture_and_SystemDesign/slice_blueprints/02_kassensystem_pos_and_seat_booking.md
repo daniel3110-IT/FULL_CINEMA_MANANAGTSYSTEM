@@ -237,7 +237,7 @@ sudo mariadb -u root < app/sql/cinehausdb.sql
 # RBAC smoke (dev stack)
 curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8081/index.php?seite=admin_pos"   # 403 anon
 # seat lock smoke (after UI hold):
-sudo mariadb -u root cinodamenDB -e "SELECT * FROM Sitzsperre LIMIT 5;"
+sudo mariadb -u root cinemagsys -e "SELECT * FROM Sitzsperre LIMIT 5;"
 bash dev_and_test/tests/quality_gate.sh
 ```
 

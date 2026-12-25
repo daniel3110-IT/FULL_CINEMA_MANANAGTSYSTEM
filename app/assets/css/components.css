@@ -1064,6 +1064,21 @@
   border-bottom: 2px solid var(--ch-color-accent);
 }
 .ch-tabs--sm { gap: .25rem; margin: .5rem 0; border: none; padding: 0; }
+/* Rev. 89: login account-type toggle – two equal buttons, active = primary fill */
+.ch-login-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--ch-space-2, .5rem);
+  margin: 0 0 var(--ch-space-4, 1rem);
+}
+.ch-login-toggle .ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  text-align: center;
+  font-weight: 600;
+}
 .ch-payment-card {
   display: flex;
   justify-content: space-between;

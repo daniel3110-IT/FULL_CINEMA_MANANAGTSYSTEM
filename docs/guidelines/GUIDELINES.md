@@ -29,7 +29,7 @@ Conflict → the higher rank wins. If #2 and #3 disagree, fix #3 in the same cha
 | API route change | `app/api/openapi.yaml` + `flach/API_SPECIFICATION.md` §1 | rest of flach |
 | Auth / roles / permissions | `02_architecture_and_design/06_integration_decoupling_rev39.md` §3 | `CODE_GUIDELINES.md` |
 | LDAP / Nextcloud | `02_architecture_and_design/06_integration_decoupling_rev39.md` §1, §5 | `flach/` |
-| Docker dev stack | `flach/INSTALLATION_DOCKER_DEV.md` | root `README.md` |
+| Docker dev stack | `flach/INSTALLATION_DOCKER_CONTAINERS.md` | root `README.md` |
 | Production deploy | `03_guides/GUIDE_Production.md` | `GUIDE.md` |
 | UI / CSS / tokens | `DESIGN_SYSTEM.md` §2–3 | `design_analysis.md` |
 | Tests | header of the relevant `dev_and_test/tests/*` + `flach/TESTING_AND_QA.md` §3 | rest |

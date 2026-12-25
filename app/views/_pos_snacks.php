@@ -31,7 +31,7 @@ declare(strict_types=1);
                     $snackKatOrder = array_keys($snackKatLabels);
                     $snackGruppen = [];
                     foreach ($snacks as $sn) {
-                        $kat = (string)($sn['Kategorie'] ?? 'snack');
+                        $kat = (string)($sn['category'] ?? 'snack');
                         if (!isset($snackKatLabels[$kat])) {
                             $snackKatLabels[$kat] = ucfirst($kat);
                         }
@@ -71,26 +71,26 @@ declare(strict_types=1);
                                 <div class="ch-pos-snack-grid">
                                     <?php foreach ($items as $sn) : ?>
                                         <?php
-                                        $snName = (string)$sn['Name']
-                                            . ((string)($sn['Groesse'] ?? '') !== ''
-                                                ? ' (' . (string)$sn['Groesse'] . ')' : '');
-                                        $snSuche = mb_strtolower((string)$sn['Name'] . ' '
-                                            . (string)($sn['Groesse'] ?? ''));
+                                        $snName = (string)$sn['name']
+                                            . ((string)($sn['size_label'] ?? '') !== ''
+                                                ? ' (' . (string)$sn['size_label'] . ')' : '');
+                                        $snSuche = mb_strtolower((string)$sn['name'] . ' '
+                                            . (string)($sn['size_label'] ?? ''));
                                         ?>
-                                        <div class="ch-pos-snack" data-snack-id="<?= (int)$sn['ID'] ?>"
+                                        <div class="ch-pos-snack" data-snack-id="<?= (int)$sn['id'] ?>"
                                              data-snack-kat="<?= e($kat) ?>"
                                              data-snack-search="<?= e($snSuche) ?>">
-                                            <span class="ch-pos-snack__name"><?= e((string)$sn['Name']) ?></span>
+                                            <span class="ch-pos-snack__name"><?= e((string)$sn['name']) ?></span>
                                             <span class="ch-pos-snack__meta">
-                                                <?= e((string)($sn['Groesse'] ?? '')) ?>
+                                                <?= e((string)($sn['size_label'] ?? '')) ?>
                                             </span>
                                             <span class="ch-pos-snack__bottom">
                                                 <span class="ch-pos-snack__preis">
-                                                    <?= number_format((float)$sn['Preis'], 2, ',', '.') ?> €
+                                                    <?= number_format((float)$sn['price'], 2, ',', '.') ?> €
                                                 </span>
                                                 <button class="ch-pos-btn ch-pos-btn--small ch-pos-snack__add"
                                                         type="button"
-                                                        data-snack-add="<?= (int)$sn['ID'] ?>"
+                                                        data-snack-add="<?= (int)$sn['id'] ?>"
                                                         aria-label="<?= e(__t('Hinzufügen: ', 'Add: ') . $snName) ?>">
                                                     +
                                                 </button>

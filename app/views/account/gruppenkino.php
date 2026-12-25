@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-$gkBenutzerId = (int)$b['ID_Benutzer'];
+$gkBenutzerId = (int)$b['member_id'];
 $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8')));
 ?>
 <section class="ch-card ch-mb" aria-labelledby="gk-account-titel">
@@ -37,28 +37,28 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
         )) ?></p>
     <?php else : ?>
         <?php foreach ($gkMeineGruppen as $g) :
-            $istErsteller = (int)$g['ID_Ersteller'] === $gkBenutzerId;
-            $status = (string)$g['Status'];
-            $anzahl = max(1, (int)$g['Anzahl']);
+            $istErsteller = (int)$g['creator_member_id'] === $gkBenutzerId;
+            $status = (string)$g['status'];
+            $anzahl = max(1, (int)$g['quantity']);
             $bezahlt = (int)$g['Bezahlt'];
-            $anteil = round((float)$g['GesamtBetrag'] / $anzahl, 2);
+            $anteil = round((float)$g['total_amount'] / $anzahl, 2);
             $offen = round($anteil * max(0, $anzahl - $bezahlt), 2);
             $meinStatus = (string)($g['MeinStatus'] ?? '');
             $istTeilnehmer = $meinStatus !== '';
-            $codeAktiv = $gkCode !== '' && $gkCode === strtoupper((string)$g['Code']);
+            $codeAktiv = $gkCode !== '' && $gkCode === strtoupper((string)$g['code']);
             ?>
-        <details class="ch-card ch-mb" id="gk-gruppe-<?= e((string)$g['Code']) ?>"
+        <details class="ch-card ch-mb" id="gk-gruppe-<?= e((string)$g['code']) ?>"
             <?= $codeAktiv ? 'open' : '' ?>>
             <summary class="ch-card__title">
-                <code><?= e((string)$g['Code']) ?></code> · <?= e((string)$g['Titel']) ?>
+                <code><?= e((string)$g['code']) ?></code> · <?= e((string)$g['title']) ?>
                 <span class="ch-badge"><?= e($status) ?></span>
                 <span class="ch-badge<?= $bezahlt >= $anzahl ? ' ch-badge--ok' : '' ?>">
                     <?= $bezahlt ?>/<?= $anzahl ?> <?= e(__t('bezahlt', 'paid')) ?></span>
             </summary>
             <p class="ch-text-muted">
                 <?= e((string)($g['FilmTitel'] ?? '–')) ?>
-                · <?= e(date('d.m.Y', strtotime((string)$g['Datum']))) ?>
-                <?= e(substr((string)$g['Uhrzeit'], 0, 5)) ?>
+                · <?= e(date('d.m.Y', strtotime((string)$g['date']))) ?>
+                <?= e(substr((string)$g['screening_time'], 0, 5)) ?>
                 · <?= e(__t('Saal', 'Hall')) ?> <?= e((string)($g['SaalName'] ?? '–')) ?>
             </p>
             <p>
@@ -67,7 +67,7 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                 · <?= e(__t('Offen', 'Open')) ?>:
                 <strong><?= e(number_format($offen, 2, ',', '.')) ?> €</strong>
                 · <?= e(__t('Gesamt', 'Total')) ?>:
-                <?= e(number_format((float)$g['GesamtBetrag'], 2, ',', '.')) ?> €
+                <?= e(number_format((float)$g['total_amount'], 2, ',', '.')) ?> €
                 <?php if ($istErsteller) : ?>
                     · <span class="ch-badge"><?= e(__t('von dir erstellt', 'created by you')) ?></span>
                 <?php endif; ?>
@@ -83,11 +83,11 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                     <?php foreach ($g['Teilnehmer'] as $t) : ?>
                         <tr>
                             <td>
-                                <?= e((string)$t['Name']) ?><?php if ((int)($t['ID_Benutzer'] ?? 0) === $gkBenutzerId) : ?>
+                                <?= e((string)$t['name']) ?><?php if ((int)($t['member_id'] ?? 0) === $gkBenutzerId) : ?>
                                     (<strong><?= e(__t('du', 'you')) ?></strong>)<?php endif; ?>
                             </td>
-                            <td><span class="ch-badge"><?= e((string)$t['Status']) ?></span></td>
-                            <td><?= e(number_format((float)($t['Anteil'] ?? 0), 2, ',', '.')) ?> €</td>
+                            <td><span class="ch-badge"><?= e((string)$t['status']) ?></span></td>
+                            <td><?= e(number_format((float)($t['share_amount'] ?? 0), 2, ',', '.')) ?> €</td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -99,8 +99,8 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                     <code><?php
                         $sitzListe = [];
                         foreach ($g['Sitze'] as $s) {
-                            $sitzListe[] = __t('Reihe', 'Row') . ' ' . (int)$s['Reihe']
-                                . ' / ' . __t('Platz', 'Seat') . ' ' . (int)$s['Spalte'];
+                            $sitzListe[] = __t('Reihe', 'Row') . ' ' . (int)$s['seat_row']
+                                . ' / ' . __t('Platz', 'Seat') . ' ' . (int)$s['seat_column'];
                         }
                         echo e(implode(', ', $sitzListe));
                     ?></code></p>
@@ -112,14 +112,14 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
             <?php endif; ?>
 
             <p class="ch-text-muted"><small><?= e(__t('Code zum Beitreten:', 'Code to join:')) ?>
-                <code><?= e((string)$g['Code']) ?></code></small></p>
+                <code><?= e((string)$g['code']) ?></code></small></p>
 
             <div class="ch-actionbar">
                 <?php if ($istErsteller && $g['Sitze'] === [] && $status !== 'storniert') : ?>
                     <form method="post" action="<?= e(seite('account') . '&tab=gruppenkino') ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="aktion" value="gruppe_reservieren">
-                        <input type="hidden" name="code" value="<?= e((string)$g['Code']) ?>">
+                        <input type="hidden" name="code" value="<?= e((string)$g['code']) ?>">
                         <button class="ch-btn" type="submit"><?= e(__t(
                             'Sitze reservieren',
                             'Reserve seats'
@@ -130,7 +130,7 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                     <form method="post" action="<?= e(seite('account') . '&tab=gruppenkino') ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="aktion" value="gruppe_zahlen">
-                        <input type="hidden" name="code" value="<?= e((string)$g['Code']) ?>">
+                        <input type="hidden" name="code" value="<?= e((string)$g['code']) ?>">
                         <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t(
                             'Anteil zahlen',
                             'Pay share'
@@ -145,7 +145,7 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                           )) ?>');">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="aktion" value="gruppe_verlassen">
-                        <input type="hidden" name="code" value="<?= e((string)$g['Code']) ?>">
+                        <input type="hidden" name="code" value="<?= e((string)$g['code']) ?>">
                         <button class="ch-btn" type="submit"><?= e(__t(
                             'Gruppe verlassen',
                             'Leave group'
@@ -160,7 +160,7 @@ $gkMaxTeilnehmer = max(2, min(20, (int)konfiguration('gruppe_max_teilnehmer', '8
                           )) ?>');">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="aktion" value="gruppe_stornieren">
-                        <input type="hidden" name="code" value="<?= e((string)$g['Code']) ?>">
+                        <input type="hidden" name="code" value="<?= e((string)$g['code']) ?>">
                         <button class="ch-btn ch-btn--danger" type="submit"><?= e(__t(
                             'Gruppe stornieren',
                             'Cancel group'

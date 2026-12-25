@@ -15,11 +15,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1          # -> dev_and_test/ (kanonischer Baum, Rev. 46)
 
-# Rev. 46: dev-Compose-Verzeichnis – kanonisch ist dev_and_test/docker_dev
+# Rev. 46: dev-Compose-Verzeichnis – kanonisch ist dev_and_test/docker_containers
 # (cwd ist dev_and_test/); CINEHAUS_COMPOSE_DIR überschreibt den Pfad.
 DEV_DIR="${CINEHAUS_COMPOSE_DIR:-}"
 if [ -z "$DEV_DIR" ]; then
-    for cand in docker_dev; do
+    for cand in docker_containers; do
         if [ -d "$cand" ]; then DEV_DIR="$cand"; break; fi
     done
 fi

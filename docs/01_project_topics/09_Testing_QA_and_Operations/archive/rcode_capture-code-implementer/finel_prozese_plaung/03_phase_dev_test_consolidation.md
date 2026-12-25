@@ -27,7 +27,7 @@ dev_and_test/
 ├── bin/demo.sh          # import | reset | seed [--module=…] | status  (one-command lifecycle)
 ├── tests/               # (git mv) tests/
 ├── simulations/         # (git mv) simulations/
-├── docker_dev/          # (git mv) docker/dev/
+├── docker_containers/          # (git mv) docker/dev/
 ├── tools_dev/           # (git mv) dev-only tools (if separated cleanly from prod tools)
 └── fixtures/            # mock media / demo SQL / fake data artifacts found in inventory
 ```
@@ -53,12 +53,12 @@ compose files, `AGENT.md`, `README.md`.
 - [x] Final inventory of dev/test candidates (Phase 00 `inventory_2026-12-16.md`)
 - [x] Reference audit of code/CI/scripts (grep → `/tmp/ch_refs_*.txt`): found the coupling points below
 - [x] Created `dev_and_test/` + `README.md` (layout, workflows, prod guard, compat symlinks)
-- [x] Moved (plain `mv`, includes gitignored `.env`/`integrations.json`): `tests → dev_and_test/tests`, `simulations → dev_and_test/simulations`, `docker/dev → dev_and_test/docker_dev`, `tools → dev_and_test/tools_dev`
-- [x] **Compat symlinks** at old paths: `tests`, `simulations`, `tools`, `docker/dev` (→ depth stays 2, so `docker_dev/bin/*.sh` `$DEV_DIR/../..` and `kino/includes/integrations.php` (`../../docker/dev/integrations.json`) keep resolving)
+- [x] Moved (plain `mv`, includes gitignored `.env`/`integrations.json`): `tests → dev_and_test/tests`, `simulations → dev_and_test/simulations`, `docker/dev → dev_and_test/docker_containers`, `tools → dev_and_test/tools_dev`
+- [x] **Compat symlinks** at old paths: `tests`, `simulations`, `tools`, `docker/dev` (→ depth stays 2, so `docker_containers/bin/*.sh` `$DEV_DIR/../..` and `kino/includes/integrations.php` (`../../docker/dev/integrations.json`) keep resolving)
 - [x] Robustness fixes: `tests/smoke.sh` (physical root via `pwd -P` for `.env`), `tests/e2e_rev32.sh` (kino path), `tests/e2e_rbac.sh` (CSV default from either location)
 - [x] `dev_and_test/tools_dev/code_audit.py` globs → canonical `dev_and_test/…` paths; `.github/workflows/ci.yml` → canonical paths
-- [x] `dev_and_test/bin/demo.sh` written: `import | reset --yes | seed [args] | status | help`; **PROD guard** = container label `com.docker.compose.project == cinehaus-dev` + DB `cinodamenDB` + only ever addresses container `cinehaus-db`
-- [x] UI/preflight hints updated (`kino/views/admin_system.php`, `kino/views/admin_containers.php`, `docker_dev/bin/preflight.sh`)
+- [x] `dev_and_test/bin/demo.sh` written: `import | reset --yes | seed [args] | status | help`; **PROD guard** = container label `com.docker.compose.project == cinehaus-dev` + DB `cinemagsys` + only ever addresses container `cinehaus-db`
+- [x] UI/preflight hints updated (`kino/views/admin_system.php`, `kino/views/admin_containers.php`, `docker_containers/bin/preflight.sh`)
 - [x] `AGENT.md` amended: repo map (§3), commands (§5), §6 rule 6 exception for `dev_and_test/`
 - [x] Indexes updated: `docs/README.md`, `README.md` quickstart, `SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md` §4
 - [x] Handoff + snapshot updated

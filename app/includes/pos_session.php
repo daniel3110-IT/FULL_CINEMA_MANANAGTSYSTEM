@@ -15,7 +15,7 @@ function pos_session_offen(int $benutzerId): ?array
     // app/sql/11_slice01_schema_sync.sql on legacy databases.
     try {
         $stmt = pdo()->prepare(
-            "SELECT * FROM KassenSession WHERE ID_Benutzer = ? AND Status = 'offen' ORDER BY ID_KassenSession DESC LIMIT 1"
+            "SELECT * FROM pos_sessions WHERE member_id = ? AND status = 'offen' ORDER BY pos_session_id DESC LIMIT 1"
         );
         $stmt->execute([$benutzerId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -30,7 +30,7 @@ function pos_session_eroeffnen(int $benutzerId, float $startbestand): int
 {
     try {
         $stmt = pdo()->prepare(
-            "INSERT INTO KassenSession (ID_Benutzer, Startbestand, Status) VALUES (?, ?, 'offen')"
+            "INSERT INTO pos_sessions (member_id, opening_balance, status) VALUES (?, ?, 'offen')"
         );
         $stmt->execute([$benutzerId, round($startbestand, 2)]);
         return (int)pdo()->lastInsertId();
@@ -63,15 +63,15 @@ function pos_session_schliessen(
     // Rev. 66: defensive PDO handling — KassenSession/KassenZahlung are created
     // by app/sql/11_slice01_schema_sync.sql on legacy databases.
     try {
-        $sql = 'SELECT * FROM KassenSession WHERE ID_KassenSession = ?'
-             . ($nurEigene ? ' AND ID_Benutzer = ?' : '');
+        $sql = 'SELECT * FROM pos_sessions WHERE pos_session_id = ?'
+             . ($nurEigene ? ' AND member_id = ?' : '');
         $stmt = pdo()->prepare($sql);
         $stmt->execute($nurEigene ? [$sessionId, $benutzerId] : [$sessionId]);
         $session = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         if ($session === null) {
             return $werte;
         }
-        $werte['startbestand'] = (float)$session['Startbestand'];
+        $werte['startbestand'] = (float)$session['opening_balance'];
         $summen = pos_session_summen($sessionId);
         $werte['bar_summe'] = $summen['bar_summe'];
         $werte['karte_summe'] = $summen['karte_summe'];
@@ -84,10 +84,10 @@ function pos_session_schliessen(
         $notizText = $notiz !== null && trim($notiz) !== '' ? mb_substr(trim($notiz), 0, 255) : null;
         try {
             $upd = pdo()->prepare(
-                "UPDATE KassenSession
-                    SET Status = 'geschlossen', GeschlossenAm = NOW(),
-                        IstBestand = ?, Differenz = ?, Notiz = COALESCE(?, Notiz)
-                  WHERE ID_KassenSession = ?"
+                "UPDATE pos_sessions
+                    SET status = 'geschlossen', closed_at = NOW(),
+                        actual_balance = ?, difference = ?, note = COALESCE(?, note)
+                  WHERE pos_session_id = ?"
             );
             $upd->execute([$ist, $werte['differenz'], $notizText, $sessionId]);
         } catch (PDOException $e) {
@@ -95,7 +95,7 @@ function pos_session_schliessen(
             error_log('[pos_session] Z-Report-Spalten fehlen (app/sql/13_pos_zreport_columns.sql importieren): '
                 . $e->getMessage());
             $upd = pdo()->prepare(
-                "UPDATE KassenSession SET Status = 'geschlossen', GeschlossenAm = NOW() WHERE ID_KassenSession = ?"
+                "UPDATE pos_sessions SET status = 'geschlossen', closed_at = NOW() WHERE pos_session_id = ?"
             );
             $upd->execute([$sessionId]);
         }
@@ -109,7 +109,7 @@ function pos_session_schliessen(
 function pos_session_holen(int $sessionId): ?array
 {
     try {
-        $stmt = pdo()->prepare('SELECT * FROM KassenSession WHERE ID_KassenSession = ?');
+        $stmt = pdo()->prepare('SELECT * FROM pos_sessions WHERE pos_session_id = ?');
         $stmt->execute([$sessionId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     } catch (PDOException $e) {
@@ -123,11 +123,11 @@ function pos_sessions_offen(): array
 {
     try {
         $stmt = pdo()->query(
-            "SELECT ks.*, b.Name AS BenutzerName, b.Email AS BenutzerEmail
-               FROM KassenSession ks
-               LEFT JOIN Benutzer b ON b.ID_Benutzer = ks.ID_Benutzer
-              WHERE ks.Status = 'offen'
-              ORDER BY ks.ID_KassenSession DESC"
+            "SELECT ks.*, b.name AS BenutzerName, b.email AS BenutzerEmail
+               FROM pos_sessions ks
+               LEFT JOIN members b ON b.member_id = ks.member_id
+              WHERE ks.status = 'offen'
+              ORDER BY ks.pos_session_id DESC"
         );
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
@@ -145,18 +145,18 @@ function pos_session_summen(int $sessionId): array
     $summen = ['bar_summe' => 0.0, 'karte_summe' => 0.0, 'bar_anzahl' => 0, 'karte_anzahl' => 0];
     try {
         $stmt = pdo()->prepare(
-            "SELECT z.Zahlungsart, COUNT(*) AS n, COALESCE(SUM(z.Betrag),0) AS s
-             FROM KassenZahlung z
-             JOIN KassenTransaktion t ON t.ID_KassenTransaktion = z.ID_KassenTransaktion
-             WHERE t.ID_KassenSession = ? AND z.Status <> 'fehlgeschlagen'
-             GROUP BY z.Zahlungsart"
+            "SELECT z.payment_method, COUNT(*) AS n, COALESCE(SUM(z.amount),0) AS s
+             FROM pos_payments z
+             JOIN pos_transactions t ON t.transaction_id = z.transaction_id
+             WHERE t.pos_session_id = ? AND z.status <> 'fehlgeschlagen'
+             GROUP BY z.payment_method"
         );
         $stmt->execute([$sessionId]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-            if ((string)$z['Zahlungsart'] === 'bar') {
+            if ((string)$z['payment_method'] === 'bar') {
                 $summen['bar_summe'] = (float)$z['s'];
                 $summen['bar_anzahl'] = (int)$z['n'];
-            } elseif ((string)$z['Zahlungsart'] === 'karte') {
+            } elseif ((string)$z['payment_method'] === 'karte') {
                 $summen['karte_summe'] = (float)$z['s'];
                 $summen['karte_anzahl'] = (int)$z['n'];
             }
@@ -174,11 +174,11 @@ function pos_session_kassenbuch(int $sessionId): array
 {
     try {
         $stmt = pdo()->prepare(
-            "SELECT z.Zahlungsart, z.Betrag, z.Rueckgeld, z.Zeit, z.ID_KassenZahlung
-             FROM KassenZahlung z
-             JOIN KassenTransaktion t ON t.ID_KassenTransaktion = z.ID_KassenTransaktion
-             WHERE t.ID_KassenSession = ? AND z.Status <> 'fehlgeschlagen'
-             ORDER BY z.ID_KassenZahlung DESC
+            "SELECT z.payment_method, z.amount, z.change_returned, z.created_at, z.id
+             FROM pos_payments z
+             JOIN pos_transactions t ON t.transaction_id = z.transaction_id
+             WHERE t.pos_session_id = ? AND z.status <> 'fehlgeschlagen'
+             ORDER BY z.id DESC
              LIMIT 100"
         );
         $stmt->execute([$sessionId]);
@@ -197,15 +197,15 @@ function pos_session_kassenbuch(int $sessionId): array
 function pos_sessions_alle(?string $status = null): array
 {
     try {
-        $sql = 'SELECT ks.*, b.Name AS BenutzerName, b.Email AS BenutzerEmail
-                  FROM KassenSession ks
-                  LEFT JOIN Benutzer b ON b.ID_Benutzer = ks.ID_Benutzer';
+        $sql = 'SELECT ks.*, b.name AS BenutzerName, b.email AS BenutzerEmail
+                  FROM pos_sessions ks
+                  LEFT JOIN members b ON b.member_id = ks.member_id';
         $params = [];
         if ($status === 'offen' || $status === 'geschlossen') {
-            $sql .= ' WHERE ks.Status = ?';
+            $sql .= ' WHERE ks.status = ?';
             $params[] = $status;
         }
-        $sql .= ' ORDER BY ks.ID_KassenSession DESC LIMIT 200';
+        $sql .= ' ORDER BY ks.pos_session_id DESC LIMIT 200';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -224,9 +224,9 @@ function pos_session_stornos(int $sessionId): array
     $res = ['summe' => 0.0, 'anzahl' => 0];
     try {
         $stmt = pdo()->prepare(
-            "SELECT COUNT(*) AS n, COALESCE(SUM(t.BetragBrutto), 0) AS s
-               FROM KassenTransaktion t
-              WHERE t.ID_KassenSession = ? AND t.Typ = 'storno'"
+            "SELECT COUNT(*) AS n, COALESCE(SUM(t.gross_amount), 0) AS s
+               FROM pos_transactions t
+              WHERE t.pos_session_id = ? AND t.type = 'storno'"
         );
         $stmt->execute([$sessionId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -248,17 +248,17 @@ function pos_session_stornos(int $sessionId): array
  */
 function pos_session_uebersicht(array $session): array
 {
-    $id = (int)$session['ID_KassenSession'];
+    $id = (int)$session['pos_session_id'];
     $summen = pos_session_summen($id);
     $stornos = pos_session_stornos($id);
-    $start = round((float)$session['Startbestand'], 2);
+    $start = round((float)$session['opening_balance'], 2);
     $soll = round($start + $summen['bar_summe'], 2);
-    $ist = isset($session['IstBestand']) && $session['IstBestand'] !== null
-        ? round((float)$session['IstBestand'], 2) : null;
+    $ist = isset($session['actual_balance']) && $session['actual_balance'] !== null
+        ? round((float)$session['actual_balance'], 2) : null;
     $diff = $ist !== null
         ? round($ist - $soll, 2)
-        : (isset($session['Differenz']) && $session['Differenz'] !== null
-            ? round((float)$session['Differenz'], 2) : null);
+        : (isset($session['difference']) && $session['difference'] !== null
+            ? round((float)$session['difference'], 2) : null);
     return [
         'bar_summe'    => $summen['bar_summe'],
         'karte_summe'  => $summen['karte_summe'],
@@ -281,13 +281,13 @@ function pos_session_belege(int $sessionId): array
 {
     try {
         $stmt = pdo()->prepare(
-            "SELECT t.ID_KassenTransaktion, t.BetragBrutto, t.Typ, t.ErstelltAm,
-                    z.Zahlungsart, z.ID_KassenZahlung, r.BuchungsNummer
-               FROM KassenTransaktion t
-               JOIN KassenZahlung z ON z.ID_KassenTransaktion = t.ID_KassenTransaktion
-               LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-              WHERE t.ID_KassenSession = ?
-              ORDER BY t.ID_KassenTransaktion DESC
+            "SELECT t.transaction_id, t.gross_amount, t.type, t.created_at,
+                    z.payment_method, z.id, r.booking_number
+               FROM pos_transactions t
+               JOIN pos_payments z ON z.transaction_id = t.transaction_id
+               LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+              WHERE t.pos_session_id = ?
+              ORDER BY t.transaction_id DESC
               LIMIT 200"
         );
         $stmt->execute([$sessionId]);

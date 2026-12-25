@@ -175,7 +175,7 @@ def run_pos_flow() -> int | None:
         return None
 
     bon = text(r)
-    log("Rueckgeld" in bon or "Rückgeld" in bon, "POS: receipt shows tendered/change",
+    log("change_returned" in bon or "Rückgeld" in bon, "POS: receipt shows tendered/change",
         "gegeben=%.2f" % (summe + 10.0))
 
     # PDF inline + download

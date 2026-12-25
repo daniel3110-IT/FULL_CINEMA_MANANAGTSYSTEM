@@ -123,7 +123,7 @@ function payroll_cost_center_totals(array $entries): array
 {
     $summen = ['kino' => 0, 'gastronomie' => 0, 'bar' => 0];
     foreach ($entries as $ze) {
-        $cc = (string)($ze['CostCenter'] ?? '');
+        $cc = (string)($ze['cost_center'] ?? '');
         if (!isset($summen[$cc])) {
             $cc = 'kino';
         }
@@ -136,7 +136,7 @@ function payroll_cost_center_totals(array $entries): array
 function payroll_holiday_dates(): array
 {
     try {
-        return pdo()->query('SELECT HolidayDate FROM Holiday ORDER BY HolidayDate')
+        return pdo()->query('SELECT holiday_date FROM holidays ORDER BY holiday_date')
             ->fetchAll(PDO::FETCH_COLUMN);
     } catch (Throwable) {
         return [];

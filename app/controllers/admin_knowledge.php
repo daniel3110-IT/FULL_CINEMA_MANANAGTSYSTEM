@@ -50,14 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($fehler === []) {
             if ($id > 0) {
                 $stmt = pdo()->prepare(
-                    'UPDATE WikiArtikel SET Titel = ?, TitelEN = ?, Kategorie = ?, '
-                    . 'Inhalt = ?, InhaltEN = ?, Sprache = ?, Aktiv = ? WHERE ID_Wiki = ?'
+                    'UPDATE wiki_articles SET title = ?, title_en = ?, category = ?, '
+                    . 'content = ?, content_en = ?, language = ?, is_active = ? WHERE wiki_id = ?'
                 );
                 $stmt->execute([$titel, $titelEn, $kategorie, $inhalt, $inhaltEn, $sprache, $aktiv, $id]);
                 audit('wiki_artikel_geaendert', '#' . $id, $titel);
             } else {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO WikiArtikel (Titel, TitelEN, Kategorie, Inhalt, InhaltEN, Sprache, Aktiv) '
+                    'INSERT INTO wiki_articles (title, title_en, category, content, content_en, language, is_active) '
                     . 'VALUES (?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([$titel, $titelEn, $kategorie, $inhalt, $inhaltEn, $sprache, $aktiv]);
@@ -138,19 +138,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'indexieren_alle') {
         $gesamt = 0;
         $fehlgeschlagen = 0;
-        $rest = pdo()->query('SELECT ID_Wiki FROM WikiArtikel WHERE Aktiv = 1');
+        $rest = pdo()->query('SELECT wiki_id FROM wiki_articles WHERE is_active = 1');
         while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
             try {
-                $gesamt += rag_artikel_indexieren((int)$zeile['ID_Wiki']);
+                $gesamt += rag_artikel_indexieren((int)$zeile['wiki_id']);
             } catch (RuntimeException $ex) {
                 // Rev. 11: no longer abort – run through all articles and
                 // Fehler einzeln sammeln (teilweiser Erfolg bleibt nachvollziehbar).
-                $fehler[] = __t('Artikel', 'Article') . ' #' . $zeile['ID_Wiki'] . ': ' . $ex->getMessage();
+                $fehler[] = __t('Artikel', 'Article') . ' #' . $zeile['wiki_id'] . ': ' . $ex->getMessage();
                 $fehlgeschlagen++;
             }
         }
         if ($fehler === []) {
-            audit('wiki_alle_indexiert', 'WikiArtikel', $gesamt . ' Chunks');
+            audit('wiki_alle_indexiert', 'wiki_articles', $gesamt . ' Chunks');
             $erfolg[] = __t(
                 'Alle aktiven Artikel indexiert',
                 'All active articles indexed'
@@ -166,12 +166,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'loeschen') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = pdo()->prepare('SELECT Titel FROM WikiArtikel WHERE ID_Wiki = ?');
+        $stmt = pdo()->prepare('SELECT title FROM wiki_articles WHERE wiki_id = ?');
         $stmt->execute([$id]);
         $artikel = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
-        $stmt = pdo()->prepare('DELETE FROM WikiArtikel WHERE ID_Wiki = ?');
+        $stmt = pdo()->prepare('DELETE FROM wiki_articles WHERE wiki_id = ?');
         $stmt->execute([$id]);
-        audit('wiki_artikel_geloescht', '#' . $id, (string)($artikel['Titel'] ?? ''));
+        audit('wiki_artikel_geloescht', '#' . $id, (string)($artikel['title'] ?? ''));
         umleitung(seite('admin_knowledge') . '&geloescht=1');   // Chunks via FK CASCADE
     }
 
@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $stmt = pdo()->prepare(
-                    'INSERT INTO WikiArtikel (Titel, Kategorie, Inhalt, Sprache, Aktiv) VALUES (?, ?, ?, ?, 1)'
+                    'INSERT INTO wiki_articles (title, category, content, language, is_active) VALUES (?, ?, ?, ?, 1)'
                 );
                 $sprache = 'de';  // default for uploaded files
                 if ($stmt->execute([$titel, 'Importiert', $inhalt, $sprache])) {
@@ -280,19 +280,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $bearbeitenId = (int)($_GET['bearbeiten'] ?? 0);
 $bearbeiten = null;
 if ($bearbeitenId > 0) {
-    $stmt = pdo()->prepare('SELECT ID_Wiki, Titel, TitelEN, Kategorie, Inhalt, InhaltEN, Sprache, Aktiv FROM '
-        . 'WikiArtikel WHERE ID_Wiki = ?');
+    $stmt = pdo()->prepare('SELECT wiki_id, title, title_en, category, content, content_en, language, is_active FROM '
+        . 'wiki_articles WHERE wiki_id = ?');
     $stmt->execute([$bearbeitenId]);
     $bearbeiten = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
 }
 
 $artikelUebersicht = pdo()->query(
-    'SELECT w.ID_Wiki, w.Titel, w.TitelEN, w.Kategorie, w.Sprache, w.Aktiv, w.Aktualisiert,
-            (SELECT COUNT(*) FROM KiChunk c WHERE c.ID_Wiki = w.ID_Wiki) AS chunks,
-            (SELECT c.Modell FROM KiChunk c WHERE c.ID_Wiki = w.ID_Wiki
-              ORDER BY c.ID_Chunk DESC LIMIT 1) AS modell
-     FROM WikiArtikel w
-     ORDER BY w.Kategorie, w.Titel'
+    'SELECT w.wiki_id, w.title, w.title_en, w.category, w.language, w.is_active, w.updated_at,
+            (SELECT COUNT(*) FROM ai_chunks c WHERE c.wiki_id = w.wiki_id) AS chunks,
+            (SELECT c.model FROM ai_chunks c WHERE c.wiki_id = w.wiki_id
+              ORDER BY c.ai_chunk_id DESC LIMIT 1) AS modell
+     FROM wiki_articles w
+     ORDER BY w.category, w.title'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: display flags from the query string (view reads no request data).

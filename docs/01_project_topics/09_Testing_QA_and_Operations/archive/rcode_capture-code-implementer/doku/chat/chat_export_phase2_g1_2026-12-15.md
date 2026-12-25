@@ -1,7 +1,7 @@
 # Chat-Export — Phase 2 (ACT), Gate G1 — 15.12.2026
 
 > **Zweck:** Nachvollziehbarer Export der Chat-Session zur externen Auditierung/Prüfung der Durchführungsphasen (Phase 2 Implementation).
-> **Projekt:** KI_CINEHAUS · **Projekt-Root:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **Projekt:** KI_CINEHAUS · **Projekt-Root:** `$PROJECT_ROOT/`
 > **Datum:** 15.12.2026 · **Modus:** Plan → Act · **Gate:** G1 (C-03 / A-09…A-12)
 > **Ergebnis:** Gate G1 abgeschlossen (4/4 Steps `[x]`), 4 neue Doku-Dateien in `doku/`.
 > **Ablage:** `docs/00_future_project/rcode_capture-code-implementer/doku/chat_export_phase2_g1_2026-12-15.md`

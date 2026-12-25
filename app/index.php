@@ -178,6 +178,11 @@ enum Seite: string
     case AdminOrganizations = 'admin_organizations';
     case Fanshop            = 'fanshop';
     case ApiRev85           = 'api_rev85';
+    // Rev. 89: Management Center modules — "Mein Konto" employee self-service
+    // hub, unified app launcher and the Simulation & Test Containers subpage.
+    case MyAccount          = 'my_account';
+    case AdminLauncher      = 'admin_launcher';
+    case AdminSimContainers = 'admin_sim_containers';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
@@ -252,7 +257,7 @@ enum Seite: string
             self::AdminCollections   => 'Management-Interface: Film-Kollektionen – CINEHAUS',
             self::AdminWebhooks      => 'Admin-Interface: Webhook-Queue – CINEHAUS',
             self::AdminScan          => 'Admin-Interface: Ticket-Scan – CINEHAUS',
-            self::CinemaControl      => 'Cinema Control Center – CINEHAUS',
+            self::CinemaControl      => 'CinemaControlSystem Center – CINEHAUS',
             self::Sso                => 'SSO – CINEHAUS',
             self::SsoCallback        => 'SSO-Anmeldung – CINEHAUS',
             self::AdminSso           => 'Admin-Interface: SSO / Authentik – CINEHAUS',
@@ -281,11 +286,18 @@ enum Seite: string
             self::AdminOrganizations => 'Management: Organizations – CINEHAUS',
             self::Fanshop            => 'Fan-Shop – CINEHAUS',
             self::ApiRev85           => 'API – CINEHAUS',
+            // Rev. 89: Management Center modules.
+            self::MyAccount          => 'Mein Konto – CINEHAUS',
+            self::AdminLauncher      => 'Management Center: Services – CINEHAUS',
+            self::AdminSimContainers => 'Management Center: Simulation & Test Containers – CINEHAUS',
         };
     }
 }
 
-$roh     = (string)($_GET['seite'] ?? 'home');
+// Rev. 87: split-stack root landing — a bare "/" (no ?seite=) resolves to the
+// container's own entry route instead of 404: admin → admin_panel, pos →
+// admin_pos, control → cinema_control; public/monolith keep "home".
+$roh     = isset($_GET['seite']) ? (string)$_GET['seite'] : modus_start_route();
 // Rev. 30.1: legacy (German) route aliases – old bookmarks/links keep working
 // after the English file/route rename (client order: English file names).
 $altRouten = [
@@ -344,7 +356,7 @@ $aktiv = $gueltig ? $seite->value : '';
 
 // Rev. 58 (perf): panel/HTML responses are live data — never cached by the
 // browser (static assets use ?v=filemtime instead, Rev. 57).
-if ($gueltig && (str_starts_with($roh, 'admin_') || $roh === 'management')) {
+if ($gueltig && (str_starts_with($roh, 'admin_') || $roh === 'management' || $roh === 'my_account')) {
     header('Cache-Control: no-store, no-cache, must-revalidate');
     header('Pragma: no-cache');
 }
@@ -459,6 +471,10 @@ $adminShellRoutes = [
     'admin_floors',   // Rev. 84 (S5d): multi-floor & zone operations board
     'admin_talk',   // Rev. 84 (S6b): Nextcloud Talk rooms (optional integration)
     'admin_ai_chat',   // Rev. 84 (S6d): embedded management AI chat (mgmt-only)
+    // Rev. 89: Management Center modules in the unified panel shell.
+    'my_account',            // employee self-service hub (Mein Konto)
+    'admin_launcher',        // unified app launcher (RBAC-filtered deep-links)
+    'admin_sim_containers',  // Simulation & Test Containers (admins only)
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

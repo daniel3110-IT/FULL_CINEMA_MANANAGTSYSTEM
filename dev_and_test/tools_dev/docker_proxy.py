@@ -13,7 +13,8 @@ endpoints:
     POST *                             -> 405 (read-only; use CLI/Control Center)
 
 Container start/stop/delete happens exclusively via CLI or the CINEHAUS
-Control Center (dev_and_test/tools_dev/cinehaus_control_gui.py).
+Control Center (Rev. 85: dev_and_test/cinema_containercontrol/; the legacy
+tools_dev/cinehaus_control_gui.py path forwards to the new entry).
 
 Auth: header  X-Proxy-Token: <token>  (constant-time compare).
 Token source (in order): env DOCKER_PROXY_TOKEN, file dev_and_test/tools_dev/.docker_proxy_token.
@@ -40,7 +41,7 @@ try:                                   # as a plain script (host start) …
 except ImportError:                    # … or as a package (tests)
     from .stack_model import resolve_compose_dir
 
-# Rev. 47: layout-aware (dev_and_test/docker_dev or <repo>/docker/dev);
+# Rev. 47: layout-aware (dev_and_test/docker_containers or <repo>/docker/dev);
 # CINEHAUS_COMPOSE_DIR (Rev. 37/41) still overrides the compose dir.
 COMPOSE_DIR = resolve_compose_dir()
 # Rev. 39 (F-04/§3.5): vollständige Whitelist – identisch zur GUI-Registry
@@ -56,15 +57,15 @@ CONTAINER_TARGETS = [
     ("payment_sim", "Payment Simulation",
      ["cinehaus-sim-paypal", "cinehaus-sim-stripe", "cinehaus-sim-credit_card"]),
     ("mail_sim", "Mail Simulation", ["cinehaus-sim-mail"]),
-    ("stalwart_mail", "Stalwart Mail Server", ["cinehaus-stalwart-mail"]),
-    ("ldap", "OpenLDAP", ["cinehaus-ldap"]),
-    ("lam", "phpLDAPadmin", ["cinehaus-lam"]),
-    ("nextcloud", "Nextcloud", ["cinehaus-nextcloud"]),
-    ("collabora", "Collabora (Nextcloud Office)", ["cinehaus-collabora"]),
+    ("stalwart_mail", "Stalwart Mail Server", ["cinemagsys-stalwart-mail"]),
+    ("ldap", "OpenLDAP", ["cinemagsys-ldap"]),
+    ("lam", "phpLDAPadmin", ["cinemagsys-lam"]),
+    ("nextcloud", "Nextcloud", ["cinemagsys-nextcloud"]),
+    ("collabora", "Collabora (Nextcloud Office)", ["cinemagsys-collabora"]),
 ]
 # Rev. 39 (F-05): 127.0.0.1 works for host LAMP only. Containers reach the host
 # through the bridge (host.docker.internal = 172.17.0.1) – set
-# DOCKER_PROXY_BIND=172.17.0.1 in Docker mode (see dev_and_test/docker_dev/.env.example).
+# DOCKER_PROXY_BIND=172.17.0.1 in Docker mode (see dev_and_test/docker_containers/.env.example).
 BIND_ADDR = os.environ.get("DOCKER_PROXY_BIND", "127.0.0.1").strip() or "127.0.0.1"
 
 
@@ -81,7 +82,7 @@ def load_token() -> str:
     token_file.chmod(0o600)
     print(f"[docker_proxy] generated token file {token_file}")
     print(f"[docker_proxy] token: {token}")
-    print("[docker_proxy] set DOCKER_PROXY_TOKEN in dev_and_test/docker_dev/.env and .env "
+    print("[docker_proxy] set DOCKER_PROXY_TOKEN in dev_and_test/docker_containers/.env and .env "
           "to this value, then restart.")
     return token
 
@@ -127,16 +128,16 @@ def connection_report() -> list[dict]:
          "result": http_probe("http://127.0.0.1:11434/v1/models")},
         {"name": "web_to_host_lmstudio", "label": "web container → host LM Studio",
          "result": docker_exec_probe(
-             "cinehaus-web",
+             "cinemagsys-web",
              ["curl", "-sf", "-o", "/dev/null",
               "http://host.docker.internal:1234/v1/models"])},
         {"name": "web_to_db", "label": "web container → MariaDB :3306",
          "result": docker_exec_probe(
-             "cinehaus-web",
+             "cinemagsys-web",
              ["bash", "-c", "exec 3<>/dev/tcp/db/3306 && echo reachable"])},
         {"name": "web_to_ldap", "label": "web container → OpenLDAP :389",
          "result": docker_exec_probe(
-             "cinehaus-web",
+             "cinemagsys-web",
              ["bash", "-c", "exec 3<>/dev/tcp/ldap/389 && echo reachable"])},
         {"name": "nextcloud_ui", "label": "Nextcloud (localhost:8080)",
          "result": http_probe("http://127.0.0.1:8080/")},
@@ -161,7 +162,7 @@ def container_report() -> dict:
             name = str(entry.get("Names") or "")
             if not name:
                 continue
-            raw = str(entry.get("Status") or "")
+            raw = str(entry.get("status") or "")
             health = ""
             if "(healthy)" in raw:
                 health = "healthy"

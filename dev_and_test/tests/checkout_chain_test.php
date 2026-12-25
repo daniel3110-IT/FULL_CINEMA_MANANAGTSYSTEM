@@ -41,16 +41,16 @@ $resId = 9990;
 $mail  = 'kette-test@example.org';
 
 $aufraeumen = static function () use ($resId, $mail): void {
-    pdo()->prepare('DELETE FROM Rechnung WHERE ID_Reservierung = ?')->execute([$resId]);
-    pdo()->prepare('DELETE FROM Zahlung WHERE ID_Reservierung = ?')->execute([$resId]);
-    pdo()->prepare('DELETE FROM MailOutbox WHERE Empfaenger = ?')->execute([$mail]);
-    pdo()->prepare('DELETE FROM Reservierung WHERE ID_Reservierung = ?')->execute([$resId]);
+    pdo()->prepare('DELETE FROM invoices WHERE reservation_id = ?')->execute([$resId]);
+    pdo()->prepare('DELETE FROM payments WHERE reservation_id = ?')->execute([$resId]);
+    pdo()->prepare('DELETE FROM mail_outbox WHERE recipient = ?')->execute([$mail]);
+    pdo()->prepare('DELETE FROM reservations WHERE reservation_id = ?')->execute([$resId]);
 };
 $aufraeumen();
 
 $auff = pdo()->query(
-    'SELECT ID_Auffuehrung FROM Auffuehrung
-      WHERE Datum >= CURDATE() AND ID_Saal IS NOT NULL ORDER BY Datum LIMIT 1'
+    'SELECT screening_id FROM screenings
+      WHERE date >= CURDATE() AND hall_id IS NOT NULL ORDER BY date LIMIT 1'
 )->fetchColumn();
 if ($auff === false) {
     echo "FAIL keine künftige Vorstellung gefunden\n";
@@ -58,7 +58,7 @@ if ($auff === false) {
 }
 
 pdo()->prepare(
-    'INSERT INTO Reservierung (ID_Reservierung, ID_Auffuehrung, Name, Mail, Anzahl, Status, GesamtPreis)
+    'INSERT INTO reservations (reservation_id, screening_id, name, mail, quantity, status, total_price)
      VALUES (?, ?, ?, ?, 1, ?, ?)'
 )->execute([$resId, (int)$auff, 'Ketten-Test', $mail, 'reserviert', 9.00]);
 
@@ -68,7 +68,7 @@ $pruefe('beleg_nach_buchung ok', $erg['ok'] === true, implode('; ', $erg['fehler
 $pruefe('Buchungsnummer gesetzt', !empty($erg['buchungs_nummer']), (string)$erg['buchungs_nummer']);
 $pruefe('Rechnungsnummer erzeugt', !empty($erg['rechnungs_nummer']), (string)$erg['rechnungs_nummer']);
 
-$z = (int)pdo()->query("SELECT COUNT(*) FROM Zahlung WHERE ID_Reservierung = $resId")->fetchColumn();
+$z = (int)pdo()->query("SELECT COUNT(*) FROM payments WHERE reservation_id = $resId")->fetchColumn();
 $zStatus = (string)($erg['zahlung'] ?? '?');
 $pruefe(
     'Zahlung: Zeile angelegt oder bewusst übersprungen (Anbieter=keine)',
@@ -76,7 +76,7 @@ $pruefe(
     'count=' . $z . ' status=' . $zStatus . ' anbieter=' . konfiguration('zahlung_anbieter', 'keine')
 );
 
-$r = (int)pdo()->query("SELECT COUNT(*) FROM Rechnung WHERE ID_Reservierung = $resId")->fetchColumn();
+$r = (int)pdo()->query("SELECT COUNT(*) FROM invoices WHERE reservation_id = $resId")->fetchColumn();
 $pruefe('Rechnung angelegt', $r === 1, 'count=' . $r);
 
 $pdfOk = ((string)($erg['pdf_bestaetigung'] ?? '')) !== '' && ((string)($erg['pdf_rechnung'] ?? '')) !== '';
@@ -84,7 +84,7 @@ $pruefe('PDF-Beleg/Rechnung erzeugt', $pdfOk,
     (string)($erg['pdf_bestaetigung'] ?? '-') . ' / ' . (string)($erg['pdf_rechnung'] ?? '-'));
 
 $mailOk = (bool)($erg['mail']['ok'] ?? false);
-$outbox = (int)pdo()->query("SELECT COUNT(*) FROM MailOutbox WHERE Empfaenger = 'kette-test@example.org'")->fetchColumn();
+$outbox = (int)pdo()->query("SELECT COUNT(*) FROM mail_outbox WHERE recipient = 'kette-test@example.org'")->fetchColumn();
 $pruefe(
     'Mail versendet oder in Outbox',
     $mailOk || $outbox >= 1,

@@ -1,7 +1,7 @@
 # SPEC_dev_containers_and_simulators.md — Dev Containers & Simulator Mesh (Rev. 71)
 
 > **Baseline:** 2026-12-22 · **Wave:** Rev. 71 · **Language:** English · **Tier:** T3
-> **Anchors:** `dev_and_test/docker_dev/docker-compose.yml` (Rev. 51),
+> **Anchors:** `dev_and_test/docker_containers/docker-compose.yml` (Rev. 51),
 > `dev_and_test/simulations/simctl.sh` (4 existing sims), `integrations.json`.
 > **Status:** PLAN — specification approved in Plan Mode, implementation in Act Mode.
 
@@ -103,11 +103,11 @@ Additive keys: `sim_cinema_control`, `sim_chaos_engine`, `sim_gate`, `sim_pos_hw
 
 | Path | Purpose |
 |---|---|
-| `dev_and_test/docker_dev/docker-compose.sim.yml` | simulator fleet compose (≤350 lines; split per group file if larger) |
+| `dev_and_test/docker_containers/docker-compose.sim.yml` | simulator fleet compose (≤350 lines; split per group file if larger) |
 | `dev_and_test/services/sim_base/` | shared base image + server template |
 | `dev_and_test/services/<sim_name>/` | per-simulator config/state (thin) |
 | `dev_and_test/simulations/simctl.sh` | extended service list + group start |
-| `dev_and_test/docker_dev/docker-compose.yml` | mqtt/dozzle/erp service blocks + profiles |
+| `dev_and_test/docker_containers/docker-compose.yml` | mqtt/dozzle/erp service blocks + profiles |
 | `dev_and_test/tools_dev/stack_registry.json` | port/group metadata |
 
 ## 8. Acceptance criteria

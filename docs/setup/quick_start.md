@@ -22,7 +22,7 @@
 |---|---|
 | PHP | ≥ 8.5 CLI (`php -v`) with `pdo_mysql`, `ldap`, `intl` |
 | MariaDB | 11.4 (or MySQL 8) reachable on localhost |
-| Web server | Apache 2.4 with `mod_php` (or the `dev_and_test/docker_dev/` stack — see §6) |
+| Web server | Apache 2.4 with `mod_php` (or the `dev_and_test/docker_containers/` stack — see §6) |
 | Python | 3.11+ (tooling only; stdlib) |
 | Project checkout | repo root contains `app/`, `dev_and_test/`, `docs/` |
 
@@ -113,7 +113,7 @@ Open the app with Apache serving `app/` as DocumentRoot:
 | Admin panel reachable | `?seite=admin_panel` | panel opens (mgmt role) |
 | POS page loads | `?seite=admin_pos` | 3-column workspace, "Keine Vorstellungen…" message |
 | Management interface | `?seite=management` | area list |
-| Schema sanity | `mysql -u root cinodamenDB -e "SHOW TABLES;"` | tables present |
+| Schema sanity | `mysql -u root cinemagsys -e "SHOW TABLES;"` | tables present |
 
 CLI gates (optional but recommended):
 
@@ -154,14 +154,14 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 ### 6b. Full dev stack (LDAP, Nextcloud, Stalwart, simulators, Control Center)
 
 ```bash
-bash dev_and_test/docker_dev/bin/preflight.sh
-cd dev_and_test/docker_dev && docker compose up -d --build
+bash dev_and_test/docker_containers/bin/preflight.sh
+cd dev_and_test/docker_containers && docker compose up -d --build
 docker exec cinehaus-web php cli/seed_mgmt.php admin@cinehaus.local '<strong-password>'
 ```
 
 - Ports: app **8081** · phpMyAdmin **8082** · Nextcloud **8080** ·
   phpLDAPadmin **8085** · simulators **8181–8184** · prod web **8090**.
-- Docker Compose lives in `dev_and_test/docker_dev/` (canonical since Rev. 46).
+- Docker Compose lives in `dev_and_test/docker_containers/` (canonical since Rev. 46).
 - Both stacks publish :8081 — run one or the other (the quick stack uses a
   different project name and container names, so `down -v` never touches the
   full stack's volumes).

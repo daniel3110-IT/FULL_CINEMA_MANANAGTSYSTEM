@@ -78,7 +78,7 @@ php app/cli/install_clean.php
 # 2) create / verify the DML-only application user
 sudo mariadb -u root -e "
   CREATE USER IF NOT EXISTS 'cinehaus_app'@'localhost' IDENTIFIED BY '<KINO_DB_PASS>';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON cinodamenDB.* TO 'cinehaus_app'@'localhost';
+  GRANT SELECT, INSERT, UPDATE, DELETE ON cinemagsys.* TO 'cinehaus_app'@'localhost';
   FLUSH PRIVILEGES;"
 ```
 

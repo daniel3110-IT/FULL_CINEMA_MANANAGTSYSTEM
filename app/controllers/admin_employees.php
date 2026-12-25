@@ -27,8 +27,8 @@ $meineId = benutzer_id();
 function naechste_personalnummer(): string
 {
     $n = (int)pdo()->query(
-        "SELECT COALESCE(MAX(CAST(SUBSTRING(PersonalNummer, 3) AS UNSIGNED)), 0) + 1
-           FROM Mitarbeiter WHERE PersonalNummer LIKE 'P-%'"
+        "SELECT COALESCE(MAX(CAST(SUBSTRING(employee_number, 3) AS UNSIGNED)), 0) + 1
+           FROM employees WHERE employee_number LIKE 'P-%'"
     )->fetchColumn();
     return 'P-' . str_pad((string)$n, 6, '0', STR_PAD_LEFT);
 }
@@ -38,7 +38,7 @@ function rollen_katalog(): array
 {
     try {
         return pdo()->query(
-            'SELECT ID_Rolle, Schluessel, Bezeichnung FROM PersonalRolle ORDER BY Sortierung'
+            'SELECT role_id, key_name, label FROM roles ORDER BY sort_order'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
@@ -48,10 +48,10 @@ function rollen_katalog(): array
 /** Rev. 39: Rollen eines Mitarbeiters setzen (Quelle 'lokal', ersetzen). */
 function rollen_setzen(int $benutzerId, array $rollenIds): void
 {
-    pdo()->prepare('DELETE FROM MitarbeiterRolle WHERE ID_Benutzer = ? AND Quelle = ?')
+    pdo()->prepare('DELETE FROM member_roles WHERE member_id = ? AND source = ?')
          ->execute([$benutzerId, 'lokal']);
     $einfuegen = pdo()->prepare(
-        'INSERT IGNORE INTO MitarbeiterRolle (ID_Benutzer, ID_Rolle, Quelle) VALUES (?, ?, ?)'
+        'INSERT IGNORE INTO member_roles (member_id, role_id, source) VALUES (?, ?, ?)'
     );
     foreach (array_unique(array_map('intval', $rollenIds)) as $rollenId) {
         if ($rollenId >= 1 && $rollenId <= 8) {
@@ -73,10 +73,10 @@ function formular_rollen(): array
 function rollen_ids(int $benutzerId): array
 {
     try {
-        $stmt = pdo()->prepare('SELECT ID_Rolle FROM MitarbeiterRolle WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT role_id FROM member_roles WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         return array_map(
-            static fn(array $z): int => (int)$z['ID_Rolle'],
+            static fn(array $z): int => (int)$z['role_id'],
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
     } catch (Throwable) {
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Benutzername/E-Mail eindeutig? (Login akzeptiert Username ODER E-Mail)
             $pruef = pdo()->prepare(
-                'SELECT ID_Benutzer FROM Benutzer WHERE Name = ? OR (Email IS NOT NULL AND Email = ?)'
+                'SELECT member_id FROM members WHERE name = ? OR (email IS NOT NULL AND email = ?)'
             );
             $pruef->execute([$name, (string)$email]);
             if ($pruef->fetch() !== false) {
@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $benutzerRolle = $rolle === 'admin' ? 'mgmt' : 'mitarbeiter';
                 pdo()->prepare(
-                    'INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv) VALUES (?, ?, ?, ?, 1)'
+                    'INSERT INTO members (email, name, password_hash, role, is_active) VALUES (?, ?, ?, ?, 1)'
                 )->execute([$email, $name, passwort_hashen($passwort), $benutzerRolle]);
                 $neueId = (int)pdo()->lastInsertId();
 
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pn = naechste_personalnummer();
                 }
                 pdo()->prepare(
-                    'INSERT INTO Mitarbeiter (ID_Benutzer, PersonalNummer, Rolle, Abteilung, ID_ErstelltVon)
+                    'INSERT INTO employees (member_id, employee_number, role, department, created_by_member_id)
                      VALUES (?, ?, ?, ?, ?)'
                 )->execute([$neueId, $pn, $rolle, $abteilung, $meineId]);
 
@@ -147,19 +147,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'angelegt.',
                     'created.'
                 );
+                // Rev. 89: automated provisioning — create the linked OpenLDAP
+                // account (incl. group membership for Authentik SSO) and the
+                // Dolibarr ERP/CRM employee record (best effort, never throws).
+                require_once __DIR__ . '/../includes/employee_provisioning.php';
+                $provisioning = provisioning_employee($name, $email, $passwort, $rolle, $rollen);
+                if (($provisioning['ldap']['ok'] ?? false) === true) {
+                    $erfolg[] = 'OpenLDAP: ' . $name . ' ✓';
+                } elseif (($provisioning['ldap']['error'] ?? '') !== ''
+                    && !str_starts_with((string)$provisioning['ldap']['error'], 'LDAP integration is off')) {
+                    $erfolg[] = 'OpenLDAP: ' . (string)$provisioning['ldap']['error'];
+                }
+                if (($provisioning['dolibarr']['ok'] ?? false) === true) {
+                    $erfolg[] = 'Dolibarr: ' . $name . ' ✓';
+                } elseif (($provisioning['dolibarr']['error'] ?? '') !== ''
+                    && !str_starts_with((string)$provisioning['dolibarr']['error'], 'Dolibarr integration is off')) {
+                    $erfolg[] = 'Dolibarr: ' . (string)$provisioning['dolibarr']['error'];
+                }
+                audit('mitarbeiter_provisioning', $pn,
+                    'ldap=' . (($provisioning['ldap']['ok'] ?? false) ? '1' : '0')
+                    . ' dolibarr=' . (($provisioning['dolibarr']['ok'] ?? false) ? '1' : '0'));
             }
         }
     }
 
     // --- Status umschalten (aktivieren/deaktivieren) ------------------------
     if ($aktion === 'aktiv' && $zielId > 0 && $zielId !== $meineId) {
-        pdo()->prepare('UPDATE Benutzer SET Aktiv = 1 - Aktiv WHERE ID_Benutzer = ?')
+        pdo()->prepare('UPDATE members SET is_active = 1 - is_active WHERE member_id = ?')
              ->execute([$zielId]);
-        $zeile = pdo()->prepare('SELECT Name, Aktiv FROM Benutzer WHERE ID_Benutzer = ?');
+        $zeile = pdo()->prepare('SELECT name, is_active FROM members WHERE member_id = ?');
         $zeile->execute([$zielId]);
         $b = $zeile->fetch();
         if ($b !== false) {
-            audit('mitarbeiter_aktiv_geaendert', (string)$b['Name'], 'Aktiv=' . (int)$b['Aktiv']);
+            audit('mitarbeiter_aktiv_geaendert', (string)$b['name'], 'Aktiv=' . (int)$b['is_active']);
             $erfolg[] = __t('Status geändert.', 'Status changed.');
         }
     }
@@ -168,9 +188,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'rolle' && $zielId > 0 && $zielId !== $meineId) {
         $neu = ($_POST['rolle'] ?? '') === 'admin' ? 'admin' : 'mitarbeiter';
         $benutzerRolle = $neu === 'admin' ? 'mgmt' : 'mitarbeiter';
-        pdo()->prepare('UPDATE Benutzer SET Rolle = ? WHERE ID_Benutzer = ?')
+        pdo()->prepare('UPDATE members SET role = ? WHERE member_id = ?')
              ->execute([$benutzerRolle, $zielId]);
-        pdo()->prepare('UPDATE Mitarbeiter SET Rolle = ? WHERE ID_Benutzer = ?')
+        pdo()->prepare('UPDATE employees SET role = ? WHERE member_id = ?')
              ->execute([$neu, $zielId]);
         audit('mitarbeiter_rolle_geaendert', '#' . $zielId, 'Neue Rolle: ' . $neu);
         $erfolg[] = __t('Rolle geändert.', 'Role changed.');
@@ -179,12 +199,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Rev. 39 (I-03): Rollen 1..8 setzen (union, Quelle 'lokal') --------
     if ($aktion === 'rollen_setzen' && $zielId > 0) {
         $rollen = formular_rollen();
-        $istAdmin = pdo()->prepare("SELECT Rolle FROM Benutzer WHERE ID_Benutzer = ?");
+        $istAdmin = pdo()->prepare("SELECT role FROM members WHERE member_id = ?");
         $istAdmin->execute([$zielId]);
         $zeile = $istAdmin->fetch();
         if ($zeile === false) {
             $fehler[] = __t('Benutzer nicht gefunden.', 'User not found.');
-        } elseif ((string)$zeile['Rolle'] === 'mgmt') {
+        } elseif ((string)$zeile['role'] === 'mgmt') {
             $erfolg[] = __t(
                 'Globaler Admin hat automatisch alle Rechte – keine Rollen nötig.',
                 'Global admin automatically has all rights – no roles needed.'
@@ -204,26 +224,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Bestandskonto (mgmt/Mitarbeiter) ins Mitarbeiter-Verzeichnis aufnehmen
     if ($aktion === 'sync' && $zielId > 0) {
         $zeile = pdo()->prepare(
-            "SELECT Name, Rolle FROM Benutzer
-              WHERE ID_Benutzer = ? AND Rolle IN ('mgmt','mitarbeiter')"
+            "SELECT name, role FROM members
+              WHERE member_id = ? AND role IN ('mgmt','mitarbeiter')"
         );
         $zeile->execute([$zielId]);
         $b = $zeile->fetch();
         if ($b === false) {
             $fehler[] = __t('Kein Personal-Konto gefunden.', 'No staff account found.');
         } else {
-            $hat = pdo()->prepare('SELECT ID_Mitarbeiter FROM Mitarbeiter WHERE ID_Benutzer = ?');
+            $hat = pdo()->prepare('SELECT id FROM employees WHERE member_id = ?');
             $hat->execute([$zielId]);
             if ($hat->fetch() !== false) {
                 $fehler[] = __t('Steht bereits im Mitarbeiter-Verzeichnis.', 'Already in the staff directory.');
             } else {
-                $rolle = $b['Rolle'] === 'mgmt' ? 'admin' : 'mitarbeiter';
+                $rolle = $b['role'] === 'mgmt' ? 'admin' : 'mitarbeiter';
                 pdo()->prepare(
-                    'INSERT INTO Mitarbeiter (ID_Benutzer, PersonalNummer, Rolle, ID_ErstelltVon)
+                    'INSERT INTO employees (member_id, employee_number, role, created_by_member_id)
                      VALUES (?, ?, ?, ?)'
                 )->execute([$zielId, naechste_personalnummer(), $rolle, $meineId]);
-                audit('mitarbeiter_sync', (string)$b['Name'], 'Bestandskonto aufgenommen (' . $rolle . ')');
-                $erfolg[] = '„' . $b['Name'] . '“ ' . __t(
+                audit('mitarbeiter_sync', (string)$b['name'], 'Bestandskonto aufgenommen (' . $rolle . ')');
+                $erfolg[] = '„' . $b['name'] . '“ ' . __t(
                     'ins Mitarbeiter-Verzeichnis aufgenommen.',
                     'added to the staff directory.'
                 );
@@ -234,28 +254,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // --- Ansicht: Verzeichnis + Bestandskonten ohne Eintrag ---------------------
 $mitarbeiter = pdo()->query(
-    'SELECT m.ID_Benutzer, m.PersonalNummer, m.Rolle, m.Abteilung, m.Erstellt,
-            b.Name, b.Aktiv,
-            erst.Name AS ErstelltVonName
-       FROM Mitarbeiter m
-       JOIN Benutzer b ON b.ID_Benutzer = m.ID_Benutzer
-       LEFT JOIN Benutzer erst ON erst.ID_Benutzer = m.ID_ErstelltVon
-      ORDER BY m.PersonalNummer'
+    'SELECT m.member_id, m.employee_number, m.role, m.department, m.created_at,
+            b.name, b.is_active,
+            erst.name AS ErstelltVonName
+       FROM employees m
+       JOIN members b ON b.member_id = m.member_id
+       LEFT JOIN members erst ON erst.member_id = m.created_by_member_id
+      ORDER BY m.employee_number'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $ohneEintrag = pdo()->query(
-    "SELECT b.ID_Benutzer, b.Name, b.Rolle
-       FROM Benutzer b
-       LEFT JOIN Mitarbeiter m ON m.ID_Benutzer = b.ID_Benutzer
-      WHERE b.Rolle IN ('mgmt','mitarbeiter') AND m.ID_Mitarbeiter IS NULL
-      ORDER BY b.Name"
+    "SELECT b.member_id, b.name, b.role
+       FROM members b
+       LEFT JOIN employees m ON m.member_id = b.member_id
+      WHERE b.role IN ('mgmt','mitarbeiter') AND m.id IS NULL
+      ORDER BY b.name"
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: Rollen vorab laden (View fuehrt keine DB-Helfer aus).
 $rollenKatalog = rollen_katalog();
 $rollenJeNutzer = [];
 foreach ($mitarbeiter as $mZeile) {
-    $rollenJeNutzer[(int)$mZeile['ID_Benutzer']] = rollen_ids((int)$mZeile['ID_Benutzer']);
+    $rollenJeNutzer[(int)$mZeile['member_id']] = rollen_ids((int)$mZeile['member_id']);
 }
 
 // Rev. 73: time tracking profile data per employee (last 7 days + this week's hours).
@@ -265,7 +285,7 @@ $wochenStart = date('Y-m-d', strtotime('monday this week'));
 $wochenEnde = date('Y-m-d', strtotime('sunday this week'));
 $letzteStart = date('Y-m-d', strtotime('-6 days'));
 foreach ($mitarbeiter as $mZeile) {
-    $uid = (int)$mZeile['ID_Benutzer'];
+    $uid = (int)$mZeile['member_id'];
     $woche = time_tracking_entries($uid, $wochenStart, $wochenEnde, 100);
     $wochenStunden = 0.0;
     foreach ($woche as $wZ) {
@@ -275,7 +295,7 @@ foreach ($mitarbeiter as $mZeile) {
         'offen'          => time_tracking_open_entry($uid),
         'eintraege'      => time_tracking_entries($uid, $letzteStart, null, 10),
         'wochen_stunden' => $wochenStunden,
-        'name'           => (string)($mZeile['Name'] ?? ('#' . $uid)),
+        'name'           => (string)($mZeile['name'] ?? ('#' . $uid)),
     ];
 }
 

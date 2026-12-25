@@ -28,21 +28,23 @@ require_once __DIR__ . '/../includes/statistics_lib.php';
 require_once __DIR__ . '/../includes/query_cache.php';
 $stat = query_cache_holen('stats:counter', 60, static function (): array {
     return [
-        'filme_aktiv'      => stat_zahl('SELECT COUNT(*) AS n FROM Film WHERE Aktiv = 1'),
-        'vo_heute'         => stat_zahl('SELECT COUNT(*) AS n FROM Auffuehrung WHERE Datum = CURDATE()'),
-        'vo_7_tage'        => stat_zahl('SELECT COUNT(*) AS n FROM Auffuehrung WHERE Datum BETWEEN CURDATE() AND CURDATE() + INTERVAL 7 DAY'),
-        'res_gesamt'       => stat_zahl('SELECT COUNT(*) AS n FROM Reservierung'),
-        'res_7_tage'       => stat_zahl('SELECT COUNT(*) AS n FROM Reservierung WHERE GeaendertAm >= NOW() - INTERVAL 7 DAY'),
-        'res_30_tage'      => stat_zahl('SELECT COUNT(*) AS n FROM Reservierung WHERE GeaendertAm >= NOW() - INTERVAL 30 DAY'),
-        'umsatz_7_tage'    => stat_summe("SELECT COALESCE(SUM(GesamtPreis),0) AS s FROM Reservierung WHERE Status <> 'storniert' AND GeaendertAm >= NOW() - INTERVAL 7 DAY"),
-        'umsatz_30_tage'   => stat_summe("SELECT COALESCE(SUM(GesamtPreis),0) AS s FROM Reservierung WHERE Status <> 'storniert' AND GeaendertAm >= NOW() - INTERVAL 30 DAY"),
-        'kunden'           => stat_zahl("SELECT COUNT(*) AS n FROM Benutzer WHERE Rolle = 'kunde'"),
-        'admins'           => stat_zahl("SELECT COUNT(*) AS n FROM Benutzer WHERE Rolle = 'mgmt'"),
-        'gutschein_offen'  => stat_zahl("SELECT COUNT(*) AS n FROM Gutschein WHERE Status = 'offen'"),
-        'snacks_aktiv'     => stat_zahl('SELECT COUNT(*) AS n FROM Snack WHERE Aktiv = 1'),
-        'specials_aktiv'   => stat_zahl('SELECT COUNT(*) AS n FROM Special WHERE Aktiv = 1'),
-        'chat_nachrichten' => stat_zahl('SELECT COUNT(*) AS n FROM ChatNachricht'),
-        'api_24h'          => stat_zahl('SELECT COUNT(*) AS n FROM ApiZugriff WHERE Zeit >= NOW() - INTERVAL 24 HOUR'),
+        'filme_aktiv'      => stat_zahl('SELECT COUNT(*) AS n FROM films WHERE is_active = 1'),
+        'vo_heute'         => stat_zahl('SELECT COUNT(*) AS n FROM screenings WHERE date = CURDATE()'),
+        'vo_7_tage'        => stat_zahl('SELECT COUNT(*) AS n FROM screenings WHERE date BETWEEN CURDATE() AND CURDATE() + INTERVAL 7 DAY'),
+        'res_gesamt'       => stat_zahl('SELECT COUNT(*) AS n FROM reservations'),
+        'res_7_tage'       => stat_zahl('SELECT COUNT(*) AS n FROM reservations WHERE updated_at >= NOW() - INTERVAL 7 DAY'),
+        'res_30_tage'      => stat_zahl('SELECT COUNT(*) AS n FROM reservations WHERE updated_at >= NOW() - INTERVAL 30 DAY'),
+        'umsatz_7_tage'    => stat_summe("SELECT COALESCE(SUM(total_price),0) AS s FROM reservations WHERE status <> 'storniert' AND updated_at >= NOW() - INTERVAL 7 DAY"),
+        'umsatz_30_tage'   => stat_summe("SELECT COALESCE(SUM(total_price),0) AS s FROM reservations WHERE status <> 'storniert' AND updated_at >= NOW() - INTERVAL 30 DAY"),
+        'kunden'           => stat_zahl("SELECT COUNT(*) AS n FROM members WHERE role = 'kunde'"),
+        'admins'           => stat_zahl("SELECT COUNT(*) AS n FROM members WHERE role = 'mgmt'"),
+        'gutschein_offen'  => stat_zahl("SELECT COUNT(*) AS n FROM vouchers WHERE status = 'offen'"),
+        'snacks_aktiv'     => stat_zahl('SELECT COUNT(*) AS n FROM snacks WHERE is_active = 1'),
+        'specials_aktiv'   => stat_zahl('SELECT COUNT(*) AS n FROM specials WHERE is_active = 1'),
+        'chat_nachrichten' => stat_zahl('SELECT COUNT(*) AS n FROM chat_messages'),
+        'api_24h'          => stat_zahl(
+            'SELECT COUNT(*) AS n FROM api_access_logs WHERE created_at >= NOW() - INTERVAL 24 HOUR'
+        ),
     ];
 });
 
@@ -54,44 +56,44 @@ $umsatzProKunde = $stat['kunden'] > 0
     ? $stat['umsatz_30_tage'] / $stat['kunden']
     : 0.0;
 $offeneReservierungen = query_cache_holen('stats:offene_reservierungen', 60, static fn (): int => stat_zahl(
-    "SELECT COUNT(*) AS n FROM Reservierung
-      WHERE Status = 'reserviert'
-        AND ID_Auffuehrung IN (SELECT ID_Auffuehrung FROM Auffuehrung WHERE Datum >= CURDATE())"
+    "SELECT COUNT(*) AS n FROM reservations
+      WHERE status = 'reserviert'
+        AND screening_id IN (SELECT screening_id FROM screenings WHERE date >= CURDATE())"
 ));
 
 // Rev. 72 (Slice 5): expanded operational & financial KPIs (cached, 60 s tag `stats`).
 $statErweitert = query_cache_holen('stats:erweitert', 60, static function (): array {
     return [
         'tickets_gesamt'   => stat_zahl(
-            "SELECT COUNT(*) AS n FROM Res_beinh_Platz rbp
-               JOIN Reservierung r ON r.ID_Reservierung = rbp.ID_Reservierung
-              WHERE r.Status <> 'storniert'"
+            "SELECT COUNT(*) AS n FROM reservation_seats rbp
+               JOIN reservations r ON r.reservation_id = rbp.reservation_id
+              WHERE r.status <> 'storniert'"
         ),
         'tickets_30'       => stat_zahl(
-            "SELECT COUNT(*) AS n FROM Res_beinh_Platz rbp
-               JOIN Reservierung r ON r.ID_Reservierung = rbp.ID_Reservierung
-              WHERE r.Status <> 'storniert' AND r.GeaendertAm >= NOW() - INTERVAL 30 DAY"
+            "SELECT COUNT(*) AS n FROM reservation_seats rbp
+               JOIN reservations r ON r.reservation_id = rbp.reservation_id
+              WHERE r.status <> 'storniert' AND r.updated_at >= NOW() - INTERVAL 30 DAY"
         ),
-        'storno_gesamt'    => stat_zahl("SELECT COUNT(*) AS n FROM Reservierung WHERE Status = 'storniert'"),
+        'storno_gesamt'    => stat_zahl("SELECT COUNT(*) AS n FROM reservations WHERE status = 'storniert'"),
         'pos_bar_30'       => stat_summe(
-            "SELECT COALESCE(SUM(Betrag),0) AS s FROM KassenZahlung
-              WHERE Zahlungsart = 'bar' AND Zeit >= NOW() - INTERVAL 30 DAY"
+            "SELECT COALESCE(SUM(amount),0) AS s FROM pos_payments
+              WHERE payment_method = 'bar' AND created_at >= NOW() - INTERVAL 30 DAY"
         ),
         'pos_karte_30'     => stat_summe(
-            "SELECT COALESCE(SUM(Betrag),0) AS s FROM KassenZahlung
-              WHERE Zahlungsart = 'karte' AND Zeit >= NOW() - INTERVAL 30 DAY"
+            "SELECT COALESCE(SUM(amount),0) AS s FROM pos_payments
+              WHERE payment_method = 'karte' AND created_at >= NOW() - INTERVAL 30 DAY"
         ),
         'pos_trans_30'     => stat_zahl(
-            'SELECT COUNT(*) AS n FROM KassenTransaktion WHERE ErstelltAm >= NOW() - INTERVAL 30 DAY'
+            'SELECT COUNT(*) AS n FROM pos_transactions WHERE created_at >= NOW() - INTERVAL 30 DAY'
         ),
         'snack_umsatz_30'  => stat_summe(
-            "SELECT COALESCE(SUM(rp.Anzahl * rp.Einzelpreis),0) AS s FROM Res_position rp
-               JOIN Reservierung r ON r.ID_Reservierung = rp.ID_Reservierung
-              WHERE r.Status <> 'storniert' AND r.GeaendertAm >= NOW() - INTERVAL 30 DAY"
+            "SELECT COALESCE(SUM(rp.quantity * rp.unit_price),0) AS s FROM reservation_items rp
+               JOIN reservations r ON r.reservation_id = rp.reservation_id
+              WHERE r.status <> 'storniert' AND r.updated_at >= NOW() - INTERVAL 30 DAY"
         ),
         'mitglieder_aktiv' => stat_zahl(
-            "SELECT COUNT(*) AS n FROM MitgliedAbo
-              WHERE Status IN ('aktiv', 'gekuendigt') AND GueltigBis >= CURDATE()"
+            "SELECT COUNT(*) AS n FROM subscriptions
+              WHERE status IN ('aktiv', 'gekuendigt') AND valid_until >= CURDATE()"
         ),
     ];
 });
@@ -120,9 +122,9 @@ $wochentage = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 $bwMap = array_fill_keys($wochentage, 0);
 $dwMap = [1 => 'So', 2 => 'Mo', 3 => 'Di', 4 => 'Mi', 5 => 'Do', 6 => 'Fr', 7 => 'Sa'];
 $rez = pdo()->query(
-    'SELECT DAYOFWEEK(GeaendertAm) AS dw, COUNT(*) AS n
-     FROM Reservierung WHERE GeaendertAm >= NOW() - INTERVAL 30 DAY
-     GROUP BY DAYOFWEEK(GeaendertAm)'
+    'SELECT DAYOFWEEK(updated_at) AS dw, COUNT(*) AS n
+     FROM reservations WHERE updated_at >= NOW() - INTERVAL 30 DAY
+     GROUP BY DAYOFWEEK(updated_at)'
 );
 while ($zeile = $rez->fetch(PDO::FETCH_ASSOC)) {
     $key = $dwMap[(int)$zeile['dw']] ?? null;
@@ -136,15 +138,15 @@ $topFilme = stat_top_filme(5);
 
 // 4) Gutschein-Status-Verteilung.
 $gutStatus = ['offen' => 0, 'eingeloest' => 0, 'gesperrt' => 0];
-$rez = pdo()->query('SELECT Status, COUNT(*) AS n FROM Gutschein GROUP BY Status');
+$rez = pdo()->query('SELECT status, COUNT(*) AS n FROM vouchers GROUP BY status');
 while ($zeile = $rez->fetch(PDO::FETCH_ASSOC)) {
-    $gutStatus[(string)$zeile['Status']] = (int)$zeile['n'];
+    $gutStatus[(string)$zeile['status']] = (int)$zeile['n'];
 }
 
 // 5) Genre-Verteilung (aktive Filme, Top 6).
 $genre = pdo()->query(
-    'SELECT Genre, COUNT(*) AS n FROM Film WHERE Aktiv = 1
-     GROUP BY Genre ORDER BY n DESC, Genre LIMIT 6'
+    'SELECT genre, COUNT(*) AS n FROM films WHERE is_active = 1
+     GROUP BY genre ORDER BY n DESC, genre LIMIT 6'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // ------------------------------------------------------------------ Rev. 59 (T1.5): filters
@@ -159,30 +161,30 @@ if ($filterAktiv) {
     $bedingungen = [];
     $werte = [];
     if ($filterQ !== '') {
-        $bedingungen[] = '(f.Titel LIKE ? OR f.Genre LIKE ?)';
+        $bedingungen[] = '(f.title LIKE ? OR f.genre LIKE ?)';
         $werte[] = '%' . $filterQ . '%';
         $werte[] = '%' . $filterQ . '%';
     }
     if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $filterVon) === 1) {
-        $bedingungen[] = 'r.GeaendertAm >= ?';
+        $bedingungen[] = 'r.updated_at >= ?';
         $werte[] = $filterVon . ' 00:00:00';
     }
     if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $filterBis) === 1) {
-        $bedingungen[] = 'r.GeaendertAm <= ?';
+        $bedingungen[] = 'r.updated_at <= ?';
         $werte[] = $filterBis . ' 23:59:59';
     }
     if ($filterStatus !== '') {
-        $bedingungen[] = 'r.Status = ?';
+        $bedingungen[] = 'r.status = ?';
         $werte[] = $filterStatus;
     }
     if ($bedingungen !== []) {
-        $sqlFilter = 'SELECT r.ID_Reservierung, r.BuchungsNummer, r.Status, r.GesamtPreis,
-                             r.GeaendertAm, f.Titel, a.Datum, a.Uhrzeit
-                      FROM Reservierung r
-                      LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-                      LEFT JOIN Film f ON f.ID_Film = a.ID_Film
+        $sqlFilter = 'SELECT r.reservation_id, r.booking_number, r.status, r.total_price,
+                             r.updated_at, f.title, a.date, a.screening_time
+                      FROM reservations r
+                      LEFT JOIN screenings a ON a.screening_id = r.screening_id
+                      LEFT JOIN films f ON f.film_id = a.film_id
                       WHERE ' . implode(' AND ', $bedingungen) . '
-                      ORDER BY r.GeaendertAm DESC
+                      ORDER BY r.updated_at DESC
                       LIMIT 100';
         $stmtFilter = pdo()->prepare($sqlFilter);
         $stmtFilter->execute($werte);
@@ -193,29 +195,29 @@ if ($filterAktiv) {
 // Rev. 66 (Slice 3): moved from the Management landing page ("Kennzahlen &
 // Statistiken" → Auswertung): today's hall occupancy in %.
 $saalKapazitaet = [];
-foreach (pdo()->query('SELECT ID_Saal, COUNT(*) AS n FROM Platz GROUP BY ID_Saal') as $platzReihe) {
-    $saalKapazitaet[(int)$platzReihe['ID_Saal']] = (int)$platzReihe['n'];
+foreach (pdo()->query('SELECT hall_id, COUNT(*) AS n FROM seats GROUP BY hall_id') as $platzReihe) {
+    $saalKapazitaet[(int)$platzReihe['hall_id']] = (int)$platzReihe['n'];
 }
 $saalBelegtTag = [];
 $auslastungRez = pdo()->prepare(
-    "SELECT a.ID_Saal, COUNT(*) AS n
-       FROM Res_beinh_Platz rbp
-       JOIN Reservierung r ON r.ID_Reservierung = rbp.ID_Reservierung
-       JOIN Auffuehrung a ON a.ID_Auffuehrung = rbp.ID_Auffuehrung
-      WHERE r.Status <> 'storniert' AND a.Datum = ?
-      GROUP BY a.ID_Saal"
+    "SELECT a.hall_id, COUNT(*) AS n
+       FROM reservation_seats rbp
+       JOIN reservations r ON r.reservation_id = rbp.reservation_id
+       JOIN screenings a ON a.screening_id = rbp.screening_id
+      WHERE r.status <> 'storniert' AND a.date = ?
+      GROUP BY a.hall_id"
 );
 $auslastungRez->execute([date('Y-m-d')]);
 while ($auslastungZeile = $auslastungRez->fetch(PDO::FETCH_ASSOC)) {
-    $saalBelegtTag[(int)$auslastungZeile['ID_Saal']] = (int)$auslastungZeile['n'];
+    $saalBelegtTag[(int)$auslastungZeile['hall_id']] = (int)$auslastungZeile['n'];
 }
 $saalAuslastung = [];
-$saalRez = pdo()->query('SELECT ID_Saal, Name FROM Saal ORDER BY ID_Saal');
+$saalRez = pdo()->query('SELECT hall_id, name FROM halls ORDER BY hall_id');
 while ($saalZeile = $saalRez->fetch(PDO::FETCH_ASSOC)) {
-    $idS = (int)$saalZeile['ID_Saal'];
+    $idS = (int)$saalZeile['hall_id'];
     $kap = $saalKapazitaet[$idS] ?? 0;
     $saalAuslastung[] = [
-        'label' => (string)$saalZeile['Name'],
+        'label' => (string)$saalZeile['name'],
         'wert'  => $kap > 0 ? round(($saalBelegtTag[$idS] ?? 0) / $kap * 100, 1) : 0.0,
     ];
 }
@@ -227,16 +229,16 @@ if (isset($_GET['csv'])) {
     header('Content-Disposition: attachment; filename="statistik_buchungen_' . date('Ymd_His') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
-    fputcsv($out, ['Buchung', 'Film', 'Datum', 'Uhrzeit', 'Status', 'Betrag', 'Geaendert'], ';', '"', '\\');
+    fputcsv($out, ['Buchung', 'films', 'date', 'screening_time', 'status', 'amount', 'Geaendert'], ';', '"', '\\');
     foreach ($buchungenFilter as $bf) {
         fputcsv($out, [
-            (string)($bf['BuchungsNummer'] ?? ''),
-            (string)($bf['Titel'] ?? ''),
-            (string)($bf['Datum'] ?? ''),
-            substr((string)($bf['Uhrzeit'] ?? ''), 0, 5),
-            (string)($bf['Status'] ?? ''),
-            number_format((float)($bf['GesamtPreis'] ?? 0), 2, ',', ''),
-            (string)($bf['GeaendertAm'] ?? ''),
+            (string)($bf['booking_number'] ?? ''),
+            (string)($bf['title'] ?? ''),
+            (string)($bf['date'] ?? ''),
+            substr((string)($bf['screening_time'] ?? ''), 0, 5),
+            (string)($bf['status'] ?? ''),
+            number_format((float)($bf['total_price'] ?? 0), 2, ',', ''),
+            (string)($bf['updated_at'] ?? ''),
         ], ';', '"', '\\');
     }
     fclose($out);

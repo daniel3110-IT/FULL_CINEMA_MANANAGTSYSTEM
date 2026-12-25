@@ -13,9 +13,9 @@ def read(rel):
 class Rev85SchemaTest(unittest.TestCase):
     def test_new_tables_present(self):
         sql = read("app/sql/cinehausdb.sql")
-        for t in ["Department", "DepartmentRecht", "ServiceIntegrationInstance",
-                  "ServiceEndpoint", "ServiceSyncLog", "ImdbRecord", "ShowtimeEdition",
-                  "FanShopItem", "FanShopOrder", "FanShopOrderItem", "DocumentTemplate", "Organization"]:
+        for t in ["departments", "department_permissions", "service_instances",
+                  "service_endpoints", "service_sync_logs", "imdb_records", "showtime_editions",
+                  "fanshop_items", "fanshop_orders", "fanshop_order_items", "document_templates", "organizations"]:
             self.assertIn(f"CREATE TABLE IF NOT EXISTS `{t}`", sql, t)
 
     def test_departments_and_roles_seeded(self):
@@ -48,14 +48,14 @@ class Rev85I18nTest(unittest.TestCase):
 class Rev85IamTest(unittest.TestCase):
     def test_union_engine_and_routes(self):
         auth = read("app/includes/auth.php")
-        self.assertIn("DepartmentRecht", auth)
+        self.assertIn("department_permissions", auth)
         self.assertIn("UNION", auth)
         for r in ["admin_iam", "admin_services", "admin_fanshop", "admin_templates",
                   "admin_halltech", "admin_imdb", "admin_organizations"]:
             self.assertIn(f"'{r}'", auth)
 
     def test_ldif_generated_counts(self):
-        g = ROOT / "dev_and_test/docker_dev/ldap/generated"
+        g = ROOT / "dev_and_test/docker_containers/ldap/generated"
         self.assertTrue((g / "15_departments_01.ldif").is_file())
         self.assertTrue((g / "16_roles_01.ldif").is_file())
         people = 0

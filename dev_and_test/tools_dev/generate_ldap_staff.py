@@ -3,7 +3,7 @@
 
 Generates two-tier DIT content (6 departments, 60 role groups, super_admin + qa01/qa02,
 emp001..emp250 with 2-4 roles) into chunked LDIF files (<550 lines each) under
-dev_and_test/docker_dev/ldap/generated/. Deterministic (random.Random(85)); idempotent.
+dev_and_test/docker_containers/ldap/generated/. Deterministic (random.Random(85)); idempotent.
 Usage: python3 dev_and_test/tools_dev/generate_ldap_staff.py
 """
 import random
@@ -73,12 +73,28 @@ def person_dn(uid):
 
 def write_chunks(out_dir, prefix, lines, limit=520):
     out_dir.mkdir(parents=True, exist_ok=True)
-    chunks, cur = [], []
+    # Rev. 88: remove stale chunks of a previous run first (chunk count can
+    # shrink once entries are packed whole – leftovers would duplicate DNs).
+    for stale in out_dir.glob(f"{prefix}_*.ldif"):
+        stale.unlink()
+    # Rev. 88: pack WHOLE entries (blank-line separated) into chunks. The old
+    # line-based split cut entries in half at the chunk boundary (21_emp_01
+    # ended mid-entry: inetOrgPerson without sn -> slapd bootstrap aborted;
+    # the 30_/31_ changetype blocks were torn apart the same way).
+    entries, cur_e = [], []
     for ln in lines:
-        cur.append(ln)
-        if len(cur) >= limit - 8:
+        cur_e.append(ln)
+        if ln == "":
+            entries.append(cur_e)
+            cur_e = []
+    if cur_e:
+        entries.append(cur_e)
+    chunks, cur = [], []
+    for ent in entries:
+        if cur and len(cur) + len(ent) > limit - 8:
             chunks.append(cur)
             cur = []
+        cur.extend(ent)
     if cur:
         chunks.append(cur)
     names = []
@@ -96,14 +112,17 @@ def person_entry(uid, given, sn, mail, empid, is_admin, desc):
         f"dn: {person_dn(uid)}", "objectClass: top", "objectClass: person",
         "objectClass: organizationalPerson", "objectClass: inetOrgPerson",
         f"uid: {uid}", f"cn: {given} {sn}", f"givenName: {given}", f"sn: {sn}",
-        f"mail: {mail}", f"employeeID: {empid}", f"description: {desc}",
+        # Rev. 88: `employeeID` is NOT in the stock OpenLDAP schema shipped by
+        # osixia/openldap (bootstrap aborts with err 17 undefinedAttributeType).
+        # RFC 2798 inetOrgPerson defines `employeeNumber` – use that instead.
+        f"mail: {mail}", f"employeeNumber: {empid}", f"description: {desc}",
         f"userPassword: {pw}", "",
     ]
 
 
 def main():
     root = pathlib.Path(__file__).resolve().parents[2]
-    gdir = root / "dev_and_test" / "docker_dev" / "ldap" / "generated"
+    gdir = root / "dev_and_test" / "docker_containers" / "ldap" / "generated"
     rng = random.Random(85)
 
     dept_lines = []

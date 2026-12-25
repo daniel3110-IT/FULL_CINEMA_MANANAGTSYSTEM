@@ -26,7 +26,7 @@ class WebhookRetryTest(unittest.TestCase):
                    "function webhook_queue_abarbeiten"):
             self.assertIn(fn, self.php)
         self.assertIn("[5, 15, 45, 120]", self.php)
-        self.assertIn("WebhookQueue", self.php)
+        self.assertIn("webhook_queue", self.php)
 
     def test_schema_table(self) -> None:
         self.assertIn("CREATE TABLE IF NOT EXISTS `WebhookQueue`", self.db)
@@ -107,7 +107,7 @@ class LiteAndHallTest(unittest.TestCase):
         self.assertIn("CINEHAUS Lite", src("docs/04_status_and_history/future_saas_cinema_website.md"))
 
     def test_hall_colour_chip_in_use(self) -> None:
-        self.assertIn("saal_farbchip((string)$saal['Name'])",
+        self.assertIn("saal_farbchip((string)$saal['name'])",
                       src("app/views/seating_chart.php"))
         self.assertIn("function saal_farbchip", src("app/db.php"))
 

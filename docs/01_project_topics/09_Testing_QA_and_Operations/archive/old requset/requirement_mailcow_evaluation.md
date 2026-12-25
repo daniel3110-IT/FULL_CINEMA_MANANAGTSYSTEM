@@ -13,7 +13,7 @@ code in this step.
 
 > **Decision (Rev. 49, 17.12.2026): Option C — Mailcow retired and removed completely.**
 > ADR-001 is ACCEPTED. Registry row, executor/model handling, Control Center
-> row, IAM Mailcow sync, `svc_mailcow` LDAP account, docker_dev mailcow folder,
+> row, IAM Mailcow sync, `svc_mailcow` LDAP account, docker_containers mailcow folder,
 > env keys and docs were removed; `MailOutbox` stays as queue/simulation.
 
 | In scope | Out of scope |
@@ -27,7 +27,7 @@ code in this step.
 | Aspect | Current state | Reference |
 |---|---|---|
 | Placement | external stack, NOT in `docker_compose.yml` | `06_integration_decoupling_rev39.md` §1 invariant 4 |
-| Control | `MAILCOW_DIR` in `docker_dev/.env`; skipped when unset | `stack_executor.py` Rev. 40 |
+| Control | `MAILCOW_DIR` in `docker_containers/.env`; skipped when unset | `stack_executor.py` Rev. 40 |
 | Ports | UI `:8083`, API `:8443` | `ARCHITECTURE.md` §7 |
 | LDAP sync | `cn=svc_mailcow,ou=services,dc=cinehaus,dc=local` + `iam_sync.php --mailcow` | `06_integration_decoupling_rev39.md` §3.2 |
 | Flag | `integration_enabled('mailcow')`, switch row in the Control Center | `stack_registry.json` (6144 MB estimate) |

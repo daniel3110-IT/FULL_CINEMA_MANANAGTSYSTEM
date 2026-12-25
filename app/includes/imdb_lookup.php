@@ -15,7 +15,7 @@ require_once __DIR__ . '/i18n.php';
 function imdb_lookup_by_id(string $imdbId, ?string $locale = null): array
 {
     try {
-        $stmt = pdo()->prepare('SELECT * FROM ImdbRecord WHERE ImdbId = ? LIMIT 1');
+        $stmt = pdo()->prepare('SELECT * FROM imdb_records WHERE imdb_id = ? LIMIT 1');
         $stmt->execute([$imdbId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!is_array($row)) {
@@ -23,15 +23,15 @@ function imdb_lookup_by_id(string $imdbId, ?string $locale = null): array
         }
         $loc = $locale ?? i18n_sprache();
         return [
-            'imdbId' => (string)$row['ImdbId'],
+            'imdbId' => (string)$row['imdb_id'],
             'title' => $loc === 'en'
-                ? ((string)($row['TitleEn'] ?: $row['TitleDe']))
-                : (string)$row['TitleDe'],
-            'year' => (int)($row['Year'] ?? 0),
-            'rated' => (string)($row['Rated'] ?? ''),
-            'runtimeMin' => (int)($row['RuntimeMin'] ?? 0),
-            'rating' => (float)($row['Rating'] ?? 0),
-            'poster' => (string)($row['PosterUrl'] ?? ''),
+                ? ((string)($row['title_en'] ?: $row['title_de']))
+                : (string)$row['title_de'],
+            'year' => (int)($row['year'] ?? 0),
+            'rated' => (string)($row['rated'] ?? ''),
+            'runtimeMin' => (int)($row['runtime_min'] ?? 0),
+            'rating' => (float)($row['rating'] ?? 0),
+            'poster' => (string)($row['poster_url'] ?? ''),
         ];
     } catch (Throwable) {
         return [];
@@ -53,11 +53,11 @@ function movie_search_instant(string $q, ?string $locale = null, int $limit = 20
     $like = '%' . $q . '%';
     try {
         $stmt = pdo()->prepare(
-            'SELECT f.`ID_Film` AS id, f.`Titel` AS titel, f.`TitelEn` AS titelEn,
-                    f.`Erscheinungsjahr` AS jahr, f.`FSK` AS fsk, f.`ImdbId` AS imdbId
-               FROM `Film` f
-              WHERE f.`Titel` LIKE ? OR f.`TitelEn` LIKE ? OR f.`OriginalTitle` LIKE ?
-              ORDER BY f.`ID_Film` DESC
+            'SELECT f.`film_id` AS id, f.`title` AS titel, f.`title_en` AS titelEn,
+                    f.`release_year` AS jahr, f.`age_rating` AS fsk, f.`imdb_id` AS imdbId
+               FROM `films` f
+              WHERE f.`title` LIKE ? OR f.`title_en` LIKE ? OR f.`original_title` LIKE ?
+              ORDER BY f.`film_id` DESC
               LIMIT ' . $limit
         );
         $stmt->execute([$like, $like, $like]);

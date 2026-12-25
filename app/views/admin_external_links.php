@@ -19,28 +19,28 @@ endif; ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= $bearbeiten !== null
-        ? e(__t('Link bearbeiten', 'Edit link')) . ': ' . e((string)$bearbeiten['Name'])
+        ? e(__t('Link bearbeiten', 'Edit link')) . ': ' . e((string)$bearbeiten['name'])
         : e(__t('Neuen Link anlegen', 'Create new link')) ?></h2>
     <form class="ch-form" method="post" action="<?= e(seite('admin_external_links')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="speichern">
-        <input type="hidden" name="id_externer_link" value="<?= $bearbeiten !== null ? (int)$bearbeiten['ID_ExternerLink'] : 0 ?>">
+        <input type="hidden" name="id_externer_link" value="<?= $bearbeiten !== null ? (int)$bearbeiten['id'] : 0 ?>">
         <div class="ch-form-row">
             <div class="ch-field">
                 <label class="ch-label" for="el-name"><?= e(__t('Name*', 'Name*')) ?></label>
                 <input class="ch-input" id="el-name" name="name" maxlength="100" required
-                       value="<?= e((string)($bearbeiten['Name'] ?? '')) ?>">
+                       value="<?= e((string)($bearbeiten['name'] ?? '')) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="el-url"><?= e(__t('URL-Vorlage* (z. B. ${NEXTCLOUD_URL})', 'URL template* (e.g. ${NEXTCLOUD_URL})')) ?></label>
                 <input class="ch-input" id="el-url" name="url_vorlage" maxlength="255" required
-                       value="<?= e((string)($bearbeiten['UrlVorlage'] ?? '')) ?>">
+                       value="<?= e((string)($bearbeiten['url_template'] ?? '')) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="el-icon"><?= e(__t('Icon', 'Icon')) ?></label>
                 <select class="ch-input" id="el-icon" name="icon">
                     <?php foreach ($iconKatalog as $ic) : ?>
-                        <option value="<?= e($ic) ?>" <?= (string)($bearbeiten['Icon'] ?? 'info') === $ic ? 'selected' : '' ?>><?= e($ic) ?></option>
+                        <option value="<?= e($ic) ?>" <?= (string)($bearbeiten['icon'] ?? 'info') === $ic ? 'selected' : '' ?>><?= e($ic) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -48,7 +48,7 @@ endif; ?>
         <div class="ch-field">
             <label class="ch-label" for="el-beschr"><?= e(__t('Beschreibung', 'Description')) ?></label>
             <input class="ch-input" id="el-beschr" name="beschreibung" maxlength="255"
-                   value="<?= e((string)($bearbeiten['Beschreibung'] ?? '')) ?>">
+                   value="<?= e((string)($bearbeiten['description'] ?? '')) ?>">
         </div>
         <div class="ch-form-row">
             <div class="ch-field">
@@ -56,18 +56,18 @@ endif; ?>
                 <select class="ch-input" id="el-gruppe" name="ldap_gruppe">
                     <option value=""><?= e(__t('Alle Mitarbeitenden', 'All staff')) ?></option>
                     <?php foreach ($gruppenKatalog as $g) : ?>
-                        <option value="<?= e($g) ?>" <?= (string)($bearbeiten['LdapGruppe'] ?? '') === $g ? 'selected' : '' ?>><?= e($g) ?></option>
+                        <option value="<?= e($g) ?>" <?= (string)($bearbeiten['ldap_group'] ?? '') === $g ? 'selected' : '' ?>><?= e($g) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="el-sort"><?= e(__t('Sortierung', 'Sort order')) ?></label>
                 <input class="ch-input" id="el-sort" name="sortierung" type="number" min="0" max="9999"
-                       value="<?= (int)($bearbeiten['Sortierung'] ?? 100) ?>">
+                       value="<?= (int)($bearbeiten['sort_order'] ?? 100) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label">
-                    <input type="checkbox" name="aktiv" value="1" <?= ($bearbeiten === null || (int)$bearbeiten['Aktiv'] === 1) ? 'checked' : '' ?>>
+                    <input type="checkbox" name="aktiv" value="1" <?= ($bearbeiten === null || (int)$bearbeiten['is_active'] === 1) ? 'checked' : '' ?>>
                     <?= e(__t('Aktiv', 'Active')) ?>
                 </label>
             </div>
@@ -94,25 +94,25 @@ endif; ?>
                 <tbody>
                 <?php foreach ($links as $l) : ?>
                     <tr>
-                        <td><?= (int)$l['ID_ExternerLink'] ?></td>
-                        <td><strong><?= e((string)$l['Name']) ?></strong></td>
-                        <td><code><?= e((string)$l['UrlVorlage']) ?></code></td>
-                        <td><?= e((string)($l['LdapGruppe'] ?? '–')) ?></td>
-                        <td><?= (int)$l['Sortierung'] ?></td>
-                        <td><?= (int)$l['Aktiv'] === 1 ? e(__t('aktiv', 'active')) : e(__t('inaktiv', 'inactive')) ?></td>
+                        <td><?= (int)$l['id'] ?></td>
+                        <td><strong><?= e((string)$l['name']) ?></strong></td>
+                        <td><code><?= e((string)$l['url_template']) ?></code></td>
+                        <td><?= e((string)($l['ldap_group'] ?? '–')) ?></td>
+                        <td><?= (int)$l['sort_order'] ?></td>
+                        <td><?= (int)$l['is_active'] === 1 ? e(__t('aktiv', 'active')) : e(__t('inaktiv', 'inactive')) ?></td>
                         <td class="ch-table__aktionen">
-                            <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_external_links', ['bearbeiten' => (int)$l['ID_ExternerLink']])) ?>"><?= e(__t('Bearbeiten', 'Edit')) ?></a>
+                            <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_external_links', ['bearbeiten' => (int)$l['id']])) ?>"><?= e(__t('Bearbeiten', 'Edit')) ?></a>
                             <form method="post" action="<?= e(seite('admin_external_links')) ?>" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="umschalten">
-                                <input type="hidden" name="id_externer_link" value="<?= (int)$l['ID_ExternerLink'] ?>">
-                                <button class="ch-btn ch-btn--small" type="submit"><?= (int)$l['Aktiv'] === 1 ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?></button>
+                                <input type="hidden" name="id_externer_link" value="<?= (int)$l['id'] ?>">
+                                <button class="ch-btn ch-btn--small" type="submit"><?= (int)$l['is_active'] === 1 ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?></button>
                             </form>
                             <form method="post" action="<?= e(seite('admin_external_links')) ?>" style="display:inline;"
                                   onsubmit="return confirm('<?= e(__t('Link wirklich löschen?', 'Really delete link?')) ?>');">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="loeschen">
-                                <input type="hidden" name="id_externer_link" value="<?= (int)$l['ID_ExternerLink'] ?>">
+                                <input type="hidden" name="id_externer_link" value="<?= (int)$l['id'] ?>">
                                 <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?= e(__t('Löschen', 'Delete')) ?></button>
                             </form>
                         </td>

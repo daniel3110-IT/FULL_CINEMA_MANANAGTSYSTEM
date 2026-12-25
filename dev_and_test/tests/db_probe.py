@@ -65,7 +65,7 @@ for user, pw in KONFIG:
     dbs = [r[0] for r in cur.fetchall()]
     print(f"  Sichtbare Datenbanken: {dbs}")
 
-    for db_name in ("kino", "cinodamenDB"):
+    for db_name in ("kino", "cinemagsys"):
         if db_name in dbs:
             cur.execute(
                 "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s",

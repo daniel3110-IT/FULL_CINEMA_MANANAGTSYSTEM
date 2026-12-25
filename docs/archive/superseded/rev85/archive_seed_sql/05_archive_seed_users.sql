@@ -10,7 +10,7 @@
 -- Passwords: Personal#26 / Kunde#2026x / Admin#2026! (argon2id, verify ok).
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- 1) Benutzer (UPSERT: update on re-run, never duplicate) --------------------
 INSERT INTO `Benutzer`

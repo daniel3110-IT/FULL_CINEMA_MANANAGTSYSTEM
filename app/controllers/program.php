@@ -20,7 +20,7 @@ $specialId = filter_var(
 );
 $special = null;
 if ($specialId !== false) {
-    $stmt = pdo()->prepare('SELECT ID, Name, Kategorie FROM Special WHERE ID = ? AND Aktiv = 1');
+    $stmt = pdo()->prepare('SELECT id, name, category FROM specials WHERE id = ? AND is_active = 1');
     $stmt->execute([$specialId]);
     $special = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
     if ($special === null) {
@@ -38,14 +38,14 @@ $filmeListe = $filmeAntwort['ok'] && is_array($filmeAntwort['data']) ? $filmeAnt
 $voAntwort = catalog_programm_vorstellungen($specialId !== false ? (int)$specialId : null);
 $slotsByFilm = [];
 foreach (($voAntwort['ok'] && is_array($voAntwort['data']) ? $voAntwort['data'] : []) as $vo) {
-    $slotsByFilm[(int)$vo['ID_Film']][] = $vo;
+    $slotsByFilm[(int)$vo['film_id']][] = $vo;
 }
 
 // Build display list (with filter: only films with matching screenings)
 $programm = [];
 $heute = new DateTimeImmutable('today');
 foreach ($filmeListe as $film) {
-    $id = (int)$film['ID_Film'];
+    $id = (int)$film['film_id'];
     $slots = $slotsByFilm[$id] ?? [];
     if ($specialId !== false && $slots === []) {
         continue;
@@ -56,7 +56,7 @@ foreach ($filmeListe as $film) {
 // Premiere logic: Film.Premiere in the future → own section with
 // the (preview) screenings as directly clickable badges.
 $premierungen = array_values(array_filter($programm, static function (array $e) use ($heute): bool {
-    $p = $e['film']['Premiere'];
+    $p = $e['film']['premiere_date'];
     return $p !== null && (new DateTimeImmutable((string)$p)) > $heute;
 }));
 
@@ -68,7 +68,7 @@ $genreOptionen = [];
 foreach ($programm as &$eintrag) {
     $genres = array_values(array_filter(array_map(
         static fn (string $g): string => trim($g),
-        explode(',', (string)($eintrag['film']['Genre'] ?? ''))
+        explode(',', (string)($eintrag['film']['genre'] ?? ''))
     ), static fn (string $g): bool => $g !== ''));
     $eintrag['genres'] = $genres;
     foreach ($genres as $g) {
@@ -76,7 +76,7 @@ foreach ($programm as &$eintrag) {
     }
     $tage = [];
     foreach ($eintrag['slots'] as $slot) {
-        $datum = (string)($slot['Datum'] ?? '');
+        $datum = (string)($slot['date'] ?? '');
         if ($datum === '') {
             continue;
         }
@@ -101,13 +101,13 @@ $genreOptionen = array_keys($genreOptionen);
 $bewertungenByFilm = [];
 try {
     $aggRes = pdo()->query(
-        "SELECT ID_Film, COUNT(*) AS anzahl, AVG(Bewertung) AS durchschnitt
-           FROM gaestebuch
-          WHERE Status = 'approved' AND Bewertung IS NOT NULL AND ID_Film IS NOT NULL
-          GROUP BY ID_Film"
+        "SELECT film_id, COUNT(*) AS anzahl, AVG(rating) AS durchschnitt
+           FROM reviews
+          WHERE status = 'approved' AND rating IS NOT NULL AND film_id IS NOT NULL
+          GROUP BY film_id"
     );
     while ($r = $aggRes->fetch(PDO::FETCH_ASSOC)) {
-        $bewertungenByFilm[(int)$r['ID_Film']] = $r;
+        $bewertungenByFilm[(int)$r['film_id']] = $r;
     }
 } catch (Throwable) {
     $bewertungenByFilm = [];
@@ -118,7 +118,7 @@ $specialPersonen = [];
 if ($special !== null) {
     require_once __DIR__ . '/../includes/personalities.php';
     $specialPersonen = special_persoenlichkeiten(
-        (int)$special['ID'],
+        (int)$special['id'],
         function_exists('i18n_sprache') && i18n_sprache() === 'en'
     );
 }

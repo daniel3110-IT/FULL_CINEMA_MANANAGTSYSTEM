@@ -97,9 +97,9 @@ endif; ?>
                 <select class="ch-input" id="af-kollektion" name="kollektion">
                     <option value="0"><?= e(__t('Alle Kollektionen', 'All collections')) ?></option>
                     <?php foreach ($kollektionen as $k) : ?>
-                        <option value="<?= (int)$k['ID_Kollektion'] ?>"
-                            <?= $archivFilter['kollektion'] === (int)$k['ID_Kollektion'] ? 'selected' : '' ?>>
-                            <?= e((string)$k['Name']) ?></option>
+                        <option value="<?= (int)$k['collection_id'] ?>"
+                            <?= $archivFilter['kollektion'] === (int)$k['collection_id'] ? 'selected' : '' ?>>
+                            <?= e((string)$k['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -164,12 +164,12 @@ endif; ?>
             <?php foreach ($filme as $f) : ?>
                 <tr>
                     <td>
-                        <?= e($f['Titel']) ?>
-                        <?php if (!empty($f['Regisseur'])) : ?>
-                            <br><small class="ch-text-muted"><?= e((string)$f['Regisseur']) ?></small>
+                        <?= e($f['title']) ?>
+                        <?php if (!empty($f['director'])) : ?>
+                            <br><small class="ch-text-muted"><?= e((string)$f['director']) ?></small>
                         <?php endif; ?>
-                        <?php if (!empty($f['Erscheinungsjahr'])) : ?>
-                            <small class="ch-text-muted">· <?= (int)$f['Erscheinungsjahr'] ?></small>
+                        <?php if (!empty($f['release_year'])) : ?>
+                            <small class="ch-text-muted">· <?= (int)$f['release_year'] ?></small>
                         <?php endif; ?>
                     </td>
                     <td>
@@ -177,30 +177,30 @@ endif; ?>
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:flex;gap:0.25rem;align-items:center;">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="archiv_genre_set">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
                             <input class="ch-input" style="width:9rem;padding:0.2rem 0.4rem;" name="genre"
-                                   maxlength="60" value="<?= e((string)$f['Genre']) ?>"
+                                   maxlength="60" value="<?= e((string)$f['genre']) ?>"
                                    aria-label="<?= e(__t('Genre', 'Genre')) ?>">
                             <button class="ch-btn ch-btn--small" type="submit"
                                     title="<?= e(__t('Genre speichern', 'Save genre')) ?>"><?= icon('check') ?></button>
                         </form>
                     </td>
                     <td>
-                        <span class="ch-badge"><?= e((string)$f['Format']) ?></span>
-                        <span class="ch-badge"><?= e((string)$f['Sprache']) ?></span>
+                        <span class="ch-badge"><?= e((string)$f['format']) ?></span>
+                        <span class="ch-badge"><?= e((string)$f['language']) ?></span>
                     </td>
-                    <td><?= e(__t('ab', 'from')) ?> <?= (int)$f['FSK'] ?></td>
-                    <td class="ch-hide-sm"><?= number_format((float)$f['Preis'], 2, ',', '.') ?> € /
-                        <?= e(__t('Loge', 'Box')) ?> <?= number_format((float)$f['LogenPreis'], 2, ',', '.') ?> €</td>
+                    <td><?= e(__t('ab', 'from')) ?> <?= (int)$f['age_rating'] ?></td>
+                    <td class="ch-hide-sm"><?= number_format((float)$f['price'], 2, ',', '.') ?> € /
+                        <?= e(__t('Loge', 'Box')) ?> <?= number_format((float)$f['loge_price'], 2, ',', '.') ?> €</td>
                     <td>
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="aktiv_toggle">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
-                            <button class="ch-badge ch-badge--<?= (int)$f['Aktiv'] === 1 ? 'ok' : 'storniert' ?>"
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
+                            <button class="ch-badge ch-badge--<?= (int)$f['is_active'] === 1 ? 'ok' : 'storniert' ?>"
                                     type="submit"
-                                    title="<?= (int)$f['Aktiv'] === 1 ? e(__t('Klicken zum Archivieren', 'Click to archive')) : e(__t('Klicken zum Reaktivieren', 'Click to reactivate')) ?>">
-                                <?= (int)$f['Aktiv'] === 1 ? e(__t('im Programm', 'in program')) : e(__t('archiviert', 'archived')) ?>
+                                    title="<?= (int)$f['is_active'] === 1 ? e(__t('Klicken zum Archivieren', 'Click to archive')) : e(__t('Klicken zum Reaktivieren', 'Click to reactivate')) ?>">
+                                <?= (int)$f['is_active'] === 1 ? e(__t('im Programm', 'in program')) : e(__t('archiviert', 'archived')) ?>
                             </button>
                         </form>
                     </td>
@@ -209,7 +209,7 @@ endif; ?>
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="archiv_klassiker_toggle">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
                             <button class="ch-badge ch-badge--<?= $istKlassiker ? 'ok' : 'storniert' ?>"
                                     type="submit"
                                     title="<?= e(__t('Klassiker-Markierung umschalten',
@@ -219,16 +219,16 @@ endif; ?>
                                     : e(__t('kein Klassiker', 'no classic')) ?>
                             </button>
                         </form>
-                        <?php foreach (($filmKollektionen[(int)$f['ID_Film']] ?? []) as $fk) : ?>
+                        <?php foreach (($filmKollektionen[(int)$f['film_id']] ?? []) as $fk) : ?>
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="archiv_koll_remove">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
-                            <input type="hidden" name="id_kollektion" value="<?= (int)$fk['ID_Kollektion'] ?>">
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
+                            <input type="hidden" name="id_kollektion" value="<?= (int)$fk['collection_id'] ?>">
                             <button class="ch-badge" type="submit"
                                     title="<?= e(__t('Aus der Kollektion entfernen',
                                         'Remove from collection')) ?>">
-                                <?= e((string)$fk['Name']) ?> ×
+                                <?= e((string)$fk['name']) ?> ×
                             </button>
                         </form>
                         <?php endforeach; ?>
@@ -236,14 +236,14 @@ endif; ?>
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="archiv_koll_add">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
                             <select class="ch-input" style="width:auto;display:inline-block"
                                     name="id_kollektion"
                                     aria-label="<?= e(__t('Film-Kollektion wählen',
                                         'Choose film collection')) ?>">
                                 <?php foreach ($kollektionen as $k) : ?>
-                                    <option value="<?= (int)$k['ID_Kollektion'] ?>">
-                                        <?= e((string)$k['Name']) ?></option>
+                                    <option value="<?= (int)$k['collection_id'] ?>">
+                                        <?= e((string)$k['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <button class="ch-btn ch-btn--small" type="submit">
@@ -254,10 +254,10 @@ endif; ?>
                     <td>
                         <!-- Rev. 11 (A7): endgültiges Löschen (serverseitig abgesichert) -->
                         <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline"
-                              onsubmit="return confirm('<?= e((string)$f['Titel']) ?> <?= e(__t('wirklich ENDGÜLTIG löschen? Archivieren ist die sicherere Alternative.', 'really delete PERMANENTLY? Archiving is the safer alternative.')) ?>');">
+                              onsubmit="return confirm('<?= e((string)$f['title']) ?> <?= e(__t('wirklich ENDGÜLTIG löschen? Archivieren ist die sicherere Alternative.', 'really delete PERMANENTLY? Archiving is the safer alternative.')) ?>');">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="film_loeschen">
-                            <input type="hidden" name="id_film" value="<?= (int)$f['ID_Film'] ?>">
+                            <input type="hidden" name="id_film" value="<?= (int)$f['film_id'] ?>">
                             <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"
                                     title="<?= e(__t('Nur möglich, wenn der Film in keiner Vorstellung mehr steht', 'Only possible if the film is no longer shown in any screening')) ?>">
                                 <?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?>
@@ -294,24 +294,24 @@ endif; ?>
                 <tbody>
                 <?php foreach ($kollektionen as $k) : ?>
                     <tr>
-                        <td><?= e((string)$k['Name']) ?></td>
-                        <td><span class="ch-badge"><?= e((string)$k['Typ']) ?></span></td>
+                        <td><?= e((string)$k['name']) ?></td>
+                        <td><span class="ch-badge"><?= e((string)$k['type']) ?></span></td>
                         <td>
                             <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="koll_aktiv">
-                                <input type="hidden" name="id_kollektion" value="<?= (int)$k['ID_Kollektion'] ?>">
-                                <button class="ch-badge ch-badge--<?= !empty($k['Aktiv']) ? 'ok' : 'storniert' ?>" type="submit">
-                                    <?= !empty($k['Aktiv']) ? e(__t('aktiv', 'active')) : e(__t('inaktiv', 'inactive')) ?>
+                                <input type="hidden" name="id_kollektion" value="<?= (int)$k['collection_id'] ?>">
+                                <button class="ch-badge ch-badge--<?= !empty($k['is_active']) ? 'ok' : 'storniert' ?>" type="submit">
+                                    <?= !empty($k['is_active']) ? e(__t('aktiv', 'active')) : e(__t('inaktiv', 'inactive')) ?>
                                 </button>
                             </form>
                         </td>
                         <td>
                             <form method="post" action="<?= e(seite('admin_films_archive')) ?>" style="display:inline"
-                                  onsubmit="return confirm('<?= e((string)$k['Name']) ?> <?= e(__t('wirklich löschen?', 'really delete?')) ?>');">
+                                  onsubmit="return confirm('<?= e((string)$k['name']) ?> <?= e(__t('wirklich löschen?', 'really delete?')) ?>');">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="koll_loeschen">
-                                <input type="hidden" name="id_kollektion" value="<?= (int)$k['ID_Kollektion'] ?>">
+                                <input type="hidden" name="id_kollektion" value="<?= (int)$k['collection_id'] ?>">
                                 <button class="ch-btn ch-btn--small ch-btn--danger" type="submit">
                                     <?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?>
                                 </button>

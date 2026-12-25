@@ -16,7 +16,7 @@ class GastronomySchemaTest(unittest.TestCase):
         self.sql = (APP / "sql" / "cinehausdb.sql").read_text(encoding="utf-8")
 
     def test_tables_exist_guarded(self) -> None:
-        for table in ("MenuItem", "MenuPlan", "DiningTable", "TableReservation"):
+        for table in ("menu_items", "menu_plans", "dining_tables", "table_reservations"):
             self.assertIn(f"CREATE TABLE IF NOT EXISTS `{table}`", self.sql)
 
     def test_hall_enum_includes_club(self) -> None:
@@ -25,14 +25,14 @@ class GastronomySchemaTest(unittest.TestCase):
 
     def test_halls_10_to_15_seeded(self) -> None:
         self.assertIn("(15, 'Member Club',       'club',   '2D')", self.sql)
-        self.assertIn("SELECT r.Reihe, sp.Spalte, 10,", self.sql)
+        self.assertIn("SELECT r.seat_row, sp.seat_column, 10,", self.sql)
         self.assertIn("SELECT 11 AS ID_Saal UNION ALL SELECT 12", self.sql)
         self.assertIn("UNION ALL SELECT 15)", self.sql)
 
     def test_record_mode_on_reservations(self) -> None:
         start = self.sql.index("CREATE TABLE IF NOT EXISTS `TableReservation`")
         block = self.sql[start:start + 2000]
-        self.assertIn("RecordMode", block)
+        self.assertIn("record_mode", block)
         self.assertIn("enum('prod','dev','sim')", block)
 
     def test_config_keys(self) -> None:
@@ -95,7 +95,9 @@ class GastronomyRoutesTest(unittest.TestCase):
         self.assertIn("'gastronomie',", _read("includes/app_mode.php"))
 
     def test_nav_entries(self) -> None:
-        self.assertIn("'gastronomie' => [__t('Gastronomie', 'Gastronomy'), 'drink'],",
+        # Rev. 88: gastronomy lives in the top-level "Gastronomie" dropdown;
+        # the restaurant entry is labelled "Restaurant".
+        self.assertIn("'gastronomie' => [__t('Restaurant', 'Restaurant'), 'drink'],",
                       _read("includes/header.php"))
         self.assertIn("seite('gastronomie')", _read("includes/footer.php"))
         self.assertIn("'admin_restaurant' =>", _read("includes/management_nav.php"))

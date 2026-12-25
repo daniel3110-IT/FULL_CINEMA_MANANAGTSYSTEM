@@ -90,7 +90,7 @@ was taken before WP-4.1/4.2/Phase 6; current count is **120**.
 | Blocker | Required action on the PHP 8.5 / Docker host |
 |---|---|
 | No PHP binary on host | `bash dev_and_test/tests/quality_gate.sh` (php -l sweep + PHPStan; generate `phpstan-baseline.neon` once if legacy findings appear) |
-| No Docker daemon | `bash dev_and_test/docker_dev/bin/preflight.sh && cd dev_and_test/docker_dev && docker compose up -d --build` |
+| No Docker daemon | `bash dev_and_test/docker_containers/bin/preflight.sh && cd dev_and_test/docker_containers && docker compose up -d --build` |
 | DB imports not run | `sudo mariadb -u root < kino/sql/cinehausdb.sql; <06><08><09_castcrew_migration><10_seed_film_expansion>` — each twice = idempotent; verify the SELECTs (9/18/1 and 16/5/5/15/18) |
 | Runtime suites not run | `php dev_and_test/tests/api_bruteforce_test.php` · `bash dev_and_test/tests/restore_test.sh` · `KINO_API_TOKEN=… bash dev_and_test/tests/health_probe.sh` · `bash dev_and_test/tests/smoke.sh http://localhost:8081` · `bash dev_and_test/tests/e2e_core_only.sh` · `bash dev_and_test/tests/e2e_rbac.sh` · `bash dev_and_test/tests/e2e_admin_shell.sh` |
 | ADR-001 decision pending (owner) | choose Option B (Stalwart, recommended) or A/C in `docs/02_architecture_and_design/ADR-001-mail-stack.md`; M-8/M-9 stay blocked until then |

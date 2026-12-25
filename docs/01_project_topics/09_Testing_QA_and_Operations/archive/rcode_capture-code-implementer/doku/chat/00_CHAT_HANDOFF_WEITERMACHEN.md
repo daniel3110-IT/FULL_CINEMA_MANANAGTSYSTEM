@@ -2,7 +2,7 @@
 
 > **Zweck:** Zustand für einen Chat-Neustart / neue Session — damit an genau dieser Stelle weitergearbeitet werden kann.
 > **Stand:** 15.12.2026 (Endstand Batches 1 + A–P: 98 `[x]` · 0 `[~]` · 0 `[!]` · 0 offen) · **Ablage:** `docs/00_future_project/rcode_capture-code-implementer/doku/chat/00_CHAT_HANDOFF_WEITERMACHEN.md`
-> **ROOT:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT:** `$PROJECT_ROOT/`
 > **Erste Datei, die eine neue Session lesen soll:** diese Datei → dann `analyse_implementierung/03_step_by_step_implementierung.md`.
 
 ## 1. Wo alles liegt

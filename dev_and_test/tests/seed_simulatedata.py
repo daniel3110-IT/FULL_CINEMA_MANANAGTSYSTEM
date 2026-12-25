@@ -3,7 +3,7 @@
 CINEHAUS – Testdaten-Seeding Teil 2 (simulierte Daten, Rev. 8 / Phase 6).
 
 Python-Gegenstück zu `app/cli/seed_test_data.php` (läuft auch ohne PHP-CLI,
-nutzt die DML-Rechte von cinehaus_app auf `cinodamenDB`).
+nutzt die DML-Rechte von cinehaus_app auf `cinemagsys`).
 
 Idempotent via fester ID-Bereiche – Test-Daten werden bei jedem Lauf neu
  aufgebaut: Reservierungen 9001–9099 · Gästebuch 7001–7099 ·
@@ -33,7 +33,7 @@ USER = os.environ.get("KINO_DB_USER", "cinehaus_app")
 PW = os.environ.get("KINO_DB_PASS", "")
 if not PW:
     sys.exit("KINO_DB_PASS nicht gesetzt – DB-Zugangsdaten siehe test_credentials.md")
-DB = "cinodamenDB"
+DB = "cinemagsys"
 PASSWORT = "Kunde#2026x"
 
 KONTEN = [
@@ -84,8 +84,8 @@ def main() -> None:
     # --- 0) Alte Test-Daten bereinigen (FK-sichere Reihenfolge) ------------
     cur.execute("DELETE FROM Res_position WHERE ID_Reservierung BETWEEN 9001 AND 9099")
     cur.execute("""DELETE rp FROM Res_beinh_Platz rp
-                   JOIN Reservierung r ON r.ID_Reservierung = rp.ID_Reservierung
-                   WHERE r.ID_Reservierung BETWEEN 9001 AND 9099""")
+                   JOIN Reservierung r ON r.reservation_id = rp.reservation_id
+                   WHERE r.reservation_id BETWEEN 9001 AND 9099""")
     cur.execute("DELETE FROM Reservierung WHERE ID_Reservierung BETWEEN 9001 AND 9099")
     cur.execute("DELETE FROM gaestebuch WHERE id BETWEEN 7001 AND 7099")
     cur.execute("DELETE FROM LoginVersuch WHERE Email IN ({})".format(",".join(["%s"] * len(TEST_EMAILS))), TEST_EMAILS)
@@ -124,9 +124,9 @@ def main() -> None:
     zuschlag = float(zeile[0]) if zeile else 0.0
 
     def sitze_preis_karte(saal_id):
-        cur.execute("""SELECT p.Reihe, p.Spalte, k.Preis, p.Sitztyp
-                       FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-                       WHERE p.ID_Saal = %s""", (saal_id,))
+        cur.execute("""SELECT p.seat_row, p.seat_column, k.price, p.seat_type
+                       FROM Platz p JOIN Sitzklasse k ON k.seat_class_id = p.seat_class_id
+                       WHERE p.hall_id = %s""", (saal_id,))
         karte = {}
         for reihe, spalte, preis, sitztyp in cur.fetchall():
             p = float(preis)
@@ -140,15 +140,15 @@ def main() -> None:
                        WHERE Datum >= CURDATE() AND ID_Saal = %s
                        ORDER BY ID_Auffuehrung""", (saal,))
         for auff_id, saal_id in cur.fetchall():
-            sql = """SELECT CONCAT(p.Reihe, '-', p.Spalte) AS s
+            sql = """SELECT CONCAT(p.seat_row, '-', p.seat_column) AS s
                      FROM Platz p
                      LEFT JOIN Res_beinh_Platz b
-                       ON b.ID_Auffuehrung = %s AND b.Reihe = p.Reihe AND b.Spalte = p.Spalte
-                     WHERE p.ID_Saal = %s"""
+                       ON b.screening_id = %s AND b.seat_row = p.seat_row AND b.seat_column = p.seat_column
+                     WHERE p.hall_id = %s"""
             params = [auff_id, saal_id]
             if paar:
-                sql += " AND p.Sitztyp = 'paar'"
-            sql += " AND b.ID_Reservierung IS NULL ORDER BY p.Reihe, p.Spalte LIMIT %s"
+                sql += " AND p.seat_type = 'paar'"
+            sql += " AND b.reservation_id IS NULL ORDER BY p.seat_row, p.seat_column LIMIT %s"
             params.append(sitze)
             cur.execute(sql, params)
             sitze_liste = [r[0] for r in cur.fetchall()]
@@ -277,8 +277,8 @@ def main() -> None:
     for z in ergebnisse:
         print("  " + z)
     print(f"\nNeu angelegte Testkonten: {neu_konten} (bestehende blieben unverändert)")
-    for tabelle in ("Reservierung", "Res_beinh_Platz", "Res_position", "gaestebuch",
-                    "LoginVersuch", "AenderungsLog", "Gutschein", "Benutzer"):
+    for tabelle in ("reservations", "reservation_seats", "reservation_items", "reviews",
+                    "login_attempts", "audit_log", "vouchers", "members"):
         cur.execute("SELECT COUNT(*) FROM " + tabelle)
         print(f"{tabelle:<16} {cur.fetchone()[0]} Zeilen")
     print("\nLogin: index.php?seite=login – Passwort: " + PASSWORT)

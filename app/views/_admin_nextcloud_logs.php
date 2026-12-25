@@ -30,10 +30,10 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($serviceLogs as $sl) : ?>
                     <tr>
-                        <td><?= e((string)$sl['Zeit']) ?></td>
-                        <td><code><?= e((string)$sl['Aktion']) ?></code></td>
-                        <td><?= e((string)($sl['Objekt'] ?? '–')) ?></td>
-                        <td><small><?= e((string)($sl['Detail'] ?? '')) ?></small></td>
+                        <td><?= e((string)$sl['created_at']) ?></td>
+                        <td><code><?= e((string)$sl['action']) ?></code></td>
+                        <td><?= e((string)($sl['object'] ?? '–')) ?></td>
+                        <td><small><?= e((string)($sl['detail'] ?? '')) ?></small></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

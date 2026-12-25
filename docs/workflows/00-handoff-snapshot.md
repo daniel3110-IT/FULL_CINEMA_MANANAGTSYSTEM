@@ -76,7 +76,7 @@ Intentionally left German: `payments.php` status enum values, `receipt.php` PDF/
 
 ## Verification state
 - ✅ **`python3 dev_and_test/tools_dev/code_audit.py` → exit 0** ("clean – baseline-tolerated") — the repo's mandatory style/secret gate. Guideline pass (CODING_GUIDELINES.md): 198 long-line findings → 0 above baseline; 234 `__t()` calls auto-reflowed + 23 manual long lines fixed + 98 chunk-boundary spaces restored; `header.php` final newline added.
-- ✅ **`node --check` PASSED** for all edited JS files (exit=0): `validate.js` (also as `.mjs` ESM), `seats.js`, `combo.js`, `pos_workspace.js`, `chat.js`, `consent.js`; control files `menu.js`, `modal.js`, `cinehaus.js` also exit 0. Node 24 from `/home/daniel/pinokio/bin/miniforge/bin/node` (not on PATH).
+- ✅ **`node --check` PASSED** for all edited JS files (exit=0): `validate.js` (also as `.mjs` ESM), `seats.js`, `combo.js`, `pos_workspace.js`, `chat.js`, `consent.js`; control files `menu.js`, `modal.js`, `cinehaus.js` also exit 0. Node 24 from `$HOME/pinokio/bin/miniforge/bin/node` (not on PATH).
 - ✅ **PHP delimiter integrity PASSED 57/57** — Python tokenizer (`/tmp/ch_php_sanity.py`) verifying balanced `(){}[]` outside strings/comments for every edited PHP file (re-run after reflow).
 - ⚠️ `php -l` — still NOT possible: no PHP CLI anywhere on the host (PATH, /usr, /opt, /snap, miniforge, docker absent).
 - ⚠️ No git commits — AGENT.md §11c forbids agent git writes; commit manually.

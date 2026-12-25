@@ -3,7 +3,7 @@
 
 Headless-safe data + HTTP helpers; `open_window(app)` builds the Tk window.
 Every trigger POSTs a JSON event to a simulator from the fleet
-(dev_and_test/docker_dev/docker-compose.sim.yml, ports 9000–9032).
+(dev_and_test/docker_containers/docker-compose.sim.yml, ports 9000–9032).
 """
 
 from __future__ import annotations

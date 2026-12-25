@@ -36,12 +36,12 @@ endforeach; ?>
                         <td><?= (int)$g['id'] ?></td>
                         <td><?= e($g['name']) ?></td>
                         <td><?= e($g['mail']) ?></td>
-                        <td><?= (int)($g['ID_Film'] ?? 0) ?: '–' ?></td>
-                        <td><?= ($g['Bewertung'] ?? null) !== null ? (int)$g['Bewertung'] . '/5' : '–' ?></td>
-                        <td><?= e((string)($g['Status'] ?? 'approved')) ?></td>
+                        <td><?= (int)($g['film_id'] ?? 0) ?: '–' ?></td>
+                        <td><?= ($g['rating'] ?? null) !== null ? (int)$g['rating'] . '/5' : '–' ?></td>
+                        <td><?= e((string)($g['status'] ?? 'approved')) ?></td>
                         <td><?= e(mb_strimwidth((string)$g['text'], 0, 160, '…')) ?></td>
                         <td>
-                            <?php if (($g['Status'] ?? '') === 'pending') : ?>
+                            <?php if (($g['status'] ?? '') === 'pending') : ?>
                                 <form method="post" action="<?= e(seite('admin_guestbook')) ?>" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="bewertung_freigeben">
@@ -95,18 +95,18 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($kontaktAnfragen as $k) : ?>
                     <tr>
-                        <td><?= (int)$k['ID'] ?></td>
-                        <td><?= e($k['Zeit']) ?></td>
-                        <td><?= e($k['Name']) ?></td>
-                        <td><?= e($k['Email']) ?></td>
-                        <td><?= e(mb_strimwidth((string)$k['Nachricht'], 0, 160, '…')) ?></td>
-                        <td><?= e($k['Status']) ?></td>
+                        <td><?= (int)$k['id'] ?></td>
+                        <td><?= e($k['created_at']) ?></td>
+                        <td><?= e($k['name']) ?></td>
+                        <td><?= e($k['email']) ?></td>
+                        <td><?= e(mb_strimwidth((string)$k['message'], 0, 160, '…')) ?></td>
+                        <td><?= e($k['status']) ?></td>
                         <td>
-                            <?php if ($k['Status'] === 'neu') : ?>
+                            <?php if ($k['status'] === 'neu') : ?>
                                 <form method="post" action="<?= e(seite('admin_guestbook')) ?>" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="kontakt_bearbeitet">
-                                    <input type="hidden" name="id" value="<?= (int)$k['ID'] ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$k['id'] ?>">
                                     <button class="ch-btn ch-btn--small" type="submit"><?= e(__t('Erledigt', 'Done')) ?></button>
                                 </form>
                             <?php endif; ?>
@@ -114,7 +114,7 @@ endforeach; ?>
                                   onsubmit="return confirm('<?= e(__t('Kontaktanfrage löschen?', 'Delete contact request?')) ?>');">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="kontakt_loeschen">
-                                <input type="hidden" name="id" value="<?= (int)$k['ID'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$k['id'] ?>">
                                 <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?></button>
                             </form>
                         </td>

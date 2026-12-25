@@ -57,7 +57,7 @@ else
 fi
 
 if [ "${SKIP_DOCKER:-0}" != "1" ] && command -v docker >/dev/null 2>&1; then
-    run_gate "docker compose config (dev)" bash -c "cd dev_and_test/docker_dev && docker compose config >/dev/null"
+    run_gate "docker compose config (dev)" bash -c "cd dev_and_test/docker_containers && docker compose config >/dev/null"
 else
     skip "docker compose config (docker absent or SKIP_DOCKER=1)" "operator step"
 fi

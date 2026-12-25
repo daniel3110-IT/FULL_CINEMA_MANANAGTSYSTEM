@@ -2,7 +2,7 @@
 """Seeds tab (Rev. 71) — massive seed runner controls (`app/cli/seed_massive.php`).
 
 Headless-safe command builders + `open_window(app)` for the Tk window.
-Execution prefers `docker exec cinehaus-web php cli/seed_massive.php …` when
+Execution prefers `docker exec cinemagsys-web php cli/seed_massive.php …` when
 the web container runs; otherwise falls back to a local `php` binary.
 """
 
@@ -30,7 +30,7 @@ def build_argv(mode: str, target: int, modules: list[str] | None = None) -> list
 
 
 def build_docker_argv(mode: str, target: int, modules: list[str] | None = None,
-                      container: str = "cinehaus-web") -> list[str]:
+                      container: str = "cinemagsys-web") -> list[str]:
     """docker exec argv (php cli/seed_massive.php inside the web container)."""
     inner = ["php", "cli/seed_massive.php", f"--target={int(target)}"]
     if modules:
@@ -45,7 +45,7 @@ def build_docker_argv(mode: str, target: int, modules: list[str] | None = None,
 def runner_available(docker_ok: bool) -> tuple[bool, str]:
     """Pre-flight: is any execution path available? Returns (ok, reason)."""
     if docker_ok:
-        return True, "docker exec cinehaus-web"
+        return True, "docker exec cinemagsys-web"
     if shutil.which("php"):
         return True, "local php"
     return False, "neither docker exec nor a local php binary is reachable"

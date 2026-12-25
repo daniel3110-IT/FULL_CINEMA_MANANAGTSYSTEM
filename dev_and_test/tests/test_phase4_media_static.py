@@ -125,8 +125,8 @@ class Seed08Test(unittest.TestCase):
 
     def test_idempotent_inserts_and_verification_selects(self) -> None:
         inserts = re.findall(r"INSERT(?: IGNORE)? INTO `(Film|Auffuehrung|Benutzer)`", self.sql)
-        self.assertEqual(sorted(inserts), ["Auffuehrung", "Benutzer", "Film"])
-        for table in ("Film", "Auffuehrung", "Benutzer"):
+        self.assertEqual(sorted(inserts), ["screenings", "members", "films"])
+        for table in ("films", "screenings", "members"):
             self.assertIn(f"INSERT IGNORE INTO `{table}`", self.sql)
         self.assertIn("08_seed_media_and_test OK", self.sql)
         self.assertGreaterEqual(self.sql.count("expect"), 3)

@@ -21,7 +21,7 @@ set -euo pipefail
 DB_CT="${DB_CT:-cinehaus-db}"
 WEB_CT="${WEB_CT:-cinehaus-web}"
 DEV_PROJECT="cinehaus-dev"
-DB_NAME="cinodamenDB"
+DB_NAME="cinemagsys"
 TEST_DB="cinehaus_restore_test"
 
 die()  { echo "[restore-test] FEHLER: $*" >&2; exit 1; }

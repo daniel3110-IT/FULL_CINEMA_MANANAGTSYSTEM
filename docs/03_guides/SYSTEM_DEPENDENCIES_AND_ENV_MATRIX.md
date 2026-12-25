@@ -5,7 +5,7 @@
 > **DEV/TEST** (additional tooling, mocks, seeders, dev containers).
 > Created: 16.12.2026 (Rev. 45 basis) · Phase 01 of `finel_prozese_plaung/`.
 > Sources: `Dockerfile`, `docker-compose.yml`, `docker/apache-vhost.conf`,
-> `dev_and_test/docker_dev/docker-compose.yml`, `dev_and_test/docker_dev/apache/Dockerfile`, `.env.example`,
+> `dev_and_test/docker_containers/docker-compose.yml`, `dev_and_test/docker_containers/apache/Dockerfile`, `.env.example`,
 > `app/config.php`, `dev_and_test/simulations/simctl.sh`, `dev_and_test/tests/`, `tools/`, `AGENT.md`,
 > `README.md` (Rev. 45). Grep evidence for extension usage: `app/` PHP sources (16.12.2026).
 
@@ -29,9 +29,9 @@
 
 | Component | Requirement | Evidence |
 |---|---|---|
-| RDBMS | **MariaDB 11** (`mariadb:11` prod compose; 11.4 in dev compose) | `docker-compose.yml` L61, `dev_and_test/docker_dev/docker-compose.yml` L102 |
+| RDBMS | **MariaDB 11** (`mariadb:11` prod compose; 11.4 in dev compose) | `docker-compose.yml` L61, `dev_and_test/docker_containers/docker-compose.yml` L102 |
 | Schema | `app/sql/cinehausdb.sql` (idempotent; 33 tables + `FilmReihe` via `03_archive_migration.sql` = 34) | `app/sql/`, `docs/README.md` |
-| Database / user | `cinodamenDB` (utf8mb4) · app user `cinehaus_app` **DML-only** (SELECT/INSERT/UPDATE/DELETE) | `app/sql/grants_cinehaus_app.sql` |
+| Database / user | `cinemagsys` (utf8mb4) · app user `cinehaus_app` **DML-only** (SELECT/INSERT/UPDATE/DELETE) | `app/sql/grants_cinehaus_app.sql` |
 | Port exposure | **internal only** (no `ports:` in prod compose, network `ch_core` internal) | `docker-compose.yml` L9–12, L76 |
 
 ### 1.3 Secrets (`.env` / environment, gitignored)
@@ -81,7 +81,7 @@ Control GUI; dev stack: profile `mail` (`127.0.0.1:8091`, named volume
 
 ## 2. DEV/TEST — additional tooling (not for production)
 
-### 2.1 Dev Docker stack (`dev_and_test/docker_dev/docker-compose.yml`, project `cinehaus-dev`)
+### 2.1 Dev Docker stack (`dev_and_test/docker_containers/docker-compose.yml`, project `cinehaus-dev`)
 
 | Service | Image / build | Profile | Host port (loopback) | Limits |
 |---|---|---|---|---|
@@ -101,13 +101,13 @@ files; the Control Center budget guard uses planning values from `stack_registry
 *Rev. 49: Mailcow komplett entfernt (kein externer Mail-Stack mehr).*
 
 Networks: `ch_core` (internal), `ch_edge`, `cinehaus_integration` (external, shared
-integration network). Helper scripts: `dev_and_test/docker_dev/bin/preflight.sh`, `ldap-render.sh`,
+integration network). Helper scripts: `dev_and_test/docker_containers/bin/preflight.sh`, `ldap-render.sh`,
 `ldap-reset.sh`, `nc-provision.sh`, `db-sync-credentials.sh`, `db-ensure-schema.sh`,
-`apply-ldap-acl.sh`. Env: `dev_and_test/docker_dev/.env` (gitignored) from `.env.example`.
+`apply-ldap-acl.sh`. Env: `dev_and_test/docker_containers/.env` (gitignored) from `.env.example`.
 
 ### 2.2 Dev web image differences (DEV-only, never in PROD)
 
-`dev_and_test/docker_dev/apache/Dockerfile`: extra PHP extensions **`gd`, `zip`, `imagick`**
+`dev_and_test/docker_containers/apache/Dockerfile`: extra PHP extensions **`gd`, `zip`, `imagick`**
 (+ `default-mysql-client`, `curl`); `a2enmod rewrite headers deflate`; `php-dev.ini`.
 Grep 16.12.2026: **no GD/Imagick/ZipArchive calls in `app/` code** → the dev-image
 extras serve tooling/debugging only.
@@ -122,7 +122,8 @@ paypal **8181**, stripe **8182**, credit_card **8183**, mail HTTP **8184** + SMT
 
 | Tool | Version | Used by |
 |---|---|---|
-| Python 3 + Tkinter + `customtkinter` | 3.x | `dev_and_test/tools_dev/cinehaus_control_gui.py`, `docker_proxy.py`, `code_audit.py`, `stack_model/executor.py`, `dev_and_test/tests/test_*.py`, `dev_and_test/tests/db_probe.py`, `dev_and_test/tests/seed_*.py` |
+| Rust toolchain (`rustc`/`cargo`) + X11/Wayland libs | stable ≥ 1.80 | **Rev. 86 native ContainerControl GUI** — `dev_and_test/cinema_containercontrol/` (eframe/egui + tokio); build/run `cargo run --release` |
+| Python 3 (+ Tkinter/`customtkinter` only for the archived legacy GUI) | 3.x | `dev_and_test/tools_dev/docker_proxy.py`, `code_audit.py`, `stack_model/executor.py`, `dev_and_test/tests/test_*.py`, `dev_and_test/tests/db_probe.py`, `dev_and_test/tests/seed_*.py`; legacy Python Control GUI removed in Rev. 87 (shim `tools_dev/cinehaus_control_gui.py`) |
 | Docker Engine + Compose v2 | — | dev stack, simulators, `preflight.sh` |
 | Git | — | repo workflow |
 | `phpcs` (optional, via `phpcs.xml.dist`) / `ruff` (optional, via `ruff.toml`) | — | code gates (`python3 dev_and_test/tools_dev/code_audit.py` mandatory, must exit 0) |
@@ -145,16 +146,17 @@ paypal **8181**, stripe **8182**, credit_card **8183**, mail HTTP **8184** + SMT
 
 | Component | PROD | DEV/TEST | Source |
 |---|:--:|:--:|---|
-| Apache 2.4 + mod_php (PHP 8.5) | ✅ | ✅ (`build: ./apache`) | `Dockerfile`, `dev_and_test/docker_dev/apache/` |
+| Apache 2.4 + mod_php (PHP 8.5) | ✅ | ✅ (`build: ./apache`) | `Dockerfile`, `dev_and_test/docker_containers/apache/` |
 | MariaDB 11 | ✅ | ✅ (11.4, auto-import) | compose files |
-| phpMyAdmin | – | ✅ `tools` | `dev_and_test/docker_dev/docker-compose.yml` |
+| phpMyAdmin | – | ✅ `tools` | `dev_and_test/docker_containers/docker-compose.yml` |
 | OpenLDAP + phpLDAPadmin | optional flag | ✅ `identity` | compose, `integrations.php` |
 | Nextcloud + PostgreSQL 16 + Collabora + coturn | – | ✅ profiles | compose (Rev. 45) |
 | Stalwart mail server (Docker, GUI-managed) | ✅ optional service (root compose) | ✅ | `docker-compose.yml`, `stalwart_service.py`, [`STALWART_MAIL_DOCKER.md`](STALWART_MAIL_DOCKER.md) |
 | Payment/mail simulators (Python) | – | ✅ | `dev_and_test/simulations/` |
-| Control Center GUI / Docker proxy | – | ✅ | `tools/` (proxy read-only since Rev. 41) |
+| Control Center GUI (Rev. 86 native Rust) / Docker proxy | – | ✅ | `dev_and_test/cinema_containercontrol/` (eframe/egui + tokio; legacy Python removed in Rev. 87), `dev_and_test/tools_dev/docker_proxy.py` (read-only since Rev. 41) |
 | AI containers (Ollama/ComfyUI) | ❌ none | ❌ none (endpoints configured in admin panel) | README, `.env.example` |
-| Python runtime | ❌ not needed | ✅ (stdlib + customtkinter) | `AGENT.md` §6 |
+| Python runtime | ❌ not needed | ✅ (stdlib; `customtkinter` only for the archived legacy GUI) | `AGENT.md` §6 |
+| Rust runtime (build-time dev toolchain) | ❌ not needed | ✅ (eframe/egui + tokio — Rev. 86 ContainerControl GUI) | `dev_and_test/cinema_containercontrol/Cargo.toml`, ADR-Rev86-01 |
 | `gd`, `zip`, `imagick` PHP ext. | ❌ | ✅ dev image only | dev Dockerfile |
 | Seeders (`seed_*.php`) | ❌ | ✅ | `app/cli/` |
 | Test suites (`dev_and_test/tests/`) | ❌ | ✅ | `dev_and_test/tests/` |
@@ -168,7 +170,7 @@ paypal **8181**, stripe **8182**, credit_card **8183**, mail HTTP **8184** + SMT
   were removed from both compose files (client order) — the former worst-case limit sum (5,376 MB / 4.85 vCPU,
   ledger §4) no longer applies; README, ledger §4 and guidelines updated accordingly.
 - **Rev. 46 (Phase 03):** all dev/test assets are consolidated under `dev_and_test/`
-  (`tests/`, `simulations/`, `docker_dev/`, `tools_dev/`, `bin/demo.sh`). The legacy
+  (`tests/`, `simulations/`, `docker_containers/`, `tools_dev/`, `bin/demo.sh`). The legacy
   root paths (`tests`, `simulations`, `tools`, `docker/dev`) were **removed** in
   Rev. 46 (compat symlinks deleted) — sections 2–3 of this matrix use the canonical
   `dev_and_test/...` paths exclusively. See `dev_and_test/README.md`.

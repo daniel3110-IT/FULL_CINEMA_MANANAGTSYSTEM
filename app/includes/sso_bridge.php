@@ -23,6 +23,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/integrations.php';
+require_once __DIR__ . '/service_urls.php'; // Rev. 90: env-portable service URLs
 
 /** Shared HMAC secret (env only). */
 function sso_secret(): string
@@ -118,7 +119,7 @@ function sso_weiter_url(string $token): string
 {
     $ziel = trim((string)(getenv('CINEHAUS_SSO_HANDOFF_URL') ?: ''));
     if ($ziel === '') {
-        $basis = rtrim(trim((string)konfiguration('nextcloud_url', 'http://localhost:8080')), '/');
+        $basis = rtrim(trim((string)konfiguration('nextcloud_url', service_url('nextcloud'))), '/');
         $ziel = $basis . '/index.php/login';
     }
     return $ziel . (str_contains($ziel, '?') ? '&' : '?')
@@ -128,7 +129,7 @@ function sso_weiter_url(string $token): string
 /** Coordinated logout target (Nextcloud logout). */
 function sso_logout_url(): string
 {
-    $basis = rtrim(trim((string)konfiguration('nextcloud_url', 'http://localhost:8080')), '/');
+    $basis = rtrim(trim((string)konfiguration('nextcloud_url', service_url('nextcloud'))), '/');
     return $basis . '/index.php/logout';
 }
 
@@ -146,4 +147,27 @@ function sso_status(): array
         'secret'     => sso_secret() !== '',
         'ttl'        => sso_ttl(),
     ];
+}
+
+/**
+ * Rev. 89: cross-container SSO hand-off URL for the split stack.
+ *
+ * Builds the redeem URL on a sibling CINEHAUS container (Cinema Website :8081,
+ * Management Center :8098, POS Kiosk :8099, CinemaControlSystem Center :8100)
+ * carrying a signed hand-off token (aud="container"), so a login on one
+ * container carries over without a secondary login prompt. Redeemed by
+ * ?seite=sso&aktion=einloesen (controllers/sso.php). Falls back to the plain
+ * base URL when the bridge is off or no identity values are present.
+ */
+function sso_container_url(string $basisUrl, int $benutzerId, string $email): string
+{
+    $basisUrl = rtrim($basisUrl, '/') . '/';
+    if (!sso_aktiv() || $benutzerId < 1 || $email === '') {
+        return $basisUrl;
+    }
+    $token = sso_token_erzeugen($benutzerId, $email, ['aud' => 'container']);
+    if ($token === null) {
+        return $basisUrl;
+    }
+    return $basisUrl . 'index.php?seite=sso&aktion=einloesen&token=' . rawurlencode($token);
 }

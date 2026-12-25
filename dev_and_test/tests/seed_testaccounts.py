@@ -8,8 +8,8 @@ nicht existiert. Passwort-Hashes sind **argon2id** (gleiches Format wie
 PHPs password_hash()/password_verify(), Ubuntu-PHP 8.x verifiziert sie).
 
 Voraussetzungen:
-  - Datenbank `cinodamenDB` importiert (app/sql/cinehausdb.sql)
-  - cinehaus_app hat DML-Rechte auf cinodamenDB.* (app/sql/grants_cinehaus_app.sql)
+  - Datenbank `cinemagsys` importiert (app/sql/cinehausdb.sql)
+  - cinehaus_app hat DML-Rechte auf cinemagsys.* (app/sql/grants_cinehaus_app.sql)
 
 Aufruf:  python3 dev_and_test/tests/seed_testaccounts.py
 """
@@ -26,7 +26,7 @@ except ImportError:
     sys.exit("argon2-cffi fehlt: pip3 install --user argon2-cffi")
 
 HOST, PORT = "127.0.0.1", 3306
-DB = "cinodamenDB"
+DB = "cinemagsys"
 
 USER = os.environ.get("KINO_DB_USER", "cinehaus_app")
 PW = os.environ.get("KINO_DB_PASS", "")

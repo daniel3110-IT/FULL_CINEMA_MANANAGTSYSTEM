@@ -21,7 +21,7 @@ def src(rel: str) -> str:
 
 
 def compose_services() -> set[str]:
-    text = src("dev_and_test/docker_dev/docker-compose.yml")
+    text = src("dev_and_test/docker_containers/docker-compose.yml")
     body = text[text.index("\nservices:\n"):text.index("\nvolumes:\n")]
     return set(re.findall(r"^  ([a-z][a-z0-9_-]*):", body, re.M))
 
@@ -45,7 +45,7 @@ class DevTestFoundationTest(unittest.TestCase):
                 f"legacy compat symlink still present: {rel} (remove it; use dev_and_test/...)",
             )
         for area in ("dev_and_test/tests", "dev_and_test/tools_dev",
-                     "dev_and_test/simulations", "dev_and_test/docker_dev"):
+                     "dev_and_test/simulations", "dev_and_test/docker_containers"):
             self.assertTrue((ROOT / area).is_dir(), f"canonical dir missing: {area}")
         # docker/ root dir stays: Dockerfile copies docker/apache-vhost.conf
         self.assertTrue((ROOT / "docker" / "apache-vhost.conf").is_file())
@@ -54,11 +54,11 @@ class DevTestFoundationTest(unittest.TestCase):
         self.assertEqual(broken, [], f"broken symlinks in dev_and_test: {broken}")
 
     def test_dev_and_test_areas_present(self) -> None:
-        for area in ("bin", "docker_dev", "simulations", "tests", "tools_dev"):
+        for area in ("bin", "docker_containers", "simulations", "tests", "tools_dev"):
             self.assertTrue((ROOT / "dev_and_test" / area).is_dir(), f"missing area: {area}")
 
     def test_preflight_validates_compose_config(self) -> None:
-        preflight = src("dev_and_test/docker_dev/bin/preflight.sh")
+        preflight = src("dev_and_test/docker_containers/bin/preflight.sh")
         self.assertIn("docker compose config -q", preflight)
 
 

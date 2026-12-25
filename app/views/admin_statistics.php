@@ -94,12 +94,12 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
                     <tbody>
                     <?php foreach ($buchungenFilter as $bf) : ?>
                         <tr>
-                            <td><code><?= e($bf['BuchungsNummer'] ?? '–') ?></code></td>
-                            <td><?= e($bf['Titel'] ?? '–') ?></td>
-                            <td><?= e(trim((string)($bf['Datum'] ?? '') . ' ' . substr((string)($bf['Uhrzeit'] ?? ''), 0, 5))) ?></td>
-                            <td><span class="ch-badge"><?= e($bf['Status'] ?? '–') ?></span></td>
-                            <td><?= number_format((float)$bf['GesamtPreis'], 2, ',', '.') ?> €</td>
-                            <td><?= e(date('d.m.Y H:i', strtotime((string)$bf['GeaendertAm']))) ?></td>
+                            <td><code><?= e($bf['booking_number'] ?? '–') ?></code></td>
+                            <td><?= e($bf['title'] ?? '–') ?></td>
+                            <td><?= e(trim((string)($bf['date'] ?? '') . ' ' . substr((string)($bf['screening_time'] ?? ''), 0, 5))) ?></td>
+                            <td><span class="ch-badge"><?= e($bf['status'] ?? '–') ?></span></td>
+                            <td><?= number_format((float)$bf['total_price'], 2, ',', '.') ?> €</td>
+                            <td><?= e(date('d.m.Y H:i', strtotime((string)$bf['updated_at']))) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -239,7 +239,7 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Top-Filme (Buchungen)', 'Top films (bookings)')) ?></h2>
         <?= stat_svg_balken(array_map(
-            static fn (array $f): array => ['label' => (string)$f['Titel'], 'wert' => (int)$f['n']],
+            static fn (array $f): array => ['label' => (string)$f['title'], 'wert' => (int)$f['n']],
             $topFilme
         )) ?>
         <p class="ch-text-muted"><small><?= e(__t('Einheit: Buchungsanzahl je Film · Hover für Details.', 'Unit: booking count per film · hover for details.')) ?></small></p>
@@ -256,7 +256,7 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Genres (aktive Filme)', 'Genres (active films)')) ?></h2>
         <?= stat_svg_balken(array_map(
-            static fn (array $g): array => ['label' => (string)$g['Genre'], 'wert' => (int)$g['n']],
+            static fn (array $g): array => ['label' => (string)$g['genre'], 'wert' => (int)$g['n']],
             $genre
         ), '#134e5e') ?>
         <p class="ch-text-muted"><small><?= e(__t('Einheit: aktive Filme je Genre · Hover für Details.', 'Unit: active films per genre · hover for details.')) ?></small></p>

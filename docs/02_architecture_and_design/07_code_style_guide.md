@@ -17,7 +17,7 @@
 | Encoding | UTF-8, LF line endings |
 | Files | final newline, no trailing whitespace |
 | Language of identifiers | DB columns **German (frozen)**; new PHP/Python functions may be German like their neighbours; **new user-facing labels English** (UI-8) |
-| Secrets | only via env (`.env` / `dev_and_test/docker_dev/.env`); never in code, SQL, LDIF or docs (exception: fictional demo values in `test_credentials.md`) |
+| Secrets | only via env (`.env` / `dev_and_test/docker_containers/.env`); never in code, SQL, LDIF or docs (exception: fictional demo values in `test_credentials.md`) |
 | Dependencies | none beyond PHP stdlib/extensions, Python stdlib + `customtkinter`, no CDNs |
 
 ## 2. PHP (8.5, no framework, no Composer)

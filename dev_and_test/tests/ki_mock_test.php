@@ -39,7 +39,7 @@ $pruefe = static function (string $name, bool $ok, string $detail = '') use (&$f
 };
 
 // --- 1) Provider-Mock: Chat -------------------------------------------------
-$vorher = (int)pdo()->query('SELECT COUNT(*) AS n FROM KiLog')->fetch(PDO::FETCH_ASSOC)['n'];
+$vorher = (int)pdo()->query('SELECT COUNT(*) AS n FROM ai_logs')->fetch(PDO::FETCH_ASSOC)['n'];
 $r = ki_chat(
     [
         ['role' => 'system', 'content' => 'Du bist ein Test-Bot.'],
@@ -53,10 +53,10 @@ $pruefe(
     $r['tokens_in'] > 0 && $r['tokens_out'] > 0,
     $r['tokens_in'] . '/' . $r['tokens_out']
 );
-$nachher = (int)pdo()->query('SELECT COUNT(*) AS n FROM KiLog')->fetch(PDO::FETCH_ASSOC)['n'];
+$nachher = (int)pdo()->query('SELECT COUNT(*) AS n FROM ai_logs')->fetch(PDO::FETCH_ASSOC)['n'];
 $pruefe('Mock-Chat schreibt KiLog', $nachher === $vorher + 1, "$vorher → $nachher");
-$letzter = pdo()->query('SELECT Modell, Fehler FROM KiLog ORDER BY ID_KiLog DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
-$pruefe('KiLog: Modell=mock, kein Fehler', $letzter['Modell'] === 'mock' && $letzter['Fehler'] === null);
+$letzter = pdo()->query('SELECT model, error_message FROM ai_logs ORDER BY ai_log_id DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+$pruefe('KiLog: Modell=mock, kein Fehler', $letzter['model'] === 'mock' && $letzter['error_message'] === null);
 
 // --- 2) Provider-Mock: Embedding -------------------------------------------
 $v1 = ki_embedding('Cinehaus Test');

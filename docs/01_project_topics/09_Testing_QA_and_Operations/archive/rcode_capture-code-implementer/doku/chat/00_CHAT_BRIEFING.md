@@ -3,7 +3,7 @@
 > **Für wen:** Externer Chat-Assistent (ohne Zugriff auf das lokale Repository).
 > **Zweck:** Dieses Bundle enthält die abgeschlossene Planung (Phase 1 = Audit + Planung) als eigenständig lesbare Markdown-Dateien, damit die **Umsetzung (Phase 2)** extern durchgeführt oder geprüft werden kann.
 > **Stand:** 15.12.2026 · **Quelle:** `docs/00_future_project/rcode_capture-code-implementer/`
-> **Projektwurzel (ROOT)** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **Projektwurzel (ROOT)** = `$PROJECT_ROOT/`
 
 ## 1. Dateien in diesem Bundle
 

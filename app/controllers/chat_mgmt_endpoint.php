@@ -29,7 +29,7 @@ function mgmt_chat_out(int $httpCode, array $daten): never
 }
 
 $mgmtBenutzer = function_exists('benutzer') ? benutzer() : null;
-$mgmtRolle    = is_array($mgmtBenutzer) ? (string)($mgmtBenutzer['Rolle'] ?? '') : '';
+$mgmtRolle    = is_array($mgmtBenutzer) ? (string)($mgmtBenutzer['role'] ?? '') : '';
 $mgmtDarf     = $mgmtRolle === 'mgmt'
     || (function_exists('hat_recht') && hat_recht('ai.manage'));
 if (!$mgmtDarf) {

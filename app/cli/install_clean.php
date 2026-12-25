@@ -39,7 +39,7 @@ if (PHP_SAPI !== 'cli') {
 
 $cfg = require __DIR__ . '/../config.php';
 $dbHost = (string)($cfg['db']['host'] ?? '127.0.0.1');
-$dbName = (string)($cfg['db']['name'] ?? 'cinodamenDB');
+$dbName = (string)($cfg['db']['name'] ?? 'cinemagsys');
 
 /** @var list<string> $argv */
 $argv = $_SERVER['argv'] ?? [];
@@ -93,7 +93,9 @@ try {
 }
 
 /** System-level lookup tables kept on a clean install (no demo/test rows). */
-const KEEP_SEED_TABLES = ['Konfiguration', 'PersonalRolle', 'RolleRecht', 'Sitzklasse', 'TreueStufe', 'TreuePraemie'];
+const KEEP_SEED_TABLES = [
+    'configurations', 'roles', 'role_permissions', 'seat_classes', 'loyalty_tiers', 'loyalty_rewards',
+];
 
 /**
  * Split a SQL script into single statements (quote/comment aware).
@@ -231,20 +233,24 @@ if (!$skipSchema) {
 $login = trim($login);
 $isEmail = filter_var($login, FILTER_VALIDATE_EMAIL) !== false;
 try {
-    $stmt = $pdo->prepare('SELECT ID_Benutzer, Email, Name FROM Benutzer WHERE Email = ? OR Name = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT member_id, email, name FROM members WHERE email = ? OR name = ? LIMIT 1');
     $stmt->execute([$login, $login]);
     $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($existing !== false) {
-        $pdo->prepare("UPDATE Benutzer SET PassHash = ?, Rolle = 'mgmt', Aktiv = 1 WHERE ID_Benutzer = ?")
-            ->execute([$hash, (int)$existing['ID_Benutzer']]);
-        echo "Admin account #{$existing['ID_Benutzer']} ({$login}) updated (role mgmt, password reset).\n";
+        $pdo->prepare("UPDATE members SET password_hash = ?, role = 'mgmt', is_active = 1 WHERE member_id = ?")
+            ->execute([$hash, (int)$existing['member_id']]);
+        echo "Admin account #{$existing['member_id']} ({$login}) updated (role mgmt, password reset).\n";
     } elseif ($isEmail) {
-        $pdo->prepare("INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv) VALUES (?, NULL, ?, 'mgmt', 1)")
+        $pdo->prepare(
+            "INSERT INTO members (email, name, password_hash, role, is_active) VALUES (?, NULL, ?, 'mgmt', 1)"
+        )
             ->execute([$login, $hash]);
         echo "Admin account #" . $pdo->lastInsertId() . " ({$login}) created (role mgmt).\n";
     } else {
-        $pdo->prepare("INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv) VALUES (NULL, ?, ?, 'mgmt', 1)")
+        $pdo->prepare(
+            "INSERT INTO members (email, name, password_hash, role, is_active) VALUES (NULL, ?, ?, 'mgmt', 1)"
+        )
             ->execute([$login, $hash]);
         echo "Admin account #" . $pdo->lastInsertId() . " ({$login}) created (role mgmt, username login).\n";
     }

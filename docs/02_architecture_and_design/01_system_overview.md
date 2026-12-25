@@ -37,7 +37,7 @@ flowchart TB
         Api["api/index.php — REST API v1\nown router, token via env, rate limit"]
     end
 
-    MariaDB[("MariaDB (database `cinodamenDB`, utf8mb4)\nSchema: sql/cinehausdb.sql (idempotent)")]
+    MariaDB[("MariaDB (database `cinemagsys`, utf8mb4)\nSchema: sql/cinehausdb.sql (idempotent)")]
     Assets["assets/\ncss (fonts→tokens→…→chat→sitzplan) · js (incl. chat.js) ·\nimg (icons sprite, saele SVG, poster SVG) · fonts (Open Sans, OFL)"]
     Tools["tools/ + cli/ (CLI only)\nicon_generator.php · generate_halls.php · generate_poster.php\nseed_mgmt.php · seed_test_data.php · seed_knowledge.php\nwebhook_cron.php · csv_export.php"]
     KI["Local/cloud AI runtime\n(Ollama/LM Studio/llama.cpp/vLLM, OpenAI-compatible)\nEndpoint per configuration ki_endpoint"]

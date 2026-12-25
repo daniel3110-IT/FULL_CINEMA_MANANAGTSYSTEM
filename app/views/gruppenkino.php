@@ -112,13 +112,13 @@ declare(strict_types=1);
             <?php foreach ($meineGruppen as $g) : ?>
                 <tr>
                     <td>
-                        <a href="<?= e(seite('gruppenkino') . '&code=' . urlencode((string)$g['Code'])) ?>">
-                            <code><?= e((string)$g['Code']) ?></code>
+                        <a href="<?= e(seite('gruppenkino') . '&code=' . urlencode((string)$g['code'])) ?>">
+                            <code><?= e((string)$g['code']) ?></code>
                         </a>
                     </td>
-                    <td><?= e((string)$g['Titel']) ?></td>
-                    <td><span class="ch-badge"><?= e((string)$g['Status']) ?></span></td>
-                    <td><?= e(number_format((float)$g['GesamtBetrag'], 2, ',', '.')) ?> €</td>
+                    <td><?= e((string)$g['title']) ?></td>
+                    <td><span class="ch-badge"><?= e((string)$g['status']) ?></span></td>
+                    <td><?= e(number_format((float)$g['total_amount'], 2, ',', '.')) ?> €</td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -134,24 +134,24 @@ $istTeilnehmer = false;
 $eigenerStatus = '';
 if ($benutzerId !== null) {
     foreach ($gruppe['teilnehmer'] as $t) {
-        if ((int)($t['ID_Benutzer'] ?? 0) === (int)$benutzerId) {
+        if ((int)($t['member_id'] ?? 0) === (int)$benutzerId) {
             $istTeilnehmer = true;
-            $eigenerStatus = (string)$t['Status'];
+            $eigenerStatus = (string)$t['status'];
         }
     }
 }
 ?>
 <section class="ch-card" aria-labelledby="gk-detail-titel">
     <h2 class="ch-card__title" id="gk-detail-titel">
-        Gruppe <code><?= e((string)$g0['Code']) ?></code> – <?= e((string)$g0['Titel']) ?>
-        <span class="ch-badge"><?= e((string)$g0['Status']) ?></span>
+        Gruppe <code><?= e((string)$g0['code']) ?></code> – <?= e((string)$g0['title']) ?>
+        <span class="ch-badge"><?= e((string)$g0['status']) ?></span>
     </h2>
     <p class="ch-text-muted">
         <?= e((string)($g0['FilmTitel'] ?? '')) ?>
-        · <?= e(date('d.m.Y', strtotime((string)$g0['Datum']))) ?>
-        <?= e(substr((string)$g0['Uhrzeit'], 0, 5)) ?>
+        · <?= e(date('d.m.Y', strtotime((string)$g0['date']))) ?>
+        <?= e(substr((string)$g0['screening_time'], 0, 5)) ?>
         · Saal <?= e((string)($g0['SaalName'] ?? '–')) ?>
-        · Anteil: <?= e(number_format((float)$g0['GesamtBetrag'] / max(1, $gruppe['anzahl']), 2, ',', '.')) ?> €
+        · Anteil: <?= e(number_format((float)$g0['total_amount'] / max(1, $gruppe['anzahl']), 2, ',', '.')) ?> €
     </p>
     <table class="ch-table">
         <thead><tr><th><?= e(__t('Teilnehmer', 'Participant')) ?></th>
@@ -159,37 +159,37 @@ if ($benutzerId !== null) {
         <tbody>
         <?php foreach ($gruppe['teilnehmer'] as $t) : ?>
             <tr>
-                <td><?= e((string)$t['Name']) ?></td>
-                <td><span class="ch-badge"><?= e((string)$t['Status']) ?></span></td>
+                <td><?= e((string)$t['name']) ?></td>
+                <td><span class="ch-badge"><?= e((string)$t['status']) ?></span></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
     <?php if ($benutzerId !== null) : ?>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;">
-        <?php if ((int)$g0['ID_Ersteller'] === (int)$benutzerId && $gruppe['sitze'] === []
-               && (string)$g0['Status'] !== 'storniert') : ?>
+        <?php if ((int)$g0['creator_member_id'] === (int)$benutzerId && $gruppe['sitze'] === []
+               && (string)$g0['status'] !== 'storniert') : ?>
             <form method="post" action="<?= e(seite('gruppenkino')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="aktion" value="gruppe_reservieren">
-                <input type="hidden" name="code" value="<?= e((string)$g0['Code']) ?>">
+                <input type="hidden" name="code" value="<?= e((string)$g0['code']) ?>">
                 <button class="ch-btn" type="submit"><?= e(__t('Sitze reservieren', 'Reserve seats')) ?></button>
             </form>
         <?php endif; ?>
-        <?php if (!$istTeilnehmer && !in_array((string)$g0['Status'], ['storniert', 'bezahlt'], true)) : ?>
+        <?php if (!$istTeilnehmer && !in_array((string)$g0['status'], ['storniert', 'bezahlt'], true)) : ?>
             <form method="post" action="<?= e(seite('gruppenkino')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="aktion" value="gruppe_beitreten">
-                <input type="hidden" name="code" value="<?= e((string)$g0['Code']) ?>">
+                <input type="hidden" name="code" value="<?= e((string)$g0['code']) ?>">
                 <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t('Beitreten', 'Join')) ?></button>
             </form>
         <?php endif; ?>
         <?php if ($istTeilnehmer && $eigenerStatus !== 'bezahlt'
-               && (string)$g0['Status'] !== 'storniert') : ?>
+               && (string)$g0['status'] !== 'storniert') : ?>
             <form method="post" action="<?= e(seite('gruppenkino')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="aktion" value="gruppe_zahlen">
-                <input type="hidden" name="code" value="<?= e((string)$g0['Code']) ?>">
+                <input type="hidden" name="code" value="<?= e((string)$g0['code']) ?>">
                 <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t(
                     'Anteil zahlen',
                     'Pay share'

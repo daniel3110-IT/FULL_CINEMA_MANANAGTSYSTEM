@@ -22,7 +22,7 @@ class BarSchemaTest(unittest.TestCase):
     def test_preorder_record_mode_and_fk(self) -> None:
         start = self.sql.index("CREATE TABLE IF NOT EXISTS `BarPreorder`")
         block = self.sql[start:start + 1600]
-        self.assertIn("RecordMode", block)
+        self.assertIn("record_mode", block)
         self.assertIn("enum('prod','dev','sim')", block)
         self.assertIn("FK_BarPreorder_Screening", block)
 
@@ -134,7 +134,7 @@ class PosBarQueueTest(unittest.TestCase):
         ctrl = _read("controllers/admin_pos.php")
         self.assertIn("$posVorbestellungen", ctrl)
         self.assertIn("FROM BarPreorder p", ctrl)
-        self.assertIn("WHERE p.Status IN ('requested','prepared')", ctrl)
+        self.assertIn("WHERE p.status IN ('requested','prepared')", ctrl)
         view = _read("views/admin_pos.php")
         self.assertIn("_pos_bar_queue.php", view)
         pq = _read("views/_pos_bar_queue.php")

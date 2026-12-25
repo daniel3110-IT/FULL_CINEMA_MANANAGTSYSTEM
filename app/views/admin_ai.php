@@ -548,13 +548,13 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($verlauf as $eintrag) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y H:i:s', strtotime((string)$eintrag['Zeit']))) ?></td>
-                        <td><?= e((string)$eintrag['Zweck']) ?></td>
-                        <td><?= e((string)$eintrag['Modell']) ?></td>
-                        <td><?= (int)$eintrag['Tokens_in'] ?> / <?= (int)$eintrag['Tokens_out'] ?></td>
-                        <td><?= (int)$eintrag['Dauer_ms'] ?> ms</td>
-                        <td><?= $eintrag['Fehler'] !== null
-                                ? '<span class="ch-badge ch-badge--storniert">' . e((string)$eintrag['Fehler']) . '</span>'
+                        <td><?= e(date('d.m.Y H:i:s', strtotime((string)$eintrag['created_at']))) ?></td>
+                        <td><?= e((string)$eintrag['purpose']) ?></td>
+                        <td><?= e((string)$eintrag['model']) ?></td>
+                        <td><?= (int)$eintrag['tokens_in'] ?> / <?= (int)$eintrag['tokens_out'] ?></td>
+                        <td><?= (int)$eintrag['duration_ms'] ?> ms</td>
+                        <td><?= $eintrag['error_message'] !== null
+                                ? '<span class="ch-badge ch-badge--storniert">' . e((string)$eintrag['error_message']) . '</span>'
                                 : '–' ?></td>
                     </tr>
                 <?php endforeach; ?>

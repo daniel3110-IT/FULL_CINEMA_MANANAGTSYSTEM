@@ -141,7 +141,7 @@ python3 dev_and_test/tools_dev/code_audit.py
 python3 dev_and_test/tools_dev/php_lint_fallback.py kino
 grep -rn "localhost" app/sql/cinehausdb.sql || echo "no hardcoded hosts in schema"
 sudo mariadb -u root < app/sql/cinehausdb.sql
-sudo mariadb -u root cinodamenDB -e "SELECT Name, UrlVorlage, LdapGruppe, Aktiv FROM ExternerLink;"
+sudo mariadb -u root cinemagsys -e "SELECT Name, UrlVorlage, LdapGruppe, Aktiv FROM ExternerLink;"
 bash dev_and_test/tests/quality_gate.sh
 ```
 

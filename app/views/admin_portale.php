@@ -22,11 +22,13 @@ declare(strict_types=1);
             'Direktsprünge in die Groupware-Suite und weitere externe Portale '
             . '(Base-URL aus Admin-Interface → Externe Services). Mitarbeiter mit '
             . 'LDAP-Konto melden sich mit denselben Zugangsdaten an; Postfächer '
-            . 'laufen über den Nextcloud-Mail-Client.',
+            . 'laufen über den Nextcloud-Mail-Client. Jeder Link öffnet in einem '
+            . 'neuen Fenster; die Sichtbarkeit ist rollenbasiert (RBAC).',
             'Direct links into the groupware suite and further external portals '
             . '(base URL from Admin Interface → External services). Staff with an '
             . 'LDAP account sign in with the same credentials; mailboxes run '
-            . 'through the Nextcloud mail client.'
+            . 'through the Nextcloud mail client. Every link opens in a new '
+            . 'window; visibility is role-based (RBAC).'
         )) ?>
     </p>
     <?php if ($portale === []) : ?>

@@ -48,18 +48,18 @@ if (mb_strlen($passwort) < 10) {
 $hash = passwort_hashen($passwort);
 
 // Does the account already exist?
-$stmt = pdo()->prepare('SELECT ID_Benutzer FROM Benutzer WHERE Email = ?');
+$stmt = pdo()->prepare('SELECT member_id FROM members WHERE email = ?');
 $stmt->execute([$email]);
 $existiert = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
 if ($existiert !== null) {
-    $id = (int)$existiert['ID_Benutzer'];
-    $stmt = pdo()->prepare('UPDATE Benutzer SET Rolle = ' . "'mgmt'" . ', Aktiv = 1 WHERE ID_Benutzer = ?');
+    $id = (int)$existiert['member_id'];
+    $stmt = pdo()->prepare('UPDATE members SET role = ' . "'mgmt'" . ', is_active = 1 WHERE member_id = ?');
     $stmt->execute([$id]);
     printf("Benutzer #%d (%s) ist jetzt Management.\n", $id, $email);
 } else {
     $stmt = pdo()->prepare(
-        'INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv) VALUES (?, NULL, ?, ' . "'mgmt'" . ', 1)'
+        'INSERT INTO members (email, name, password_hash, role, is_active) VALUES (?, NULL, ?, ' . "'mgmt'" . ', 1)'
     );
     $stmt->execute([$email, $hash]);
     printf("Management-Konto #%d (%s) wurde angelegt.\n", (int)pdo()->lastInsertId(), $email);

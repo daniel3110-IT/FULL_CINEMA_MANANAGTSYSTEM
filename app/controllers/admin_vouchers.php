@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $zugewiesen = null;
         if (!$fehler && $benutzerId > 0) {
-            $stmt = pdo()->prepare('SELECT ID_Benutzer FROM Benutzer WHERE ID_Benutzer = ?');
+            $stmt = pdo()->prepare('SELECT member_id FROM members WHERE member_id = ?');
             $stmt->execute([$benutzerId]);
             if (($stmt->fetch(PDO::FETCH_ASSOC) ?: null) === null) {
                 $fehler[] = __t('Der gewählte Benutzer existiert nicht.', 'The selected user does not exist.');
@@ -60,11 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $fehler[] = __t('Gutschein-Code konnte nicht erzeugt werden.', 'Voucher code could not be generated.');
             } else {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO Gutschein (ID_Benutzer, Code, Typ, Wert, Status)
+                    'INSERT INTO vouchers (member_id, code, type, value, status)
                      VALUES (?, ?, ?, ?, ' . "'offen'" . ')'
                 );
                 $stmt->execute([$zugewiesen, $code, $varianten[$wahl]['typ'], $varianten[$wahl]['wert']]);
-                $neu = ['Code' => $code, 'Label' => $varianten[$wahl]['label']];
+                $neu = ['code' => $code, 'label' => $varianten[$wahl]['label']];
                 audit(
                     'gutschein_generiert',
                     'Gutschein#' . (string)(int)pdo()->lastInsertId(),
@@ -80,21 +80,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)($_POST['id_gutschein'] ?? 0);
         // Only togglable open ⇄ blocked; redeemed remain preserved.
         $stmt = pdo()->prepare(
-            "UPDATE Gutschein
-             SET Status = IF(Status = 'offen', 'gesperrt', 'offen')
-             WHERE ID = ? AND Status IN ('offen', 'gesperrt')"
+            "UPDATE vouchers
+             SET status = IF(status = 'offen', 'gesperrt', 'offen')
+             WHERE id = ? AND status IN ('offen', 'gesperrt')"
         );
         $stmt->execute([$id]);
         if ($stmt->rowCount() !== 1) {
             $fehler[] = __t('Statuswechsel nicht möglich (Gutschein ist bereits eingelöst oder existiert nicht).', 'Status change not possible (voucher is already redeemed or does not exist).');
         } else {
-            $stmt = pdo()->prepare('SELECT Code, Status FROM Gutschein WHERE ID = ?');
+            $stmt = pdo()->prepare('SELECT code, status FROM vouchers WHERE id = ?');
             $stmt->execute([$id]);
             $g = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
             audit(
                 'gutschein_status_geaendert',
-                (string)($g['Code'] ?? '#' . $id),
-                'Neuer Status: ' . (string)($g['Status'] ?? '?')
+                (string)($g['code'] ?? '#' . $id),
+                'Neuer Status: ' . (string)($g['status'] ?? '?')
             );
             $erfolg[] = __t('Status geändert.', 'Status changed.');
         }
@@ -102,15 +102,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $benutzer = pdo()->query(
-    'SELECT ID_Benutzer, Email FROM Benutzer ORDER BY Email LIMIT 500'
+    'SELECT member_id, email FROM members ORDER BY email LIMIT 500'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $gutscheine = pdo()->query(
-    'SELECT g.ID, g.Code, g.Typ, g.Wert, g.Status, g.EingeloestAm, g.ID_Reservierung,
-            b.Email AS BenutzerEmail
-     FROM Gutschein g
-     LEFT JOIN Benutzer b ON b.ID_Benutzer = g.ID_Benutzer
-     ORDER BY g.ID DESC
+    'SELECT g.id, g.code, g.type, g.value, g.status, g.redeemed_at, g.reservation_id,
+            b.email AS BenutzerEmail
+     FROM vouchers g
+     LEFT JOIN members b ON b.member_id = g.member_id
+     ORDER BY g.id DESC
      LIMIT 500'
 )->fetchAll(PDO::FETCH_ASSOC);
 

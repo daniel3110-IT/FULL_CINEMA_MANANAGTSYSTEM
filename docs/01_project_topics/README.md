@@ -1,6 +1,6 @@
 # 🎬 AI_CINEHAUS — Documentation Portal (`01_project_topics`)
 
-> **Last Updated:** 2026-12-20 (Rev. 63 wave — member area expansion, 150+ member seed, 20+ movie catalog, archive/classics/collections; docs base: Rev. 62 9-domain architecture)
+> **Last Updated:** 2026-12-24 (Rev. 85 — IAM/i18n/multi-instance hub; Deepdrift audit doc sync; docs base: 9-domain architecture; Rev. 87 remediation wave in [`00_OPEN_TOPICS/Rev87_Remediation/`](./00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md))
 > **Project:** FULL_CINEMA_MANANAGTSYSTEM — PHP 8.5 · MariaDB 11.4 · Apache 2.4 · no framework/bundler/CDN
 > **Status:** 🟢 Active — slices S1–S5 (Rev. 59–61) implemented in code; runtime gates UNVERIFIED (shell outage)
 
@@ -31,7 +31,7 @@ Git commands; production stays AI-free; FinOps 85/12/3 routing applies.
 
 ### [02_Architecture_and_SystemDesign](./02_Architecture_and_SystemDesign/) — system design & blueprints
 - [01_high_level_architecture.md](./02_Architecture_and_SystemDesign/01_high_level_architecture.md) — C4-style overview, request lifecycle
-- [02_saas_multi_tenancy.md](./02_Architecture_and_SystemDesign/02_saas_multi_tenancy.md) — `Mandant`, tenant resolution
+- *Multi-tenancy removed in Rev. 57* (single-tenant since then; `Mandant` is gone). B2B customers use `Organization` (Rev. 85). The former `02_saas_multi_tenancy.md` no longer exists.
 - [03_tech_stack_and_adr.md](./02_Architecture_and_SystemDesign/03_tech_stack_and_adr.md) — stack matrix, ADR-001…008
 - [04_integration_architecture.md](./02_Architecture_and_SystemDesign/04_integration_architecture.md) — flags, links, simulator, webhooks
 - **slice_blueprints/** — [index](./02_Architecture_and_SystemDesign/slice_blueprints/_INDEX.md) · [README](./02_Architecture_and_SystemDesign/slice_blueprints/README.md)
@@ -132,4 +132,51 @@ tracker §18 in [`04_implementation_status_tracker.md`](./09_Testing_QA_and_Oper
 > [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) §9.
 >
 > **Rev. 66 docs:** media & test-asset separation → [`../setup/media_assets.md`](../setup/media_assets.md) ·
-> audit & migration report → [`99_Unsort/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](99_Unsort/AUDIT_AND_ASSET_MIGRATION_REPORT.md).
+> audit & migration report → [`99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md)
+> (folder `99_undievinet/` — formerly referenced as `99_Unsort/`).
+
+---
+
+## 📌 Rev. 86 Wave — Cinema ContainerControl native Rust GUI (open-topic register)
+
+| Document | Content |
+|---|---|
+| [`00_OPEN_TOPICS/Rev86_ContainerControl_Rust/README.md`](./00_OPEN_TOPICS/Rev86_ContainerControl_Rust/README.md) | wave register: Python/CustomTkinter → native Rust (eframe/egui + tokio) rewrite, feature parity, performance evidence |
+| [`…/01_analysis_and_plan.md`](./00_OPEN_TOPICS/Rev86_ContainerControl_Rust/01_analysis_and_plan.md) | feature map, toolkit selection (eframe/egui vs iced vs slint), target architecture, slices |
+| [`…/02_completion_report.md`](./00_OPEN_TOPICS/Rev86_ContainerControl_Rust/02_completion_report.md) | slice report, gates, verification evidence, open items |
+
+**Code:** `dev_and_test/cinema_containercontrol/` — Rust project (`Cargo.toml` + `src/` ~28
+files, every file < 350 lines) · legacy Python removed in Rev. 87 ·
+shared `container_registry.json` (v2, 63 services) · ADR `docs/adr/ADR-Rev86-01-*`.
+**Build/run:** `cd dev_and_test/cinema_containercontrol && cargo run --release` ·
+gates `cargo check` · `cargo clippy` · `cargo test`.
+
+## 📌 Rev. 85 Wave — Cinema ContainerControl standalone (open-topic register)
+
+| Document | Content |
+|---|---|
+| [`00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/README.md`](./00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/README.md) | wave register: objective, stacked PRs (slices 0–7), bugs fixed (POS/SSO double-prefix path, `sso` flag overwrite), deviations |
+| [`…/01_analysis_and_plan.md`](./00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/01_analysis_and_plan.md) | deep-dive analysis, activated roles, target architecture, acceptance commands |
+| [`…/02_container_mapping.md`](./00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/02_container_mapping.md) | complete 63-target group/subgroup mapping (Core 17 · Management 10 · Simulation 36 + `Unassigned / New`) |
+| [`…/03_completion_report.md`](./00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/03_completion_report.md) | slice report, gates, verification evidence |
+
+**Code:** `dev_and_test/cinema_containercontrol/` (entry `cinema_containercontrol_gui.py` inside
+the package dir) · tests `dev_and_test/tests/test_cc_*.py` · compose label overlays
+`dev_and_test/docker_containers/docker-compose.labels.yml` + `docker-compose.sim.labels.yml` ·
+legacy shim `dev_and_test/tools_dev/cinehaus_control_gui.py` · ADR `docs/adr/ADR-Rev85-01-*`.
+
+## 📌 Rev. 85 IAM & i18n wave (wave register)
+
+| Document | Content |
+|---|---|
+| [`00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/00_EXECUTION_PLAN.md`](./00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/00_EXECUTION_PLAN.md) | plan set 00–09: decisions D-85-01…10, slices S0–S15 |
+| [`…/01_AUDIT_AND_GAP.md`](./00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/01_AUDIT_AND_GAP.md) | audit & gap analysis |
+| [`…/09_HANDOFF_CHECKLIST.md`](./00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/09_HANDOFF_CHECKLIST.md) | status updated 2026-12-24 (code landed, docs synced) |
+
+**Code (verified 2026-12-24):** permission union (`Department`/`DepartmentRecht` + `auth.php`),
+`app/cli/seed_rev85.php` (+7 modules), `includes/integration_orchestrator.php` + `includes/sync/`,
+paths `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templates`, `admin_halltech`,
+`admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; schema 89 tables, 96 routes.
+**Deepdrift audit 2026-12-24:** `docs/Deepdrift_Reports/01…06` + root system docs
+(`SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`,
+`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`).

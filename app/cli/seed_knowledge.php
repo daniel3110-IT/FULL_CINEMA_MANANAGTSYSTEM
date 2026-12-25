@@ -30,7 +30,7 @@ $indexieren = !in_array('--ohne-index', $argv, true);
 // 1) Seed-Artikel absichern (identisch zu cinehausdb.sql, feste IDs → idempotent).
 $seed = [
     [1, 'Öffnungszeiten & Kontakt', 'Allgemein',
-     "Das CINEHAUS ist täglich geöffnet: montags bis donnerstags von 14:00 bis 23:00 Uhr,\nfreitags und samstags von 11:00 bis 24:00 Uhr, sonntags und an Feiertagen von 11:00 bis 22:30 Uhr.\nDie Kinokasse schließt jeweils 30 Minuten nach dem letzten Start."],
+     "Öffnungszeiten: Mo–Do: 11:00–23:30 Uhr · Fr–Sa: 11:00–03:00 Uhr · So: 11:00–23:30 Uhr.\nBei Special Events auch länger geöffnet – Infos dazu folgen immer frühzeitig vorab.\nDie Kinokasse schließt jeweils 30 Minuten nach dem letzten Start."],
     [2, 'Tickets & Reservierung', 'Tickets',
      "Kinotickets gibt es online über die Seite Reservierung oder an der Kinokasse.\nPreise nach Sitzklasse: Standard 8,50 Euro, Komfort 11,00 Euro, Loge 15,00 Euro; pro Pärchensitz wird ein Zuschlag von 4,00 Euro fällig.\nEine Storno ist bis mindestens 30 Minuten vor Vorstellungsbeginn möglich."],
     [3, 'Hausordnung', 'Allgemein',
@@ -40,10 +40,17 @@ $seed = [
 ];
 foreach ($seed as [$id, $titel, $kategorie, $inhalt]) {
     $stmt = pdo()->prepare(
-        'INSERT IGNORE INTO WikiArtikel (ID_Wiki, Titel, Kategorie, Inhalt) VALUES (?, ?, ?, ?)'
+        'INSERT IGNORE INTO wiki_articles (wiki_id, title, category, content) VALUES (?, ?, ?, ?)'
     );
     $stmt->execute([$id, $titel, $kategorie, $inhalt]);
 }
+// Rev. 88: refresh the ORIGINAL opening-hours text on existing databases —
+// guarded on the old seed prefix so custom Knowledge edits stay untouched.
+pdo()->prepare(
+    "UPDATE wiki_articles SET content = ?
+      WHERE wiki_id = 1
+        AND content LIKE 'Das CINEHAUS ist täglich geöffnet: montags bis donnerstags von 14:00%'"
+)->execute([$seed[0][3]]);
 echo "Seed-Artikel gesichert (IDs 1–4, idempotent).\n";
 
 // 2) Alle aktiven Artikel indexieren.
@@ -51,13 +58,13 @@ if (!$indexieren) {
     echo "Index-Lauf übersprungen (--ohne-index).\n";
     exit(0);
 }
-$rest = pdo()->query('SELECT ID_Wiki, Titel FROM WikiArtikel WHERE Aktiv = 1 ORDER BY ID_Wiki');
+$rest = pdo()->query('SELECT wiki_id, title FROM wiki_articles WHERE is_active = 1 ORDER BY wiki_id');
 $gesamt = 0;
 while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
     try {
-        $anzahl = rag_artikel_indexieren((int)$zeile['ID_Wiki']);
+        $anzahl = rag_artikel_indexieren((int)$zeile['wiki_id']);
         $gesamt += $anzahl;
-        printf("  Artikel #%d „%s“: %d Chunks indexiert.\n", (int)$zeile['ID_Wiki'], $zeile['Titel'], $anzahl);
+        printf("  Artikel #%d „%s“: %d Chunks indexiert.\n", (int)$zeile['wiki_id'], $zeile['title'], $anzahl);
     } catch (RuntimeException $ex) {
         fwrite(STDERR, 'Indexierung fehlgeschlagen: ' . $ex->getMessage()
              . "\n(KI-Endpoint/Modell in Admin-Interface → KI prüfen, danach erneut ausführen.)\n");

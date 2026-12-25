@@ -39,9 +39,9 @@ run_gate "code_audit.py" python3 dev_and_test/tools_dev/code_audit.py
 run_gate "php_lint_fallback.py app" python3 dev_and_test/tools_dev/php_lint_fallback.py app
 run_gate "py_compile new python" python3 -m py_compile \
     dev_and_test/tools_dev/cinehaus_control_gui.py dev_and_test/tests/test_rev83_static.py
-for f in dev_and_test/docker_dev/bin/db-dml-grants.sh \
-         dev_and_test/docker_dev/initdb/15_app_user_dml_only.sh \
-         dev_and_test/docker_dev/erpdb-init/10_invoiceninja_db.sh \
+for f in dev_and_test/docker_containers/bin/db-dml-grants.sh \
+         dev_and_test/docker_containers/initdb/15_app_user_dml_only.sh \
+         dev_and_test/docker_containers/erpdb-init/10_invoiceninja_db.sh \
          dev_and_test/tests/verify_rev83.sh \
          dev_and_test/bin/rev83_setup.sh \
          scripts/prod_5container_preflight.sh; do
@@ -50,7 +50,7 @@ for f in dev_and_test/docker_dev/bin/db-dml-grants.sh \
     fi
 done
 run_gate "yaml checks (dev apps + prod apps + internal contract)" python3 -c \
-    "import yaml; [yaml.safe_load(open(f)) for f in ('dev_and_test/docker_dev/docker-compose.apps.yml','docker-compose.prod.apps.yml','docs/05_openapi/cinehaus-internal-api-v1.yaml')]"
+    "import yaml; [yaml.safe_load(open(f)) for f in ('dev_and_test/docker_containers/docker-compose.yml','docker-compose.prod.apps.yml','docs/05_openapi/cinehaus-internal-api-v1.yaml')]"
 
 # --- optional: php lint -------------------------------------------------------
 if [ "${SKIP_PHP:-0}" = "1" ]; then
@@ -65,7 +65,7 @@ fi
 if [ "${SKIP_DOCKER:-0}" = "1" ] || ! command -v docker >/dev/null 2>&1; then
     skip "docker compose config" "docker absent or SKIP_DOCKER=1"
 elif docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'cinehaus-db'; then
-    run_gate "compose config (dev + apps)" bash -c 'cd dev_and_test/docker_dev && docker compose config >/dev/null && docker compose -f docker-compose.apps.yml config >/dev/null'
+    run_gate "compose config (dev incl. merged apps)" bash -c 'cd dev_and_test/docker_containers && docker compose config >/dev/null'
 else
     skip "docker compose config" "dev stack not running"
 fi

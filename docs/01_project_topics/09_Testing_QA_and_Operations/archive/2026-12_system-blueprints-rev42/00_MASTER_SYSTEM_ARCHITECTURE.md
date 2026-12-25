@@ -11,7 +11,7 @@
 
 | File | Scope | Blocking for |
 |---|---|---|
-| `01_FIX_DOCKER_DEV_STACK_EXECUTION.md` | **PRIORITY** — dev stack SQL errors, LDAP exit(1), credential/volume drift, executor integration | everything runtime |
+| `01_FIX_DOCKER_CONTAINERS_STACK_EXECUTION.md` | **PRIORITY** — dev stack SQL errors, LDAP exit(1), credential/volume drift, executor integration | everything runtime |
 | `02_EXECUTION_PLAN_INFRASTRUCTURE_PROD_HOST.md` | prod compose DB identity/grants, `.dockerignore`, NFS/permissions, backups | prod parity |
 | `03_EXECUTION_PLAN_BACKEND_CORE_ROUTING.md` | **P0 fatal** `$panelAktiv` TypeError, auth-before-layout, widget dedup, panel contract | all admin UI |
 | `04_EXECUTION_PLAN_API_CONTRACTS.md` | OpenAPI v1 sync, contract gates, error envelope | integration tests |
@@ -39,7 +39,7 @@ Severity: P0 = fatal/broken now · P1 = high · P2 = medium · P3 = hygiene. Eve
 | ID | Sev | Finding (evidence) | Fix in |
 |---|---|---|---|
 | F-INF-01 | **P0** | **Prod DB identity missing:** root `docker-compose.yml` db service sets only `MARIADB_ROOT_PASSWORD` + `MARIADB_DATABASE`; `kino/sql/cinehausdb.sql` contains **no** `CREATE USER`/`GRANT` (grep verified); `kino/sql/grants_cinehaus_app.sql` is never mounted/executed. Web connects as `cinehaus_app` → **SQLSTATE[HY000] 1045 on every prod request**. | 02 |
-| F-INF-02 | **P0** | **Dev volume drift:** MariaDB entrypoint runs `initdb/` only on an EMPTY `db_data` volume. Volumes initialized before the Rev. 40 `MYSQL_PWD` fix hold an empty `cinodamenDB` (→ `1146 Table 'cinodamenDB.Film' doesn't exist`) and/or an old `cinehaus_app` password (→ 1045 after `.env` regeneration on 13.12.). `bin/db-ensure-schema.sh` exists but is **manual**; `stack_executor.py` never calls it; no credential-sync script exists. This is the root cause chain behind `FIx_Docker-dev-setck.md` ("SQL Fehler beim Laden der Webseiten"). | 01 |
+| F-INF-02 | **P0** | **Dev volume drift:** MariaDB entrypoint runs `initdb/` only on an EMPTY `db_data` volume. Volumes initialized before the Rev. 40 `MYSQL_PWD` fix hold an empty `cinemagsys` (→ `1146 Table 'cinemagsys.Film' doesn't exist`) and/or an old `cinehaus_app` password (→ 1045 after `.env` regeneration on 13.12.). `bin/db-ensure-schema.sh` exists but is **manual**; `stack_executor.py` never calls it; no credential-sync script exists. This is the root cause chain behind `FIx_Docker-dev-setck.md` ("SQL Fehler beim Laden der Webseiten"). | 01 |
 | F-INF-03 | P1 | **LDAP exits 1:** `logs/web_20261214_193339.log` line 3847: `dependency failed to start: container cinehaus-ldap exited (1)` → `lam` blocked. Rev. 40/41 fixed image/LDIF/healthcheck, but osixia bootstraps only when BOTH volumes are empty; half-initialized `ldap_data`/`ldap_config` volumes persist. `bin/ldap-reset.sh` exists, is not wired into executor failure handling. | 01 |
 | F-INF-04 | P1 | **Control Center probe bug:** log line 3865–3867: `[run] (cd probe && h t t p : / / 1 2 7 . 0 . 0 . 1 : 1 2 3 4 ...)` → `command not found: h` → `rc=127`. A URL string is being iterated character-by-character into a shell command; also a leftover LM-Studio-era probe path (`cd probe`). GUI reports "start stack → rc=127" although web/db started. | 07 |
 | F-INF-05 | P2 | **NFS ownership:** repo lives on an NFS mount; `logs/` is owned by `nfsnobody:nfsnobody`; `docker/dev/ldap/generated.nfs-orphan-*` exists. Bind-mounted write paths (`kino/receipts/`, `kino/backups/`, poster dirs) can fail for uid 33 (`www-data`). LDAP chown issue already solved by image-baked LDIFs (Rev. 40). | 02 |

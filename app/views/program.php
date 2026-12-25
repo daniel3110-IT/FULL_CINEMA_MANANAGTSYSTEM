@@ -9,12 +9,12 @@ declare(strict_types=1);
 
 ?>
 <h1 class="ch-title">
-    <?= $special !== null ? 'Programm: ' . e($special['Name']) : 'Aktuelles Programm' ?>
+    <?= $special !== null ? 'Programm: ' . e($special['name']) : 'Aktuelles Programm' ?>
 </h1>
 
 <?php if ($special !== null) : ?>
     <p class="ch-text-muted ch-mb">
-        <?= $special['Kategorie'] === 'deal' ? 'Deal' : 'Special' ?> „<?= e($special['Name']) ?>“ –
+        <?= $special['category'] === 'deal' ? 'Deal' : 'specials' ?> „<?= e($special['name']) ?>“ –
         es werden nur die zugeordneten Vorstellungen angezeigt.
         <a href="<?= e(seite('program')) ?>">Alles anzeigen</a>
     </p>
@@ -38,8 +38,8 @@ declare(strict_types=1);
         $film = $eintrag['film']; ?>
         <div class="ch-card ch-mb">
             <h3 class="ch-subsubtitle">
-                <?= e($film['Titel']) ?> – Premiere am
-                <?= e(date('d.m.Y', strtotime((string)$film['Premiere']))) ?>
+                <?= e($film['title']) ?> – Premiere am
+                <?= e(date('d.m.Y', strtotime((string)$film['premiere_date']))) ?>
             </h3>
             <p class="ch-text-muted">Vorab-Vorstellungen – direkt in die Sitzwahl:</p>
             <?php if ($eintrag['slots'] === []) : ?>
@@ -48,12 +48,12 @@ declare(strict_types=1);
                 <div class="ch-slot-list">
                     <?php foreach ($eintrag['slots'] as $slot) : ?>
                         <a class="ch-slot"
-                           href="<?= e(seite('seats', ['screening' => (int)$slot['ID_Auffuehrung']])) ?>">
-                            <?= e(date('d.m.', strtotime((string)$slot['Datum']))) ?>
-                            · <?= e(substr((string)$slot['Uhrzeit'], 0, 5)) ?>
+                           href="<?= e(seite('seats', ['screening' => (int)$slot['screening_id']])) ?>">
+                            <?= e(date('d.m.', strtotime((string)$slot['date']))) ?>
+                            · <?= e(substr((string)$slot['screening_time'], 0, 5)) ?>
                             · <?= e($slot['SaalName'] ?? '?') ?>
-                            · <?= e($film['Format']) ?>
-                            · <?= e($film['Sprache']) ?>
+                            · <?= e($film['format']) ?>
+                            · <?= e($film['language']) ?>
                         </a>
                     <?php endforeach; ?>
                 </div>
@@ -110,18 +110,18 @@ declare(strict_types=1);
             $filmGenres = implode('|', $eintrag['genres'] ?? []);
             $filmTage = implode(' ', $eintrag['tage'] ?? []); ?>
         <article class="ch-card ch-card--film"
-                 data-format="<?= e((string)($film['Format'] ?? '')) ?>"
-                 data-sprache="<?= e((string)($film['Sprache'] ?? '')) ?>"
+                 data-format="<?= e((string)($film['format'] ?? '')) ?>"
+                 data-sprache="<?= e((string)($film['language'] ?? '')) ?>"
                  data-genres="<?= e($filmGenres) ?>"
                  data-tage="<?= e($filmTage) ?>">
             <?php $poster = poster_pfad($film); ?>
             <?php if ($poster !== null) : ?>
                 <img class="ch-card__poster" src="<?= e($poster) ?>"
-                     alt="Poster: <?= e((string)$film['Titel']) ?>" width="400" height="600"
+                     alt="Poster: <?= e((string)$film['title']) ?>" width="400" height="600"
                      loading="lazy" referrerpolicy="no-referrer">
             <?php endif; ?>
-            <h3 class="ch-card__title"><?= e($film['Titel']) ?></h3>
-            <?php $agg = $bewertungenByFilm[(int)$film['ID_Film']] ?? null; ?>
+            <h3 class="ch-card__title"><?= e($film['title']) ?></h3>
+            <?php $agg = $bewertungenByFilm[(int)$film['film_id']] ?? null; ?>
             <?php if ($agg !== null) : ?>
                 <p class="ch-text-muted ch-mb">
                     <span class="ch-badge">★ <?= number_format((float)$agg['durchschnitt'], 1, ',', '.') ?>/5</span>
@@ -129,19 +129,19 @@ declare(strict_types=1);
                 </p>
             <?php endif; ?>
             <p class="ch-mb">
-                <span class="ch-badge"><?= e($film['Format']) ?></span>
-                <span class="ch-badge"><?= e($film['Sprache']) ?></span>
-                <?php if ($film['Premiere'] !== null && strtotime((string)$film['Premiere']) > time()) : ?>
-                    <span class="ch-badge ch-badge--ok">Premiere <?= e(date('d.m.Y', strtotime((string)$film['Premiere']))) ?></span>
+                <span class="ch-badge"><?= e($film['format']) ?></span>
+                <span class="ch-badge"><?= e($film['language']) ?></span>
+                <?php if ($film['premiere_date'] !== null && strtotime((string)$film['premiere_date']) > time()) : ?>
+                    <span class="ch-badge ch-badge--ok">Premiere <?= e(date('d.m.Y', strtotime((string)$film['premiere_date']))) ?></span>
                 <?php endif; ?>
             </p>
-            <?php if (($film['Beschreibung'] ?? '') !== '') : ?>
-                <p class="ch-text-muted"><?= e($film['Beschreibung']) ?></p>
+            <?php if (($film['description'] ?? '') !== '') : ?>
+                <p class="ch-text-muted"><?= e($film['description']) ?></p>
             <?php endif; ?>
             <ul class="ch-list ch-list--plain">
-                <li><?= e($film['Genre']) ?> · FSK ab <?= (int)$film['FSK'] ?> · <?= e($film['Laenge']) ?></li>
-                <li>Ticket: <?= number_format((float)$film['Preis'], 2, ',', '.') ?>&nbsp;&euro;
-                    · Loge: <?= number_format((float)$film['LogenPreis'], 2, ',', '.') ?>&nbsp;&euro;</li>
+                <li><?= e($film['genre']) ?> · FSK ab <?= (int)$film['age_rating'] ?> · <?= e($film['duration']) ?></li>
+                <li>Ticket: <?= number_format((float)$film['price'], 2, ',', '.') ?>&nbsp;&euro;
+                    · Loge: <?= number_format((float)$film['loge_price'], 2, ',', '.') ?>&nbsp;&euro;</li>
             </ul>
             <?php if ($eintrag['slots'] === []) : ?>
                 <p class="ch-text-muted">Derzeit keine Vorstellungen terminiert.</p>
@@ -149,10 +149,10 @@ declare(strict_types=1);
                 <div class="ch-slot-list">
                     <?php foreach ($eintrag['slots'] as $slot) : ?>
                         <a class="ch-slot"
-                           href="<?= e(seite('seats', ['screening' => (int)$slot['ID_Auffuehrung']])) ?>"
+                           href="<?= e(seite('seats', ['screening' => (int)$slot['screening_id']])) ?>"
                            title="Direkt zur Sitzwahl">
-                            <?= e(date('d.m.', strtotime((string)$slot['Datum']))) ?>
-                            · <?= e(substr((string)$slot['Uhrzeit'], 0, 5)) ?>
+                            <?= e(date('d.m.', strtotime((string)$slot['date']))) ?>
+                            · <?= e(substr((string)$slot['screening_time'], 0, 5)) ?>
                             · <?= e($slot['SaalName'] ?? '?') ?>
                             <?php if (($slot['SpecialName'] ?? '') !== '') : ?>
                                 <span class="ch-badge"><?= e($slot['SpecialName']) ?></span>
@@ -162,11 +162,11 @@ declare(strict_types=1);
                 </div>
             <?php endif; ?>
             <a class="ch-btn ch-btn--primary"
-               href="<?= e(seite('screening', ['film' => (int)$film['ID_Film']])) ?>">
+               href="<?= e(seite('screening', ['film' => (int)$film['film_id']])) ?>">
                 Alle Vorstellungen &amp; Termine
             </a>
             <a class="ch-btn"
-               href="<?= e(seite('film', ['film' => (int)$film['ID_Film']])) ?>">
+               href="<?= e(seite('film', ['film' => (int)$film['film_id']])) ?>">
                 Filmdetails
             </a>
         </article>

@@ -52,10 +52,10 @@ function seed_massive_staff(PDO $pdo, bool $dryRun): int
     // Role bindings: roles 1..8 by modulo (idempotent via INSERT IGNORE).
     try {
         $pdo->exec(
-            'INSERT IGNORE INTO MitarbeiterRolle (ID_Benutzer, ID_Rolle)
-             SELECT ID_Benutzer, MOD(ID_Benutzer - 80000, 8) + 1
-               FROM Benutzer
-              WHERE ID_Benutzer BETWEEN 80000 AND 80799'
+            'INSERT IGNORE INTO member_roles (member_id, role_id)
+             SELECT member_id, MOD(member_id - 80000, 8) + 1
+               FROM members
+              WHERE member_id BETWEEN 80000 AND 80799'
         );
     } catch (Throwable) {
         echo "[seed_massive] staff: MitarbeiterRolle binding skipped (schema?)\n";

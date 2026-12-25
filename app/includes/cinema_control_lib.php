@@ -20,10 +20,10 @@ function hall_state_derive(array $auffuehrung, int $elapsedMin): string
     if ($elapsedMin < 0) {
         return 'Preset';
     }
-    $laenge = max(1, (int)($auffuehrung['Laenge'] ?? 0));
+    $laenge = max(1, (int)($auffuehrung['duration'] ?? 0));
     $trailer = 15;
     if ($elapsedMin < $trailer) {
-        return 'Trailer';
+        return 'trailer_url';
     }
     if ($elapsedMin < $trailer + $laenge - 10) {
         return 'Feature';
@@ -37,10 +37,10 @@ function hall_state_derive(array $auffuehrung, int $elapsedMin): string
 /** KDM validity traffic light: green >14d, amber ≤14d, red expired/≤2d, none. */
 function kdm_status(?array $row): string
 {
-    if ($row === null || empty($row['GueltigBis'])) {
+    if ($row === null || empty($row['valid_until'])) {
         return 'none';
     }
-    $bis = strtotime((string)$row['GueltigBis']);
+    $bis = strtotime((string)$row['valid_until']);
     if ($bis === false) {
         return 'none';
     }
@@ -75,18 +75,18 @@ function cinema_control_halls(): array
 {
     try {
         $hallen = pdo()->query(
-            'SELECT s.ID_Saal, s.Name, s.Typ, COUNT(p.Reihe) AS plaetze
-               FROM Saal s
-               LEFT JOIN Platz p ON p.ID_Saal = s.ID_Saal
-              GROUP BY s.ID_Saal, s.Name, s.Typ
-              ORDER BY s.ID_Saal'
+            'SELECT s.hall_id, s.name, s.type, COUNT(p.seat_row) AS plaetze
+               FROM halls s
+               LEFT JOIN seats p ON p.hall_id = s.hall_id
+              GROUP BY s.hall_id, s.name, s.type
+              ORDER BY s.hall_id'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
     }
     $jetzt = date('Y-m-d H:i:s');
     foreach ($hallen as $i => $saal) {
-        $idSaal = (int)($saal['ID_Saal'] ?? 0);
+        $idSaal = (int)($saal['hall_id'] ?? 0);
         $hallen[$i]['film'] = '';
         $hallen[$i]['beginn'] = '';
         $hallen[$i]['timecode'] = '';
@@ -95,26 +95,26 @@ function cinema_control_halls(): array
         $hallen[$i]['scanned'] = 0;
         try {
             $stmt = pdo()->prepare(
-                'SELECT a.ID_Auffuehrung, a.Beginn, f.Titel, f.Laenge
-                   FROM Auffuehrung a JOIN Film f ON f.ID_Film = a.ID_Film
-                  WHERE a.ID_Saal = ? AND a.Beginn BETWEEN ? AND ?
-                  ORDER BY a.Beginn LIMIT 1'
+                'SELECT a.screening_id, a.start_time, f.title, f.duration
+                   FROM screenings a JOIN films f ON f.film_id = a.film_id
+                  WHERE a.hall_id = ? AND a.start_time BETWEEN ? AND ?
+                  ORDER BY a.start_time LIMIT 1'
             );
             $stmt->execute([$idSaal, date('Y-m-d H:i:s', time() - 14400), $jetzt]);
             $vorstellung = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($vorstellung) {
-                $beginn = (int)strtotime((string)$vorstellung['Beginn']);
+                $beginn = (int)strtotime((string)$vorstellung['start_time']);
                 $elapsed = (int)floor((time() - $beginn) / 60);
-                $hallen[$i]['film'] = (string)$vorstellung['Titel'];
-                $hallen[$i]['beginn'] = substr((string)$vorstellung['Beginn'], 11, 5);
-                $hallen[$i]['timecode'] = $elapsed . ' / ' . (int)$vorstellung['Laenge'] . ' min';
+                $hallen[$i]['film'] = (string)$vorstellung['title'];
+                $hallen[$i]['beginn'] = substr((string)$vorstellung['start_time'], 11, 5);
+                $hallen[$i]['timecode'] = $elapsed . ' / ' . (int)$vorstellung['duration'] . ' min';
                 $hallen[$i]['state'] = hall_state_derive($vorstellung, $elapsed);
                 $stmt2 = pdo()->prepare(
                     'SELECT COUNT(*) AS gesamt,
-                            SUM(CASE WHEN Status = ? THEN 1 ELSE 0 END) AS gescannt
-                       FROM Reservierung WHERE ID_Auffuehrung = ?'
+                            SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS gescannt
+                       FROM reservations WHERE screening_id = ?'
                 );
-                $stmt2->execute(['gescannt', (int)$vorstellung['ID_Auffuehrung']]);
+                $stmt2->execute(['gescannt', (int)$vorstellung['screening_id']]);
                 $zaehler = $stmt2->fetch(PDO::FETCH_ASSOC) ?: [];
                 $hallen[$i]['sold'] = (int)($zaehler['gesamt'] ?? 0);
                 $hallen[$i]['scanned'] = (int)($zaehler['gescannt'] ?? 0);
@@ -135,11 +135,11 @@ function cinema_control_kdm(): array
 {
     try {
         $rows = pdo()->query(
-            'SELECT k.ID_KDM, k.GueltigBis, f.Titel, s.Name AS SaalName
-               FROM KDM k
-               LEFT JOIN Film f ON f.ID_Film = k.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = k.ID_Saal
-              ORDER BY k.GueltigBis ASC LIMIT 50'
+            'SELECT k.id, k.valid_until, f.title, s.name AS SaalName
+               FROM kdm_keys k
+               LEFT JOIN films f ON f.film_id = k.film_id
+               LEFT JOIN halls s ON s.hall_id = k.hall_id
+              ORDER BY k.valid_until ASC LIMIT 50'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
@@ -159,21 +159,21 @@ function cinema_control_hvac(): array
 {
     try {
         $rows = pdo()->query(
-            'SELECT s.ID_Sensor, s.ID_Saal, s.Temperatur, s.Co2, s.Luftfeuchte, s.Zeit,
-                    sa.Name AS SaalName
-               FROM SaalSensor s
-               LEFT JOIN Saal sa ON sa.ID_Saal = s.ID_Saal
-              WHERE s.ID_Sensor IN (
-                    SELECT MAX(ID_Sensor) FROM SaalSensor GROUP BY ID_Saal
+            'SELECT s.id, s.hall_id, s.temperature, s.co2, s.humidity, s.created_at,
+                    sa.name AS SaalName
+               FROM hall_sensors s
+               LEFT JOIN halls sa ON sa.hall_id = s.hall_id
+              WHERE s.id IN (
+                    SELECT MAX(id) FROM hall_sensors GROUP BY hall_id
               )
-              ORDER BY s.ID_Saal'
+              ORDER BY s.hall_id'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
     }
     foreach ($rows as $i => $row) {
         $rows[$i]['co2_ampel'] = co2_level(
-            $row['Co2'] !== null ? (int)$row['Co2'] : null
+            $row['co2'] !== null ? (int)$row['co2'] : null
         );
     }
     return $rows;
@@ -188,10 +188,10 @@ function cinema_control_handover(int $limit = 20): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT u.ID_Uebergabe, u.Zeit, u.Inhalt, u.Schicht, b.Name AS BenutzerName
-               FROM BetriebsUebergabe u
-               LEFT JOIN Benutzer b ON b.ID_Benutzer = u.ID_Benutzer
-              ORDER BY u.Zeit DESC LIMIT ' . max(1, min(100, $limit))
+            'SELECT u.id, u.created_at, u.content, u.shifts, b.name AS BenutzerName
+               FROM shift_handovers u
+               LEFT JOIN members b ON b.member_id = u.member_id
+              ORDER BY u.created_at DESC LIMIT ' . max(1, min(100, $limit))
         );
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

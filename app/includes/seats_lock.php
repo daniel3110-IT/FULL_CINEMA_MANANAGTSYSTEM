@@ -27,7 +27,7 @@ function sitz_sperren(int $auffuehrungId, array $sitze, ?int $benutzerId): array
     $locked = [];
     $alreadyLocked = [];
     $stmt = pdo()->prepare(
-        'INSERT IGNORE INTO Sitzsperre (ID_Auffuehrung, Reihe, Spalte, ID_Benutzer, Erstellt)
+        'INSERT IGNORE INTO seat_locks (screening_id, seat_row, seat_column, member_id, created_at)
          VALUES (?, ?, ?, ?, NOW())'
     );
     // Rev. 72 (Slice 1): a Sitzsperre row may already exist from THIS cashier's
@@ -37,13 +37,13 @@ function sitz_sperren(int $auffuehrungId, array $sitze, ?int $benutzerId): array
     // (karte) checkout for the cashier's own seats. Own holds now count as
     // locked (Erstellt refreshed); only holds of OTHER users are conflicts.
     $halterStmt = pdo()->prepare(
-        'SELECT ID_Benutzer FROM Sitzsperre
-          WHERE ID_Auffuehrung = ? AND Reihe = ? AND Spalte = ?
-            AND Erstellt >= (NOW() - INTERVAL 5 MINUTE)'
+        'SELECT member_id FROM seat_locks
+          WHERE screening_id = ? AND seat_row = ? AND seat_column = ?
+            AND created_at >= (NOW() - INTERVAL 5 MINUTE)'
     );
     $refreshStmt = pdo()->prepare(
-        'UPDATE Sitzsperre SET Erstellt = NOW()
-          WHERE ID_Auffuehrung = ? AND Reihe = ? AND Spalte = ? AND ID_Benutzer = ?'
+        'UPDATE seat_locks SET created_at = NOW()
+          WHERE screening_id = ? AND seat_row = ? AND seat_column = ? AND member_id = ?'
     );
     foreach ($sitze as $schluessel) {
         if (preg_match('/^(\d{1,3})-(\d{1,3})$/', (string)$schluessel, $m)) {
@@ -86,7 +86,7 @@ function sitz_entsperren(int $auffuehrungId, array $sitze): void
     if ($conditions === []) {
         return;
     }
-    $sql = 'DELETE FROM Sitzsperre WHERE ID_Auffuehrung = ? AND (' . implode(' OR ', $conditions) . ')';
+    $sql = 'DELETE FROM seat_locks WHERE screening_id = ? AND (' . implode(' OR ', $conditions) . ')';
     pdo()->prepare($sql)->execute($params);
 }
 
@@ -95,7 +95,7 @@ function sitzsperren_bereinigen(int $minuten = 5): void
 {
     try {
         pdo()->prepare(
-            'DELETE FROM Sitzsperre WHERE Erstellt < (NOW() - INTERVAL ? MINUTE)'
+            'DELETE FROM seat_locks WHERE created_at < (NOW() - INTERVAL ? MINUTE)'
         )->execute([$minuten]);
     } catch (PDOException) {
         // Table missing (schema not imported yet) → locking is a no-op.
@@ -108,7 +108,7 @@ function gesperrte_sitze_holen(int $auffuehrungId): array
     sitzsperren_bereinigen(5);
     try {
         $stmt = pdo()->prepare(
-            'SELECT Reihe, Spalte FROM Sitzsperre WHERE ID_Auffuehrung = ?'
+            'SELECT seat_row, seat_column FROM seat_locks WHERE screening_id = ?'
         );
         $stmt->execute([$auffuehrungId]);
     } catch (PDOException) {
@@ -116,7 +116,7 @@ function gesperrte_sitze_holen(int $auffuehrungId): array
     }
     $result = [];
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $result[(int)$row['Reihe'] . '-' . (int)$row['Spalte']] = true;
+        $result[(int)$row['seat_row'] . '-' . (int)$row['seat_column']] = true;
     }
     return $result;
 }

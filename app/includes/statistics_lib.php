@@ -46,11 +46,11 @@ function stat_umsatz_verlauf(int $tage = 14): array
     $tage = max(1, min(90, $tage));
     $umsatzRoh = [];
     $rez = pdo()->query(
-        "SELECT DATE(GeaendertAm) AS Tag, COUNT(*) AS Buchungen,
-                COALESCE(SUM(CASE WHEN Status <> 'storniert' THEN GesamtPreis ELSE 0 END), 0) AS Umsatz
-         FROM Reservierung
-         WHERE GeaendertAm >= NOW() - INTERVAL $tage DAY
-         GROUP BY DATE(GeaendertAm)"
+        "SELECT DATE(updated_at) AS Tag, COUNT(*) AS Buchungen,
+                COALESCE(SUM(CASE WHEN status <> 'storniert' THEN total_price ELSE 0 END), 0) AS Umsatz
+         FROM reservations
+         WHERE updated_at >= NOW() - INTERVAL $tage DAY
+         GROUP BY DATE(updated_at)"
     );
     while ($zeile = $rez->fetch(PDO::FETCH_ASSOC)) {
         $umsatzRoh[(string)$zeile['Tag']] = ['b' => (int)$zeile['Buchungen'], 'u' => (float)$zeile['Umsatz']];
@@ -72,13 +72,13 @@ function stat_top_filme(int $limit = 5): array
 {
     $limit = max(1, min(20, $limit));
     return pdo()->query(
-        "SELECT f.Titel, COUNT(*) AS n
-         FROM Reservierung r
-         JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-         JOIN Film f ON f.ID_Film = a.ID_Film
-         WHERE r.Status <> 'storniert'
-         GROUP BY f.ID_Film, f.Titel
-         ORDER BY n DESC, f.Titel
+        "SELECT f.title, COUNT(*) AS n
+         FROM reservations r
+         JOIN screenings a ON a.screening_id = r.screening_id
+         JOIN films f ON f.film_id = a.film_id
+         WHERE r.status <> 'storniert'
+         GROUP BY f.film_id, f.title
+         ORDER BY n DESC, f.title
          LIMIT $limit"
     )->fetchAll(PDO::FETCH_ASSOC);
 }

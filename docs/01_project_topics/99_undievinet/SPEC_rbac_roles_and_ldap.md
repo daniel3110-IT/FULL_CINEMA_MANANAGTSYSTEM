@@ -96,7 +96,7 @@ writes with 403). No new routes required.
 - Runs only when `integration_enabled('ldap')`; otherwise no-op with log line.
 - Never creates `Benutzer` rows from LDAP in this slice (existing accounts are matched
   by email/uid); unmatched DNs are logged for review.
-- LDIF template additions in `dev_and_test/docker_dev/ldap/templates/` for the eight
+- LDIF template additions in `dev_and_test/docker_containers/ldap/templates/` for the eight
   groups above (rendered by `bin/ldap-render.sh`).
 
 ## 7. Files
@@ -106,7 +106,7 @@ writes with 403). No new routes required.
 | `app/sql/cinehausdb.sql` | guarded role/permission seed block |
 | `app/includes/auth.php` | `seiten_recht_map()` entries; helper `darf_schreiben()` for auditor |
 | `app/cli/ldap_sync_roles.php` | LDAP → `MitarbeiterRolle` sync (new) |
-| `dev_and_test/docker_dev/ldap/templates/` | group LDIF template(s) |
+| `dev_and_test/docker_containers/ldap/templates/` | group LDIF template(s) |
 | `app/includes/admin_nav.php` | nav filtering by new permissions |
 | `dev_and_test/tests/rbac_matrix.csv` | role → route expectation rows |
 | `dev_and_test/tests/test_rev71_rbac_static.py` | static wiring tests (new) |

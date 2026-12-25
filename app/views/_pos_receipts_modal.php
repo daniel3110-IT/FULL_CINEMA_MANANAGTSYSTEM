@@ -2,7 +2,7 @@
 
 /**
  * Partial: POS receipts & transactions modal (Rev. 69 / Slice 1).
- * Variables: $letzteTransaktionen (list), $belegDetails (map ID_Reservierung => film/sitze/snacks).
+ * Variables: $letzteTransaktionen (list), $belegDetails (map reservation_id => film/sitze/snacks).
  */
 
 declare(strict_types=1);
@@ -23,38 +23,38 @@ declare(strict_types=1);
                     </tr></thead>
                     <tbody>
                     <?php foreach ($letzteTransaktionen as $tr) : ?>
-                        <?php $det = $belegDetails[(int)($tr['ID_Reservierung'] ?? 0)] ?? []; ?>
+                        <?php $det = $belegDetails[(int)($tr['reservation_id'] ?? 0)] ?? []; ?>
                         <tr>
-                            <td class="ch-pos-belege__zeit"><?= e(date('d.m.Y H:i', strtotime((string)$tr['ErstelltAm']))) ?></td>
-                            <td class="ch-pos-belege__buchung"><?= e($tr['BuchungsNummer'] ?? '–') ?></td>
-                            <td class="ch-pos-belege__art"><?= e((string)$tr['Typ']) ?></td>
+                            <td class="ch-pos-belege__zeit"><?= e(date('d.m.Y H:i', strtotime((string)$tr['created_at']))) ?></td>
+                            <td class="ch-pos-belege__buchung"><?= e($tr['booking_number'] ?? '–') ?></td>
+                            <td class="ch-pos-belege__art"><?= e((string)$tr['type']) ?></td>
                             <td class="ch-pos-belege__zahlung">
-                                <?= e((string)$tr['Zahlungsart']) ?>
-                                <?php if ((string)$tr['Zahlungsart'] === 'bar' && ($tr['Gegeben'] ?? null) !== null) : ?>
-                                    <small class="ch-pos-belege__change"><?= e(__t('Gegeben', 'Tendered')) ?>: <?= number_format((float)$tr['Gegeben'], 2, ',', '.') ?> €
-                                    · <?= e(__t('Rückgeld', 'Change')) ?>: <?= number_format((float)($tr['Rueckgeld'] ?? 0), 2, ',', '.') ?> €</small>
+                                <?= e((string)$tr['payment_method']) ?>
+                                <?php if ((string)$tr['payment_method'] === 'bar' && ($tr['amount_given'] ?? null) !== null) : ?>
+                                    <small class="ch-pos-belege__change"><?= e(__t('Gegeben', 'Tendered')) ?>: <?= number_format((float)$tr['amount_given'], 2, ',', '.') ?> €
+                                    · <?= e(__t('Rückgeld', 'Change')) ?>: <?= number_format((float)($tr['change_returned'] ?? 0), 2, ',', '.') ?> €</small>
                                 <?php endif; ?>
                             </td>
-                            <td class="ch-pos-belege__betrag"><?= number_format((float)$tr['BetragBrutto'], 2, ',', '.') ?> €</td>
+                            <td class="ch-pos-belege__betrag"><?= number_format((float)$tr['gross_amount'], 2, ',', '.') ?> €</td>
                             <td style="white-space:nowrap;">
-                                <a class="ch-pos-btn ch-pos-btn--small" href="<?= e(seite('admin_pos_bon', ['zahlung' => (int)$tr['ID_KassenZahlung']])) ?>"><?= e(__t('Bon', 'Receipt')) ?></a>
+                                <a class="ch-pos-btn ch-pos-btn--small" href="<?= e(seite('admin_pos_bon', ['zahlung' => (int)$tr['id']])) ?>"><?= e(__t('Bon', 'Receipt')) ?></a>
                                 <?php // Rev. 69 (Slice 3): branded PDF receipt preview (new tab). ?>
                                 <a class="ch-pos-btn ch-pos-btn--small" target="_blank" rel="noopener"
-                                   href="../pos_bon_pdf.php?zahlung=<?= (int)$tr['ID_KassenZahlung'] ?>"><?= e(__t('PDF', 'PDF')) ?></a>
+                                   href="../pos_bon_pdf.php?zahlung=<?= (int)$tr['id'] ?>"><?= e(__t('PDF', 'PDF')) ?></a>
                             </td>
                         </tr>
                         <?php if ($det !== []) : ?>
                         <tr class="ch-pos-belege__detail">
                             <td colspan="6">
                                 <?php $film = $det['film'] ?? null; ?>
-                                <?php if (is_array($film) && !empty($film['Titel'])) : ?>
+                                <?php if (is_array($film) && !empty($film['title'])) : ?>
                                     <p class="ch-pos-belege__line">
-                                        <strong><?= e((string)$film['Titel']) ?></strong>
-                                        <?php if (!empty($film['Datum'])) : ?>
-                                            · <?= e(date('d.m.Y', strtotime((string)$film['Datum']))) ?>
+                                        <strong><?= e((string)$film['title']) ?></strong>
+                                        <?php if (!empty($film['date'])) : ?>
+                                            · <?= e(date('d.m.Y', strtotime((string)$film['date']))) ?>
                                         <?php endif; ?>
-                                        <?php if (!empty($film['Uhrzeit'])) : ?>
-                                            <?= e(substr((string)$film['Uhrzeit'], 0, 5)) ?> <?= e(__t('Uhr', 'h')) ?>
+                                        <?php if (!empty($film['screening_time'])) : ?>
+                                            <?= e(substr((string)$film['screening_time'], 0, 5)) ?> <?= e(__t('Uhr', 'h')) ?>
                                         <?php endif; ?>
                                         <?php if (!empty($film['SaalName'])) : ?>
                                             · <?= e((string)$film['SaalName']) ?>
@@ -63,7 +63,8 @@ declare(strict_types=1);
                                 <?php endif; ?>
                                 <?php if (!empty($det['sitze'])) : ?>
                                     <p class="ch-pos-belege__line">
-                                        <?= e(__t('Sitze', 'Seats')) ?>: <?= e(implode(', ', array_map('strval', $det['sitze']))) ?>
+                                        <?= e(__t('Sitze', 'Seats')) ?>:
+                                        <?= e(implode(', ', array_map('strval', $det['sitze']))) ?>
                                     </p>
                                 <?php endif; ?>
                                 <?php if (!empty($det['snacks'])) : ?>
@@ -71,8 +72,8 @@ declare(strict_types=1);
                                         <?php
                                         $snackParts = [];
                                         foreach ($det['snacks'] as $sn) {
-                                            $snackParts[] = (int)$sn['Anzahl'] . '× ' . (string)$sn['Name']
-                                                . ' (' . number_format((float)$sn['Einzelpreis'], 2, ',', '.') . ' €)';
+                                            $snackParts[] = (int)$sn['quantity'] . '× ' . (string)$sn['name']
+                                                . ' (' . number_format((float)$sn['unit_price'], 2, ',', '.') . ' €)';
                                         }
                                         echo e(__t('Snacks', 'Snacks') . ': ' . implode(', ', $snackParts));
                                         ?>

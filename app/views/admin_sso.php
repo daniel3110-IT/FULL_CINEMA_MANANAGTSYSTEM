@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable URLs
+
 ?>
 <?php if (empty($inAdminShell)) : ?>
     <h1 class="ch-title"><?= e(__t('Admin-Interface: SSO / Authentik', 'Admin Interface: SSO / Authentik')) ?></h1>
@@ -125,7 +127,7 @@ declare(strict_types=1);
         <label><?= e(__t('Redirect-URI', 'Redirect URI')) ?>
             <input class="ch-input" type="text" name="sso_redirect_uri"
                    value="<?= e((string)($ssoKonfig['redirect_uri'] ?? '')) ?>"
-                   placeholder="http://localhost:8081/?seite=sso_callback">
+                   placeholder="<?= e(service_url('cinema_website')) ?>/?seite=sso_callback">
         </label>
         <label><?= e(__t('Scopes', 'Scopes')) ?>
             <input class="ch-input" type="text" name="sso_scopes"

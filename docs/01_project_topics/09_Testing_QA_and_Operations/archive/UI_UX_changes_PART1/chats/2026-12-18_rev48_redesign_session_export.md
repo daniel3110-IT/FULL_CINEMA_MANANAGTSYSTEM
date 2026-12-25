@@ -122,7 +122,7 @@ Umgebung: Sandbox-Terminal ohne PHP/Docker -> Zugriff auf Host: **Docker 29.1.3*
 ## 7. Reproduktion
 
 ```bash
-cd "/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem"
+cd "$PROJECT_ROOT"
 bash dev_and_test/tests/quality_gate.sh
 bash dev_and_test/tests/smoke.sh http://localhost:8081
 bash dev_and_test/tests/e2e_admin_shell.sh

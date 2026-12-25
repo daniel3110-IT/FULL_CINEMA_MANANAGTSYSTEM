@@ -18,11 +18,11 @@ Stalwart mail moved off privileged ports to `8025/8465/8587/8993`; Nextcloud upg
 
 | File | Change type | Note |
 |---|---|---|
-| `dev_and_test/docker_dev/docker-compose.yml` | modified | NC 30, -coturn, +redis, +env, +hook |
+| `dev_and_test/docker_containers/docker-compose.yml` | modified | NC 30, -coturn, +redis, +env, +hook |
 | `docker-compose.yml` | modified | Stalwart ports |
-| `dev_and_test/docker_dev/.env` | modified | -TURN_SECRET |
+| `dev_and_test/docker_containers/.env` | modified | -TURN_SECRET |
 | `dev_and_test/tools_dev/stack_registry.json` | modified | -coturn, +redis |
-| `dev_and_test/docker_dev/nextcloud/nextcloud-before-start.sh` | added | zero-touch hook |
+| `dev_and_test/docker_containers/nextcloud/nextcloud-before-start.sh` | added | zero-touch hook |
 | `docs/.../requirement_infra_upgrade_rev51/*` | added | plan/act/report |
 | `docs/04_status_and_history/effort_estimate_ai_vs_developers.md` | modified | ch. 13 |
 | `docs/01_project_topics/README.md` | modified | open topics |

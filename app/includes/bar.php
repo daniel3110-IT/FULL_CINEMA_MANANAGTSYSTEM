@@ -29,29 +29,29 @@ function bar_drinks(?string $category = null): array
     $sprache = i18n_sprache() === 'en' ? 'en' : 'de';
     $gruppen = [];
     try {
-        $sql = 'SELECT ID_BarDrink, Category, Name, NameEn, TastingNotes, TastingNotesEn,
-                       GlassIcon, FilmPairing, Abv, Price, SortOrder
-                  FROM BarDrink WHERE Active = 1';
+        $sql = 'SELECT id, category, name, name_en, tasting_notes, tasting_notes_en,
+                       glass_icon, film_pairing, abv, price, sort_order
+                  FROM bar_drinks WHERE is_active = 1';
         $params = [];
         if ($category !== null && $category !== '') {
             $sql .= ' AND Category = ?';
             $params[] = $category;
         }
-        $sql .= ' ORDER BY Category, SortOrder, ID_BarDrink';
+        $sql .= ' ORDER BY category, sort_order, id';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-            $nameEn = trim((string)($zeile['NameEn'] ?? ''));
-            $noteEn = trim((string)($zeile['TastingNotesEn'] ?? ''));
-            $gruppen[(string)$zeile['Category']][] = [
-                'id'      => (int)$zeile['ID_BarDrink'],
-                'category' => (string)$zeile['Category'],
-                'name'    => $sprache === 'en' && $nameEn !== '' ? $nameEn : (string)$zeile['Name'],
-                'notes'   => $sprache === 'en' && $noteEn !== '' ? $noteEn : (string)($zeile['TastingNotes'] ?? ''),
-                'icon'    => (string)($zeile['GlassIcon'] ?? 'drink'),
-                'pairing' => (string)($zeile['FilmPairing'] ?? ''),
-                'abv'     => $zeile['Abv'] !== null ? (float)$zeile['Abv'] : null,
-                'price'   => (float)$zeile['Price'],
+            $nameEn = trim((string)($zeile['name_en'] ?? ''));
+            $noteEn = trim((string)($zeile['tasting_notes_en'] ?? ''));
+            $gruppen[(string)$zeile['category']][] = [
+                'id'      => (int)$zeile['id'],
+                'category' => (string)$zeile['category'],
+                'name'    => $sprache === 'en' && $nameEn !== '' ? $nameEn : (string)$zeile['name'],
+                'notes'   => $sprache === 'en' && $noteEn !== '' ? $noteEn : (string)($zeile['tasting_notes'] ?? ''),
+                'icon'    => (string)($zeile['glass_icon'] ?? 'drink'),
+                'pairing' => (string)($zeile['film_pairing'] ?? ''),
+                'abv'     => $zeile['abv'] !== null ? (float)$zeile['abv'] : null,
+                'price'   => (float)$zeile['price'],
             ];
         }
     } catch (Throwable) {
@@ -71,13 +71,13 @@ function bar_occupancy(): array
     $ladung   = 0;
     try {
         $stmt = pdo()->query(
-            "SELECT (SELECT COUNT(*) FROM TableReservation
-                      WHERE Area IN ('bar','lounge') AND Status <> 'cancelled'
-                        AND SlotStart BETWEEN NOW() - INTERVAL 30 MINUTE
+            "SELECT (SELECT COUNT(*) FROM table_reservations
+                      WHERE area IN ('bar','lounge') AND status <> 'cancelled'
+                        AND slot_start BETWEEN NOW() - INTERVAL 30 MINUTE
                                           AND NOW() + INTERVAL 3 HOUR)
-                  + (SELECT COUNT(*) FROM BarPreorder
-                      WHERE Status IN ('requested','prepared')
-                        AND CreatedAt > NOW() - INTERVAL 3 HOUR)"
+                  + (SELECT COUNT(*) FROM bar_preorders
+                      WHERE status IN ('requested','prepared')
+                        AND created_at > NOW() - INTERVAL 3 HOUR)"
         );
         $ladung = (int)$stmt->fetchColumn();
     } catch (Throwable) {
@@ -140,19 +140,19 @@ function bar_preorder_total(array $drinkIds): array
     try {
         $platzhalter = implode(',', array_fill(0, count($ids), '?'));
         $stmt = pdo()->prepare(
-            "SELECT ID_BarDrink, Name, Price FROM BarDrink
-              WHERE Active = 1 AND ID_BarDrink IN ($platzhalter)"
+            "SELECT id, name, price FROM bar_drinks
+              WHERE is_active = 1 AND id IN ($platzhalter)"
         );
         $stmt->execute($ids);
         $items = [];
         $total = 0.0;
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
             $items[] = [
-                'id'    => (int)$zeile['ID_BarDrink'],
-                'name'  => (string)$zeile['Name'],
-                'price' => (float)$zeile['Price'],
+                'id'    => (int)$zeile['id'],
+                'name'  => (string)$zeile['name'],
+                'price' => (float)$zeile['price'],
             ];
-            $total += (float)$zeile['Price'];
+            $total += (float)$zeile['price'];
         }
     } catch (Throwable) {
         return ['ok' => false, 'total' => 0.0, 'items' => [], 'error' => 'bar unavailable'];
@@ -195,11 +195,11 @@ function bar_preorder_create(array $data, array $drinkIds): array
     }
     if ($schid > 0) {
         try {
-            $stmt = pdo()->prepare('SELECT Datum, Uhrzeit FROM Auffuehrung WHERE ID_Auffuehrung = ?');
+            $stmt = pdo()->prepare('SELECT date, screening_time FROM screenings WHERE screening_id = ?');
             $stmt->execute([$schid]);
             $vorf = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!is_array($vorf)
-                || strtotime((string)$vorf['Datum'] . ' ' . (string)$vorf['Uhrzeit']) <= time()) {
+                || strtotime((string)$vorf['date'] . ' ' . (string)$vorf['screening_time']) <= time()) {
                 return ['ok' => false, 'id' => 0, 'error' => __t(
                     'Bitte eine kommende Vorstellung wählen.',
                     'Please choose an upcoming screening.'
@@ -216,13 +216,13 @@ function bar_preorder_create(array $data, array $drinkIds): array
     ));
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO BarPreorder
-                (ID_Benutzer, GuestName, GuestEmail, ID_Auffuehrung, PickupSlot,
-                 ItemsJson, Total, RecordMode)
+            'INSERT INTO bar_preorders
+                (member_id, guest_name, guest_email, screening_id, pickup_slot,
+                 items_json, total, record_mode)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
-            isset($_SESSION['benutzer']['ID_Benutzer']) ? (int)$_SESSION['benutzer']['ID_Benutzer'] : null,
+            isset($_SESSION['benutzer']['member_id']) ? (int)$_SESSION['benutzer']['member_id'] : null,
             $name, $email, $schid > 0 ? $schid : null, $slot,
             (string)$itemsJson, $summe['total'], (string)$modus,
         ]);
@@ -246,13 +246,13 @@ function bar_preorder_create(array $data, array $drinkIds): array
 function bar_vip_banner(): array
 {
     $b = function_exists('benutzer') ? benutzer() : null;
-    $rolle = is_array($b) ? (string)($b['Rolle'] ?? '') : '';
+    $rolle = is_array($b) ? (string)($b['role'] ?? '') : '';
     if (in_array($rolle, ['mitarbeiter', 'mgmt'], true)) {
         return ['visible' => false, 'member' => false];
     }
     $mitglied = false;
     if (is_array($b) && function_exists('hat_aktive_mitgliedschaft')) {
-        $mitglied = hat_aktive_mitgliedschaft((int)($b['ID_Benutzer'] ?? 0));
+        $mitglied = hat_aktive_mitgliedschaft((int)($b['member_id'] ?? 0));
     }
     return ['visible' => true, 'member' => $mitglied];
 }

@@ -7,7 +7,7 @@
 
 | Item | State | Verdict |
 |---|---|---|
-| Engine | MariaDB 11.4 (`cinehaus-db`), `cinodamenDB`; PG only in Nextcloud/Authentik sidecars | ✅ keep |
+| Engine | MariaDB 11.4 (`cinehaus-db`), `cinemagsys`; PG only in Nextcloud/Authentik sidecars | ✅ keep |
 | Schema | single idempotent `app/sql/cinehausdb.sql`, InnoDB, `utf8mb4_unicode_ci`, UTC, guarded ALTERs, fixed ID-band seeds | ✅ keep |
 | Connection | `pdo()` per-request singleton, `charset=utf8mb4`, `ERRMODE_EXCEPTION`, `EMULATE_PREPARES=false`; no pooling | ✅ keep (no pooler dep) |
 | i18n | DB/connection utf8mb4; `Film.TitelEn/BeschreibungEn` (Rev. 24); News/Wiki DE/EN pairs; Snack EN columns to verify in S23 | 🟡 verify |
@@ -26,7 +26,7 @@
 - **Only core-api** holds `KINO_DB_*` and joins `ch_core`. public-web / admin-suite / pos-kiosk /
   cinema-control have NO DB env and reach data via internal REST (`03_TARGET_ARCHITECTURE.md` §3).
 - Grants: guarded DML-only grant script for the Core-API user (SELECT/INSERT/UPDATE/DELETE on
-  `cinodamenDB.*`); root only via socket for DDL (initdb, guarded migrations).
+  `cinemagsys.*`); root only via socket for DDL (initdb, guarded migrations).
 - phpMyAdmin: stays a dev-only `tools`-profile operator exception (default OFF, documented).
 
 ## 3. Bilingual data (DE primary · EN secondary)
@@ -58,7 +58,7 @@
 ```bash
 # schema (idempotent, root)
 mariadb -u root < app/sql/cinehausdb.sql
-bash dev_and_test/docker_dev/bin/db-ensure-schema.sh
+bash dev_and_test/docker_containers/bin/db-ensure-schema.sh
 # demo lifecycle (dev only)
 bash dev_and_test/bin/demo.sh import | reset --yes | seed | status
 # backup / verify / restore
@@ -78,7 +78,7 @@ bash dev_and_test/tools_dev/restore_cinehaus.sh <backup-dir> --yes      # destru
   (`docker compose -f docker-compose.yml -f docker-compose.db-debug.yml up -d db`).
   Operator note: host-side clients (`smoke.sh` part 3, `run_dev_test_seeds.sh`) need the override.
 - ✅ DML-only grants: fresh volumes via `initdb/15_app_user_dml_only.sh`; existing volumes via
-  `bash dev_and_test/docker_dev/bin/db-dml-grants.sh`.
+  `bash dev_and_test/docker_containers/bin/db-dml-grants.sh`.
 - ✅ Backup convergence: `app/cli/backup.php` marked LEGACY; canonical = Rev. 64 suite;
   nightly cron example in `docs/operations/backup_recovery.md`.
 - ⚠ `UNVERIFIED:` compose config (`docker compose config`), fresh-volume init, grant round-trip,

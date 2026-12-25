@@ -87,16 +87,16 @@ function pdf_buchungsbestaetigung(array $r, array $zahlen): string
     [$w, $y] = beleg_kopf(
         $w,
         'Buchungsbestätigung',
-        'Vorgang: ' . (string)($r['BuchungsNummer'] ?? '(ohne Nummer)') . '   Datum: ' . date('d.m.Y')
+        'Vorgang: ' . (string)($r['booking_number'] ?? '(ohne Nummer)') . '   Datum: ' . date('d.m.Y')
     );
     $y += 10;
     $zeilen = [
-        'Kunde'            => (string)($r['Name'] ?? 'Gast'),
-        'E-Mail'           => (string)($r['Mail'] ?? '-'),
+        'Kunde'            => (string)($r['name'] ?? 'Gast'),
+        'E-Mail'           => (string)($r['mail'] ?? '-'),
         'Kundennummer'     => (string)($zahlen['kunden_nummer'] ?? '-'),
-        'Film/Vorstellung' => (string)($r['Film'] ?? 'Allgemeines Ticket'),
-        'Anzahl Tickets'   => (string)(int)($r['Anzahl'] ?? 0),
-        'Status'           => (string)($zahlen['zahlungs_status'] ?? 'reserviert'),
+        'Film/Vorstellung' => (string)($r['films'] ?? 'Allgemeines Ticket'),
+        'Anzahl Tickets'   => (string)(int)($r['quantity'] ?? 0),
+        'status'           => (string)($zahlen['zahlungs_status'] ?? 'reserviert'),
     ];
     foreach ($zeilen as $label => $wert) {
         $w->text(50, PdfWriter::yObenNachPdf($y), $label . ':', 11);
@@ -104,7 +104,7 @@ function pdf_buchungsbestaetigung(array $r, array $zahlen): string
         $y += 16;
     }
     $y += 8;
-    beleg_betraege_block($w, $y, ['Gesamt' => number_format((float)($r['GesamtPreis'] ?? 0), 2, ',', '.') . ' EUR']);
+    beleg_betraege_block($w, $y, ['Gesamt' => number_format((float)($r['total_price'] ?? 0), 2, ',', '.') . ' EUR']);
     $y += 20;
     $w->text(
         50,
@@ -128,13 +128,13 @@ function pdf_rechnung(array $r, array $re, array $zahlen): string
     [$w, $y] = beleg_kopf(
         $w,
         'Rechnung Nr. ' . (string)$re['rechnungs_nummer'],
-        'Rechnungsdatum: ' . date('d.m.Y', strtotime((string)$re['Datum']))
+        'Rechnungsdatum: ' . date('d.m.Y', strtotime((string)$re['date']))
     );
     $y += 6;
     $empfaenger = [
-        (string)($r['Name'] ?? 'Gast'),
+        (string)($r['name'] ?? 'Gast'),
         (string)($zahlen['kunden_nummer'] ?? ''),
-        'Buchung: ' . (string)($r['BuchungsNummer'] ?? '-'),
+        'Buchung: ' . (string)($r['booking_number'] ?? '-'),
     ];
     foreach ($empfaenger as $zeile) {
         if ($zeile !== '') {
@@ -145,25 +145,25 @@ function pdf_rechnung(array $r, array $re, array $zahlen): string
     $y += 12;
     $leistung = sprintf(
         '%s – %d Ticket(s), Leistungstag: %s',
-        (string)($r['Film'] ?? 'Kinobesuch'),
-        (int)($r['Anzahl'] ?? 0),
+        (string)($r['films'] ?? 'Kinobesuch'),
+        (int)($r['quantity'] ?? 0),
         !empty($r['Vorstellung_datum']) ? date('d.m.Y', strtotime((string)$r['Vorstellung_datum'])) : date('d.m.Y')
     );
     $w->text(50, PdfWriter::yObenNachPdf($y), $leistung, 11);
     $y += 24;
     $w->text(50, PdfWriter::yObenNachPdf($y), 'Position', 10, true);
-    $w->text(470, PdfWriter::yObenNachPdf($y), 'Betrag', 10, true);
+    $w->text(470, PdfWriter::yObenNachPdf($y), 'amount', 10, true);
     $y += 6;
     $w->linie(50, PdfWriter::yObenNachPdf($y), 545, PdfWriter::yObenNachPdf($y));
     $y += 14;
     $w->text(50, PdfWriter::yObenNachPdf($y), $leistung, 10);
-    $w->text(470, PdfWriter::yObenNachPdf($y), number_format((float)$re['BetragBrutto'], 2, ',', '.') . ' EUR', 10);
+    $w->text(470, PdfWriter::yObenNachPdf($y), number_format((float)$re['gross_amount'], 2, ',', '.') . ' EUR', 10);
     $y += 26;
     $satz = konfiguration('ust_satz_prozent', '19');
     beleg_betraege_block($w, $y, [
-        'Netto'   => number_format((float)$re['BetragNetto'], 2, ',', '.') . ' EUR',
-        'USt.'    => number_format((float)$re['BetragUst'], 2, ',', '.') . ' EUR (' . $satz . ' %)',
-        'Brutto'  => number_format((float)$re['BetragBrutto'], 2, ',', '.') . ' EUR',
+        'Netto'   => number_format((float)$re['net_amount'], 2, ',', '.') . ' EUR',
+        'USt.'    => number_format((float)$re['tax_amount'], 2, ',', '.') . ' EUR (' . $satz . ' %)',
+        'Brutto'  => number_format((float)$re['gross_amount'], 2, ',', '.') . ' EUR',
         'Zahlart' => (string)($zahlen['zahlungs_anbieter'] ?? 'Bar/Kasse') . ' (' . (string)($zahlen['zahlungs_status'] ?? 'offen') . ')',
     ]);
     $y += 18;
@@ -188,14 +188,14 @@ function beleg_nach_buchung(int $resId): array
     try {
         // 1) Reservierung inkl. Kontext laden
         $stmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, r.ID_Benutzer, r.Name, r.Mail, r.Anzahl, r.GesamtPreis,
-                    r.Status, r.BuchungsNummer, b.KundenNummer,
-                    f.Titel AS Film, a.Datum AS Vorstellung_datum, a.Uhrzeit
-             FROM Reservierung r
-             LEFT JOIN Benutzer b ON b.ID_Benutzer = r.ID_Benutzer
-             LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE r.ID_Reservierung = ?'
+            'SELECT r.reservation_id, r.member_id, r.name, r.mail, r.quantity, r.total_price,
+                    r.status, r.booking_number, b.customer_number,
+                    f.title AS films, a.date AS Vorstellung_datum, a.screening_time
+             FROM reservations r
+             LEFT JOIN members b ON b.member_id = r.member_id
+             LEFT JOIN screenings a ON a.screening_id = r.screening_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE r.reservation_id = ?'
         );
         $stmt->execute([$resId]);
         $r = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -205,30 +205,30 @@ function beleg_nach_buchung(int $resId): array
         }
 
         // 2) Set booking number (if still empty)
-        if (empty($r['BuchungsNummer'])) {
+        if (empty($r['booking_number'])) {
             $bnr = buchungs_nummer_erzeugen();
-            $upd = pdo()->prepare('UPDATE Reservierung SET `BuchungsNummer` = ? WHERE `ID_Reservierung` = ?');
+            $upd = pdo()->prepare('UPDATE reservations SET `booking_number` = ? WHERE `reservation_id` = ?');
             $upd->execute([$bnr, $resId]);
-            $r['BuchungsNummer'] = $bnr;
+            $r['booking_number'] = $bnr;
         }
-        $kundenNummer = kunden_nummer_fuer((int)($r['ID_Benutzer'] ?? 0));
-        $r['KundenNummer'] = $kundenNummer;
-        $ergebnis['buchungs_nummer'] = (string)$r['BuchungsNummer'];
+        $kundenNummer = kunden_nummer_fuer((int)($r['member_id'] ?? 0));
+        $r['customer_number'] = $kundenNummer;
+        $ergebnis['buchungs_nummer'] = (string)$r['booking_number'];
 
         // 3) Execute payment (when provider active)
-        $zahlung = zahlung_ausfuehren($resId, (float)($r['GesamtPreis'] ?? 0));
+        $zahlung = zahlung_ausfuehren($resId, (float)($r['total_price'] ?? 0));
         $ergebnis['zahlung'] = $zahlung['status'];
 
         // 4) USt-Aufteilung + Rechnungssatz anlegen
-        $betrag = (float)($r['GesamtPreis'] ?? 0);
+        $betrag = (float)($r['total_price'] ?? 0);
         $ust    = ust_aufschluesselung($betrag);
         $bezahlt = $zahlung['status'] === 'bestätigt';
         $re = [
             'rechnungs_nummer'  => rechnungs_nummer_erzeugen(),
-            'Datum'             => date('Y-m-d'),
-            'BetragNetto'       => $ust['netto'],
-            'BetragUst'         => $ust['ust'],
-            'BetragBrutto'      => $ust['brutto'],
+            'date'             => date('Y-m-d'),
+            'net_amount'       => $ust['netto'],
+            'tax_amount'         => $ust['ust'],
+            'gross_amount'      => $ust['brutto'],
         ];
         $pdfPfadRel = null;
         if (konfiguration('beleg_pdf_aktiv', '1') === '1') {
@@ -240,7 +240,7 @@ function beleg_nach_buchung(int $resId): array
             // Confirmation always, invoice also with active receipt mode.
             $pdfBestaetigung = pdf_buchungsbestaetigung($r, $zahlenKontext);
             $pdfRechnung     = pdf_rechnung($r, $re, $zahlenKontext);
-            $dateiB = sprintf('%s/Bestaetigung_%s.pdf', beleg_verzeichnis(), preg_replace('/[^A-Za-z0-9_-]/', '_', (string)$r['BuchungsNummer']));
+            $dateiB = sprintf('%s/Bestaetigung_%s.pdf', beleg_verzeichnis(), preg_replace('/[^A-Za-z0-9_-]/', '_', (string)$r['booking_number']));
             $dateiR = sprintf('%s/Rechnung_%s.pdf', beleg_verzeichnis(), $re['rechnungs_nummer']);
             file_put_contents($dateiB, $pdfBestaetigung);
             file_put_contents($dateiR, $pdfRechnung);
@@ -252,8 +252,8 @@ function beleg_nach_buchung(int $resId): array
             $pdfRechnung     = '';
         }
         $insert = pdo()->prepare(
-            'INSERT INTO Rechnung (RechnungsNummer, ID_Reservierung, KundenNummer, Typ,
-                                   BetragNetto, BetragUst, BetragBrutto, Datum, Status, PdfPfad)
+            'INSERT INTO invoices (invoice_number, reservation_id, customer_number, type,
+                                   net_amount, tax_amount, gross_amount, date, status, pdf_path)
              VALUES (?, ?, ?, \'rechnung\', ?, ?, ?, ?, ?, ?)'
         );
         $resStatus = $bezahlt ? 'bezahlt' : 'offen';
@@ -263,20 +263,20 @@ function beleg_nach_buchung(int $resId): array
             $re['rechnungs_nummer'],
             $resId,
             $kundenNummer,
-            $re['BetragNetto'],
-            $re['BetragUst'],
-            $re['BetragBrutto'],
-            $re['Datum'],
+            $re['net_amount'],
+            $re['tax_amount'],
+            $re['gross_amount'],
+            $re['date'],
             $resStatus,
             $pdfPfadRel,
         ]);
         $ergebnis['rechnungs_nummer'] = $re['rechnungs_nummer'];
 
         // 5) Confirmation email (optionally with PDF attachments)
-        if (konfiguration('beleg_mail_aktiv', '1') === '1' && !empty($r['Mail'])) {
-            $textrad = "Ihre Reservierung #" . $r['BuchungsNummer'] . " ist bestätigt.\n\n"
-                . 'Film: ' . (string)($r['Film'] ?? '-') . "\n"
-                . 'Tickets: ' . (int)($r['Anzahl']) . "\n"
+        if (konfiguration('beleg_mail_aktiv', '1') === '1' && !empty($r['mail'])) {
+            $textrad = "Ihre Reservierung #" . $r['booking_number'] . " ist bestätigt.\n\n"
+                . 'Film: ' . (string)($r['films'] ?? '-') . "\n"
+                . 'Tickets: ' . (int)($r['quantity']) . "\n"
                 . 'Gesamtbetrag: ' . number_format($betrag, 2, ',', '.') . " EUR\n"
                 . 'Rechnungsnummer: ' . $re['rechnungs_nummer'] . "\n"
                 . ($kundenNummer !== null ? 'Kundennummer: ' . $kundenNummer . "\n" : '')
@@ -287,8 +287,8 @@ function beleg_nach_buchung(int $resId): array
                 $anlagen[] = ['name' => 'Rechnung_' . $re['rechnungs_nummer'] . '.pdf', 'daten' => $pdfRechnung];
             }
             $ergebnis['mail'] = mail_versenden(
-                (string)$r['Mail'],
-                'CINEHAUS – Buchungsbestätigung ' . $r['BuchungsNummer'],
+                (string)$r['mail'],
+                'CINEHAUS – Buchungsbestätigung ' . $r['booking_number'],
                 $textrad,
                 $anlagen
             );

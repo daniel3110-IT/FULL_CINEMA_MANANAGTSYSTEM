@@ -13,7 +13,7 @@
 # Usage (from anywhere):
 #   bash dev_and_test/tools_dev/backup_cinehaus.sh [--out=<dir>]
 #
-# Env: KINO_DB_NAME (default cinodamenDB), BACKUP_ROOT (default
+# Env: KINO_DB_NAME (default cinemagsys), BACKUP_ROOT (default
 #      dev_and_test/backups). Restore: restore_cinehaus.sh --backup-dir=<dir>.
 # ============================================================================
 set -u
@@ -21,7 +21,7 @@ set -u
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT" || exit 1
 
-DB_NAME="${KINO_DB_NAME:-cinodamenDB}"
+DB_NAME="${KINO_DB_NAME:-cinemagsys}"
 BACKUP_ROOT="${BACKUP_ROOT:-dev_and_test/backups}"
 STAMP="$(date +%Y%m%d_%H%M%S)"
 OUT_DIR="${BACKUP_ROOT}/rev64_${STAMP}"

@@ -254,26 +254,12 @@ classics filter + decade/director/year search on the existing `?seite=archive`.
 | Classics eligible for special screenings | `is_classic=1 AND Aktiv=1` |
 | Collections browsable with linked films | `KollektionFilm` count > 0 |
 
-## 10. Consolidated API contract summary (all v2, pending ACT slice)
+## 10. Consolidated API contract summary (implemented)
 
-```text
-GET    /api/v2/members/{id}/loyalty            POST /api/v2/members/{id}/loyalty/redeem
-GET    /api/v2/members/{id}/tier               GET  /api/v2/members/{id}/digital-pass
-GET    /api/v2/members/{id}/watchlist          POST /api/v2/members/{id}/watchlist/{filmId}
-DEL    /api/v2/members/{id}/watchlist/{filmId} GET  /api/v2/members/{id}/seat-preferences
-POST   /api/v2/members/{id}/seat-preferences   GET  /api/v2/members/{id}/journal
-POST   /api/v2/members/{id}/journal/{filmId}   GET  /api/v2/members/{id}/stats
-GET    /api/v2/members/{id}/recommendations    GET  /api/v2/members/{id}/release-alerts
-POST   /api/v2/group-bookings                  GET  /api/v2/group-bookings/{code}
-POST   /api/v2/group-bookings/{code}/join      POST /api/v2/group-bookings/{code}/reserve-seats
-POST   /api/v2/group-bookings/{code}/pay-share GET  /api/v2/group-bookings/{code}/status
-```
-
-Envelope conventions follow `04_Backend_and_API/01_api_design_guidelines.md`;
-auth: session (`benutzer_id()`) for member routes + ownership check
-(`{id}` MUST equal the session user — server-side truth, never trust the path id
-without the check). Existing v1 endpoints (`app/api/index.php`) stay untouched.
-
+Implemented as `app/api/v2.php` (session auth + CSRF): `members/{id}/loyalty` (+`/redeem`),
+`/tier`, `/digital-pass`, `/watchlist`, `/seat-preferences`, `/journal`, `/stats`,
+`/recommendations`, `/release-alerts`, `/profile`, and the `group-bookings` family
+(`/{code}/status`, `/join`, `/reserve-seats`, `/pay-share`). Spec: `app/api/v2_openapi.yaml`.
 ## 11. Out-of-scope guard (non-goals)
 
 - No changes to the existing checkout pricing chain (member discount, `Preisregel`,

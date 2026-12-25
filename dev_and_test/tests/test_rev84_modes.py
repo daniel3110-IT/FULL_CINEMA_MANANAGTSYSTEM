@@ -17,13 +17,13 @@ class ModeSchemaTest(unittest.TestCase):
         self.sql = (APP / "sql" / "cinehausdb.sql").read_text(encoding="utf-8")
 
     def test_account_mode_alter(self) -> None:
-        self.assertIn("COLUMN_NAME = 'AccountMode'", self.sql)
+        self.assertIn("COLUMN_NAME = 'account_mode'", self.sql)
         self.assertIn("ADD COLUMN `AccountMode`", self.sql)
         self.assertIn("enum(''prod'',''dev'',''sim'') NOT NULL DEFAULT ''prod'' AFTER `Rolle`", self.sql)
 
     def test_record_mode_on_six_ledger_tables(self) -> None:
-        for table in ("Reservierung", "Zahlung", "Rechnung", "KassenTransaktion",
-                      "MitarbeiterZeiterfassung", "Schicht"):
+        for table in ("reservations", "payments", "invoices", "pos_transactions",
+                      "time_entries", "shifts"):
             self.assertIn(f"AND TABLE_NAME = '{table}'", self.sql)
         count = self.sql.count("ADD COLUMN `RecordMode`")
         self.assertGreaterEqual(count, 6)
@@ -67,7 +67,7 @@ class ModeSessionTest(unittest.TestCase):
         exp = _read("includes/accounting_timelog_export.php")
         self.assertIn("=== 'prod'", exp)
         cli = _read("cli/payroll_export.php")
-        self.assertIn("AND z.RecordMode = 'prod'", cli)
+        self.assertIn("AND z.record_mode = 'prod'", cli)
         self.assertIn("Legacy DB without the RecordMode column", cli)
 
 
@@ -104,10 +104,11 @@ class FloorsRouteTest(unittest.TestCase):
         self.assertIn("PHP_SAPI !== 'cli'", cli)
         self.assertIn("88001, 'dev@cinehaus.local'", cli)
         self.assertIn("88002, 'sim@cinehaus.local'", cli)
-        self.assertIn("AccountMode", cli)
+        self.assertIn("account_mode", cli)
         manifest = (ROOT / "database" / "seeds" / "dev_test" / "seed_manifest.json").read_text(encoding="utf-8")
         self.assertIn("seed_mode_accounts.php", manifest)
-        creds = (ROOT / "test_credentials.md").read_text(encoding="utf-8")
+        creds = (ROOT / "docs" / "archive" / "superseded" / "rev85" /
+                 "credential_stubs" / "test_credentials.md").read_text(encoding="utf-8")
         self.assertIn("dev@cinehaus.local", creds)
         self.assertIn("sim@cinehaus.local", creds)
 

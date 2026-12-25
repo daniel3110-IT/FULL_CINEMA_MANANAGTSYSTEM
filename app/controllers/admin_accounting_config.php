@@ -23,8 +23,8 @@ $meldungen = [];
 function accounting_config_speichern(string $schluessel, string $wert): void
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+        'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
     );
     $stmt->execute([$schluessel, $wert]);
 }
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             audit(
                 'buchhaltung_extern_geaendert',
-                'Konfiguration',
+                'configurations',
                 'aktiv=' . $werte['accounting_external_enabled']
                 . ' csv=' . $werte['accounting_export_csv']
                 . ' json=' . $werte['accounting_export_json']

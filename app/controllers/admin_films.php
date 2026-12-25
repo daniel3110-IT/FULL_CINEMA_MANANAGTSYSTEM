@@ -23,7 +23,7 @@ $erfolg = [];
 
 // Rev. 21 (R2): active/archive view – default is the active programme.
 $ansicht = (string)($_GET['ansicht'] ?? 'aktiv') === 'archiv' ? 'archiv' : 'aktiv';
-$anzArchiv = (int)(pdo()->query('SELECT COUNT(*) AS n FROM Film WHERE Aktiv = 0')->fetch(PDO::FETCH_ASSOC)['n'] ?? 0);
+$anzArchiv = (int)(pdo()->query('SELECT COUNT(*) AS n FROM films WHERE is_active = 0')->fetch(PDO::FETCH_ASSOC)['n'] ?? 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
@@ -107,8 +107,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$fehler) {
             if ($aktion === 'anlegen') {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO Film (Titel, Genre, FSK, Laenge, LogenPreis, Preis, Aktiv,
-                            Beschreibung, Format, Sprache, Premiere, TitelEn, BeschreibungEn, PosterUrl)
+                    'INSERT INTO films (title, genre, age_rating, duration, loge_price, price, is_active,
+                            description, format, language, premiere_date, title_en, description_en, poster_url)
                      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 // Types: title, genre, FSK, length, LogenPreis, Preis,
@@ -136,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Rev. 46 (M-4): GD normalize (max 1200 px) + EXIF-strip.
                         poster_upload_verarbeiten(__DIR__ . '/../' . $zielRel, (string)$posterUploadExt);
                         $idNeu = (int)pdo()->lastInsertId();
-                        $pStmt = pdo()->prepare('UPDATE Film SET PosterUrl = ? WHERE ID_Film = ?');
+                        $pStmt = pdo()->prepare('UPDATE films SET poster_url = ? WHERE film_id = ?');
                         $pStmt->execute([$zielRel, $idNeu]);
                     } else {
                         $fehler[] = 'Poster-Datei konnte nicht gespeichert werden (Schreibrechte prüfen).';
@@ -150,10 +150,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $posterUrl = 'media/movies/poster/' . film_slug($titel) . '_original.' . $posterUploadExt;
                 }
                 $stmt = pdo()->prepare(
-                    'UPDATE Film SET Titel = ?, Genre = ?, FSK = ?, Laenge = ?,
-                            LogenPreis = ?, Preis = ?, Beschreibung = ?, Format = ?,
-                            Sprache = ?, Premiere = ?, TitelEn = ?, BeschreibungEn = ?, PosterUrl = ?
-                     WHERE ID_Film = ?'
+                    'UPDATE films SET title = ?, genre = ?, age_rating = ?, duration = ?,
+                            loge_price = ?, price = ?, description = ?, format = ?,
+                            language = ?, premiere_date = ?, title_en = ?, description_en = ?, poster_url = ?
+                     WHERE film_id = ?'
                 );
                 $stmt->execute([
                     $titel,
@@ -185,31 +185,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // failed deliveries are queued with backoff by includes/webhooks.php).
             require_once __DIR__ . '/../includes/webhooks.php';
             webhook_ereignis('film_geaendert', ['film' => [
-                'ID_Film' => $aktion === 'anlegen' ? (int)pdo()->lastInsertId() : (int)$id,
-                'Titel'   => $titel,
-                'Aktion'  => $aktion,
+                'film_id' => $aktion === 'anlegen' ? (int)pdo()->lastInsertId() : (int)$id,
+                'title'   => $titel,
+                'action'  => $aktion,
             ]]);
         }
     }
 
     if ($aktion === 'aktiv_toggle') {
         $id = (int)($_POST['id_film'] ?? 0);
-        $stmt = pdo()->prepare('UPDATE Film SET Aktiv = 1 - Aktiv WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('UPDATE films SET is_active = 1 - is_active WHERE film_id = ?');
         $stmt->execute([$id]);
-        $stmt = pdo()->prepare('SELECT Titel, Aktiv FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT title, is_active FROM films WHERE film_id = ?');
         $stmt->execute([$id]);
         $f = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
-        $neu = (int)($f['Aktiv'] ?? 0);
+        $neu = (int)($f['is_active'] ?? 0);
         audit(
             'film_aktiv_geaendert',
-            (string)($f['Titel'] ?? '#' . $id),
+            (string)($f['title'] ?? '#' . $id),
             'Aktiv=' . $neu
         );
         // Rev. 14 (Kundenwunsch): Poster-Dateien beim Aktivierungs-Wechsel
         // take along – deactivated/archived → to archiveposter/,
         // reactivated → back to media/movies/poster/.
         require_once __DIR__ . '/../includes/poster.php';
-        $titelF = (string)($f['Titel'] ?? '');
+        $titelF = (string)($f['title'] ?? '');
         if ($neu === 0) {
             $n = poster_archivieren($id, $titelF);
             if ($n > 0) {
@@ -232,28 +232,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // about archiving as an alternative.
     if ($aktion === 'film_loeschen') {
         $id = (int)($_POST['id_film'] ?? 0);
-        $stmt = pdo()->prepare('SELECT Titel FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT title FROM films WHERE film_id = ?');
         $stmt->execute([$id]);
         $film = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
         if ($film === null) {
             $fehler[] = 'Film #' . $id . ' existiert nicht.';
         } else {
-            $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM Auffuehrung WHERE ID_Film = ?');
+            $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM screenings WHERE film_id = ?');
             $stmt->execute([$id]);
             $referenzen = (int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'];
             if ($referenzen > 0) {
-                $fehler[] = '„' . $film['Titel'] . '“ kann nicht gelöscht werden: der Film ist in '
+                $fehler[] = '„' . $film['title'] . '“ kann nicht gelöscht werden: der Film ist in '
                           . $referenzen . " Vorstellung(en) eingeplant. Bitte erst archivieren "
                           . '(Status-Klick) und die Vorstellungen auflösen oder umbuchen.';
             } else {
-                $stmt = pdo()->prepare('DELETE FROM Film WHERE ID_Film = ?');
+                $stmt = pdo()->prepare('DELETE FROM films WHERE film_id = ?');
                 $stmt->execute([$id]);
                 // Rev. 14 (client request): on final deletion also the
                 // Poster-Dateien entfernen (<slug>_original.*, Platzhalter, Legacy).
                 require_once __DIR__ . '/../includes/poster.php';
-                $geloeschteDateien = poster_loeschen($id, (string)$film['Titel']);
-                audit('film_geloescht', (string)$film['Titel'], '#' . $id);
-                $erfolg[] = 'Film „' . $film['Titel'] . '“ endgültig gelöscht ('
+                $geloeschteDateien = poster_loeschen($id, (string)$film['title']);
+                audit('film_geloescht', (string)$film['title'], '#' . $id);
+                $erfolg[] = 'Film „' . $film['title'] . '“ endgültig gelöscht ('
                     . $geloeschteDateien . " Poster-Datei(en) entfernt).";
             }
         }
@@ -262,16 +262,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // EXCLUSIVELY in the Management-Interface Filmarchiv (server-side truth).
     if ($aktion === 'archiv_klassiker_toggle') {
         $id = (int)($_POST['id_film'] ?? 0);
-        $stmt = pdo()->prepare('SELECT Titel, is_classic FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT title, is_classic FROM films WHERE film_id = ?');
         $stmt->execute([$id]);
         $f = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         if ($f === null) {
             $fehler[] = 'Film #' . $id . ' existiert nicht.';
         } else {
             $neu = ((int)$f['is_classic'] === 1) ? 0 : 1;
-            pdo()->prepare('UPDATE Film SET is_classic = ? WHERE ID_Film = ?')
+            pdo()->prepare('UPDATE films SET is_classic = ? WHERE film_id = ?')
                 ->execute([$neu, $id]);
-            audit('film_klassiker', (string)$f['Titel'], 'is_classic=' . $neu);
+            audit('film_klassiker', (string)$f['title'], 'is_classic=' . $neu);
             $erfolg[] = $neu === 1
                 ? 'Film als Klassiker markiert.'
                 : 'Klassiker-Markierung entfernt.';
@@ -282,17 +282,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $filmId = (int)($_POST['id_film'] ?? 0);
         $kollId = (int)($_POST['id_kollektion'] ?? 0);
         $sort = (int)($_POST['sortierung'] ?? 0);
-        $okF = pdo()->prepare('SELECT COUNT(*) FROM Film WHERE ID_Film = ?');
+        $okF = pdo()->prepare('SELECT COUNT(*) FROM films WHERE film_id = ?');
         $okF->execute([$filmId]);
-        $okK = pdo()->prepare('SELECT COUNT(*) FROM FilmKollektion WHERE ID_Kollektion = ?');
+        $okK = pdo()->prepare('SELECT COUNT(*) FROM film_collections WHERE collection_id = ?');
         $okK->execute([$kollId]);
         if ((int)$okF->fetchColumn() < 1 || (int)$okK->fetchColumn() < 1) {
             $fehler[] = 'Film oder Film-Kollektion ungültig.';
         } else {
             pdo()->prepare(
-                'INSERT INTO KollektionFilm (ID_Kollektion, ID_Film, Sortierung)
+                'INSERT INTO collection_films (collection_id, film_id, sort_order)
                  VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE Sortierung = VALUES(Sortierung)'
+                 ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order)'
             )->execute([$kollId, $filmId, $sort]);
             audit('archiv_kollektion_film', 'FilmKollektion#' . $kollId, 'Film #' . $filmId);
             $erfolg[] = 'Film der Film-Kollektion zugeordnet.';
@@ -303,7 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $filmId = (int)($_POST['id_film'] ?? 0);
         $kollId = (int)($_POST['id_kollektion'] ?? 0);
         pdo()->prepare(
-            'DELETE FROM KollektionFilm WHERE ID_Kollektion = ? AND ID_Film = ?'
+            'DELETE FROM collection_films WHERE collection_id = ? AND film_id = ?'
         )->execute([$kollId, $filmId]);
         audit('archiv_kollektion_film_entfernt', 'FilmKollektion#' . $kollId, 'Film #' . $filmId);
         $erfolg[] = 'Film aus der Film-Kollektion entfernt.';
@@ -313,13 +313,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'archiv_genre_set') {
         $id = (int)($_POST['id_film'] ?? 0);
         $genre = mb_substr(trim((string)($_POST['genre'] ?? '')), 0, 60);
-        $stmt = pdo()->prepare('SELECT Titel FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT title FROM films WHERE film_id = ?');
         $stmt->execute([$id]);
         $titel = (string)($stmt->fetchColumn() ?: '');
         if ($titel === '') {
             $fehler[] = 'Film #' . $id . ' existiert nicht.';
         } else {
-            pdo()->prepare('UPDATE Film SET Genre = ? WHERE ID_Film = ?')
+            pdo()->prepare('UPDATE films SET genre = ? WHERE film_id = ?')
                 ->execute([$genre, $id]);
             audit('film_genre_gesetzt', $titel, $genre);
             $erfolg[] = 'Genre für „' . $titel . '“ gespeichert.';
@@ -338,13 +338,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!in_array($typ, $typen, true)) {
             $fehler[] = 'Ungültiger Kollektions-Typ.';
         } else {
-            $stmt = pdo()->prepare('SELECT COUNT(*) FROM FilmKollektion WHERE Name = ?');
+            $stmt = pdo()->prepare('SELECT COUNT(*) FROM film_collections WHERE name = ?');
             $stmt->execute([$name]);
             if ((int)$stmt->fetchColumn() > 0) {
                 $fehler[] = 'Eine Kollektion mit diesem Namen existiert bereits.';
             } else {
                 pdo()->prepare(
-                    'INSERT INTO FilmKollektion (Name, Typ, Aktiv) VALUES (?, ?, 1)'
+                    'INSERT INTO film_collections (name, type, is_active) VALUES (?, ?, 1)'
                 )->execute([$name, $typ]);
                 audit('kollektion_erstellt', 'FilmKollektion#' . (int)pdo()->lastInsertId(), $name);
                 $erfolg[] = 'Film-Kollektion „' . $name . '“ angelegt.';
@@ -354,7 +354,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'koll_aktiv') {
         $id = (int)($_POST['id_kollektion'] ?? 0);
-        pdo()->prepare('UPDATE FilmKollektion SET Aktiv = 1 - Aktiv WHERE ID_Kollektion = ?')
+        pdo()->prepare('UPDATE film_collections SET is_active = 1 - is_active WHERE collection_id = ?')
             ->execute([$id]);
         audit('kollektion_status', 'FilmKollektion#' . $id);
         $erfolg[] = 'Kollektion-Status umgeschaltet.';
@@ -362,7 +362,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'koll_loeschen') {
         $id = (int)($_POST['id_kollektion'] ?? 0);
-        pdo()->prepare('DELETE FROM FilmKollektion WHERE ID_Kollektion = ?')->execute([$id]);
+        pdo()->prepare('DELETE FROM film_collections WHERE collection_id = ?')->execute([$id]);
         audit('kollektion_geloescht', 'FilmKollektion#' . $id);
         $erfolg[] = 'Film-Kollektion gelöscht.';
     }
@@ -377,7 +377,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $archivFilter = [
     'status'     => $ansicht === 'archiv' ? 'archiviert' : 'aktiv',
     'klassiker'  => '',       // '' | 'ja' | 'nein'
-    'kollektion' => 0,        // ID_Kollektion (0 = all)
+    'kollektion' => 0,        // collection_id (0 = all)
     'sort'       => 'titel',  // titel | jahr | klassiker | kollektion
     'suche'      => '',       // full-text: title, director, cast, genre, description
     'genre'      => '',       // exact genre match
@@ -408,19 +408,19 @@ if ($ansicht === 'archiv') {
 $castSucheAktiv = false;
 if ($ansicht === 'archiv' && $archivFilter['suche'] !== '') {
     try {
-        pdo()->query('SELECT 1 FROM FilmCastCrew LIMIT 1');
-        pdo()->query('SELECT 1 FROM CastCrew LIMIT 1');
+        pdo()->query('SELECT 1 FROM film_cast_crew LIMIT 1');
+        pdo()->query('SELECT 1 FROM cast_crew LIMIT 1');
         $castSucheAktiv = true;
     } catch (Throwable) {
         $castSucheAktiv = false;
     }
 }
-$archivSql = 'SELECT ID_Film, Titel, Genre, FSK, Laenge, Preis, LogenPreis, Aktiv,
-                     Format, Sprache, Premiere, is_classic, Erscheinungsjahr, Regisseur
-                FROM Film WHERE 1 = 1';
+$archivSql = 'SELECT film_id, title, genre, age_rating, duration, price, loge_price, is_active,
+                     format, language, premiere_date, is_classic, release_year, director
+                FROM films WHERE 1 = 1';
 $archivParams = [];
 if ($archivFilter['status'] !== 'alle') {
-    $archivSql .= ' AND Aktiv = ?';
+    $archivSql .= ' AND is_active = ?';
     $archivParams[] = $archivFilter['status'] === 'aktiv' ? 1 : 0;
 }
 if ($archivFilter['klassiker'] === 'ja') {
@@ -429,41 +429,41 @@ if ($archivFilter['klassiker'] === 'ja') {
     $archivSql .= ' AND is_classic = 0';
 }
 if ($archivFilter['kollektion'] > 0) {
-    $archivSql .= ' AND ID_Film IN (SELECT kf0.ID_Film FROM KollektionFilm kf0'
-        . ' WHERE kf0.ID_Kollektion = ?)';
+    $archivSql .= ' AND film_id IN (SELECT kf0.film_id FROM collection_films kf0'
+        . ' WHERE kf0.collection_id = ?)';
     $archivParams[] = $archivFilter['kollektion'];
 }
 // Rev. 66 (Slice 4): full-text search (title, director, description, genre;
 // cast only when the CastCrew tables exist).
 if ($archivFilter['suche'] !== '') {
     $muster = '%' . $archivFilter['suche'] . '%';
-    $sucheTeile = ['Titel LIKE ?', 'Regisseur LIKE ?', 'Beschreibung LIKE ?', 'Genre LIKE ?'];
+    $sucheTeile = ['title LIKE ?', 'director LIKE ?', 'description LIKE ?', 'genre LIKE ?'];
     array_push($archivParams, $muster, $muster, $muster, $muster);
     if ($castSucheAktiv) {
-        $sucheTeile[] = 'ID_Film IN (SELECT fc.ID_Film FROM FilmCastCrew fc'
-            . ' JOIN CastCrew cc ON cc.ID_Person = fc.ID_Person WHERE cc.Name LIKE ?)';
+        $sucheTeile[] = 'film_id IN (SELECT fc.film_id FROM film_cast_crew fc'
+            . ' JOIN cast_crew cc ON cc.person_id = fc.person_id WHERE cc.name LIKE ?)';
         $archivParams[] = $muster;
     }
     $archivSql .= ' AND (' . implode(' OR ', $sucheTeile) . ')';
 }
 if ($archivFilter['genre'] !== '') {
-    $archivSql .= ' AND Genre = ?';
+    $archivSql .= ' AND genre = ?';
     $archivParams[] = $archivFilter['genre'];
 }
 if ($archivFilter['jahr'] > 0) {
-    $archivSql .= ' AND Erscheinungsjahr = ?';
+    $archivSql .= ' AND release_year = ?';
     $archivParams[] = $archivFilter['jahr'];
 }
 if ($archivFilter['format'] !== '') {
-    $archivSql .= ' AND Format = ?';
+    $archivSql .= ' AND format = ?';
     $archivParams[] = $archivFilter['format'];
 }
 $archivOrder = [
-    'titel'      => 'Titel ASC',
-    'jahr'       => 'Erscheinungsjahr ASC, Titel ASC',
-    'klassiker'  => 'is_classic DESC, Titel ASC',
-    'kollektion' => '(SELECT COALESCE(MIN(kf1.Sortierung), 999999) FROM KollektionFilm kf1'
-        . ' WHERE kf1.ID_Film = Film.ID_Film) ASC, Titel ASC',
+    'titel'      => 'title ASC',
+    'jahr'       => 'release_year ASC, title ASC',
+    'klassiker'  => 'is_classic DESC, title ASC',
+    'kollektion' => '(SELECT COALESCE(MIN(kf1.sort_order), 999999) FROM collection_films kf1'
+        . ' WHERE kf1.film_id = films.film_id) ASC, title ASC',
 ];
 $archivSql .= ' ORDER BY ' . $archivOrder[$archivFilter['sort']];
 $archivStmt = pdo()->prepare($archivSql);
@@ -475,16 +475,16 @@ $kollektionen = [];
 $filmKollektionen = [];
 try {
     $kollektionen = pdo()->query(
-        'SELECT ID_Kollektion, Name, Aktiv, Typ FROM FilmKollektion ORDER BY Name'
+        'SELECT collection_id, name, is_active, type FROM film_collections ORDER BY name'
     )->fetchAll(PDO::FETCH_ASSOC);
     if ($ansicht === 'archiv') {
         $stk = pdo()->query(
-            'SELECT kf.ID_Film, kf.ID_Kollektion, k.Name
-               FROM KollektionFilm kf JOIN FilmKollektion k ON k.ID_Kollektion = kf.ID_Kollektion
-              ORDER BY k.Name'
+            'SELECT kf.film_id, kf.collection_id, k.name
+               FROM collection_films kf JOIN film_collections k ON k.collection_id = kf.collection_id
+              ORDER BY k.name'
         );
         foreach ($stk->fetchAll(PDO::FETCH_ASSOC) as $zk) {
-            $filmKollektionen[(int)$zk['ID_Film']][] = $zk;
+            $filmKollektionen[(int)$zk['film_id']][] = $zk;
         }
     }
 } catch (Throwable) {
@@ -498,10 +498,10 @@ $jahrOptionen = [];
 if ($ansicht === 'archiv') {
     try {
         $genreOptionen = pdo()->query(
-            "SELECT DISTINCT Genre FROM Film WHERE Genre <> '' ORDER BY Genre"
+            "SELECT DISTINCT genre FROM films WHERE genre <> '' ORDER BY genre"
         )->fetchAll(PDO::FETCH_COLUMN);
         $jahrOptionen = pdo()->query(
-            'SELECT DISTINCT Erscheinungsjahr FROM Film WHERE Erscheinungsjahr IS NOT NULL ORDER BY Erscheinungsjahr DESC'
+            'SELECT DISTINCT release_year FROM films WHERE release_year IS NOT NULL ORDER BY release_year DESC'
         )->fetchAll(PDO::FETCH_COLUMN);
     } catch (Throwable) {
         // Older DB without Erscheinungsjahr → dropdowns stay empty.
@@ -512,7 +512,7 @@ if ($ansicht === 'archiv') {
 $bearbeiten = null;
 if (isset($_GET['edit'])) {
     $id = (int)$_GET['edit'];
-    $stmt = pdo()->prepare('SELECT * FROM Film WHERE ID_Film = ?');
+    $stmt = pdo()->prepare('SELECT * FROM films WHERE film_id = ?');
     $stmt->execute([$id]);
     $bearbeiten = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
 }

@@ -23,7 +23,7 @@
 | Booking/speed | 3 | `controllers/seats.php`, `includes/footer.php`, `app/.htaccess` (new) |
 | Layout/CSS | 4 | `header.php`, `footer.php` (POS shell), `cinehaus.css`, `tokens.css` |
 | POS payment wiring | 3 | `pos_booking.php`, `admin_pos_config` controller/view |
-| Env/config | 4 | root `.env.example`, docker_dev `.env.example`, `integrations.example.json`, `test_credentials.md` |
+| Env/config | 4 | root `.env.example`, docker_containers `.env.example`, `integrations.example.json`, `test_credentials.md` |
 | Seeder/schema | 1 | `app/sql/cinehausdb.sql` (+ 4 tables, + 2 permission seed blocks) |
 | Docs/guides/roadmap | 8 | `PROJEKT_ROADMAP.md`, root `README.md`, `dev_and_test/README.md`, `simulations/README.md`, 3 guides, `docs/README.md` |
 

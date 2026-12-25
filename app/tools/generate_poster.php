@@ -29,14 +29,14 @@ if (!is_dir($verzeichnis) && !mkdir($verzeichnis, 0775, true) && !is_dir($verzei
     exit(1);
 }
 
-$res    = pdo()->query('SELECT ID_Film, Titel, Genre FROM Film ORDER BY ID_Film');
+$res    = pdo()->query('SELECT film_id, title, genre FROM films ORDER BY film_id');
 $anzahl = 0;
 $uebersprungen = 0;
 
 while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
-    $id    = (int)$film['ID_Film'];
-    $titel = (string)$film['Titel'];
-    $genre = (string)$film['Genre'];
+    $id    = (int)$film['film_id'];
+    $titel = (string)$film['title'];
+    $genre = (string)$film['genre'];
     $slug  = film_slug($titel);
 
     // Original poster present? → do not generate a placeholder (real takes precedence).

@@ -33,20 +33,20 @@ if ($seit === '' || strtotime($seit) === false) {
     $seit = date('Y-m-d H:i:s', time() - 86400);   // Erstlauf: letzter Tag
 }
 
-$webhooks = pdo()->query('SELECT ID, URL FROM Webhook WHERE Aktiv = 1')->fetchAll(PDO::FETCH_ASSOC);
+$webhooks = pdo()->query('SELECT id, url FROM webhooks WHERE is_active = 1')->fetchAll(PDO::FETCH_ASSOC);
 if ($webhooks === []) {
     echo "Keine aktiven Webhook-Ziele konfiguriert – Nichts zu tun.\n";
     exit(0);
 }
 
 $stmt = pdo()->prepare(
-    'SELECT r.ID_Reservierung, r.ID_Auffuehrung, r.Anzahl, r.Status, r.GesamtPreis, r.GeaendertAm,
-            a.Datum, a.Uhrzeit, f.Titel
-     FROM Reservierung r
-     LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-     LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-     WHERE r.GeaendertAm > ?
-     ORDER BY r.GeaendertAm
+    'SELECT r.reservation_id, r.screening_id, r.quantity, r.status, r.total_price, r.updated_at,
+            a.date, a.screening_time, f.title
+     FROM reservations r
+     LEFT JOIN screenings a ON a.screening_id = r.screening_id
+     LEFT JOIN films f ON f.film_id = a.film_id
+     WHERE r.updated_at > ?
+     ORDER BY r.updated_at
      LIMIT 200'
 );
 $stmt->execute([$seit]);
@@ -56,20 +56,20 @@ $gesendet = 0;
 $fehler   = 0;
 foreach ($reservierungen as $res) {
     $payload = ['reservation' => [
-        'ID_Reservierung' => (int)$res['ID_Reservierung'],
-        'ID_Auffuehrung'  => $res['ID_Auffuehrung'] === null ? null : (int)$res['ID_Auffuehrung'],
-        'Film'            => $res['Titel'] ?? null,
-        'Datum'           => $res['Datum'] ?? null,
-        'Uhrzeit'         => $res['Uhrzeit'] ?? null,
-        'Anzahl'          => $res['Anzahl'] === null ? null : (int)$res['Anzahl'],
-        'Status'          => $res['Status'],
-        'GesamtPreis'     => $res['GesamtPreis'] === null ? null : (float)$res['GesamtPreis'],
-        'GeaendertAm'     => $res['GeaendertAm'],
+        'reservation_id' => (int)$res['reservation_id'],
+        'screening_id'  => $res['screening_id'] === null ? null : (int)$res['screening_id'],
+        'films'            => $res['title'] ?? null,
+        'date'           => $res['date'] ?? null,
+        'screening_time'         => $res['screening_time'] ?? null,
+        'quantity'          => $res['quantity'] === null ? null : (int)$res['quantity'],
+        'status'          => $res['status'],
+        'total_price'     => $res['total_price'] === null ? null : (float)$res['total_price'],
+        'updated_at'     => $res['updated_at'],
     ]];
     // Rev. 46 (M-2): stornierte Buchungen bekommen ihr eigenes Event.
-    $event = (string)$res['Status'] === 'storniert' ? 'reservierung_storniert' : 'reservierung_geaendert';
+    $event = (string)$res['status'] === 'storniert' ? 'reservierung_storniert' : 'reservierung_geaendert';
     foreach ($webhooks as $w) {
-        $ergebnis = webhook_zustellen((int)$w['ID'], (string)$w['URL'], $event, $payload, (int)$res['ID_Reservierung']);
+        $ergebnis = webhook_zustellen((int)$w['id'], (string)$w['url'], $event, $payload, (int)$res['reservation_id']);
         $ergebnis['ok'] ? $gesendet++ : $fehler++;
     }
 }
@@ -82,8 +82,8 @@ $queueErgebnis = webhook_queue_abarbeiten();
 $schluessel = 'webhook_last_run';
 $jetzt      = date('Y-m-d H:i:s');
 $stmt = pdo()->prepare(
-    'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+    'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
 );
 $stmt->execute([$schluessel, $jetzt]);
 

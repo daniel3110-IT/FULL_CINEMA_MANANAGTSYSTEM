@@ -28,11 +28,11 @@ function punkte_gutschrift(int $benutzerId, int $punkte, string $quelle, ?int $r
     }
     try {
         pdo()->prepare(
-            'INSERT INTO TreuePunkte (ID_Benutzer, Punkte, Quelle, ID_Reservierung, Notiz)
+            'INSERT INTO loyalty_points (member_id, points, source, reservation_id, note)
              VALUES (?, ?, ?, ?, ?)'
         )->execute([$benutzerId, $punkte, $quelle, $resId, $notiz]);
         pdo()->prepare(
-            'UPDATE Benutzer SET TreuePunkteGuthaben = TreuePunkteGuthaben + ? WHERE ID_Benutzer = ?'
+            'UPDATE members SET loyalty_points_balance = loyalty_points_balance + ? WHERE member_id = ?'
         )->execute([$punkte, $benutzerId]);
     } catch (PDOException) {
         // Loyalty table missing → booking must not break.
@@ -46,19 +46,19 @@ function punkte_abzug(int $benutzerId, int $punkte, string $notiz): bool
         return true;
     }
     try {
-        $stmt = pdo()->prepare('SELECT TreuePunkteGuthaben FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT loyalty_points_balance FROM members WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        $balance = (int)($row['TreuePunkteGuthaben'] ?? 0);
+        $balance = (int)($row['loyalty_points_balance'] ?? 0);
         if ($balance < $punkte) {
             return false;
         }
         pdo()->prepare(
-            'INSERT INTO TreuePunkte (ID_Benutzer, Punkte, Quelle, Notiz)
+            'INSERT INTO loyalty_points (member_id, points, source, note)
              VALUES (?, ?, \'redeem\', ?)'
         )->execute([$benutzerId, -$punkte, $notiz]);
         pdo()->prepare(
-            'UPDATE Benutzer SET TreuePunkteGuthaben = TreuePunkteGuthaben - ? WHERE ID_Benutzer = ?'
+            'UPDATE members SET loyalty_points_balance = loyalty_points_balance - ? WHERE member_id = ?'
         )->execute([$punkte, $benutzerId]);
         return true;
     } catch (PDOException) {
@@ -76,10 +76,10 @@ function punkte_berechnen(float $betrag): int
 function punkte_guthaben(int $benutzerId): int
 {
     try {
-        $stmt = pdo()->prepare('SELECT TreuePunkteGuthaben FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT loyalty_points_balance FROM members WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return (int)($row['TreuePunkteGuthaben'] ?? 0);
+        return (int)($row['loyalty_points_balance'] ?? 0);
     } catch (PDOException) {
         return 0;
     }
@@ -97,9 +97,9 @@ function punkte_historie(int $benutzerId, int $limit = 50): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Punkt, Punkte, Quelle, ID_Reservierung, Notiz, Erstellt
-               FROM TreuePunkte WHERE ID_Benutzer = ?
-              ORDER BY Erstellt DESC, ID_Punkt DESC LIMIT ?'
+            'SELECT id, points, source, reservation_id, note, created_at
+               FROM loyalty_points WHERE member_id = ?
+              ORDER BY created_at DESC, id DESC LIMIT ?'
         );
         $stmt->execute([$benutzerId, $limit]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

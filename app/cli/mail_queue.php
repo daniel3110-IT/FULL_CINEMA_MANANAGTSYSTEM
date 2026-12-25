@@ -7,7 +7,7 @@
  *   php app/cli/mail_queue.php [--batch=25] [--status]
  *
  * Cron-Beispiel (Host, jeden 5. Minuten):
- *   docker exec cinehaus-web php cli/mail_queue.php --batch=25
+ *   docker exec cinemagsys-web php cli/mail_queue.php --batch=25
  *
  * The outbox fills automatically when the mail simulator is off, SMTP
  * is not configured, or a transport fails – bookings never wait

@@ -53,16 +53,16 @@ $testEmailsSql = "'" . implode("','", array_map(static fn (array $b): string => 
 pdo()->beginTransaction();
 try {
     $cleanup = [
-        'DELETE FROM Res_position WHERE ID_Reservierung BETWEEN 9001 AND 9099',
-        'DELETE rp FROM Res_beinh_Platz rp
-         JOIN Reservierung r ON r.ID_Reservierung = rp.ID_Reservierung
-         WHERE r.ID_Reservierung BETWEEN 9001 AND 9099',
-        'DELETE FROM Gutschein WHERE ID BETWEEN 8001 AND 8099',
-        'DELETE FROM Reservierung WHERE ID_Reservierung BETWEEN 9001 AND 9099',
-        'DELETE FROM gaestebuch WHERE id BETWEEN 7001 AND 7099',
-        "DELETE FROM LoginVersuch WHERE Email IN ($testEmailsSql)",
-        'DELETE FROM AenderungsLog WHERE ID_Benutzer BETWEEN 100 AND 105',
-        'DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN 100 AND 105',
+        'DELETE FROM reservation_items WHERE reservation_id BETWEEN 9001 AND 9099',
+        'DELETE rp FROM reservation_seats rp
+         JOIN reservations r ON r.reservation_id = rp.reservation_id
+         WHERE r.reservation_id BETWEEN 9001 AND 9099',
+        'DELETE FROM vouchers WHERE id BETWEEN 8001 AND 8099',
+        'DELETE FROM reservations WHERE reservation_id BETWEEN 9001 AND 9099',
+        'DELETE FROM reviews WHERE id BETWEEN 7001 AND 7099',
+        "DELETE FROM login_attempts WHERE email IN ($testEmailsSql)",
+        'DELETE FROM audit_log WHERE member_id BETWEEN 100 AND 105',
+        'DELETE FROM members WHERE member_id BETWEEN 100 AND 105',
     ];
     foreach ($cleanup as $sql) {
         pdo()->query($sql);
@@ -71,7 +71,7 @@ try {
     // --- 2) 5 Testbenutzer (fixe IDs 101–105, argon2id-Hash) -------------
     $hash = passwort_hashen($PASSWORT);
     $stmt = pdo()->prepare(
-        'INSERT INTO Benutzer (ID_Benutzer, Email, Name, PassHash, Rolle, Aktiv)
+        'INSERT INTO members (member_id, email, name, password_hash, role, is_active)
          VALUES (?, ?, ?, ?, ?, 1)'
     );
     foreach ($testBenutzer as [$id, $email, $name, $rolle]) {
@@ -91,18 +91,18 @@ printf("6 Testbenutzer angelegt (ID 100–105 inkl. Haupt-Testkonto „Test“, 
 function sitzePreisKarte(int $saalId, float $zuschlag): array
 {
     $stmt = pdo()->prepare(
-        'SELECT p.Reihe, p.Spalte, k.Preis, p.Sitztyp
-         FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-         WHERE p.ID_Saal = ?'
+        'SELECT p.seat_row, p.seat_column, k.price, p.seat_type
+         FROM seats p JOIN seat_classes k ON k.seat_class_id = p.seat_class_id
+         WHERE p.hall_id = ?'
     );
     $stmt->execute([$saalId]);
     $karte = [];
     while ($zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null)) {
-        $preis = (float)$zeile['Preis'];
-        if ((string)$zeile['Sitztyp'] === 'paar') {
+        $preis = (float)$zeile['price'];
+        if ((string)$zeile['seat_type'] === 'paar') {
             $preis += $zuschlag;
         }
-        $karte[$zeile['Reihe'] . '-' . $zeile['Spalte']] = $preis;
+        $karte[$zeile['seat_row'] . '-' . $zeile['seat_column']] = $preis;
     }
     return $karte;
 }
@@ -111,35 +111,35 @@ function sitzePreisKarte(int $saalId, float $zuschlag): array
  * Find the next upcoming screening with enough free seats.
  * Optional: force a specific hall and/or couple seats.
  *
- * @return array{ID_Auffuehrung:int, ID_Saal:int, seats:list<string>}|null
+ * @return array{screening_id:int, hall_id:int, seats:list<string>}|null
  */
 function findeVorstellung(int $benoetigteSitze, ?int $saalWunsch = null, bool $paarErwuenscht = false): ?array
 {
     if ($saalWunsch !== null) {
         $stmt = pdo()->prepare(
-            'SELECT ID_Auffuehrung, ID_Saal FROM Auffuehrung
-             WHERE Datum >= CURDATE() AND ID_Saal = ? ORDER BY ID_Auffuehrung'
+            'SELECT screening_id, hall_id FROM screenings
+             WHERE date >= CURDATE() AND hall_id = ? ORDER BY screening_id'
         );
         $stmt->execute([$saalWunsch]);
         $vorstellungen = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } else {
         $vorstellungen = pdo()->query(
-            'SELECT ID_Auffuehrung, ID_Saal FROM Auffuehrung
-             WHERE Datum >= CURDATE() ORDER BY ID_Auffuehrung'
+            'SELECT screening_id, hall_id FROM screenings
+             WHERE date >= CURDATE() ORDER BY screening_id'
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    $paarBedingung = $paarErwuenscht ? " AND p.Sitztyp = 'paar'" : '';
+    $paarBedingung = $paarErwuenscht ? " AND p.seat_type = 'paar'" : '';
     foreach ($vorstellungen as $vo) {
-        $idSaal = (int)$vo['ID_Saal'];
-        $auffId = (int)$vo['ID_Auffuehrung'];
+        $idSaal = (int)$vo['hall_id'];
+        $auffId = (int)$vo['screening_id'];
         $stmt = pdo()->prepare(
-            'SELECT CONCAT(p.Reihe, \'-\', p.Spalte) AS schluessel
-             FROM Platz p
-             LEFT JOIN Res_beinh_Platz b
-               ON b.ID_Auffuehrung = ? AND b.Reihe = p.Reihe AND b.Spalte = p.Spalte
-             WHERE p.ID_Saal = ?' . $paarBedingung . ' AND b.ID_Reservierung IS NULL
-             ORDER BY p.Reihe, p.Spalte
+            'SELECT CONCAT(p.seat_row, \'-\', p.seat_column) AS schluessel
+             FROM seats p
+             LEFT JOIN reservation_seats b
+               ON b.screening_id = ? AND b.seat_row = p.seat_row AND b.seat_column = p.seat_column
+             WHERE p.hall_id = ?' . $paarBedingung . ' AND b.reservation_id IS NULL
+             ORDER BY p.seat_row, p.seat_column
              LIMIT ' . $benoetigteSitze
         );
         $stmt->execute([$auffId, $idSaal]);
@@ -148,7 +148,7 @@ function findeVorstellung(int $benoetigteSitze, ?int $saalWunsch = null, bool $p
             $sitze[] = (string)$s['schluessel'];
         }
         if (count($sitze) === $benoetigteSitze) {
-            return ['ID_Auffuehrung' => $auffId, 'ID_Saal' => $idSaal, 'seats' => $sitze];
+            return ['screening_id' => $auffId, 'hall_id' => $idSaal, 'seats' => $sitze];
         }
     }
     return null;
@@ -176,7 +176,7 @@ function bucheTestreservierung(
     $karte = sitzePreisKarte($saalId, $zuschlag);
 
     // Fetch user data (name/email) from the DB.
-    $stmt = pdo()->prepare('SELECT Name, Email FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT name, email FROM members WHERE member_id = ?');
     $stmt->execute([$benutzerId]);
     $konto = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
     if ($konto === null) {
@@ -198,24 +198,24 @@ function bucheTestreservierung(
     $positionen = [];
     foreach ($snacks as $snackId => $menge) {
         $snackId = (int)$snackId;
-        $stmt = pdo()->prepare('SELECT Preis FROM Snack WHERE ID = ? AND Aktiv = 1');
+        $stmt = pdo()->prepare('SELECT price FROM snacks WHERE id = ? AND is_active = 1');
         $stmt->execute([$snackId]);
         $artikel = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
         if ($artikel === null) {
             return 'Snack #' . $snackId . ' ist nicht (mehr) im Sortiment.';
         }
-        $positionen[] = ['ID' => $snackId, 'Anzahl' => (int)$menge, 'Einzelpreis' => (float)$artikel['Preis']];
-        $snackSumme += round((float)$artikel['Preis'] * (int)$menge, 2);
+        $positionen[] = ['id' => $snackId, 'quantity' => (int)$menge, 'unit_price' => (float)$artikel['price']];
+        $snackSumme += round((float)$artikel['price'] * (int)$menge, 2);
     }
 
     // Voucher discount (server-side, never trust the client)
     $rabatt = 0.0;
     $gutscheinId = null;
     if ($gutschein !== null) {
-        $gutscheinId = (int)$gutschein['ID'];
-        $wert = (float)$gutschein['Wert'];
+        $gutscheinId = (int)$gutschein['id'];
+        $wert = (float)$gutschein['value'];
         $zwischen = $summe + $snackSumme;
-        $rabatt = (string)$gutschein['Typ'] === 'prozent'
+        $rabatt = (string)$gutschein['type'] === 'prozent'
             ? $zwischen * $wert / 100.0
             : min($wert, $zwischen);
         $rabatt = round(min($rabatt, $zwischen), 2);
@@ -226,16 +226,16 @@ function bucheTestreservierung(
     try {
         $status = 'reserviert';
         $stmt = pdo()->prepare(
-            'INSERT INTO Reservierung
-                (ID_Reservierung, ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl, Status, GesamtPreis, ID_Gutschein)
+            'INSERT INTO reservations
+                (reservation_id, screening_id, member_id, name, mail, quantity, status, total_price, voucher_id)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $resId,
             $auffuehrungId,
             $benutzerId,
-            $konto['Name'],
-            $konto['Email'],
+            $konto['name'],
+            $konto['email'],
             $anzahl,
             $status,
             $gesamt,
@@ -245,7 +245,7 @@ function bucheTestreservierung(
         foreach ($sitze as $schluessel) {
             [$reihe, $spalte] = array_map('intval', explode('-', $schluessel));
             $stmt = pdo()->prepare(
-                'INSERT INTO Res_beinh_Platz (ID_Reservierung, ID_Auffuehrung, Reihe, Spalte)
+                'INSERT INTO reservation_seats (reservation_id, screening_id, seat_row, seat_column)
                  VALUES (?, ?, ?, ?)'
             );
             $stmt->execute([$resId, $auffuehrungId, $reihe, $spalte]);
@@ -253,19 +253,19 @@ function bucheTestreservierung(
 
         foreach ($positionen as $pos) {
             $stmt = pdo()->prepare(
-                'INSERT INTO Res_position (ID_Reservierung, ID_Snack, Anzahl, Einzelpreis)
+                'INSERT INTO reservation_items (reservation_id, snack_id, quantity, unit_price)
                  VALUES (?, ?, ?, ?)'
             );
-            $posId = (int)$pos['ID'];
-            $posMenge = (int)$pos['Anzahl'];
-            $posPreis = (float)$pos['Einzelpreis'];
+            $posId = (int)$pos['id'];
+            $posMenge = (int)$pos['quantity'];
+            $posPreis = (float)$pos['unit_price'];
             $stmt->execute([$resId, $posId, $posMenge, $posPreis]);
         }
 
         if ($gutscheinId !== null) {
             $stmt = pdo()->prepare(
-                "UPDATE Gutschein SET Status = 'eingeloest', EingeloestAm = NOW(), ID_Reservierung = ?
-                 WHERE ID = ? AND Status = 'offen'"
+                "UPDATE vouchers SET status = 'eingeloest', redeemed_at = NOW(), reservation_id = ?
+                 WHERE id = ? AND status = 'offen'"
             );
             $stmt->execute([$resId, $gutscheinId]);
             if ($stmt->rowCount() !== 1) {
@@ -292,7 +292,7 @@ function bucheTestreservierung(
 // 8001/8002 are redeemed below in the booking scenarios (amount & percent);
 // 8003 stays OPEN for live tests (e.g. combo builder checkout).
 pdo()->query(
-    "INSERT INTO Gutschein (ID, ID_Benutzer, Code, Typ, Wert, Status) VALUES
+    "INSERT INTO vouchers (id, member_id, code, type, value, status) VALUES
      (8001, 104, 'CH-TEST01-BETRAG',  'betrag',  10.00, 'offen'),
      (8002, 104, 'CH-TEST02-PROZENT', 'prozent', 15.00, 'offen'),
      (8003, 101, 'CH-TEST03-OFFEN',   'betrag',   5.00, 'offen')"
@@ -307,9 +307,9 @@ $szenarien = [
         'Pärchensitz-Buchung (Bernd, 2 Pärchensitze, Großer Saal 2)'],
     [9003, 103, 1, 3, false, [27 => 2, 2 => 2], null,
         'Kombi-Paket (Carla: 1 Ticket + 2× Popcorn mittel + 2× Cola 0,5 l)'],
-    [9004, 104, 1, 2, false, [], ['ID' => 8001, 'Typ' => 'betrag', 'Wert' => 10.0],
+    [9004, 104, 1, 2, false, [], ['id' => 8001, 'type' => 'betrag', 'value' => 10.0],
         'Buchung mit Gutschein (David, Betrag 10 €)'],
-    [9005, 104, 1, 1, false, [], ['ID' => 8002, 'Typ' => 'prozent', 'Wert' => 15.0],
+    [9005, 104, 1, 1, false, [], ['id' => 8002, 'type' => 'prozent', 'value' => 15.0],
         'Buchung mit Gutschein (David, 15 %)'],
     [9007, 103, 1, 4, false, [], null,
         'Kleiner Saal (Carla, Saal 4 – Verteilung der Saalauslastung)'],
@@ -331,14 +331,14 @@ foreach ($szenarien as [$resId, $benId, $sitzeAnzahl, $saalWunsch, $paar, $snack
         $hinweis = bucheTestreservierung(
             $resId,
             $benId,
-            $vo['ID_Auffuehrung'],
-            $vo['ID_Saal'],
+            $vo['screening_id'],
+            $vo['hall_id'],
             $vo['seats'],
             $snacks,
             $gutschein
         );
         $ergebisse[] = $hinweis === null
-            ? $label . ' … OK (Vorstellung #' . $vo['ID_Auffuehrung'] . ', Sitze ' . implode(', ', $vo['seats']) . ')'
+            ? $label . ' … OK (Vorstellung #' . $vo['screening_id'] . ', Sitze ' . implode(', ', $vo['seats']) . ')'
             : $label . ' … ' . $hinweis;
     } catch (\Throwable $t) {
         $ergebisse[] = $label . ' … FEHLER: ' . $t->getMessage();
@@ -348,13 +348,13 @@ foreach ($szenarien as [$resId, $benId, $sitzeAnzahl, $saalWunsch, $paar, $snack
 
 // Stornierte Reservierung (9006): ohne Sitze – Storno gibt sie frei.
 $eingefuegt = pdo()->query(
-    "INSERT INTO Reservierung
-        (ID_Reservierung, ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl, Status, GesamtPreis)
-     SELECT 9006, a.ID_Auffuehrung, 101, 'Anna Beispiel', 'anna.beispiel@example.org',
+    "INSERT INTO reservations
+        (reservation_id, screening_id, member_id, name, mail, quantity, status, total_price)
+     SELECT 9006, a.screening_id, 101, 'Anna Beispiel', 'anna.beispiel@example.org',
             1, 'storniert', NULL
-     FROM Auffuehrung a
-     WHERE a.Datum >= CURDATE()
-     ORDER BY a.ID_Auffuehrung
+     FROM screenings a
+     WHERE a.date >= CURDATE()
+     ORDER BY a.screening_id
      LIMIT 1"
 );
 $ergebisse[] = $eingefuegt !== false && $eingefuegt->rowCount() > 0
@@ -363,20 +363,20 @@ $ergebisse[] = $eingefuegt !== false && $eingefuegt->rowCount() > 0
 
 // --- 6) Guestbook reviews (3 users, fixed IDs 7001–7003) --------------
 pdo()->query(
-    "INSERT INTO gaestebuch (id, name, mail, text) VALUES
+    "INSERT INTO reviews (id, name, mail, text) VALUES
      (7001, 'Anna Beispiel', 'anna.beispiel@example.org',
       'Tolles Saalbild und bequeme Pärchensitze – kommen gerne wieder!'),
      (7002, 'Bernd Müller', 'bernd.mueller@example.org',
       'Die Preview-Vorpremiere war der Hit; Popcorn ist im Kino nun einmal etwas teuer.'),
      (7003, 'Carla Schmidt', 'carla.schmidt@example.org',
-      'Kombi-Paket super einfach gebaut, der Gutschein flutscht im Checkout weg.')"
+      'Kombi-Paket super einfach gebaut, der vouchers flutscht im Checkout weg.')"
 );
 
 // --- 7) LoginVersuch entries (rate-limiting demo) ------------------------
 // Important: all timestamps older than 15 minutes → NO rate lockout for
 // the test accounts (lock threshold: 5 failed attempts in 15 minutes).
 pdo()->query(
-    "INSERT INTO LoginVersuch (Email, IP, Erfolg, Zeit) VALUES
+    "INSERT INTO login_attempts (email, ip_address, success, created_at) VALUES
      ('anna.beispiel@example.org',  '192.0.2.11', 0, NOW() - INTERVAL 30 MINUTE),
      ('anna.beispiel@example.org',  '192.0.2.11', 0, NOW() - INTERVAL 25 MINUTE),
      ('anna.beispiel@example.org',  '192.0.2.11', 0, NOW() - INTERVAL 20 MINUTE),
@@ -386,7 +386,7 @@ pdo()->query(
 
 // --- 8) AenderungsLog entries (audit demo, all by Eva #105) ------------
 pdo()->query(
-    "INSERT INTO AenderungsLog (ID_Benutzer, Aktion, Objekt, Detail) VALUES
+    "INSERT INTO audit_log (member_id, action, object, detail) VALUES
      (105, 'testdaten_seeding',        'seed_test_data.php', 'Testdaten-Seeding durchgelaufen'),
      (105, 'film_geaendert',           'Demo-Eintrag',       'Simulierter Audit-Eintrag (Phase 6)'),
      (105, 'snack_aktiv_geaendert',    'Demo-Artikel',       'Simulierter Audit-Eintrag (Phase 6)'),

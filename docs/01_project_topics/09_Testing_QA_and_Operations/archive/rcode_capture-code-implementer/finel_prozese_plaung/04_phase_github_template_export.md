@@ -8,7 +8,7 @@
    `docs/01_project_requirements/rcode_capture-code-implementer/_project_projekt_manahmet tempalet/roles/`)
    for consistency, completeness and reusability; fix outdated templates.
 2. Assess GitHub readiness, rewrite the README for standalone usage, and **copy** the finalized
-   suite to `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/KI_PROJECT_TEMPLATES/`.
+   suite to `$WORKSPACE/KI_PROJECT_TEMPLATES/`.
 
 ## 2. Known input (verified in Plan Mode)
 

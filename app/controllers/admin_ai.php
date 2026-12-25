@@ -86,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             foreach ($werte as $schluessel => $wert) {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-                     ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+                    'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+                     ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
                 );
                 $stmt->execute([$schluessel, $wert]);
             }
             audit(
                 'ki_einstellungen_geaendert',
-                'Konfiguration',
+                'configurations',
                 'Endpoint=' . $werte['ki_endpoint'] . ' Modell=' . $werte['ki_modell']
                   . ' Typ=' . $werte['ki_provider_typ']
                 . ('' !== ($werte['ki_api_key'] ?? '') ? ' Key=aktualisiert' : '')
@@ -140,20 +140,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $verlauf = pdo()->query(
-    'SELECT Zeit, Zweck, Modell, Tokens_in, Tokens_out, Dauer_ms, Fehler
-     FROM KiLog ORDER BY ID_KiLog DESC LIMIT 20'
+    'SELECT created_at, purpose, model, tokens_in, tokens_out, duration_ms, error_message
+     FROM ai_logs ORDER BY ai_log_id DESC LIMIT 20'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // Rev. 45 (G6-07 / G9-06): KiLog-Kennzahlen – Tokens × Preis, Fehlerquote, P95-Dauer.
 $kilogKz = pdo()->query(
     'SELECT COUNT(*) AS aufrufe,
-            COALESCE(SUM(Tokens_in), 0) AS tok_in,
-            COALESCE(SUM(Tokens_out), 0) AS tok_out,
-            COALESCE(SUM(Fehler IS NOT NULL), 0) AS fehler
-       FROM KiLog'
+            COALESCE(SUM(tokens_in), 0) AS tok_in,
+            COALESCE(SUM(tokens_out), 0) AS tok_out,
+            COALESCE(SUM(error_message IS NOT NULL), 0) AS fehler
+       FROM ai_logs'
 )->fetch(PDO::FETCH_ASSOC);
 $kilogKz = is_array($kilogKz) ? $kilogKz : ['aufrufe' => 0, 'tok_in' => 0, 'tok_out' => 0, 'fehler' => 0];
-$kilogDauern = pdo()->query('SELECT Dauer_ms FROM KiLog ORDER BY Dauer_ms ASC')->fetchAll(PDO::FETCH_NUM);
+$kilogDauern = pdo()->query('SELECT duration_ms FROM ai_logs ORDER BY duration_ms ASC')->fetchAll(PDO::FETCH_NUM);
 $kilogP95 = 0;
 if ($kilogDauern !== []) {
     $kilogP95 = (int)$kilogDauern[(int)floor(0.95 * (count($kilogDauern) - 1))][0];

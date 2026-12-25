@@ -45,18 +45,18 @@ $heute = new DateTimeImmutable('today');
 
 // --- 0) Cleanup of own ID range (FK-safe order) ------------
 $cleanup = [
-    'DELETE FROM GruppenBuchung WHERE ID_Ersteller BETWEEN 2001 AND 2150',
-    'DELETE FROM FilmJournal WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM Merkliste WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM Sitzpraeferenz WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM MitgliedPraeferenz WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM MitgliedPraemie WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM TreuePunkte WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM MitgliedAbo WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    "DELETE FROM LoginVersuch WHERE Email LIKE '%.mitglied@example.org'"
-        . " OR Email LIKE 'mitglied20%@example.org'",
-    'DELETE FROM AenderungsLog WHERE ID_Benutzer BETWEEN 2001 AND 2150',
-    'DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN 2001 AND 2150',
+    'DELETE FROM group_bookings WHERE creator_member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM film_journal WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM watchlist WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM seat_preferences WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM member_preferences WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM member_rewards WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM loyalty_points WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM subscriptions WHERE member_id BETWEEN 2001 AND 2150',
+    "DELETE FROM login_attempts WHERE email LIKE '%.mitglied@example.org'"
+        . " OR email LIKE 'mitglied20%@example.org'",
+    'DELETE FROM audit_log WHERE member_id BETWEEN 2001 AND 2150',
+    'DELETE FROM members WHERE member_id BETWEEN 2001 AND 2150',
 ];
 
 $pdo->beginTransaction();
@@ -90,15 +90,15 @@ $pJahr = (float)konfiguration('mitglied_preis_jahr', '49.00');
 $pMonat = (float)konfiguration('mitglied_preis_monat', '4.90');
 
 $insBen = $pdo->prepare(
-    'INSERT INTO Benutzer (ID_Benutzer, Email, Name, PassHash, Rolle, Aktiv, KundenNummer,
-                           Geburtsdatum, Telefon, Strasse, Plz, Ort, Land, BevorzugterSaal,
-                           FavoritenGenres, SprachPraeferenz, Barrierefreiheit, NewsletterOptIn,
-                           PushOptIn, MitgliederID, QrMitgliederCode, LoyaltyTier,
-                           TreuePunkteGuthaben, Mitgliedschaft, MitgliedSeit, MitgliedBis)
+    'INSERT INTO members (member_id, email, name, password_hash, role, is_active, customer_number,
+                           date_of_birth, phone, street, postal_code, city, country, preferred_hall_id,
+                           favorite_genres, language_preference, accessibility, newsletter_opt_in,
+                           push_opt_in, membership_id, qr_membership_code, loyalty_tier,
+                           loyalty_points_balance, membership_type, member_since, member_until)
      VALUES (?, ?, ?, ?, \'kunde\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 $insAbo = $pdo->prepare(
-    'INSERT INTO MitgliedAbo (ID_Benutzer, Typ, Status, StartDatum, GueltigBis, Preis, TransaktionId)
+    'INSERT INTO subscriptions (member_id, type, status, start_date, valid_until, price, transaction_id)
      VALUES (?, ?, ?, ?, ?, ?, ?)'
 );
 
@@ -227,20 +227,20 @@ for ($n = 1; $n <= 144; $n++) {
 echo "144 generische Mitglieder angelegt (IDs 2007–2150).\n";
 
 // --- 3) Watchlist (Merkliste) + movie journal (FilmJournal) -------------------
-$filmIds = $pdo->query('SELECT ID_Film FROM Film ORDER BY ID_Film')
+$filmIds = $pdo->query('SELECT film_id FROM films ORDER BY film_id')
     ->fetchAll(PDO::FETCH_COLUMN);
 $merklisteGesamt = 0;
 $journalGesamt = 0;
 if ($filmIds !== []) {
     $insMerk = $pdo->prepare(
-        'INSERT IGNORE INTO Merkliste (ID_Benutzer, ID_Film, Benachrichtigen) VALUES (?, ?, ?)'
+        'INSERT IGNORE INTO watchlist (member_id, film_id, notify) VALUES (?, ?, ?)'
     );
     $notizen = ['Großartiger Filmabend!', 'Starker Soundtrack, tolle Bilder.',
         'Etwas lang, aber sehenswert.', 'Mit Freunden im IMAX gesehen – top.',
         'Ruhiger Film, genau das Richtige.', 'Popcorn war schneller leer als der Film.',
         'Zweite Sichtung – immer noch gut.', 'Absolute Empfehlung!'];
     $insJ = $pdo->prepare(
-        'INSERT INTO FilmJournal (ID_Benutzer, ID_Film, BesuchtAm, Bewertung, Notiz)
+        'INSERT INTO film_journal (member_id, film_id, visited_at, rating, note)
          VALUES (?, ?, ?, ?, ?)'
     );
     foreach ($mitglieder as [$id, $punkte, $saal]) {
@@ -269,18 +269,18 @@ printf("Merkliste: %d Einträge · FilmJournal: %d Einträge.\n", $merklisteGesa
 
 // --- 4) Seat preferences + preferences (every 5th member) ---------------------
 $sitzeSaal = [];
-foreach ($pdo->query('SELECT ID_Saal, Reihe, Spalte FROM Platz ORDER BY ID_Saal, Reihe, Spalte')
+foreach ($pdo->query('SELECT hall_id, seat_row, seat_column FROM seats ORDER BY hall_id, seat_row, seat_column')
     ->fetchAll() as $p) {
-    $sitzeSaal[(int)$p['ID_Saal']][] = [(int)$p['Reihe'], (int)$p['Spalte']];
+    $sitzeSaal[(int)$p['hall_id']][] = [(int)$p['seat_row'], (int)$p['seat_column']];
 }
 $sitzPrefGesamt = 0;
 $praefGesamt = 0;
 if ($sitzeSaal !== []) {
     $insSitz = $pdo->prepare(
-        'INSERT IGNORE INTO Sitzpraeferenz (ID_Benutzer, ID_Saal, Reihe, Spalte) VALUES (?, ?, ?, ?)'
+        'INSERT IGNORE INTO seat_preferences (member_id, hall_id, seat_row, seat_column) VALUES (?, ?, ?, ?)'
     );
     $insPraef = $pdo->prepare(
-        'INSERT INTO MitgliedPraeferenz (ID_Benutzer, PraeferenzTyp, Wert, Prioritaet)
+        'INSERT INTO member_preferences (member_id, preference_type, value, priority)
          VALUES (?, ?, ?, ?)'
     );
     foreach ($mitglieder as $idx => [$id, $punkte, $saal]) {
@@ -305,7 +305,7 @@ printf("Sitzpraeferenzen: %d · MitgliedPraeferenz: %d.\n", $sitzPrefGesamt, $pr
 // --- 5) Loyalty history (TreuePunkte) + reward vouchers (MitgliedPraemie) ----
 $punkteGesamt = 0;
 $insTp = $pdo->prepare(
-    'INSERT INTO TreuePunkte (ID_Benutzer, Punkte, Quelle, Notiz) VALUES (?, ?, ?, ?)'
+    'INSERT INTO loyalty_points (member_id, points, source, note) VALUES (?, ?, ?, ?)'
 );
 foreach ($mitglieder as [$id, $punkte, $saal]) {
     if ($punkte <= 0) {
@@ -324,7 +324,7 @@ foreach ($mitglieder as [$id, $punkte, $saal]) {
 }
 $praemienGesamt = 0;
 $insMp = $pdo->prepare(
-    "INSERT IGNORE INTO MitgliedPraemie (ID_Benutzer, ID_Praemie, Code, Status, GueltigBis)
+    "INSERT IGNORE INTO member_rewards (member_id, reward_id, code, status, valid_until)
      VALUES (?, ?, ?, 'offen', ?)"
 );
 $gueltig = $heute->modify('+180 days')->format('Y-m-d');
@@ -342,30 +342,30 @@ $gruppenGesamt = 0;
 $teilnehmerGesamt = 0;
 $gruppenSitzGesamt = 0;
 $vorstellungen = $pdo->query(
-    'SELECT ID_Auffuehrung, ID_Saal FROM Auffuehrung WHERE ID_Saal IS NOT NULL
-      ORDER BY ID_Auffuehrung LIMIT 10'
+    'SELECT screening_id, hall_id FROM screenings WHERE hall_id IS NOT NULL
+      ORDER BY screening_id LIMIT 10'
 )->fetchAll();
 if ($vorstellungen !== []) {
     $ersteller = [2002, 2003, 2010, 2020, 2030];
     $statusFolge = ['offen', 'reserviert', 'bezahlt', 'reserviert', 'bezahlt'];
     $insGrp = $pdo->prepare(
-        'INSERT INTO GruppenBuchung (ID_Ersteller, ID_Auffuehrung, Code, Titel, Status,
-                                     GesamtBetrag)
+        'INSERT INTO group_bookings (creator_member_id, screening_id, code, title, status,
+                                     total_amount)
          VALUES (?, ?, ?, ?, ?, ?)'
     );
     $insTeil = $pdo->prepare(
-        'INSERT INTO GruppenTeilnehmer (ID_Gruppe, ID_Benutzer, Name, Email, Anteil,
-                                        Status, BeigetretenAm, BezahltAm)
+        'INSERT INTO group_participants (group_id, member_id, name, email, share_amount,
+                                        status, joined_at, paid_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $insGs = $pdo->prepare(
-        'INSERT IGNORE INTO GruppenSitz (ID_Gruppe, ID_Auffuehrung, Reihe, Spalte)
+        'INSERT IGNORE INTO group_seats (group_id, screening_id, seat_row, seat_column)
          VALUES (?, ?, ?, ?)'
     );
     foreach ($ersteller as $g => $erstId) {
         $v = $vorstellungen[$g % count($vorstellungen)];
-        $vId = (int)$v['ID_Auffuehrung'];
-        $vSaal = (int)$v['ID_Saal'];
+        $vId = (int)$v['screening_id'];
+        $vSaal = (int)$v['hall_id'];
         $anzahl = 3 + ($g % 4);                       // 3..6 participants
         $anteil = 8.50;
         $code = 'GRP-' . strtoupper(substr(hash('sha256', 'REV63GRP|' . $g . '|' . $vId), 0, 6));
@@ -413,19 +413,19 @@ $zaehle = static function (string $sql) use ($pdo): int {
     return (int)$pdo->query($sql)->fetchColumn();
 };
 $zaehler = [
-    'Benutzer (2001–2150)' => $zaehle('SELECT COUNT(*) FROM Benutzer WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'MitgliederAbo (expand)' => $zaehle('SELECT COUNT(*) FROM MitgliedAbo WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'Merkliste' => $zaehle('SELECT COUNT(*) FROM Merkliste WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'FilmJournal' => $zaehle('SELECT COUNT(*) FROM FilmJournal WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'Sitzpraeferenz' => $zaehle('SELECT COUNT(*) FROM Sitzpraeferenz WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'MitgliedPraeferenz' => $zaehle('SELECT COUNT(*) FROM MitgliedPraeferenz WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'TreuePunkte (expand)' => $zaehle('SELECT COUNT(*) FROM TreuePunkte WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'MitgliedPraemie' => $zaehle('SELECT COUNT(*) FROM MitgliedPraemie WHERE ID_Benutzer BETWEEN 2001 AND 2150'),
-    'GruppenBuchung' => $zaehle('SELECT COUNT(*) FROM GruppenBuchung WHERE ID_Ersteller BETWEEN 2001 AND 2150'),
+    'Benutzer (2001–2150)' => $zaehle('SELECT COUNT(*) FROM members WHERE member_id BETWEEN 2001 AND 2150'),
+    'MitgliederAbo (expand)' => $zaehle('SELECT COUNT(*) FROM subscriptions WHERE member_id BETWEEN 2001 AND 2150'),
+    'watchlist' => $zaehle('SELECT COUNT(*) FROM watchlist WHERE member_id BETWEEN 2001 AND 2150'),
+    'film_journal' => $zaehle('SELECT COUNT(*) FROM film_journal WHERE member_id BETWEEN 2001 AND 2150'),
+    'seat_preferences' => $zaehle('SELECT COUNT(*) FROM seat_preferences WHERE member_id BETWEEN 2001 AND 2150'),
+    'member_preferences' => $zaehle('SELECT COUNT(*) FROM member_preferences WHERE member_id BETWEEN 2001 AND 2150'),
+    'TreuePunkte (expand)' => $zaehle('SELECT COUNT(*) FROM loyalty_points WHERE member_id BETWEEN 2001 AND 2150'),
+    'member_rewards' => $zaehle('SELECT COUNT(*) FROM member_rewards WHERE member_id BETWEEN 2001 AND 2150'),
+    'group_bookings' => $zaehle('SELECT COUNT(*) FROM group_bookings WHERE creator_member_id BETWEEN 2001 AND 2150'),
 ];
-$zaehler['GruppenTeilnehmer'] = $zaehle(
-    'SELECT COUNT(*) FROM GruppenTeilnehmer t JOIN GruppenBuchung g'
-    . ' ON g.ID_Gruppe = t.ID_Gruppe WHERE g.ID_Ersteller BETWEEN 2001 AND 2150'
+$zaehler['group_participants'] = $zaehle(
+    'SELECT COUNT(*) FROM group_participants t JOIN group_bookings g'
+    . ' ON g.group_id = t.group_id WHERE g.creator_member_id BETWEEN 2001 AND 2150'
 );
 echo "\n--- seed_members_expanded abgeschlossen (Datenbank-Check) ---\n";
 foreach ($zaehler as $name => $n) {

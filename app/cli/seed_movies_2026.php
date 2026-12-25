@@ -131,20 +131,20 @@ $filme = [
 ];
 
 // --- Insert + showtime scheduling ---------------------------------------------
-$findeFilm = $pdo->prepare('SELECT ID_Film FROM Film WHERE Titel = ?');
+$findeFilm = $pdo->prepare('SELECT film_id FROM films WHERE title = ?');
 $insFilm = $pdo->prepare(
-    'INSERT INTO Film (ID_Film, Titel, TitelEn, Genre, FSK, Laenge, Preis, LogenPreis, Aktiv,
-                       Beschreibung, BeschreibungEn, Format, Sprache, Premiere, Regisseur,
-                       Erscheinungsjahr, is_classic)
+    'INSERT INTO films (film_id, title, title_en, genre, age_rating, duration, price, loge_price, is_active,
+                       description, description_en, format, language, premiere_date, director,
+                       release_year, is_classic)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, 0)'
 );
 $pruefeSlot = $pdo->prepare(
-    'SELECT COUNT(*) FROM Auffuehrung WHERE ID_Saal = ? AND Datum = ? AND Uhrzeit = ?'
+    'SELECT COUNT(*) FROM screenings WHERE hall_id = ? AND date = ? AND screening_time = ?'
 );
 $insVo = $pdo->prepare(
-    'INSERT INTO Auffuehrung (Datum, Uhrzeit, ID_Saal, ID_Film) VALUES (?, ?, ?, ?)'
+    'INSERT INTO screenings (date, screening_time, hall_id, film_id) VALUES (?, ?, ?, ?)'
 );
-$hatVo = $pdo->prepare('SELECT COUNT(*) FROM Auffuehrung WHERE ID_Film = ?');
+$hatVo = $pdo->prepare('SELECT COUNT(*) FROM screenings WHERE film_id = ?');
 
 $heute = new DateTimeImmutable('today');
 $termine = [[1, '17:00'], [3, '20:15'], [6, '18:30']];
@@ -201,10 +201,10 @@ try {
 printf("\n--- seed_movies_2026 abgeschlossen ---\n");
 printf("Neu: %d · vorhanden: %d · neue Vorstellungen: %d\n", $neu, $vorhanden, $vorstellungen);
 $katalog = (int)$pdo->query(
-    'SELECT COUNT(*) FROM Film WHERE ID_Film BETWEEN 401 AND 422 AND Aktiv = 1'
+    'SELECT COUNT(*) FROM films WHERE film_id BETWEEN 401 AND 422 AND is_active = 1'
 )->fetchColumn();
 $kommend = (int)$pdo->query(
-    'SELECT COUNT(*) FROM Film WHERE ID_Film BETWEEN 401 AND 422 AND Premiere > CURDATE()'
+    'SELECT COUNT(*) FROM films WHERE film_id BETWEEN 401 AND 422 AND premiere_date > CURDATE()'
 )->fetchColumn();
 printf(
     "Katalog 401–422: %d aktiv (%d kommend / %d jetzt im Programm).\n",

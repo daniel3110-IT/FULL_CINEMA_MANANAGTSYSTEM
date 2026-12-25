@@ -2,32 +2,32 @@
 -- CINEHAUS – SEED 02: BULK-TESTDATEN (~440 Datensätze, statischer SQL-Weg)
 --
 -- Erzeugt von: app/tools/generate_sql_seeds.py (deterministisch).
--- Inhalt: 300 Reservierungen (IDs 9500–9799, inkl. Sitzbelegung +
---   Snack-Positionen), 50 Gutscheine (8500–8549), 20 Zahlungen +
+-- content: 300 Reservierungen (IDs 9500–9799, inkl. Sitzbelegung +
+--   snacks-Positionen), 50 Gutscheine (8500–8549), 20 Zahlungen +
 --   Rechnungen (simulation), 50 Gästebuch-Einträge (7500–7549).
 -- IDEMPOTENT: eigene ID-Bereiche werden zuerst geleert.
 --
 -- Import:  sudo mariadb -u root < database/seeds/dev_test/sql/02_seed_bulk.sql
 -- (zuvor: cinehausdb.sql + 01_seed_accounts.sql – die Buchungen verknüpfen
---   Benutzer 180–199 und Vorstellungen 6–27, die dort bzw. im Schema
+--   members 180–199 und Vorstellungen 6–27, die dort bzw. im Schema
 --   angelegt werden.)
 -- ---------------------------------------------------------------------------
 
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- 0) Cleanup der EIGENEN ID-Bereiche (FK-sichere Reihenfolge) --------------
--- Res_position fällt per FK (ON DELETE CASCADE) mit den Reservierungen weg;
--- Res_beinh_Platz hat KEIN Cascade (RESTRICT) → explizit vorher löschen.
-DELETE FROM Zahlung  WHERE `ID_Reservierung` BETWEEN 9500 AND 9799;
-DELETE FROM Rechnung WHERE `ID_Reservierung` BETWEEN 9500 AND 9799;
-DELETE FROM `Res_beinh_Platz` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799;
-DELETE FROM `Reservierung` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799;
-DELETE FROM `Gutschein` WHERE `ID` BETWEEN 8500 AND 8549;
-DELETE FROM `gaestebuch` WHERE `id` BETWEEN 7500 AND 7549;
+-- reservation_items fällt per FK (ON DELETE CASCADE) mit den Reservierungen weg;
+-- reservation_seats hat KEIN Cascade (RESTRICT) → explizit vorher löschen.
+DELETE FROM payments  WHERE `reservation_id` BETWEEN 9500 AND 9799;
+DELETE FROM invoices WHERE `reservation_id` BETWEEN 9500 AND 9799;
+DELETE FROM `reservation_seats` WHERE `reservation_id` BETWEEN 9500 AND 9799;
+DELETE FROM `reservations` WHERE `reservation_id` BETWEEN 9500 AND 9799;
+DELETE FROM `vouchers` WHERE `id` BETWEEN 8500 AND 8549;
+DELETE FROM `reviews` WHERE `id` BETWEEN 7500 AND 7549;
 
 -- 1) 50 Gutscheine (IDs 8500–8549, Codes CH-BULK0001 … CH-BULK0050)
-INSERT INTO `Gutschein` (`ID`, `ID_Benutzer`, `Code`, `Typ`, `Wert`, `Status`, `EingeloestAm`) VALUES
+INSERT INTO `vouchers` (`id`, `member_id`, `code`, `type`, `value`, `status`, `redeemed_at`) VALUES
   (8500, 181, 'CH-BULK0001', 'betrag', 7.50, 'offen', NULL),
   (8501, 182, 'CH-BULK0002', 'betrag', 10.00, 'offen', NULL),
   (8502, 183, 'CH-BULK0003', 'prozent', 25.00, 'offen', NULL),
@@ -80,10 +80,10 @@ INSERT INTO `Gutschein` (`ID`, `ID_Benutzer`, `Code`, `Typ`, `Wert`, `Status`, `
   (8549, 190, 'CH-BULK0050', 'betrag', 10.00, 'gesperrt', NULL);
 
 -- 2) 300 Reservierungen (IDs 9500–9799) inkl. Sitzbelegung + Snacks ------
---    Status-Mix reserviert/abgeholt/storniert; 10 % Gastbuchungen ohne
---    Konto; jede 60. Buchung löst einen Gutschein ein (siehe UPDATE unten).
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+--    status-Mix reserviert/abgeholt/storniert; 10 % Gastbuchungen ohne
+--    Konto; jede 60. Buchung löst einen vouchers ein (siehe UPDATE unten).
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9500, 21, 196, 'Mitglied 17', 'mitglied17@example.org', 1, 'reserviert', 11.91, NULL),
   (9501, 12, 197, 'Mitglied 18', 'mitglied18@example.org', 2, 'reserviert', 29.15, NULL),
   (9502, 20, 182, 'Mitglied 03', 'mitglied03@example.org', 4, 'abgeholt', 66.61, NULL),
@@ -134,8 +134,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9547, 15, 194, 'Mitglied 15', 'mitglied15@example.org', 2, 'reserviert', 37.44, NULL),
   (9548, 8, 190, 'Mitglied 11', 'mitglied11@example.org', 2, 'reserviert', 44.05, NULL),
   (9549, 25, 193, 'Mitglied 14', 'mitglied14@example.org', 1, 'abgeholt', 14.74, NULL);
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9550, 11, 188, 'Mitglied 09', 'mitglied09@example.org', 3, 'reserviert', 39.76, NULL),
   (9551, 26, 190, 'Mitglied 11', 'mitglied11@example.org', 4, 'reserviert', 45.45, NULL),
   (9552, 24, 193, 'Mitglied 14', 'mitglied14@example.org', 3, 'reserviert', 37.28, NULL),
@@ -186,8 +186,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9597, 14, 196, 'Mitglied 17', 'mitglied17@example.org', 3, 'reserviert', 47.03, NULL),
   (9598, 25, 180, 'Mitglied 01', 'mitglied01@example.org', 4, 'abgeholt', 51.86, NULL),
   (9599, 6, NULL, 'Gast 99', 'gast99@example.org', 4, 'reserviert', 40.84, NULL);
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9600, 14, 184, 'Mitglied 05', 'mitglied05@example.org', 2, 'reserviert', 23.44, NULL),
   (9601, 26, 186, 'Mitglied 07', 'mitglied07@example.org', 2, 'abgeholt', 21.24, NULL),
   (9602, 11, 197, 'Mitglied 18', 'mitglied18@example.org', 4, 'reserviert', 50.72, NULL),
@@ -238,8 +238,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9647, 16, 188, 'Mitglied 09', 'mitglied09@example.org', 1, 'reserviert', 13.62, NULL),
   (9648, 11, 194, 'Mitglied 15', 'mitglied15@example.org', 3, 'reserviert', 32.79, NULL),
   (9649, 7, 187, 'Mitglied 08', 'mitglied08@example.org', 4, 'reserviert', 49.94, NULL);
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9650, 22, 191, 'Mitglied 12', 'mitglied12@example.org', 3, 'abgeholt', 48.12, NULL),
   (9651, 17, 192, 'Mitglied 13', 'mitglied13@example.org', 2, 'storniert', 27.11, NULL),
   (9652, 27, 190, 'Mitglied 11', 'mitglied11@example.org', 4, 'reserviert', 57.41, NULL),
@@ -290,8 +290,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9697, 24, 198, 'Mitglied 19', 'mitglied19@example.org', 3, 'reserviert', 47.15, NULL),
   (9698, 22, 185, 'Mitglied 06', 'mitglied06@example.org', 2, 'reserviert', 22.83, NULL),
   (9699, 16, 192, 'Mitglied 13', 'mitglied13@example.org', 4, 'reserviert', 45.28, NULL);
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9700, 17, 181, 'Mitglied 02', 'mitglied02@example.org', 4, 'abgeholt', 51.73, NULL),
   (9701, 26, 190, 'Mitglied 11', 'mitglied11@example.org', 4, 'reserviert', 47.67, NULL),
   (9702, 10, 197, 'Mitglied 18', 'mitglied18@example.org', 3, 'reserviert', 31.52, NULL),
@@ -342,8 +342,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9747, 26, 198, 'Mitglied 19', 'mitglied19@example.org', 2, 'reserviert', 28.16, NULL),
   (9748, 6, 191, 'Mitglied 12', 'mitglied12@example.org', 3, 'storniert', 35.41, NULL),
   (9749, 10, 181, 'Mitglied 02', 'mitglied02@example.org', 1, 'reserviert', 16.83, NULL);
-INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
-    `Name`, `Mail`, `Anzahl`, `Status`, `GesamtPreis`, `ID_Gutschein`) VALUES
+INSERT INTO `reservations` (`reservation_id`, `screening_id`, `member_id`,
+    `name`, `mail`, `quantity`, `status`, `total_price`, `voucher_id`) VALUES
   (9750, 19, 193, 'Mitglied 14', 'mitglied14@example.org', 4, 'storniert', 49.20, NULL),
   (9751, 13, 180, 'Mitglied 01', 'mitglied01@example.org', 1, 'reserviert', 12.45, NULL),
   (9752, 11, 195, 'Mitglied 16', 'mitglied16@example.org', 3, 'reserviert', 35.13, NULL),
@@ -395,8 +395,8 @@ INSERT INTO `Reservierung` (`ID_Reservierung`, `ID_Auffuehrung`, `ID_Benutzer`,
   (9798, 25, 182, 'Mitglied 03', 'mitglied03@example.org', 4, 'reserviert', 52.24, NULL),
   (9799, 17, 183, 'Mitglied 04', 'mitglied04@example.org', 3, 'reserviert', 37.12, NULL);
 
--- 3) Sitzbelegung (Res_beinh_Platz) – unique je Vorstellung garantiert ----
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+-- 3) Sitzbelegung (reservation_seats) – unique je Vorstellung garantiert ----
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9500, 21, 1, 5),
   (9501, 12, 2, 6),
   (9501, 12, 2, 2),
@@ -497,7 +497,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9538, 20, 2, 2),
   (9538, 20, 3, 2),
   (9539, 22, 5, 1);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9540, 22, 1, 5),
   (9540, 22, 3, 5),
   (9540, 22, 3, 4),
@@ -598,7 +598,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9580, 17, 5, 3),
   (9580, 17, 7, 2),
   (9580, 17, 5, 9);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9581, 10, 3, 4),
   (9582, 9, 5, 3),
   (9582, 9, 6, 4),
@@ -699,7 +699,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9620, 20, 4, 4),
   (9621, 27, 4, 5),
   (9621, 27, 1, 1);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9621, 27, 1, 4),
   (9622, 18, 4, 2),
   (9622, 18, 4, 3),
@@ -800,7 +800,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9664, 21, 4, 6),
   (9665, 8, 4, 7),
   (9667, 20, 2, 3);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9667, 20, 1, 5),
   (9667, 20, 1, 1),
   (9667, 20, 4, 5),
@@ -901,7 +901,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9710, 9, 2, 7),
   (9710, 9, 6, 10),
   (9710, 9, 2, 3);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9712, 12, 5, 3),
   (9712, 12, 4, 1),
   (9712, 12, 4, 3),
@@ -1002,7 +1002,7 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9770, 19, 5, 2),
   (9770, 19, 3, 3),
   (9770, 19, 5, 6);
-INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Spalte`) VALUES
+INSERT INTO `reservation_seats` (`reservation_id`, `screening_id`, `seat_row`, `seat_column`) VALUES
   (9771, 10, 1, 4),
   (9771, 10, 7, 4),
   (9772, 15, 5, 1),
@@ -1052,8 +1052,8 @@ INSERT INTO `Res_beinh_Platz` (`ID_Reservierung`, `ID_Auffuehrung`, `Reihe`, `Sp
   (9799, 17, 6, 4),
   (9799, 17, 4, 5);
 
--- 4) Snack-Positionen (Res_position) – UNIQUE je Buchung + Snack ---------
-INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelpreis`) VALUES
+-- 4) snacks-Positionen (reservation_items) – UNIQUE je Buchung + snacks ---------
+INSERT INTO `reservation_items` (`reservation_id`, `snack_id`, `quantity`, `unit_price`) VALUES
   (9501, 40, 2, 3.50),
   (9502, 54, 1, 20.90),
   (9502, 14, 1, 2.60),
@@ -1154,7 +1154,7 @@ INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelprei
   (9633, 10, 2, 2.50),
   (9633, 42, 2, 2.50),
   (9635, 30, 1, 6.50);
-INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelpreis`) VALUES
+INSERT INTO `reservation_items` (`reservation_id`, `snack_id`, `quantity`, `unit_price`) VALUES
   (9635, 53, 1, 12.90),
   (9637, 25, 2, 2.50),
   (9641, 52, 2, 5.90),
@@ -1255,7 +1255,7 @@ INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelprei
   (9760, 12, 2, 2.50),
   (9761, 27, 2, 4.50),
   (9766, 39, 2, 2.50);
-INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelpreis`) VALUES
+INSERT INTO `reservation_items` (`reservation_id`, `snack_id`, `quantity`, `unit_price`) VALUES
   (9767, 42, 1, 2.50),
   (9769, 31, 2, 4.90),
   (9769, 8, 2, 2.90),
@@ -1285,41 +1285,41 @@ INSERT INTO `Res_position` (`ID_Reservierung`, `ID_Snack`, `Anzahl`, `Einzelprei
   (9798, 45, 1, 3.50),
   (9798, 21, 1, 2.30);
 
--- 5) Eingelöste Gutscheine nachziehen (Status + Verknüpfung) -------------
-UPDATE `Gutschein` SET `Status` = 'eingeloest', `EingeloestAm` = NOW(),
-  `ID_Reservierung` = 9560 WHERE `ID` = 8542;
-UPDATE `Gutschein` SET `Status` = 'eingeloest', `EingeloestAm` = NOW(),
-  `ID_Reservierung` = 9620 WHERE `ID` = 8520;
-UPDATE `Gutschein` SET `Status` = 'eingeloest', `EingeloestAm` = NOW(),
-  `ID_Reservierung` = 9680 WHERE `ID` = 8502;
-UPDATE `Gutschein` SET `Status` = 'eingeloest', `EingeloestAm` = NOW(),
-  `ID_Reservierung` = 9740 WHERE `ID` = 8510;
+-- 5) Eingelöste Gutscheine nachziehen (status + Verknüpfung) -------------
+UPDATE `vouchers` SET `status` = 'eingeloest', `redeemed_at` = NOW(),
+  `reservation_id` = 9560 WHERE `id` = 8542;
+UPDATE `vouchers` SET `status` = 'eingeloest', `redeemed_at` = NOW(),
+  `reservation_id` = 9620 WHERE `id` = 8520;
+UPDATE `vouchers` SET `status` = 'eingeloest', `redeemed_at` = NOW(),
+  `reservation_id` = 9680 WHERE `id` = 8502;
+UPDATE `vouchers` SET `status` = 'eingeloest', `redeemed_at` = NOW(),
+  `reservation_id` = 9740 WHERE `id` = 8510;
 
 -- 6) 20 Zahlungen + Rechnungen (simulation) zu ausgewählten Buchungen ----
-INSERT INTO `Zahlung` (`ID_Reservierung`, `Anbieter`, `Modus`, `TransaktionId`,
-    `Betrag`, `Waehrung`, `Status`)
-SELECT `ID_Reservierung`,
-  ELT(1 + MOD(`ID_Reservierung`, 3), 'paypal', 'stripe', 'kreditkarte'),
+INSERT INTO `payments` (`reservation_id`, `provider`, `mode`, `transaction_id`,
+    `amount`, `currency`, `status`)
+SELECT `reservation_id`,
+  ELT(1 + MOD(`reservation_id`, 3), 'paypal', 'stripe', 'kreditkarte'),
   'simulation',
-  CONCAT('SIM-BULK-', MD5(CONCAT('bulk-zahlung-', `ID_Reservierung`))),
-  `GesamtPreis`, 'EUR',
-  IF(MOD(`ID_Reservierung`, 7) = 3, 'fehlgeschlagen', 'bestätigt')
- FROM `Reservierung` WHERE `ID_Reservierung` IN (9500, 9515, 9530, 9545, 9560, 9575, 9590, 9605, 9620, 9635, 9650, 9665, 9680, 9695, 9710, 9725, 9740, 9755, 9770, 9785);
+  CONCAT('SIM-BULK-', MD5(CONCAT('bulk-zahlung-', `reservation_id`))),
+  `total_price`, 'EUR',
+  IF(MOD(`reservation_id`, 7) = 3, 'fehlgeschlagen', 'bestätigt')
+ FROM `reservations` WHERE `reservation_id` IN (9500, 9515, 9530, 9545, 9560, 9575, 9590, 9605, 9620, 9635, 9650, 9665, 9680, 9695, 9710, 9725, 9740, 9755, 9770, 9785);
 
-INSERT INTO `Rechnung` (`RechnungsNummer`, `ID_Reservierung`, `KundenNummer`, `Typ`,
-    `BetragNetto`, `BetragUst`, `BetragBrutto`, `Datum`, `Status`)
-SELECT CONCAT('RE-', YEAR(CURDATE()), '-', LPAD(`ID_Reservierung`, 5, '0')),
-  `ID_Reservierung`,
-  CONCAT('K-', LPAD(`ID_Reservierung`, 6, '0')),
-  IF(MOD(`ID_Reservierung`, 2) = 0, 'rechnung', 'buchungsbestaetigung'),
-  ROUND(`Betrag` / 1.19, 2),
-  ROUND(`Betrag` - ROUND(`Betrag` / 1.19, 2), 2),
-  `Betrag`, CURDATE(), 'bezahlt'
- FROM `Zahlung` WHERE `ID_Reservierung` IN (9500, 9515, 9530, 9545, 9560, 9575, 9590, 9605, 9620, 9635, 9650, 9665, 9680, 9695, 9710, 9725, 9740, 9755, 9770, 9785)
-   AND `Status` = 'bestätigt';
+INSERT INTO `invoices` (`invoice_number`, `reservation_id`, `customer_number`, `type`,
+    `net_amount`, `tax_amount`, `gross_amount`, `date`, `status`)
+SELECT CONCAT('RE-', YEAR(CURDATE()), '-', LPAD(`reservation_id`, 5, '0')),
+  `reservation_id`,
+  CONCAT('K-', LPAD(`reservation_id`, 6, '0')),
+  IF(MOD(`reservation_id`, 2) = 0, 'rechnung', 'buchungsbestaetigung'),
+  ROUND(`amount` / 1.19, 2),
+  ROUND(`amount` - ROUND(`amount` / 1.19, 2), 2),
+  `amount`, CURDATE(), 'bezahlt'
+ FROM `payments` WHERE `reservation_id` IN (9500, 9515, 9530, 9545, 9560, 9575, 9590, 9605, 9620, 9635, 9650, 9665, 9680, 9695, 9710, 9725, 9740, 9755, 9770, 9785)
+   AND `status` = 'bestätigt';
 
 -- 7) 50 Gästebuch-Einträge (IDs 7500–7549) --------------------------------
-INSERT INTO `gaestebuch` (`id`, `name`, `mail`, `text`) VALUES
+INSERT INTO `reviews` (`id`, `name`, `mail`, `text`) VALUES
   (7500, 'Mitglied 01', 'mitglied01@example.org', 'Super Vorstellung, der Saal war perfekt temperiert – kommen gerne wieder!'),
   (7501, 'Mitglied 02', 'mitglied02@example.org', 'Die Pärchensitze in Loge sind really toll, vor allem mit dem Kombi-Paket.'),
   (7502, 'Mitglied 03', 'mitglied03@example.org', 'Guter Film, aber das Popcorn könnte etwas günstiger sein.'),
@@ -1373,12 +1373,12 @@ INSERT INTO `gaestebuch` (`id`, `name`, `mail`, `text`) VALUES
 
 -- 8) Verifikation (Datenbank-Check) ---------------------------------------
 SELECT
-  (SELECT COUNT(*) FROM `Reservierung` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799) AS reservierungen,
-  (SELECT COUNT(*) FROM `Res_beinh_Platz` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799) AS sitzbelegungen,
-  (SELECT COUNT(*) FROM `Res_position` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799) AS snack_positionen,
-  (SELECT COUNT(*) FROM `Gutschein` WHERE `ID` BETWEEN 8500 AND 8549) AS gutscheine,
-  (SELECT COUNT(*) FROM `Zahlung` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799) AS zahlungen,
-  (SELECT COUNT(*) FROM `Rechnung` WHERE `ID_Reservierung` BETWEEN 9500 AND 9799) AS rechnungen,
-  (SELECT COUNT(*) FROM `gaestebuch` WHERE `id` BETWEEN 7500 AND 7549) AS gaestebuch_eintraege;
+  (SELECT COUNT(*) FROM `reservations` WHERE `reservation_id` BETWEEN 9500 AND 9799) AS reservierungen,
+  (SELECT COUNT(*) FROM `reservation_seats` WHERE `reservation_id` BETWEEN 9500 AND 9799) AS sitzbelegungen,
+  (SELECT COUNT(*) FROM `reservation_items` WHERE `reservation_id` BETWEEN 9500 AND 9799) AS snack_positionen,
+  (SELECT COUNT(*) FROM `vouchers` WHERE `id` BETWEEN 8500 AND 8549) AS gutscheine,
+  (SELECT COUNT(*) FROM `payments` WHERE `reservation_id` BETWEEN 9500 AND 9799) AS zahlungen,
+  (SELECT COUNT(*) FROM `invoices` WHERE `reservation_id` BETWEEN 9500 AND 9799) AS rechnungen,
+  (SELECT COUNT(*) FROM `reviews` WHERE `id` BETWEEN 7500 AND 7549) AS gaestebuch_eintraege;
 
 SELECT '02_seed_bulk OK' AS ergebnis;

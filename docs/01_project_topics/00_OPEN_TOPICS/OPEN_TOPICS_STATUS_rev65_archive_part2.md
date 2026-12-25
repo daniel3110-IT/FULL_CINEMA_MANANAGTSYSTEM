@@ -201,7 +201,7 @@ check + `@file_put_contents` + `error_log`) so a non-writable `receipts/` degrad
 | **OT-008** | Two-mode initialisation: new `app/cli/install_clean.php` (schema minus demo seeds + initial website admin from `KINO_ADMIN_LOGIN`/`KINO_ADMIN_PASSWORD`), `.env.example` admin/root-DB keys, Dev/Test seed bundle documented as Mode B (`docs/setup/quick_start.md`, `seed_dev_test.md`, `operations/production_runbook.md`) | `DONE` (script + docs; runtime DB smoke UNVERIFIED — no php/mariadb in sandbox) |
 | **OT-009** | Language/identity map: `docs/guidelines/LANGUAGE_IDENTITY_MAP.md` records renaming wave + deferred German identifiers (DB schema retained per AGENT.md §9 rule 1) | `DONE` |
 | **OT-010** | Member tab completion: tab keys + partials `merkliste`→`watchlist`, `gruppe`→`group`, `profil`→`profile`; actions `merkliste_add/remove`→`watchlist_add/remove`, `profil_speichern`→`profile_save`; `$tabAliases` map keeps legacy deep links (incl. `sitz`, `belege`); rev63 test updated | `DONE` |
-| **OT-011** | Dead-code removal (verified zero callers): `Films` (0-byte root file), `docker-compose.yml.bak` (root + docker_dev), `stack_registry.json.bak`; docs link/reference fixes (`docs/README.md` template link, `SYSTEM_INFRASTRUCTURE.md` SQL names, POS plan docs) | `DONE` |
+| **OT-011** | Dead-code removal (verified zero callers): `Films` (0-byte root file), `docker-compose.yml.bak` (root + docker_containers), `stack_registry.json.bak`; docs link/reference fixes (`docs/README.md` template link, `SYSTEM_INFRASTRUCTURE.md` SQL names, POS plan docs) | `DONE` |
 
 **Files changed (Rev. 70):** see `docs/guidelines/LANGUAGE_IDENTITY_MAP.md` §1; POS CSS
 `app/assets/css/pos_workspace.css`; new `app/cli/install_clean.php`;

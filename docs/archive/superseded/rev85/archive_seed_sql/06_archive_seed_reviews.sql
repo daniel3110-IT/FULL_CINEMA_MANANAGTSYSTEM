@@ -4,7 +4,7 @@
 -- Idempotent: UPSERT on PK id 10001–10015.
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- Rev. 46 (M4): seeded demo reviews are explicitly approved (Status column).
 INSERT INTO `gaestebuch`

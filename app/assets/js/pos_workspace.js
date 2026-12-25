@@ -34,7 +34,7 @@
 
     var TARIFE = ['erwachsen', 'kind', 'ermaessigt', 'gutschein'];
     var TARIF_LABELS = {
-        erwachsen: 'Erwachsen', kind: 'Kind', ermaessigt: 'Ermäßigt', gutschein: 'Gutschein'
+        erwachsen: 'Erwachsen', kind: 'kind', ermaessigt: 'Ermäßigt', gutschein: 'vouchers'
     };
 
     function euro(v) {
@@ -172,9 +172,17 @@
         }).catch(function () { /* totals keep previous value */ });
     }
 
+    function showSeatmapError(msg) {
+        if (!seatmap) { return; }
+        seatmap.innerHTML = '<p class="ch-pos-sub">' + esc(msg) + '</p>';
+    }
+
     function loadScreening(id) {
         api('seatmap', { screening: id }).then(function (data) {
-            if (!data || !data.ok) { return; }
+            if (!data || !data.ok) {
+                showSeatmapError((data && data.fehler) || 'Vorstellung konnte nicht geladen werden.');
+                return;
+            }
             state.screening = data.screening;
             state.sitze = data.sitze || [];
             state.auswahl = {};
@@ -182,6 +190,8 @@
                 a.classList.toggle('is-active', Number(a.getAttribute('data-screening')) === Number(id));
             });
             refreshCart();
+        }).catch(function () {
+            showSeatmapError('Saalplan konnte nicht geladen werden – bitte Verbindung prüfen.');
         });
     }
 
@@ -192,6 +202,15 @@
             loadScreening(a.getAttribute('data-screening'));
         });
     });
+
+    // Auto-load: no showtime chosen yet -> open the first one so the seat map
+    // fills itself without an extra click.
+    if (!state.screening) {
+        var ersteVorstellung = document.querySelector('.ch-pos-vorstellung');
+        if (ersteVorstellung) {
+            loadScreening(ersteVorstellung.getAttribute('data-screening'));
+        }
+    }
 
     // Seat click toggle
     if (seatmap) {

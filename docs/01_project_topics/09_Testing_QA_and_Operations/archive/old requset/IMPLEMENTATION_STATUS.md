@@ -46,7 +46,7 @@
 
 | WP | Delta ID | Status | Evidence / files | Host gate |
 |---|---|---|---|---|
-| WP-2.0 | H-11 | DONE (host gate open) | `stack_registry.json` synced with compose (added `nextcloud-db`); `preflight.sh` validates `docker compose config`; compat symlinks removed + all callers switched to canonical `dev_and_test/` paths (75 files path-swept; `integrations.php` resolves `dev_and_test/docker_dev/integrations.json`; `e2e_rbac.sh` CSV next to script; stack tests import from `tools_dev`); no broken symlinks (`test_phase2_foundation_static.py`) | `bash dev_and_test/docker_dev/bin/preflight.sh` → 0 errors |
+| WP-2.0 | H-11 | DONE (host gate open) | `stack_registry.json` synced with compose (added `nextcloud-db`); `preflight.sh` validates `docker compose config`; compat symlinks removed + all callers switched to canonical `dev_and_test/` paths (75 files path-swept; `integrations.php` resolves `dev_and_test/docker_containers/integrations.json`; `e2e_rbac.sh` CSV next to script; stack tests import from `tools_dev`); no broken symlinks (`test_phase2_foundation_static.py`) | `bash dev_and_test/docker_containers/bin/preflight.sh` → 0 errors |
 | WP-2.1 | H-4 | DONE (host gate open) | `dev_and_test/tests/quality_gate.sh` (php -l sweep, bash -n, py_compile, code_audit, PHPStan); `phpstan.neon` (level 5, paths kino); `AGENT.md` §5 | run quality gate on PHP 8.5 host; generate `phpstan-baseline.neon` if needed |
 | WP-2.2 | G-3 | DONE | `.github/workflows/ci.yml`: static job extended (bash -n) + new `php-gates` job (setup-php 8.5, php -l sweep, phpstan) | first CI run |
 | WP-2.3 | H-7 | DONE (host gate open) | `dev_and_test/tests/health_probe.sh`; alarm thresholds documented (`GUIDE_Production.md` §C.3, incl. `api_lockout` alert) | cron test on host |
@@ -71,7 +71,7 @@
 
 | WP | Delta ID | Status | Blocker |
 |---|---|---|---|
-| WP-3.2 | H-12 Mailcow | DONE (Rev. 49) | Owner decision: Mailcow komplett entfernt (ADR-001 Option C). Registry row, executor/model/GUI, `iam_sync.php --mailcow` + `iam_mailcow*`, LDAP `svc_mailcow`, `dev_and_test/docker_dev/mailcow/`, `MAILCOW_*` env keys, docs and tests removed. |
+| WP-3.2 | H-12 Mailcow | DONE (Rev. 49) | Owner decision: Mailcow komplett entfernt (ADR-001 Option C). Registry row, executor/model/GUI, `iam_sync.php --mailcow` + `iam_mailcow*`, LDAP `svc_mailcow`, `dev_and_test/docker_containers/mailcow/`, `MAILCOW_*` env keys, docs and tests removed. |
 | WP-5.0 | M-8 Stalwart | BLOCKED | ADR-001 ACCEPTED (Option C, Rev. 49); Stalwart bleibt geplant — integration-flag contract change (`integration_enabled('mail')`) + AGENT §10 decision |
 | WP-5.1 | M-9 Webmail | BLOCKED | WP-5.0 + webmail client choice (JMAP vs IMAP) |
 
@@ -97,7 +97,7 @@ bash dev_and_test/tests/quality_gate.sh
 #    php phpstan.phar analyse --no-progress -c phpstan.neon --generate-baseline
 
 # 2) Dev stack + seed 08 (idempotent)
-cd dev_and_test/docker_dev && bash bin/preflight.sh && docker compose up -d --build
+cd dev_and_test/docker_containers && bash bin/preflight.sh && docker compose up -d --build
 cd ../../.. && sudo mariadb -u root < kino/sql/08_seed_media_and_test.sql   # twice = 0 dupes
 #    or: docker exec -i cinehaus-db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < kino/sql/08_seed_media_and_test.sql
 

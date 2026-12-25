@@ -31,9 +31,9 @@
         </form>
     <?php else : ?>
         <p><?= e(__t('Eingestempelt seit:', 'Clocked in since:')) ?>
-            <strong><?= e((string)$offenerEintrag['GestartetAm']) ?></strong>
-            <?php if (!empty($offenerEintrag['Projekt'])) : ?>
-                · <?= e((string)$offenerEintrag['Projekt']) ?>
+            <strong><?= e((string)$offenerEintrag['started_at']) ?></strong>
+            <?php if (!empty($offenerEintrag['project'])) : ?>
+                · <?= e((string)$offenerEintrag['project']) ?>
             <?php endif; ?>
         </p>
         <div class="ch-actionbar">
@@ -102,14 +102,14 @@
                 <tbody>
                 <?php foreach ($zeitEintraege as $ze) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y', (int)strtotime((string)$ze['GestartetAm']))) ?></td>
-                        <td><?= e(substr((string)$ze['GestartetAm'], 11, 5)) ?></td>
-                        <td><?= !empty($ze['BeendetAm'])
-                            ? e(substr((string)$ze['BeendetAm'], 11, 5))
+                        <td><?= e(date('d.m.Y', (int)strtotime((string)$ze['started_at']))) ?></td>
+                        <td><?= e(substr((string)$ze['started_at'], 11, 5)) ?></td>
+                        <td><?= !empty($ze['ended_at'])
+                            ? e(substr((string)$ze['ended_at'], 11, 5))
                             : '<em>' . e(__t('läuft', 'running')) . '</em>' ?></td>
-                        <td><?= (int)round(((int)($ze['PauseSekunden'] ?? 0)) / 60) ?> min</td>
+                        <td><?= (int)round(((int)($ze['break_seconds'] ?? 0)) / 60) ?> min</td>
                         <td><strong><?= number_format(time_tracking_net_hours($ze), 2, ',', '.') ?> h</strong></td>
-                        <td><?= e((string)($ze['Projekt'] ?? '–')) ?></td>
+                        <td><?= e((string)($ze['project'] ?? '–')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

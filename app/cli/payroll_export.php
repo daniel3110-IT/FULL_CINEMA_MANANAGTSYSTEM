@@ -38,19 +38,19 @@ if (preg_match('/^\d{4}-\d{2}$/', $monat) !== 1) {
 }
 
 try {
-    $sql = "SELECT b.ID_Benutzer, b.Name, COALESCE(b.Email, '') AS Email,
-                z.GestartetAm, z.BeendetAm, z.PauseSekunden, z.CostCenter
-           FROM MitarbeiterZeiterfassung z
-           JOIN Benutzer b ON b.ID_Benutzer = z.ID_Benutzer
-          WHERE DATE_FORMAT(z.GestartetAm, '%Y-%m') = ?";
+    $sql = "SELECT b.member_id, b.name, COALESCE(b.email, '') AS email,
+                z.started_at, z.ended_at, z.break_seconds, z.cost_center
+           FROM time_entries z
+           JOIN members b ON b.member_id = z.member_id
+          WHERE DATE_FORMAT(z.started_at, '%Y-%m') = ?";
     try {
         // Rev. 84 (S5c, D6): payroll exports are prod-only by default.
-        $stmt = pdo()->prepare($sql . " AND z.RecordMode = 'prod' ORDER BY b.Name, z.GestartetAm");
+        $stmt = pdo()->prepare($sql . " AND z.record_mode = 'prod' ORDER BY b.name, z.started_at");
         $stmt->execute([$monat]);
         $eintraege = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         // Legacy DB without the RecordMode column (schema import pending).
-        $stmt = pdo()->prepare($sql . ' ORDER BY b.Name, z.GestartetAm');
+        $stmt = pdo()->prepare($sql . ' ORDER BY b.name, z.started_at');
         $stmt->execute([$monat]);
         $eintraege = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -63,20 +63,20 @@ try {
 $feiertage = payroll_holiday_dates();
 $jeBenutzer = [];
 foreach ($eintraege as $ze) {
-    $uid = (int)$ze['ID_Benutzer'];
+    $uid = (int)$ze['member_id'];
     if (!isset($jeBenutzer[$uid])) {
         $jeBenutzer[$uid] = [
-            'name' => (string)$ze['Name'], 'email' => (string)$ze['Email'], 'sitzungen' => 0,
+            'name' => (string)$ze['name'], 'email' => (string)$ze['email'], 'sitzungen' => 0,
             'netto' => 0, 'pausen' => 0, 'nacht' => 0, 'wochenende' => 0, 'feiertag' => 0,
             'kino' => 0, 'gastronomie' => 0, 'bar' => 0,
         ];
     }
-    $start = strtotime((string)$ze['GestartetAm']) ?: 0;
-    $ende  = !empty($ze['BeendetAm']) ? (strtotime((string)$ze['BeendetAm']) ?: 0) : time();
-    $pause = (int)($ze['PauseSekunden'] ?? 0);
+    $start = strtotime((string)$ze['started_at']) ?: 0;
+    $ende  = !empty($ze['ended_at']) ? (strtotime((string)$ze['ended_at']) ?: 0) : time();
+    $pause = (int)($ze['break_seconds'] ?? 0);
     $netto = max(0, ($ende - $start) - $pause);
     $split = payroll_surcharge_split($start, max($start, $ende), $feiertage);
-    $cc = (string)($ze['CostCenter'] ?? '');
+    $cc = (string)($ze['cost_center'] ?? '');
     if (!in_array($cc, ['kino', 'gastronomie', 'bar'], true)) {
         $cc = 'kino';
     }

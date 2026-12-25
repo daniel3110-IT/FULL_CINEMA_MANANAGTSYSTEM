@@ -47,13 +47,14 @@ PHP_GLOBS = [
 # Rev. 46: dev/test assets consolidated under dev_and_test/ (compat symlinks at
 # the old paths keep `python3 dev_and_test/tools_dev/code_audit.py` working from the repo root).
 PY_GLOBS = ["dev_and_test/tools_dev/*.py",
+            # Rev. 87: legacy Python GUI + its Python tests removed (Rust GUI: cargo gates)
             "dev_and_test/tests/test_stack_model.py",
             "dev_and_test/tests/test_stack_executor.py"]
-YAML_GLOBS = ["dev_and_test/docker_dev/docker-compose.yml", "docker-compose.yml"]
+YAML_GLOBS = ["dev_and_test/docker_containers/docker-compose.yml", "docker-compose.yml"]
 SH_GLOBS = ["dev_and_test/tests/e2e_core_only.sh",
-            "dev_and_test/docker_dev/bin/*.sh",
+            "dev_and_test/docker_containers/bin/*.sh",
             "dev_and_test/simulations/simctl.sh"]
-LDIF_GLOBS = ["dev_and_test/docker_dev/ldap/templates/*.ldif.tpl"]
+LDIF_GLOBS = ["dev_and_test/docker_containers/ldap/templates/*.ldif.tpl"]
 
 # Legacy files (pre-Rev. 32 style): only SECURITY rules apply to them,
 # style rules (long-line, todo, strict-types) are informational there.

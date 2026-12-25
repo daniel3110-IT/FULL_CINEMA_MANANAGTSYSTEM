@@ -252,19 +252,6 @@
       "endpoint": "localhost:8096 (WS) \u00b7 intern :1883"
     },
     {
-      "id": "dozzle",
-      "label": "Dozzle Log Viewer",
-      "group": "tools",
-      "stack": "dev",
-      "profile": "tools",
-      "tier": "tool",
-      "default_on": false,
-      "locked": false,
-      "ram_mb": 64,
-      "depends_on": [],
-      "endpoint": "localhost:8095"
-    },
-    {
       "id": "erp-db",
       "label": "ERP MariaDB (isoliert)",
       "group": "erp",
@@ -318,7 +305,7 @@
       "locked": false,
       "ram_mb": 32,
       "depends_on": [],
-      "endpoint": "localhost:9000"
+      "endpoint": "localhost:9033"
     },
     {
       "id": "sim-screen-masking",

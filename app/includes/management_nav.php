@@ -21,7 +21,10 @@ declare(strict_types=1);
 // Rev. 45 (G3-09): labels run through __t() (German/English).
 $managementGruppen = [
     __t('Start', 'Start') => [
-        'management' => [__t('Management-Interface', 'Management Interface'), 'menu'],
+        'management' => [__t('Management Center', 'Management Center'), 'menu'],
+        // Rev. 89: "Mein Konto" employee self-service hub + unified app launcher.
+        'my_account'     => [__t('Mein Konto', 'My Account'), 'user'],
+        'admin_launcher' => [__t('Services & Launcher', 'Services & launcher'), 'key'],
         'admin_pos'  => [__t('Kassensystem', 'Box office system'), 'ticket'],
     ],
     // Rev. 57: Statistiken is a dedicated Management-Interface page again
@@ -106,4 +109,14 @@ $managementGruppen[__t('Gastronomie', 'Gastronomy')] = [
 $managementGruppen[__t('Kommunikation', 'Communication')] = [
     'admin_talk'    => [__t('Nextcloud Talk', 'Nextcloud Talk'), 'phone'],
     'admin_ai_chat' => [__t('Management-KI', 'Management AI'), 'sparkle'],
+];
+
+// Rev. 89: Simulation & Test Containers subpage — strictly restricted to
+// super_admin / authorised admin roles (containers.manage; no employee role
+// holds the permission, the sidebar filter hides it for everyone else).
+$managementGruppen[__t('Entwicklung & Simulation', 'Development & Simulation')] = [
+    'admin_sim_containers' => [
+        __t('Simulation & Test-Container', 'Simulation & test containers'),
+        'menu',
+    ],
 ];

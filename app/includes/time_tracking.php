@@ -26,9 +26,9 @@ function time_tracking_open_entry(int $userId): ?array
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT * FROM MitarbeiterZeiterfassung
-              WHERE ID_Benutzer = ? AND BeendetAm IS NULL
-              ORDER BY ID_Zeiterfassung DESC LIMIT 1'
+            'SELECT * FROM time_entries
+              WHERE member_id = ? AND ended_at IS NULL
+              ORDER BY time_entry_id DESC LIMIT 1'
         );
         $stmt->execute([$userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -46,9 +46,9 @@ function time_tracking_open_break(int $entryId): ?array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT * FROM ZeiterfassungPause
-              WHERE ID_Zeiterfassung = ? AND BeendetAm IS NULL
-              ORDER BY ID_Pause DESC LIMIT 1'
+            'SELECT * FROM time_breaks
+              WHERE time_entry_id = ? AND ended_at IS NULL
+              ORDER BY id DESC LIMIT 1'
         );
         $stmt->execute([$entryId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -62,7 +62,7 @@ function time_tracking_open_break(int $entryId): ?array
 function time_tracking_source(int $userId): string
 {
     try {
-        $stmt = pdo()->prepare('SELECT AuthQuelle FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT auth_source FROM members WHERE member_id = ?');
         $stmt->execute([$userId]);
         $quelle = $stmt->fetchColumn();
         return $quelle !== false && strtolower((string)$quelle) === 'ldap' ? 'ldap' : 'lokal';
@@ -93,8 +93,8 @@ function time_tracking_clock_in(
     $modus = function_exists('record_mode') ? record_mode() : 'prod';
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO MitarbeiterZeiterfassung
-                (ID_Benutzer, Projekt, Notiz, Quelle, CostCenter, RecordMode)
+            'INSERT INTO time_entries
+                (member_id, project, note, source, cost_center, record_mode)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
@@ -119,8 +119,8 @@ function time_tracking_clock_out(int $entryId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Zeiterfassung, GestartetAm FROM MitarbeiterZeiterfassung
-              WHERE ID_Zeiterfassung = ? AND BeendetAm IS NULL'
+            'SELECT time_entry_id, started_at FROM time_entries
+              WHERE time_entry_id = ? AND ended_at IS NULL'
         );
         $stmt->execute([$entryId]);
         $zeile = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -130,21 +130,21 @@ function time_tracking_clock_out(int $entryId): array
         // Close a still-running break first so the totals stay consistent.
         $openBreak = time_tracking_open_break($entryId);
         if ($openBreak !== null) {
-            time_tracking_break_end((int)$openBreak['ID_Pause'], $entryId);
+            time_tracking_break_end((int)$openBreak['id'], $entryId);
         }
         // Rev. 84 (S4b): enforce the mandatory break (ArbZG §4) before clock-out.
         $pauseStmt = pdo()->prepare(
-            'SELECT PauseSekunden FROM MitarbeiterZeiterfassung WHERE ID_Zeiterfassung = ?'
+            'SELECT break_seconds FROM time_entries WHERE time_entry_id = ?'
         );
         $pauseStmt->execute([$entryId]);
         $pause = (int)$pauseStmt->fetchColumn();
-        $roh   = max(0, time() - (int)strtotime((string)$zeile['GestartetAm']));
+        $roh   = max(0, time() - (int)strtotime((string)$zeile['started_at']));
         $pflicht = time_tracking_break_required_seconds(max(0, $roh - $pause));
         if ($pflicht > 0 && $pause < $pflicht) {
             return ['ok' => false, 'data' => null, 'error' =>
                 'Pflichtpause fehlt: mindestens ' . (int)($pflicht / 60) . ' Minuten Pause erfassen.'];
         }
-        pdo()->prepare('UPDATE MitarbeiterZeiterfassung SET BeendetAm = NOW() WHERE ID_Zeiterfassung = ?')
+        pdo()->prepare('UPDATE time_entries SET ended_at = NOW() WHERE time_entry_id = ?')
             ->execute([$entryId]);
         return ['ok' => true, 'data' => true, 'error' => ''];
     } catch (Throwable) {
@@ -179,14 +179,14 @@ function time_tracking_break_start(int $entryId): array
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Zeiterfassung FROM MitarbeiterZeiterfassung
-              WHERE ID_Zeiterfassung = ? AND BeendetAm IS NULL'
+            'SELECT time_entry_id FROM time_entries
+              WHERE time_entry_id = ? AND ended_at IS NULL'
         );
         $stmt->execute([$entryId]);
         if ($stmt->fetch() === false) {
             return ['ok' => false, 'data' => null, 'error' => 'Keine offene Zeiterfassung gefunden.'];
         }
-        pdo()->prepare('INSERT INTO ZeiterfassungPause (ID_Zeiterfassung) VALUES (?)')
+        pdo()->prepare('INSERT INTO time_breaks (time_entry_id) VALUES (?)')
             ->execute([$entryId]);
         return ['ok' => true, 'data' => (int)pdo()->lastInsertId(), 'error' => ''];
     } catch (Throwable) {
@@ -202,21 +202,21 @@ function time_tracking_break_end(int $breakId, int $entryId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Pause FROM ZeiterfassungPause
-              WHERE ID_Pause = ? AND ID_Zeiterfassung = ? AND BeendetAm IS NULL'
+            'SELECT id FROM time_breaks
+              WHERE id = ? AND time_entry_id = ? AND ended_at IS NULL'
         );
         $stmt->execute([$breakId, $entryId]);
         if ($stmt->fetch() === false) {
             return ['ok' => false, 'data' => null, 'error' => 'Keine offene Pause gefunden.'];
         }
-        pdo()->prepare('UPDATE ZeiterfassungPause SET BeendetAm = NOW() WHERE ID_Pause = ?')
+        pdo()->prepare('UPDATE time_breaks SET ended_at = NOW() WHERE id = ?')
             ->execute([$breakId]);
         pdo()->prepare(
-            'UPDATE MitarbeiterZeiterfassung
-                SET PauseSekunden = PauseSekunden + COALESCE(
-                    (SELECT TIMESTAMPDIFF(SECOND, GestartetAm, BeendetAm)
-                       FROM ZeiterfassungPause WHERE ID_Pause = ?), 0)
-              WHERE ID_Zeiterfassung = ?'
+            'UPDATE time_entries
+                SET break_seconds = break_seconds + COALESCE(
+                    (SELECT TIMESTAMPDIFF(SECOND, started_at, ended_at)
+                       FROM time_breaks WHERE id = ?), 0)
+              WHERE time_entry_id = ?'
         )->execute([$breakId, $entryId]);
         return ['ok' => true, 'data' => true, 'error' => ''];
     } catch (Throwable) {
@@ -230,12 +230,12 @@ function time_tracking_break_end(int $breakId, int $entryId): array
  */
 function time_tracking_net_hours(array $entry): float
 {
-    $start = strtotime((string)($entry['GestartetAm'] ?? ''));
-    $end = !empty($entry['BeendetAm']) ? strtotime((string)$entry['BeendetAm']) : time();
+    $start = strtotime((string)($entry['started_at'] ?? ''));
+    $end = !empty($entry['ended_at']) ? strtotime((string)$entry['ended_at']) : time();
     if ($start === false || $end === false || $end < $start) {
         return 0.0;
     }
-    $seconds = max(0, $end - $start - (int)($entry['PauseSekunden'] ?? 0));
+    $seconds = max(0, $end - $start - (int)($entry['break_seconds'] ?? 0));
     return round($seconds / 3600, 2);
 }
 
@@ -246,20 +246,20 @@ function time_tracking_net_hours(array $entry): float
 function time_tracking_entries(int $userId, ?string $from = null, ?string $to = null, int $limit = 200): array
 {
     try {
-        $sql = 'SELECT z.*, b.Name AS BenutzerName
-                  FROM MitarbeiterZeiterfassung z
-                  JOIN Benutzer b ON b.ID_Benutzer = z.ID_Benutzer
-                 WHERE z.ID_Benutzer = ?';
+        $sql = 'SELECT z.*, b.name AS BenutzerName
+                  FROM time_entries z
+                  JOIN members b ON b.member_id = z.member_id
+                 WHERE z.member_id = ?';
         $params = [$userId];
         if ($from !== null && $from !== '') {
-            $sql .= ' AND DATE(z.GestartetAm) >= ?';
+            $sql .= ' AND DATE(z.started_at) >= ?';
             $params[] = $from;
         }
         if ($to !== null && $to !== '') {
-            $sql .= ' AND DATE(z.GestartetAm) <= ?';
+            $sql .= ' AND DATE(z.started_at) <= ?';
             $params[] = $to;
         }
-        $sql .= ' ORDER BY z.GestartetAm DESC LIMIT ' . max(1, min(2000, $limit));
+        $sql .= ' ORDER BY z.started_at DESC LIMIT ' . max(1, min(2000, $limit));
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -276,11 +276,11 @@ function time_tracking_all_open(): array
 {
     try {
         return pdo()->query(
-            'SELECT z.*, b.Name AS BenutzerName
-               FROM MitarbeiterZeiterfassung z
-               JOIN Benutzer b ON b.ID_Benutzer = z.ID_Benutzer
-              WHERE z.BeendetAm IS NULL
-              ORDER BY z.GestartetAm'
+            'SELECT z.*, b.name AS BenutzerName
+               FROM time_entries z
+               JOIN members b ON b.member_id = z.member_id
+              WHERE z.ended_at IS NULL
+              ORDER BY z.started_at'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
@@ -295,29 +295,29 @@ function time_tracking_all_open(): array
 function time_tracking_all_entries(array $filter = [], int $limit = 500): array
 {
     try {
-        $sql = 'SELECT z.*, b.Name AS BenutzerName, m.PersonalNummer
-                  FROM MitarbeiterZeiterfassung z
-                  JOIN Benutzer b ON b.ID_Benutzer = z.ID_Benutzer
-                  LEFT JOIN Mitarbeiter m ON m.ID_Benutzer = z.ID_Benutzer
+        $sql = 'SELECT z.*, b.name AS BenutzerName, m.employee_number
+                  FROM time_entries z
+                  JOIN members b ON b.member_id = z.member_id
+                  LEFT JOIN employees m ON m.member_id = z.member_id
                  WHERE 1 = 1';
         $params = [];
         if (($filter['user_id'] ?? 0) > 0) {
-            $sql .= ' AND z.ID_Benutzer = ?';
+            $sql .= ' AND z.member_id = ?';
             $params[] = (int)$filter['user_id'];
         }
         if (($filter['from'] ?? '') !== '') {
-            $sql .= ' AND DATE(z.GestartetAm) >= ?';
+            $sql .= ' AND DATE(z.started_at) >= ?';
             $params[] = (string)$filter['from'];
         }
         if (($filter['to'] ?? '') !== '') {
-            $sql .= ' AND DATE(z.GestartetAm) <= ?';
+            $sql .= ' AND DATE(z.started_at) <= ?';
             $params[] = (string)$filter['to'];
         }
         if (($filter['project'] ?? '') !== '') {
-            $sql .= ' AND z.Projekt LIKE ?';
+            $sql .= ' AND z.project LIKE ?';
             $params[] = '%' . (string)$filter['project'] . '%';
         }
-        $sql .= ' ORDER BY z.GestartetAm DESC LIMIT ' . max(1, min(5000, $limit));
+        $sql .= ' ORDER BY z.started_at DESC LIMIT ' . max(1, min(5000, $limit));
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -334,11 +334,11 @@ function time_tracking_staff(): array
 {
     try {
         return pdo()->query(
-            "SELECT b.ID_Benutzer, b.Name, b.Rolle, m.PersonalNummer, m.Abteilung
-               FROM Benutzer b
-               LEFT JOIN Mitarbeiter m ON m.ID_Benutzer = b.ID_Benutzer
-              WHERE b.Rolle IN ('mgmt','mitarbeiter') AND b.Aktiv = 1
-              ORDER BY b.Name"
+            "SELECT b.member_id, b.name, b.role, m.employee_number, m.department
+               FROM members b
+               LEFT JOIN employees m ON m.member_id = b.member_id
+              WHERE b.role IN ('mgmt','mitarbeiter') AND b.is_active = 1
+              ORDER BY b.name"
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];

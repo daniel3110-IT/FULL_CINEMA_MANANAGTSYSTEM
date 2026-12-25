@@ -1,16 +1,16 @@
 -- ---------------------------------------------------------------------------
 -- CINEHAUS – Slice 1: SCHEMA SYNC MIGRATION (Rev. 66)
 --
--- Brings legacy/partially-migrated cinodamenDB databases in line with the
+-- Brings legacy/partially-migrated cinemagsys databases in line with the
 -- consolidated schema (app/sql/cinehausdb.sql). Fixes the reported live
 -- PDO crashes:
---   * SQLSTATE[42S02] Table 'cinodamenDB.GruppenBuchung' doesn't exist
+--   * SQLSTATE[42S02] Table 'cinemagsys.GruppenBuchung' doesn't exist
 --                     (controllers/member.php:181, Mein CineClub → Gruppenkino)
 --   * SQLSTATE[42S22] Unknown column 'Land' in 'SELECT'
 --                     (controllers/member.php:192, Mein CineClub → Profil)
---   * SQLSTATE[42S02] Table 'cinodamenDB.ExternerLink' doesn't exist
+--   * SQLSTATE[42S02] Table 'cinemagsys.ExternerLink' doesn't exist
 --                     (controllers/admin_external_links.php:77)
---   * SQLSTATE[42S02] Table 'cinodamenDB.KassenSession' doesn't exist
+--   * SQLSTATE[42S02] Table 'cinemagsys.KassenSession' doesn't exist
 --                     (includes/pos_session.php:14, Kassensystem / POS)
 --
 -- Contents:
@@ -33,9 +33,9 @@
 --   sudo mariadb -u root < app/sql/11_slice01_schema_sync.sql
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-CREATE DATABASE IF NOT EXISTS `cinodamenDB`
+CREATE DATABASE IF NOT EXISTS `cinemagsys`
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- ===========================================================================
 -- 1) Kassensystem (POS) tables — from cinehausdb.sql Rev. 60A
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS `KassenZahlung` (
 -- existence; RolleRecht has a composite PK so INSERT IGNORE deduplicates).
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'RolleRecht') > 0,
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'RolleRecht') > 0,
   'INSERT IGNORE INTO `RolleRecht` (`ID_Rolle`, `Recht`) VALUES (3, ''pos.use'')',
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
@@ -189,7 +189,7 @@ ALTER TABLE `Benutzer` ADD COLUMN IF NOT EXISTS `LoyaltyTier`      enum('bronze'
 -- Unique member ID (guarded; NULLs may repeat)
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Benutzer'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Benutzer'
       AND INDEX_NAME = 'UQ_Benutzer_MitgliederID') = 0,
   'ALTER TABLE `Benutzer` ADD UNIQUE KEY `UQ_Benutzer_MitgliederID` (`MitgliederID`)',
   'SELECT 1'));
@@ -198,7 +198,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- FK BevorzugterSaal → Saal (guarded)
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-    WHERE CONSTRAINT_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Benutzer'
+    WHERE CONSTRAINT_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Benutzer'
       AND CONSTRAINT_NAME = 'FK_Benutzer_BevorzugterSaal') = 0,
   'ALTER TABLE `Benutzer` ADD CONSTRAINT `FK_Benutzer_BevorzugterSaal`
      FOREIGN KEY (`BevorzugterSaal`) REFERENCES `Saal` (`ID_Saal`) ON DELETE SET NULL',
@@ -398,7 +398,7 @@ ALTER TABLE `Film` ADD COLUMN IF NOT EXISTS `Regisseur`        varchar(120) NULL
 -- Index for fast archive filtering (guarded)
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND INDEX_NAME = 'IDX_Film_classic') = 0,
   'ALTER TABLE `Film` ADD KEY `IDX_Film_classic` (`is_classic`)',
   'SELECT 1'));
@@ -411,5 +411,5 @@ INSERT IGNORE INTO `Konfiguration` (`Schlüssel`,`Wert`,`Beschreibung`) VALUES
  ('merkliste_aktiv','1','Rev. 63: Merkliste (Watchlist) im Mitgliederbereich aktiv');
 
 -- Done — verify with:
---   SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='cinodamenDB'
+--   SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='cinemagsys'
 --     AND TABLE_NAME IN ('KassenSession','ExternerLink','GruppenBuchung','FilmKollektion');

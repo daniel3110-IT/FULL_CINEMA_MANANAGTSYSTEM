@@ -22,7 +22,7 @@
 ### 2.2 Integration tests
 
 - Against the **Docker dev stack** (deterministic for all developers):
-  `docker compose -f dev_and_test/docker_dev/docker-compose.yml up -d db`, then run
+  `docker compose -f dev_and_test/docker_containers/docker-compose.yml up -d db`, then run
   `dev_and_test/tests/api_smoke.php` against `http://localhost:8081/api/` with the
   `.env` dev token.
 - MariaDB auto-import guarantees an identical schema/seed state for everyone
@@ -45,7 +45,7 @@
 |---------|----------|
 | Port collisions (host LAMP :80 vs Docker :8081) | Docker publishes 8081/8082/8080/8083 only; LAMP vhost on :80 with `cinehaus.local` |
 | DB collisions | LAMP uses host MariaDB (`cinehausdb`), Docker uses its own volume |
-| Secret collisions | Each developer owns `dev_and_test/docker_dev/.env` + project `.env`; both gitignored; never global |
+| Secret collisions | Each developer owns `dev_and_test/docker_containers/.env` + project `.env`; both gitignored; never global |
 | Parallel feature work | One compose project name `cinehaus-dev`; branch-specific volumes via `COMPOSE_PROJECT_NAME=dev-<name>` |
 
 ### 2.5 Test separation (G8-03, Rev. 45)
@@ -79,7 +79,7 @@ bash bin/preflight.sh            # .env + integrations.json + LDIF render (Rev. 
 docker compose up -d db
 docker compose up -d web
 docker exec cinehaus-web php cli/seed_all.php   # runs INSIDE the container
-                                                # (host path would be 2× ".." from dev_and_test/docker_dev)
+                                                # (host path would be 2× ".." from dev_and_test/docker_containers)
 bash ../../tests/smoke.sh http://localhost:8081
 bash ../../tests/e2e_core_only.sh http://localhost:8081    # S0 gate (Rev. 39)
 bash ../../tests/e2e_rbac.sh http://localhost:8081         # RBAC matrix (Rev. 39)
@@ -113,7 +113,7 @@ defines the required cases (extend in G3-07/G3-08).
 | A-LDAP-03 | Wrong LDAP password for an LDAP account | definitive rejection, **no** local fallback | manual / unit (G3-06) | gap |
 | A-LDAP-04 | Break-glass: local `mgmt` account (`AuthQuelle='lokal'`) | local login works even with LDAP ON/OFF | manual | gap |
 | A-LDAP-05 | Role mapping: group `admins` vs others | `mgmt` if `admins`, otherwise `mitarbeiter`; `MitarbeiterRolle` `Quelle='ldap'` | docker + manual | gap |
-| A-LDAP-06 | ACL apply + write test | `uid=admin` bind, read + write on `cn=admins` | `dev_and_test/docker_dev/bin/apply-ldap-acl.sh --yes` | scripted |
+| A-LDAP-06 | ACL apply + write test | `uid=admin` bind, read + write on `cn=admins` | `dev_and_test/docker_containers/bin/apply-ldap-acl.sh --yes` | scripted |
 | A-LDAP-07 | Nextcloud LDAP login filter | accepts `uid`, full mail, `flastname@domain` | `occ ldap:test-config s01` via `nc-provision.sh` | scripted |
 | A-LDAP-08 | CLI probes | `cli/ldap_probe.php` reports AN/AUS; `cli/iam_sync.php` guarded when flag OFF | CLI | existing |
 

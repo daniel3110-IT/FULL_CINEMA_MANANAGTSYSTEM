@@ -12,6 +12,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable URLs
+
 ?>
 <?php if (empty($inAdminShell)) :
     ?><h1 class="ch-title"><?= e(__t(
@@ -194,7 +196,7 @@ $acctAktivWert = !empty($acctAktiv);
             <div class="ch-field">
                 <label class="ch-label" for="nc-url"><?= e(__t('Basis-URL', 'Base URL')) ?></label>
                 <input class="ch-input" id="nc-url" type="url" name="nextcloud_url"
-                       value="<?= e(konfiguration('nextcloud_url', 'http://localhost:8080')) ?>">
+                       value="<?= e(konfiguration('nextcloud_url', service_url('nextcloud'))) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="nc-pfad"><?= e(__t('WebDAV-Pfad', 'WebDAV path')) ?></label>

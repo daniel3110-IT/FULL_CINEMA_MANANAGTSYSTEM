@@ -30,11 +30,11 @@ declare(strict_types=1);
             <div class="ch-pos-header__stats">
                 <div class="ch-pos-stat">
                     <span class="ch-pos-stat__label"><?= e(__t('Session', 'Session')) ?></span>
-                    <span class="ch-pos-stat__wert">#<?= (int)$session['ID_KassenSession'] ?></span>
+                    <span class="ch-pos-stat__wert">#<?= (int)$session['pos_session_id'] ?></span>
                 </div>
                 <div class="ch-pos-stat">
                     <span class="ch-pos-stat__label"><?= e(__t('Startbestand', 'Opening float')) ?></span>
-                    <span class="ch-pos-stat__wert"><?= number_format((float)$session['Startbestand'], 2, ',', '.') ?> €</span>
+                    <span class="ch-pos-stat__wert"><?= number_format((float)$session['opening_balance'], 2, ',', '.') ?> €</span>
                 </div>
                 <div class="ch-pos-stat">
                     <span class="ch-pos-stat__label"><?= e(__t('Aktueller Kassenstand', 'Live register total')) ?></span>
@@ -49,6 +49,19 @@ declare(strict_types=1);
                     <?= e(__t('Tagesabschluss speichern & Kasse schließen', 'Save daily closing & close register')) ?>
                 </button>
             <?php endif; ?>
+            <?php
+            // DE/EN language toggle — the standalone POS shell has no public nav,
+            // so the switch lives here (keeps datum + screening in the link).
+            $zielSprache = i18n_sprache() === 'de' ? 'en' : 'de';
+            $sprachParams = ['sprache' => $zielSprache, 'datum' => $datumFilter];
+            if ($screeningId > 0) {
+                $sprachParams['screening'] = $screeningId;
+            }
+            ?>
+            <a class="ch-pos-btn ch-lang-toggle" hreflang="<?= e($zielSprache) ?>"
+               href="<?= e(seite('admin_pos', $sprachParams)) ?>">
+                <?= i18n_flagge($zielSprache) ?> <?= e($zielSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
+            </a>
             <a class="ch-pos-btn" href="<?= e(seite('management')) ?>">← <?= e(__t('Management-Interface', 'Management Interface')) ?></a>
         </div>
     </header>
@@ -173,17 +186,17 @@ declare(strict_types=1);
     <div class="ch-modal" id="pos-zreport-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pos-zreport-titel">
         <div class="ch-modal__dialog ch-pos-zreport">
             <h2 class="ch-card__title" id="pos-zreport-titel"><?= e(__t('Tagesabschluss – Z-Report', 'Daily closing – Z-Report')) ?></h2>
-            <p class="ch-pos-sub">Session #<?= (int)$session['ID_KassenSession'] ?> · <?= e((string)($session['EroeffnetAm'] ?? '')) ?></p>
+            <p class="ch-pos-sub">Session #<?= (int)$session['pos_session_id'] ?> · <?= e((string)($session['opened_at'] ?? '')) ?></p>
             <table class="ch-pos-table">
                 <tbody>
-                    <tr><th><?= e(__t('Startbestand', 'Opening float')) ?></th><td><?= number_format((float)$session['Startbestand'], 2, ',', '.') ?> €</td></tr>
+                    <tr><th><?= e(__t('Startbestand', 'Opening float')) ?></th><td><?= number_format((float)$session['opening_balance'], 2, ',', '.') ?> €</td></tr>
                     <tr><th><?= e(__t('Bar-Einnahmen', 'Cash sales')) ?></th><td><?= number_format((float)$sessionSummen['bar_summe'], 2, ',', '.') ?> € (<?= (int)$sessionSummen['bar_anzahl'] ?>)</td></tr>
                     <tr><th><?= e(__t('EC / Karte-Einnahmen', 'Card sales')) ?></th>
                         <td><?= number_format((float)$sessionSummen['karte_summe'], 2, ',', '.') ?> €
                             (<?= (int)$sessionSummen['karte_anzahl'] ?>)</td></tr>
                     <tr><th><?= e(__t('Erwarteter Kassenbestand', 'Expected cash total')) ?></th>
                         <td><strong><?=
-                            number_format((float)$session['Startbestand']
+                            number_format((float)$session['opening_balance']
                                 + (float)$sessionSummen['bar_summe'], 2, ',', '.') ?> €</strong></td></tr>
                 </tbody>
             </table>
@@ -196,7 +209,7 @@ declare(strict_types=1);
                             'Counted actual cash (€, optional)')) ?></label>
                     <input class="ch-pos-input" id="pos-ist" name="ist_bestand" type="number" step="0.01" min="0"
                            placeholder="<?=
-                               e(number_format((float)$session['Startbestand']
+                               e(number_format((float)$session['opening_balance']
                                    + (float)$sessionSummen['bar_summe'], 2, '.', '')) ?>">
                 </div>
                 <div class="ch-pos-field">
@@ -227,10 +240,10 @@ declare(strict_types=1);
 // Rev. 69 (Slice 1): + snack catalogue meta for the live snack cart.
 $snackMeta = [];
 foreach ($snacks as $sn) {
-    $snackMeta[(string)(int)$sn['ID']] = [
-        'name' => (string)$sn['Name'],
-        'meta' => (string)($sn['Groesse'] ?? ''),
-        'preis' => round((float)$sn['Preis'], 2),
+    $snackMeta[(string)(int)$sn['id']] = [
+        'name' => (string)$sn['name'],
+        'meta' => (string)($sn['size_label'] ?? ''),
+        'preis' => round((float)$sn['price'], 2),
     ];
 }
 $initialState = [

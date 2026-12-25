@@ -56,8 +56,8 @@ $pflicht = [
     'ki_temperature', 'ki_max_tokens', 'ki_rag_topk', 'ki_embedding_modell',
     'api_token_env', 'webhook_secret_env', 'kombi_rabatt_prozent', 'kombi_rabatt_ab',
 ];
-$res = pdo()->query('SELECT Schlüssel FROM Konfiguration')->fetchAll(PDO::FETCH_ASSOC);
-$vorhanden = array_column($res, 'Schlüssel');
+$res = pdo()->query('SELECT key_name FROM configurations')->fetchAll(PDO::FETCH_ASSOC);
+$vorhanden = array_column($res, 'key_name');
 foreach ($pflicht as $schluessel) {
     $zeile(in_array($schluessel, $vorhanden, true), "Konfigurationsschlüssel „{$schluessel}“ vorhanden");
 }
@@ -82,8 +82,8 @@ $zeile($embed !== '', 'Embedding-Modell gesetzt: ' . ($embed !== '' ? $embed : '
 // 5) Hall capacities (Rev. 11.3/A3).
 $erwartung = [80, 80, 80, 30, 30, 30, 30, 25, 25];
 $kapazitaeten = pdo()->query(
-    'SELECT s.Typ, COUNT(p.Reihe) AS plaetze FROM Saal s
-     LEFT JOIN Platz p ON p.ID_Saal = s.ID_Saal GROUP BY s.ID_Saal ORDER BY s.ID_Saal'
+    'SELECT s.type, COUNT(p.seat_row) AS plaetze FROM halls s
+     LEFT JOIN seats p ON p.hall_id = s.hall_id GROUP BY s.hall_id ORDER BY s.hall_id'
 )->fetchAll(PDO::FETCH_ASSOC);
 $ist = array_map(static fn(array $r): int => (int)$r['plaetze'], $kapazitaeten);
 $zeile(

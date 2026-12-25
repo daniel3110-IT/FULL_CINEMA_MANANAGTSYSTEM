@@ -3,8 +3,8 @@
 > **Parent:** [SPEC_nextcloud_and_erp_integration.md](./SPEC_nextcloud_and_erp_integration.md) (§2.1)
 > **Wave:** Rev. 72 · **Language:** English · **Tier:** T3
 > **Status:** PLAN — specification only (no code implementation).
-> **Anchors:** `dev_and_test/docker_dev/bin/nc-provision.sh`,
-> `dev_and_test/docker_dev/bin/nc-provision-extended.sh`, `app/includes/nextcloud_client.php`,
+> **Anchors:** `dev_and_test/docker_containers/bin/nc-provision.sh`,
+> `dev_and_test/docker_containers/bin/nc-provision-extended.sh`, `app/includes/nextcloud_client.php`,
 > `integrations.json`.
 
 ## 1. Goal & scale target

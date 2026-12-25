@@ -72,7 +72,7 @@ flag `pos_sim` ON + `POS_SIM_BASE_URL` set → HTTP; `terminal_offline` → loca
 ## Activation (Dev/Test)
 
 ```bash
-(cd dev_and_test/docker_dev && docker compose --profile sim up -d pos-simulator)
+(cd dev_and_test/docker_containers && docker compose --profile sim up -d pos-simulator)
 # flag pos_sim: integrations.json {"flags":{"pos_sim":true}} or CINEHAUS_INTEGRATION_POS_SIM=1
 # root .env: POS_SIM_BASE_URL=http://127.0.0.1:9090
 ```

@@ -4,9 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/_common.php';
 $dry = r85_flag('REV85_DRY');
 if ($dry) { echo "[dry] would seed 400 F&B items (Snack 150 + MenuItem 120 + BarDrink 130)\\n"; return; }
-r85_cleanup_band('Snack', 'ID', 90000, 90149);
-r85_cleanup_band('MenuItem', 'ID_MenuItem', 90000, 90119);
-r85_cleanup_band('BarDrink', 'ID_BarDrink', 90000, 90129);
+r85_cleanup_band('snacks', 'id', 90000, 90149);
+r85_cleanup_band('menu_items', 'id', 90000, 90119);
+r85_cleanup_band('bar_drinks', 'id', 90000, 90129);
 $snackCats = ['getraenk','snack','essen','suesse','eis','menue'];
 $snackBase = [
     'getraenk' => ['Cola','Cola Light','Mineralwasser','Apfelschorle','Orangensaft','Eistee Pfirsich','Limonade Zitrone'],
@@ -29,7 +29,7 @@ for ($n = 0; $n < 150; $n++) {
     $srows[] = [90000 + $n, $cat, $name, $nameEn, 'Beschreibung ' . $num, 'Description ' . $num, 'Description EN ' . $num,
                 number_format(2.50 + ($n % 10) * 0.5, 2, '.', ''), 'gluten,milk', $diet, $allerg, 1, 1];
 }
-r85_insert_chunked('INSERT INTO `Snack` (`ID`,`Kategorie`,`Name`,`NameEn`,`Beschreibung`,`DescriptionDe`,`DescriptionEn`,`Preis`,`Allergene`,`DietaryJson`,`AllergenJson`,`Aktiv`,`Kombifaehig`)', $srows, 13, 25);
+r85_insert_chunked('INSERT INTO `snacks` (`id`,`category`,`name`,`name_en`,`description`,`description_de`,`description_en`,`price`,`allergens`,`dietary_json`,`allergen_json`,`is_active`,`combinable`)', $srows, 13, 25);
 echo "[fnb_catalog] snack=150\\n";
 $miCats = ['starters','mains','desserts','vegan','kids'];
 $miBase = ['Nachos Supreme','Bruschetta','Caesar Salad','Tomatencremesuppe','Grillburger','Pasta Arrabbiata','Rindersteak','Currywurst','Tiramisu','Cheesecake','Mango Sorbet','Fruchtspieße','Kinderschnitzel','Mini-Burger'];
@@ -43,7 +43,7 @@ for ($n = 0; $n < 120; $n++) {
                 'Gericht ' . $num, 'Dish ' . $num, $diet, $allerg, $diet, $allerg,
                 number_format(7.50 + ($n % 12) * 0.75, 2, '.', ''), ($n % 4 === 0) ? 1 : 0, 1, $n];
 }
-r85_insert_chunked('INSERT INTO `MenuItem` (`ID_MenuItem`,`Category`,`Name`,`NameEn`,`Description`,`DescriptionEn`,`Dietary`,`Allergens`,`DietaryJson`,`AllergenJson`,`Price`,`InSeat`,`Active`,`SortOrder`)', $mrows, 14, 25);
+r85_insert_chunked('INSERT INTO `menu_items` (`id`,`category`,`name`,`name_en`,`description`,`description_en`,`dietary`,`allergens`,`dietary_json`,`allergen_json`,`price`,`in_seat`,`is_active`,`sort_order`)', $mrows, 14, 25);
 echo "[fnb_catalog] menuitem=120\\n";
 $barCats = ['signature','champagne','wine','spirit','mocktail','snack'];
 $barBase = ['CineHouse Spritz','Golden Hour','Midnight Espresso','Velvet Martini','Classic Mojito','Aperol Spritz','Champagner Brut','Crémant','Riesling trocken','Spätburgunder','Whisky Single Malt','Gin Tonic','Alcohol-Free Mule','Virgin Colada','Truffle Popcorn','Oliven & Nüsse'];
@@ -56,5 +56,5 @@ for ($n = 0; $n < 130; $n++) {
                 'Tasting notes ' . $num, 'Tasting notes EN ' . $num, 'drink', 'Film ' . (($n % 40) + 1),
                 $abv, number_format(6.50 + ($n % 10) * 0.8, 2, '.', ''), 1, $n, '[]', '[]'];
 }
-r85_insert_chunked('INSERT INTO `BarDrink` (`ID_BarDrink`,`Category`,`Name`,`NameEn`,`TastingNotes`,`TastingNotesEn`,`GlassIcon`,`FilmPairing`,`Abv`,`Price`,`Active`,`SortOrder`,`DietaryJson`,`AllergenJson`)', $brows, 14, 25);
+r85_insert_chunked('INSERT INTO `bar_drinks` (`id`,`category`,`name`,`name_en`,`tasting_notes`,`tasting_notes_en`,`glass_icon`,`film_pairing`,`abv`,`price`,`is_active`,`sort_order`,`dietary_json`,`allergen_json`)', $brows, 14, 25);
 echo "[fnb_catalog] bardrink=130 total=400\\n";

@@ -10,7 +10,7 @@
  *   php app/tools/generate_ai_images.php --run --force   regenerate existing files
  *   php app/tools/generate_ai_images.php --probe         test provider reachability
  *
- * Env (project .env or dev_and_test/docker_dev/.env – never global OS env):
+ * Env (project .env or dev_and_test/docker_containers/.env – never global OS env):
  *   KINO_IMG_PROVIDER, KINO_IMG_BASE_URL, KINO_IMG_WIDTH/HEIGHT, KINO_IMG_TIMEOUT
  *
  * Offline-safe: without any local AI runtime the tool still writes the

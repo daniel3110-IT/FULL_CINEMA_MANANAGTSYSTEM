@@ -56,23 +56,23 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($kollektionen as $k) : ?>
                 <tr>
-                    <td><?= (int)$k['ID_Kollektion'] ?></td>
+                    <td><?= (int)$k['collection_id'] ?></td>
                     <td>
-                        <a href="<?= e(seite('admin_collections') . '&bearbeiten=' . (int)$k['ID_Kollektion']) ?>">
-                            <?= e((string)$k['Name']) ?>
+                        <a href="<?= e(seite('admin_collections') . '&bearbeiten=' . (int)$k['collection_id']) ?>">
+                            <?= e((string)$k['name']) ?>
                         </a>
                     </td>
-                    <td><?= e((string)$k['Typ']) ?></td>
+                    <td><?= e((string)$k['type']) ?></td>
                     <td><?= (int)$k['Filmanzahl'] ?></td>
                     <td>
-                        <span class="ch-badge"><?= (int)$k['Aktiv'] === 1 ? 'aktiv' : 'inaktiv' ?></span>
+                        <span class="ch-badge"><?= (int)$k['is_active'] === 1 ? 'aktiv' : 'inaktiv' ?></span>
                     </td>
                     <td style="white-space:nowrap;">
                         <form method="post" action="<?= e(seite('admin_collections')) ?>"
                               style="display:inline;">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="koll_aktiv">
-                            <input type="hidden" name="id_kollektion" value="<?= (int)$k['ID_Kollektion'] ?>">
+                            <input type="hidden" name="id_kollektion" value="<?= (int)$k['collection_id'] ?>">
                             <button class="ch-btn" type="submit">Umschalten</button>
                         </form>
                         <form method="post" action="<?= e(seite('admin_collections')) ?>"
@@ -80,7 +80,7 @@ declare(strict_types=1);
                               onsubmit="return confirm('Kollektion inkl. Verknüpfungen löschen?');">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="koll_loeschen">
-                            <input type="hidden" name="id_kollektion" value="<?= (int)$k['ID_Kollektion'] ?>">
+                            <input type="hidden" name="id_kollektion" value="<?= (int)$k['collection_id'] ?>">
                             <button class="ch-btn" type="submit">Löschen</button>
                         </form>
                     </td>
@@ -94,29 +94,29 @@ declare(strict_types=1);
 <?php if ($bearbeiten !== null) : ?>
 <section class="ch-card ch-mb" style="margin-top:1.25rem;" aria-labelledby="koll-edit-titel">
     <h2 class="ch-card__title" id="koll-edit-titel">
-        Kollektion bearbeiten: <?= e((string)$bearbeiten['Name']) ?>
+        Kollektion bearbeiten: <?= e((string)$bearbeiten['name']) ?>
     </h2>
     <form class="ch-form" method="post" action="<?= e(seite('admin_collections')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="koll_speichern">
-        <input type="hidden" name="id_kollektion" value="<?= (int)$bearbeiten['ID_Kollektion'] ?>">
+        <input type="hidden" name="id_kollektion" value="<?= (int)$bearbeiten['collection_id'] ?>">
         <div class="ch-form-row">
             <div class="ch-field">
                 <label class="ch-label" for="ke-name">Name</label>
                 <input class="ch-input" type="text" id="ke-name" name="name" maxlength="120" required
-                       value="<?= e((string)$bearbeiten['Name']) ?>">
+                       value="<?= e((string)$bearbeiten['name']) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="ke-nameen">Name (EN)</label>
                 <input class="ch-input" type="text" id="ke-nameen" name="name_en" maxlength="120"
-                       value="<?= e((string)($bearbeiten['NameEn'] ?? '')) ?>">
+                       value="<?= e((string)($bearbeiten['name_en'] ?? '')) ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="ke-typ">Typ</label>
                 <select class="ch-input" id="ke-typ" name="typ">
                     <?php foreach ($typen as $t) : ?>
                         <option value="<?= e($t) ?>"
-                            <?= (string)$bearbeiten['Typ'] === $t ? 'selected' : '' ?>>
+                            <?= (string)$bearbeiten['type'] === $t ? 'selected' : '' ?>>
                             <?= e($t) ?>
                         </option>
                     <?php endforeach; ?>
@@ -126,16 +126,16 @@ declare(strict_types=1);
         <div class="ch-field">
             <label class="ch-label" for="ke-besch">Beschreibung</label>
             <textarea class="ch-input" id="ke-besch" name="beschreibung"
-                      rows="2"><?= e((string)($bearbeiten['Beschreibung'] ?? '')) ?></textarea>
+                      rows="2"><?= e((string)($bearbeiten['description'] ?? '')) ?></textarea>
         </div>
         <div class="ch-field">
             <label class="ch-label" for="ke-beschen">Beschreibung (EN)</label>
             <textarea class="ch-input" id="ke-beschen" name="beschreibung_en"
-                      rows="2"><?= e((string)($bearbeiten['BeschreibungEn'] ?? '')) ?></textarea>
+                      rows="2"><?= e((string)($bearbeiten['description_en'] ?? '')) ?></textarea>
         </div>
         <label class="ch-label">
             <input type="checkbox" name="aktiv" value="1"
-                <?= (int)$bearbeiten['Aktiv'] === 1 ? 'checked' : '' ?>> aktiv
+                <?= (int)$bearbeiten['is_active'] === 1 ? 'checked' : '' ?>> aktiv
         </label>
         <button class="ch-btn ch-btn--primary" type="submit">Kollektion speichern</button>
     </form>
@@ -151,20 +151,20 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($bearbeitenFilme as $bf) : ?>
                 <tr>
-                    <td><?= (int)$bf['Sortierung'] ?></td>
+                    <td><?= (int)$bf['sort_order'] ?></td>
                     <td>
-                        <?= e((string)$bf['Titel']) ?>
-                        <span class="ch-text-muted">#<?= (int)$bf['ID_Film'] ?></span>
+                        <?= e((string)$bf['title']) ?>
+                        <span class="ch-text-muted">#<?= (int)$bf['film_id'] ?></span>
                     </td>
-                    <td><?= e((string)$bf['Genre']) ?></td>
-                    <td><?= e((string)($bf['Notiz'] ?? '')) ?></td>
+                    <td><?= e((string)$bf['genre']) ?></td>
+                    <td><?= e((string)($bf['note'] ?? '')) ?></td>
                     <td>
                         <form method="post" action="<?= e(seite('admin_collections')) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="koll_film_remove">
                             <input type="hidden" name="id_kollektion"
-                                   value="<?= (int)$bearbeiten['ID_Kollektion'] ?>">
-                            <input type="hidden" name="film" value="<?= (int)$bf['ID_Film'] ?>">
+                                   value="<?= (int)$bearbeiten['collection_id'] ?>">
+                            <input type="hidden" name="film" value="<?= (int)$bf['film_id'] ?>">
                             <button class="ch-btn" type="submit">Entfernen</button>
                         </form>
                     </td>
@@ -178,14 +178,14 @@ declare(strict_types=1);
     <form class="ch-form" method="post" action="<?= e(seite('admin_collections')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="koll_film_add">
-        <input type="hidden" name="id_kollektion" value="<?= (int)$bearbeiten['ID_Kollektion'] ?>">
+        <input type="hidden" name="id_kollektion" value="<?= (int)$bearbeiten['collection_id'] ?>">
         <div class="ch-form-row">
             <div class="ch-field">
                 <label class="ch-label" for="kf-film">Film</label>
                 <select class="ch-input" id="kf-film" name="film" required>
                     <?php foreach ($alleFilme as $f) : ?>
-                        <option value="<?= (int)$f['ID_Film'] ?>">
-                            <?= e((string)$f['Titel']) ?> (#<?= (int)$f['ID_Film'] ?>)
+                        <option value="<?= (int)$f['film_id'] ?>">
+                            <?= e((string)$f['title']) ?> (#<?= (int)$f['film_id'] ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>

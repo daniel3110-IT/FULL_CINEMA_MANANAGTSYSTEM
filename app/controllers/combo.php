@@ -17,25 +17,25 @@
 require_once __DIR__ . '/../includes/snacks.php';
 
 $filmeRes = pdo()->query(
-    'SELECT ID_Film, Titel, Genre, FSK, Preis, Format, Sprache, Premiere
-     FROM Film WHERE Aktiv = 1 ORDER BY Titel'
+    'SELECT film_id, title, genre, age_rating, price, format, language, premiere_date
+     FROM films WHERE is_active = 1 ORDER BY title'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // All upcoming screenings with hall and special reference.
 // Rev. 11.1 (A3): list lounge halls only with a Special reference (events).
 $voRes = pdo()->query(
-    'SELECT a.ID_Auffuehrung, a.ID_Film, a.Datum, a.Uhrzeit,
-            s.Name AS SaalName, s.Typ AS SaalTyp, sp.Name AS SpecialName
-     FROM Auffuehrung a
-     LEFT JOIN Saal s    ON s.ID_Saal = a.ID_Saal
-     LEFT JOIN Special sp ON sp.ID = a.ID_Special
-     WHERE a.Datum >= CURDATE()
-       AND (s.Typ IS NULL OR s.Typ <> \'lounge\' OR a.ID_Special IS NOT NULL)
-     ORDER BY a.Datum, a.Uhrzeit'
+    'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
+            s.name AS SaalName, s.type AS SaalTyp, sp.name AS SpecialName
+     FROM screenings a
+     LEFT JOIN halls s    ON s.hall_id = a.hall_id
+     LEFT JOIN specials sp ON sp.id = a.special_id
+     WHERE a.date >= CURDATE()
+       AND (s.type IS NULL OR s.type <> \'lounge\' OR a.special_id IS NOT NULL)
+     ORDER BY a.date, a.screening_time'
 )->fetchAll(PDO::FETCH_ASSOC);
 $slotsByFilm = [];
 foreach ($voRes as $vo) {
-    $slotsByFilm[(int)$vo['ID_Film']][] = $vo;
+    $slotsByFilm[(int)$vo['film_id']][] = $vo;
 }
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.

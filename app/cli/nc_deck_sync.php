@@ -7,7 +7,7 @@
  *
  * Builds one Deck board definition per active `GruppenBuchung` (event code,
  * title, participants, status) and writes a manifest JSON to
- * dev_and_test/docker_dev/nc_sync/deck_manifest.json — the OCS import is a
+ * dev_and_test/docker_containers/nc_sync/deck_manifest.json — the OCS import is a
  * documented operator step. No-op when `nc_deck_sync` is OFF; never throws.
  */
 
@@ -28,9 +28,9 @@ if (!integration_enabled('nc_deck_sync')) {
 
 try {
     $rows = pdo()->query(
-        'SELECT Code, Titel, Status, GesamtBetrag
-           FROM GruppenBuchung
-          ORDER BY Code LIMIT 200'
+        'SELECT code, title, status, total_amount
+           FROM group_bookings
+          ORDER BY code LIMIT 200'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     fwrite(STDERR, '[nc_deck_sync] query failed: ' . $e->getMessage() . "\n");
@@ -39,14 +39,14 @@ try {
 
 $boards = [];
 foreach ($rows as $row) {
-    $code = (string)($row['Code'] ?? '');
+    $code = (string)($row['code'] ?? '');
     if ($code === '') {
         continue;
     }
     $boards[] = [
         'board'  => 'Event ' . $code,
-        'title'  => (string)($row['Titel'] ?? ''),
-        'status' => (string)($row['Status'] ?? ''),
+        'title'  => (string)($row['title'] ?? ''),
+        'status' => (string)($row['status'] ?? ''),
         'stacks' => [
             '01_Planning'          => ['Checklist: Programm, Technik, Personal'],
             '02_Operations'        => ['Checklist: Einlass, Saal, Kasse'],
@@ -56,7 +56,7 @@ foreach ($rows as $row) {
     ];
 }
 
-$dir = __DIR__ . '/../../dev_and_test/docker_dev/nc_sync';
+$dir = __DIR__ . '/../../dev_and_test/docker_containers/nc_sync';
 if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
     fwrite(STDERR, "[nc_deck_sync] cannot create $dir\n");
     exit(1);

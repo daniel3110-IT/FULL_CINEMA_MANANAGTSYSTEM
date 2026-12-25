@@ -70,7 +70,7 @@ Then run **once** in the MariaDB monitor:
 
 ```sql
 -- 1) Create database with utf8mb4 (if it already exists, no problem)
-CREATE DATABASE IF NOT EXISTS cinodamenDB
+CREATE DATABASE IF NOT EXISTS cinemagsys
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- 2) Create own DB user with fresh password
@@ -79,9 +79,9 @@ CREATE DATABASE IF NOT EXISTS cinodamenDB
 CREATE USER IF NOT EXISTS 'cinehaus_app'@'localhost'
   IDENTIFIED BY '<DB password from test_credentials.md>';
 
--- 3) Rights: only on the cinodamenDB database, only DML (no DDL)
+-- 3) Rights: only on the cinemagsys database, only DML (no DDL)
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON cinodamenDB.* TO 'cinehaus_app'@'localhost';
+  ON cinemagsys.* TO 'cinehaus_app'@'localhost';
 
 FLUSH PRIVILEGES;
 SHOW GRANTS FOR 'cinehaus_app'@'localhost';
@@ -117,7 +117,7 @@ sudo mariadb -u root < /path/to/AI_CINEHAUS_Cinemasystem/app/sql/cinehausdb.sql
 Check:
 
 ```bash
-mariadb -u cinehaus_app -p cinodamenDB \
+mariadb -u cinehaus_app -p cinemagsys \
   -e "SELECT COUNT(*) AS filme FROM Film; SELECT COUNT(*) AS sitze FROM Platz; SHOW TABLES;"
 ```
 
@@ -189,7 +189,7 @@ GROUP BY r.ID_Reservierung ORDER BY r.ID_Reservierung DESC LIMIT 5;
 
 - [ ] `.env` contains `KINO_DB_PASS` (template `.env.example` copied; `config.php` loads it, no hardcode — Rev. 19); file is in `.gitignore`
       (for Git usage better environment variables `KINO_DB_USER`/`KINO_DB_PASS`).
-- [ ] DB user `cinehaus_app` has **no** global rights (only `cinodamenDB.*`, only DML).
+- [ ] DB user `cinehaus_app` has **no** global rights (only `cinemagsys.*`, only DML).
 - [ ] Passwords: argon2id hash (`password_hash`), minimum length 10, never logged in plaintext.
 - [ ] Sessions: `httponly` + `SameSite=Lax`, `session_regenerate_id(true)` after login,
       inactivity timeout 30 min (`includes/auth.php`).
@@ -213,10 +213,10 @@ GROUP BY r.ID_Reservierung ORDER BY r.ID_Reservierung DESC LIMIT 5;
 Take a backup before upgrade phases (migrations):
 
 ```bash
-sudo mariadb-dump -u root cinodamenDB > kino_backup_$(date +%F).sql
+sudo mariadb-dump -u root cinemagsys > kino_backup_$(date +%F).sql
 ```
 
-Replay: `sudo mariadb -u root cinodamenDB < kino_backup_….sql`
+Replay: `sudo mariadb -u root cinemagsys < kino_backup_….sql`
 
 ---
 

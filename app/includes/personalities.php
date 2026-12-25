@@ -28,11 +28,11 @@ function person_anzeige(array $p, bool $en = false): array
         }
         return trim($de);
     };
-    $p['anzeige_name'] = $pick((string)($p['Name'] ?? ''), (string)($p['NameEn'] ?? ''));
-    $p['anzeige_rolle'] = $pick((string)($p['Rolle'] ?? ''), (string)($p['RolleEn'] ?? ''));
+    $p['anzeige_name'] = $pick((string)($p['name'] ?? ''), (string)($p['name_en'] ?? ''));
+    $p['anzeige_rolle'] = $pick((string)($p['role'] ?? ''), (string)($p['role_en'] ?? ''));
     $p['anzeige_beschreibung'] = $pick(
-        (string)($p['Beschreibung'] ?? ''),
-        (string)($p['BeschreibungEn'] ?? '')
+        (string)($p['description'] ?? ''),
+        (string)($p['description_en'] ?? '')
     );
     return $p;
 }
@@ -48,13 +48,13 @@ function film_persoenlichkeiten(int $filmId, bool $en = false): array
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT c.ID_Person, c.Name, c.NameEn, c.Rolle, c.RolleEn,
-                    c.Beschreibung, c.BeschreibungEn, c.Geburtsjahr, c.Land,
-                    COALESCE(fc.Rolle, \'\') AS FilmRolle, fc.Sortierung
-               FROM FilmCastCrew fc
-               JOIN CastCrew c ON c.ID_Person = fc.ID_Person AND c.Aktiv = 1
-              WHERE fc.ID_Film = ?
-              ORDER BY fc.Sortierung ASC, c.Name ASC'
+            'SELECT c.person_id, c.name, c.name_en, c.role, c.role_en,
+                    c.description, c.description_en, c.birth_year, c.country,
+                    COALESCE(fc.role, \'\') AS FilmRolle, fc.sort_order
+               FROM film_cast_crew fc
+               JOIN cast_crew c ON c.person_id = fc.person_id AND c.is_active = 1
+              WHERE fc.film_id = ?
+              ORDER BY fc.sort_order ASC, c.name ASC'
         );
         $stmt->execute([$filmId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -75,13 +75,13 @@ function special_persoenlichkeiten(int $specialId, bool $en = false): array
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT c.ID_Person, c.Name, c.NameEn, c.Rolle, c.RolleEn,
-                    c.Beschreibung, c.BeschreibungEn, c.Geburtsjahr, c.Land,
-                    sc.Sortierung
-               FROM SpecialCastCrew sc
-               JOIN CastCrew c ON c.ID_Person = sc.ID_Person AND c.Aktiv = 1
-              WHERE sc.ID_Special = ?
-              ORDER BY sc.Sortierung ASC, c.Name ASC'
+            'SELECT c.person_id, c.name, c.name_en, c.role, c.role_en,
+                    c.description, c.description_en, c.birth_year, c.country,
+                    sc.sort_order
+               FROM special_cast_crew sc
+               JOIN cast_crew c ON c.person_id = sc.person_id AND c.is_active = 1
+              WHERE sc.special_id = ?
+              ORDER BY sc.sort_order ASC, c.name ASC'
         );
         $stmt->execute([$specialId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -99,9 +99,9 @@ function alle_persoenlichkeiten(bool $en = false): array
 {
     try {
         $rows = pdo()->query(
-            'SELECT ID_Person, Name, NameEn, Rolle, RolleEn, Beschreibung,
-                    BeschreibungEn, Geburtsjahr, Land
-               FROM CastCrew WHERE Aktiv = 1 ORDER BY Name'
+            'SELECT person_id, name, name_en, role, role_en, description,
+                    description_en, birth_year, country
+               FROM cast_crew WHERE is_active = 1 ORDER BY name'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];

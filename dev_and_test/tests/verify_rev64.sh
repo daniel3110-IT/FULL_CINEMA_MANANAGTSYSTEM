@@ -96,7 +96,7 @@ fi
 backup_helper_smoke() {
     local tmp
     tmp="$(mktemp -d)"
-    python3 dev_and_test/tools_dev/backup_helper.py metadata "$tmp" cinodamenDB
+    python3 dev_and_test/tools_dev/backup_helper.py metadata "$tmp" cinemagsys
     local rc=$?
     rm -rf "$tmp"
     return "$rc"

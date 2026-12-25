@@ -24,8 +24,10 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | Dev/Test setup (clean database) | [`setup/quick_start.md`](setup/quick_start.md) |
 | Dev/Test setup (seed dataset) | [`setup/seed_dev_test.md`](setup/seed_dev_test.md) |
 | Media & test assets: Production-clean vs. Dev/Test-seeded | [`setup/media_assets.md`](setup/media_assets.md) |
-| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`01_project_topics/99_Unsort/AUDIT_AND_CLEANUP_REPORT.md`](01_project_topics/99_Unsort/AUDIT_AND_CLEANUP_REPORT.md) |
-| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`01_project_topics/99_Unsort/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](01_project_topics/99_Unsort/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
+| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
+| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`01_project_topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](01_project_topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
+| Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`Deepdrift_Reports/`](Deepdrift_Reports/) · export: [`Deepdrift_Chat_Exports/`](Deepdrift_Chat_Exports/) |
+| Root system docs (Deepdrift 2026-12-24) | [`../SYSTEM_OVERVIEW_AND_SITEMAP.md`](../SYSTEM_OVERVIEW_AND_SITEMAP.md) · [`../DOCKER_AND_INFRASTRUCTURE.md`](../DOCKER_AND_INFRASTRUCTURE.md) · [`../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) · [`../INTERFACES_AND_DEPRECATED_AUDIT.md`](../INTERFACES_AND_DEPRECATED_AUDIT.md) |
 | Production deployment (AI-free runbook) | [`operations/production_runbook.md`](operations/production_runbook.md) |
 | Production 5-container Docker stack (Rev. 83, human-run) | [`operations/prod_5container_deploy.md`](operations/prod_5container_deploy.md) |
 | Safe production updates | [`operations/safe_updates.md`](operations/safe_updates.md) |
@@ -60,6 +62,13 @@ Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](01_project_topic
 **Rev. 83 wave (unified luxury UI/UX · MariaDB isolation · 5-container split):**
 [`00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md`](01_project_topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md)
 — audit report · design-system spec · target architecture · slice plan · ADRs · database strategy · auth domains.
+**Rev. 87 wave (stack · auth · routing · ContainerControl remediation):**
+[`00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md`](01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md)
+— .env/compose fix · Authentik startup fix · LDAP-only staff · unified login (no SSO button) · split-stack :8081/:8098/:8099/:8100 · Rust GUI scale & legacy cleanup.
+**Rev. 91 wave (cinemagsys rename · English schema · `members` table):**
+[`10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md`](01_project_topics/10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md)
+— database `cinemagsys` (was `cinodamenDB`), `cinemagsys-*` containers/volumes/network, `Benutzer`→`members` · full old→new mapping:
+[`10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md`](01_project_topics/10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md).
 
 ### 2.2 Setup & operations (new, Rev. 65)
 
@@ -139,3 +148,24 @@ archive consolidation.*
 - Wave register + completion report: `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`.
 - New domain doc: `docs/01_project_topics/07_Cinema_Domain_and_Features/05_gastronomy_bar_lounge.md`.
 - Gates: `bash dev_and_test/tests/verify_rev84.sh` (one-command Rev. 84 sweep, mirrors verify_rev83.sh).
+
+## Rev. 85 additions (2026-12-24)
+
+- Wave registers: `01_project_topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/` (10 docs) ·
+  `01_project_topics/00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/` (4 docs).
+- ADRs: `adr/ADR-Rev85-01-containercontrol-desktop-capability.md` · `adr/ADR-Rev85-decisions.md`.
+- Deepdrift audit 2026-12-24: `Deepdrift_Reports/01…06` (flat set, 6 files) + session export in
+  `Deepdrift_Chat_Exports/`; root system docs referenced in §1.
+- Measured facts (2026-12-24): 96 enum routes · 89 tables · API v1 29 labels · 38 simulation
+  services · 63 container targets · 530 unittest green.
+
+## Rev. 88 additions (2026-12-24)
+
+- Dolibarr gastronomy integration:
+  [`01_project_topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md`](01_project_topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md)
+  — REST client + 5-min JSON cache, POS product schema, 500-product seeder, UI/UX status.
+- Wave register + completion report:
+  [`01_project_topics/00_OPEN_TOPICS/Rev88_Gastronomy_Dolibarr/`](01_project_topics/00_OPEN_TOPICS/Rev88_Gastronomy_Dolibarr/00_EXECUTION_PLAN.md).
+- Unified catalog UI: shared accordion partial `app/views/gastro_catalog.php` +
+  `app/assets/js/gastronomie.js` on Restaurant / Bar & Lounge / Snacks & Getränke;
+  top-level "Gastronomie" header dropdown with active states (header + footer).

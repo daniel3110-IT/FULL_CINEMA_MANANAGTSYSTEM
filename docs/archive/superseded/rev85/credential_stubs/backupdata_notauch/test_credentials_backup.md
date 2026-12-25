@@ -284,7 +284,7 @@ Password policy as above (Rev. 30.3): admin `Admin#2026!` · staff shared `Perso
 | `s.winter` | Sophie Winter | swinter@cinehaus.local | `Personal#26` | Presse- und Eventkoordination (press & event coordination) | Marketing | `marketing_events` |
 
 > **Nextcloud Super Admin:** Mitglieder der LDAP-Gruppe `cn=admins` (also `admin` und
-> `david.krause`) werden von `dev_and_test/docker_dev/bin/nc-provision.sh` in die lokale
+> `david.krause`) werden von `dev_and_test/docker_containers/bin/nc-provision.sh` in die lokale
 > Nextcloud-Gruppe `admin` gespiegelt und sind damit **Nextcloud-Administratoren**.
 > Login: `admin` (bzw. `admin@cinehaus.local`) / `Admin#2026!` — Web: http://localhost:8080,
 > WebDAV/OCS mit Basic Auth `admin:Admin#2026!` (OCS `/cloud/users` → 200).
@@ -495,7 +495,7 @@ All other money columns were already `DECIMAL`:
 `Sitzklasse.Preis(6,2)`, `Snack.Preis(6,2)`, `Gutschein.Wert(6,2)`, `MitgliedAbo.Preis(8,2)`,
 `Res_position.Einzelpreis(6,2)`.
 
-Check: `SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='cinodamenDB' AND COLUMN_NAME IN ('Preis','LogenPreis','GesamtPreis','Betrag','Wert') AND DATA_TYPE <> 'decimal';` → 0 rows expected.
+Check: `SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='cinemagsys' AND COLUMN_NAME IN ('Preis','LogenPreis','GesamtPreis','Betrag','Wert') AND DATA_TYPE <> 'decimal';` → 0 rows expected.
 
 ## 10. Rev. 54 — QR ticket scan test data (fictional)
 

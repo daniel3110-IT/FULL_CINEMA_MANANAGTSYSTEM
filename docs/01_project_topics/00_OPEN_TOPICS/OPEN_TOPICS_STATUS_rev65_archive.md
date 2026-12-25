@@ -17,7 +17,7 @@ member without any `SQLSTATE[42S22]` error.
   Rev. 63 block** of `app/sql/cinehausdb.sql` (line 2214, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`,
   MariaDB-only syntax).
 - The running dev database was provisioned before Rev. 63: `db-ensure-schema.sh` only
-  re-imports when `cinodamenDB.Film` is missing, so the Rev. 63 block never reached the
+  re-imports when `cinemagsys.Film` is missing, so the Rev. 63 block never reached the
   volume → **unapplied schema migration**. The `LoyaltyTier` value is not even used by the
   function (the tier is derived from points via `treue_stufe_fuer_punkte()`).
 - Fix (non-destructive, canonical schema rule = single `cinehausdb.sql`):
@@ -266,7 +266,7 @@ assets remain covered by `test_rev64_static.py`.
 
 - The running dev DB state cannot be probed from this workstation (no php/mariadb CLI)
   → OT-001 is verified statically + by graceful-degradation contract; the host-side
-  re-import (`bash dev_and_test/docker_dev/bin/db-ensure-schema.sh` after dropping the
+  re-import (`bash dev_and_test/docker_containers/bin/db-ensure-schema.sh` after dropping the
   `Film`-exists short-circuit, or `mariadb < app/sql/cinehausdb.sql`) remains a
   documented operator step (UNVERIFIED here).
 - Assumption: "Mein CineCube" == the existing member center route `member`

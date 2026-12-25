@@ -206,7 +206,7 @@ M2 + M4 ─► M6 Synthetic data & tests ─► M7 Docs & hygiene ─► M8 Revi
 | ID | Task | Ref | Model | Size |
 |---|---|---|---|---|
 | T-701 | Fix drift D-01…D-10 (one task per document) | §2.2 | Q | S×10 |
-| T-702 | New `docs/flach/INSTALLATION_DOCKER_DEV.md` §0 "Preflight + switch presets" | §4, §5 | Q | M |
+| T-702 | New `docs/flach/INSTALLATION_DOCKER_CONTAINERS.md` §0 "Preflight + switch presets" | §4, §5 | Q | M |
 | T-703 | `docs/README.md` index → Rev. 39, `current_state.md` chapter, README highlight | `AGENT.md` §4.7 | Q | S |
 | T-704 | `test_credentials.md` §7: service accounts (names only), synthetic ranges, role → demo user table | §6, §7 | Q | S |
 | T-705 | Style-guide **creation** (deferred by instruction; only scheduled here) | §2.3 | B | M |
@@ -421,7 +421,7 @@ M7: ✅ T-701 (D-01…D-08, D-10) · ✅ T-702 · ✅ T-703 · ✅ T-704 · ✅ 
 `docs/04_status_and_history/current_state.md`,
 `docs/02_architecture_and_design/06_integration_decoupling_rev39.md`,
 `docs/02_architecture_and_design/07_code_style_guide.md`,
-`docs/flach/INSTALLATION_DOCKER_DEV.md`, `docs/flach/TESTING_AND_QA.md`,
+`docs/flach/INSTALLATION_DOCKER_CONTAINERS.md`, `docs/flach/TESTING_AND_QA.md`,
 `docs/flach/REQUIREMENTS_AND_ARCHITECTURE.md`, this file + `AUDIT_FIX_PLAN.md`
 
 ### 8.4 Verification log (build environment)

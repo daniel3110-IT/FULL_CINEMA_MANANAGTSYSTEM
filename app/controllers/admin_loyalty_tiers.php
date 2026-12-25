@@ -42,8 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $weiter(false, 'Ungültige Stufe.');
         }
         pdo()->prepare(
-            'UPDATE TreueStufe SET Bezeichnung = ?, MinPunkte = ?, RabattProzent = ?,
-                    Vorteile = ?, Aktiv = ? WHERE ID_Stufe = ?'
+            'UPDATE loyalty_tiers SET label = ?, min_points = ?, discount_percent = ?,
+                    perks = ?, is_active = ? WHERE id = ?'
         )->execute([
             $bez, $min, $rab, json_encode($vorteile, JSON_UNESCAPED_UNICODE) ?: '[]', $aktiv, $id,
         ]);
@@ -68,8 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($id > 0) {
             pdo()->prepare(
-                'UPDATE TreuePraemie SET Name = ?, Beschreibung = ?, PunkteKosten = ?, Typ = ?,
-                        Wert = ?, Aktiv = ? WHERE ID_Praemie = ?'
+                'UPDATE loyalty_rewards SET name = ?, description = ?, points_cost = ?, type = ?,
+                        value = ?, is_active = ? WHERE reward_id = ?'
             )->execute([
                 $name, $besch !== '' ? $besch : null, $kosten, $typ, $wert, $aktiv, $id,
             ]);
@@ -77,21 +77,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $weiter(true, 'Prämie gespeichert.');
         }
         pdo()->prepare(
-            'INSERT INTO TreuePraemie (Name, Beschreibung, PunkteKosten, Typ, Wert, Aktiv)
+            'INSERT INTO loyalty_rewards (name, description, points_cost, type, value, is_active)
              VALUES (?, ?, ?, ?, ?, ?)'
         )->execute([$name, $besch !== '' ? $besch : null, $kosten, $typ, $wert, $aktiv]);
-        audit('treue_praemie_erstellt', 'TreuePraemie', $name);
+        audit('treue_praemie_erstellt', 'loyalty_rewards', $name);
         $weiter(true, 'Prämie angelegt.');
     }
 
     if ($aktion === 'praemie_loeschen') {
         $id = (int)($_POST['id_praemie'] ?? 0);
-        $stmt = pdo()->prepare('SELECT COUNT(*) FROM MitgliedPraemie WHERE ID_Praemie = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM member_rewards WHERE reward_id = ?');
         $stmt->execute([$id]);
         if ((int)$stmt->fetchColumn() > 0) {
             $weiter(false, 'Prämie hat eingelöste Gutscheine – bitte nur deaktivieren.');
         }
-        pdo()->prepare('DELETE FROM TreuePraemie WHERE ID_Praemie = ?')->execute([$id]);
+        pdo()->prepare('DELETE FROM loyalty_rewards WHERE reward_id = ?')->execute([$id]);
         audit('treue_praemie_geloescht', 'TreuePraemie#' . $id);
         $weiter(true, 'Prämie gelöscht.');
     }
@@ -99,26 +99,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'toggle_rabatt') {
         $neu = !empty($_POST['rabatt_aktiv']) ? '1' : '0';
         pdo()->prepare(
-            'INSERT INTO Konfiguration (`Schlüssel`, `Wert`, `Beschreibung`)
+            'INSERT INTO configurations (`key_name`, `value`, `description`)
              VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+             ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
         )->execute([
             'loyalty_tier_rabatt_aktiv', $neu,
             'Rev. 63: Stufen-Rabatt (TreueStufe.RabattProzent) im Checkout aktiv',
         ]);
-        audit('tier_rabatt_toggle', 'Konfiguration', 'loyalty_tier_rabatt_aktiv=' . $neu);
+        audit('tier_rabatt_toggle', 'configurations', 'loyalty_tier_rabatt_aktiv=' . $neu);
         $weiter(true, $neu === '1' ? 'Stufen-Rabatt aktiviert.' : 'Stufen-Rabatt deaktiviert.');
     }
 }
 
 // --- GET data -----------------------------------------------------------------
 $stufen = pdo()->query(
-    'SELECT ID_Stufe, Schluessel, Bezeichnung, MinPunkte, RabattProzent, Vorteile, Aktiv
-       FROM TreueStufe ORDER BY Sortierung, MinPunkte'
+    'SELECT id, key_name, label, min_points, discount_percent, perks, is_active
+       FROM loyalty_tiers ORDER BY sort_order, min_points'
 )->fetchAll(PDO::FETCH_ASSOC);
 $praemien = pdo()->query(
-    'SELECT ID_Praemie, Name, Beschreibung, PunkteKosten, Typ, Wert, Aktiv
-       FROM TreuePraemie ORDER BY PunkteKosten, ID_Praemie'
+    'SELECT reward_id, name, description, points_cost, type, value, is_active
+       FROM loyalty_rewards ORDER BY points_cost, reward_id'
 )->fetchAll(PDO::FETCH_ASSOC);
 $rabattAktiv = konfiguration('loyalty_tier_rabatt_aktiv', '0') === '1';
 

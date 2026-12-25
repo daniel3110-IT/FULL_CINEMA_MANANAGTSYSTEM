@@ -9,7 +9,7 @@ Split the remaining **42 files** in `kino/pages/` into Controller (logic/state) 
 (pure presentation), following the 6 pilot pages (`home`, `program`, `archive`, `film`,
 `seats`, `admin_films`). **Zero behavior change**: routes (`enum Seite`), legacy aliases,
 guards, RBAC, admin-shell embedding, JSON contracts and URLs stay identical.
-Project root: `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem`
+Project root: `$PROJECT_ROOT`
 Stack: PHP 8.5 + MariaDB 11.4, no framework/Composer/build step. "Type safety" =
 `declare(strict_types=1)` (where originally present) + explicit casts + PSR-12 (`phpcs.xml.dist`).
 

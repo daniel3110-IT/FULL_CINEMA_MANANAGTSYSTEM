@@ -38,7 +38,7 @@ declare(strict_types=1);
             <label class="ch-label" for="journal-film">Film</label>
             <select class="ch-input" id="journal-film" name="film" required>
                 <?php foreach ($alleFilme as $f) : ?>
-                    <option value="<?= (int)$f['ID_Film'] ?>"><?= e((string)$f['Titel']) ?></option>
+                    <option value="<?= (int)$f['film_id'] ?>"><?= e((string)$f['title']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -75,9 +75,9 @@ declare(strict_types=1);
         <ul>
             <?php foreach ($empfehlungen as $eFilm) : ?>
                 <li>
-                    <strong><?= e((string)$eFilm['Titel']) ?></strong>
-                    <span class="ch-text-muted">· <?= e((string)$eFilm['Genre']) ?>
-                    · FSK <?= (int)$eFilm['FSK'] ?></span>
+                    <strong><?= e((string)$eFilm['title']) ?></strong>
+                    <span class="ch-text-muted">· <?= e((string)$eFilm['genre']) ?>
+                    · FSK <?= (int)$eFilm['age_rating'] ?></span>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -96,11 +96,11 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($journal as $j) : ?>
                 <tr>
-                    <td><?= e(date('d.m.Y', strtotime((string)$j['BesuchtAm']))) ?></td>
-                    <td><?= e((string)$j['Titel']) ?></td>
-                    <td><?= $j['Bewertung'] !== null
-                        ? str_repeat('★', (int)$j['Bewertung']) : '–' ?></td>
-                    <td><?= e((string)($j['Notiz'] ?? '')) ?></td>
+                    <td><?= e(date('d.m.Y', strtotime((string)$j['visited_at']))) ?></td>
+                    <td><?= e((string)$j['title']) ?></td>
+                    <td><?= $j['rating'] !== null
+                        ? str_repeat('★', (int)$j['rating']) : '–' ?></td>
+                    <td><?= e((string)($j['note'] ?? '')) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

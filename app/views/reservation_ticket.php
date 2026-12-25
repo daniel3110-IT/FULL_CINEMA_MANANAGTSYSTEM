@@ -11,7 +11,7 @@
 <?php if ($erfolg && $zusammenfassung !== null) : ?>
     <div class="ch-alert ch-alert--success" role="status">
         Vielen Dank für Ihre Reservierung!<br>
-        <strong><?= e($zusammenfassung['Film']) ?></strong> –
+        <strong><?= e($zusammenfassung['films']) ?></strong> –
         <?= (int)$zusammenfassung['Menge'] ?> Ticket(s) für
         <?= number_format($zusammenfassung['Preissumme'], 2, ',', '.') ?>&nbsp;&euro;
         <?php if ($zusammenfassung['Rabatt'] > 0) : ?>
@@ -35,9 +35,9 @@
         <select class="ch-input" id="f-film" name="film" required>
             <option value="">– Bitte wählen –</option>
             <?php foreach ($filmeOptionen as $filmOpt) : ?>
-                <option value="<?= (int)$filmOpt['ID_Film'] ?>"
-                    <?= ((int)($filmId ?? 0) === (int)$filmOpt['ID_Film']) ? 'selected' : '' ?>>
-                    <?= e($filmOpt['Titel']) ?> (<?= number_format((float)$filmOpt['Preis'], 2, ',', '.') ?>&nbsp;&euro;)
+                <option value="<?= (int)$filmOpt['film_id'] ?>"
+                    <?= ((int)($filmId ?? 0) === (int)$filmOpt['film_id']) ? 'selected' : '' ?>>
+                    <?= e($filmOpt['title']) ?> (<?= number_format((float)$filmOpt['price'], 2, ',', '.') ?>&nbsp;&euro;)
                 </option>
             <?php endforeach; ?>
         </select>

@@ -18,7 +18,7 @@
  *   comfyui_url      = explicit endpoint (local host.docker.internal,
  *                      external server or cloud service)
  *   comfyui_api_key  = encrypted API key (includes/secrets.php)
- * Env fallback when the DB has no value yet (dev_and_test/docker_dev/.env / project .env):
+ * Env fallback when the DB has no value yet (dev_and_test/docker_containers/.env / project .env):
  *   KINO_IMG_PROVIDER, KINO_IMG_BASE_URL, KINO_IMG_API_KEY,
  *   KINO_IMG_WIDTH / KINO_IMG_HEIGHT / KINO_IMG_TIMEOUT
  *

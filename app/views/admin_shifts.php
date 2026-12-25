@@ -30,7 +30,7 @@ declare(strict_types=1);
                 <label class="ch-label" for="shift-ma"><?= e(__t('Mitarbeiter:in', 'Staff member')) ?></label>
                 <select class="ch-input" id="shift-ma" name="id_benutzer" required>
                     <?php foreach ($shiftMitarbeiter as $ma) : ?>
-                        <option value="<?= (int)$ma['ID_Benutzer'] ?>"><?= e((string)$ma['Name']) ?></option>
+                        <option value="<?= (int)$ma['member_id'] ?>"><?= e((string)$ma['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -82,18 +82,18 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($schichten as $sch) : ?>
                     <tr>
-                        <td><?= e((string)($sch['Mitarbeiter'] ?? '—')) ?></td>
-                        <td><?= e((string)$sch['Beginn']) ?></td>
-                        <td><?= e((string)$sch['Ende']) ?></td>
-                        <td><?= e((string)($sch['Zone'] ?? 'kino')) ?></td>
-                        <td><span class="ch-badge"><?= e((string)$sch['Status']) ?></span></td>
-                        <td><?= e((string)($sch['Notiz'] ?? '')) ?></td>
+                        <td><?= e((string)($sch['employees'] ?? '—')) ?></td>
+                        <td><?= e((string)$sch['start_time']) ?></td>
+                        <td><?= e((string)$sch['end_time']) ?></td>
+                        <td><?= e((string)($sch['zone'] ?? 'kino')) ?></td>
+                        <td><span class="ch-badge"><?= e((string)$sch['status']) ?></span></td>
+                        <td><?= e((string)($sch['note'] ?? '')) ?></td>
                         <td class="ch-table__aktionen">
-                            <?php if ((string)$sch['Status'] !== 'abgesagt') : ?>
+                            <?php if ((string)$sch['status'] !== 'abgesagt') : ?>
                             <form method="post" action="<?= e(seite('admin_shifts')) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="schicht_abbrechen">
-                                <input type="hidden" name="ID_Schicht" value="<?= (int)$sch['ID_Schicht'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$sch['id'] ?>">
                                 <button class="ch-btn ch-btn--small" type="submit"><?=
                                     e(__t('Absagen', 'Cancel')) ?></button>
                             </form>
@@ -101,7 +101,7 @@ declare(strict_types=1);
                             <form method="post" action="<?= e(seite('admin_shifts')) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="schicht_loeschen">
-                                <input type="hidden" name="ID_Schicht" value="<?= (int)$sch['ID_Schicht'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$sch['id'] ?>">
                                 <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?=
                                     e(__t('Löschen', 'Delete')) ?></button>
                             </form>
@@ -126,7 +126,7 @@ declare(strict_types=1);
     <?php else : ?>
         <ul>
             <?php foreach ($shiftAbdeckung as $cov) : ?>
-                <li><?= e((string)$cov['Zone']) ?>: <?= (int)$cov['n'] ?>
+                <li><?= e((string)$cov['zone']) ?>: <?= (int)$cov['n'] ?>
                     <?= e(__t('Schichten', 'shifts')) ?></li>
             <?php endforeach; ?>
         </ul>

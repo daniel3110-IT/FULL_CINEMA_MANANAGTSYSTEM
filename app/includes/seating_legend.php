@@ -27,10 +27,10 @@ function sitz_legende_rendern(array $klassen, ?float $paarZuschlag = null, bool 
         . e(__t('Sitzplatz-Legende', 'Seat legend')) . '">';
     foreach ($klassen as $k) {
         $html .= '<span class="sitz-legende-eintrag" role="listitem">'
-            . '<span class="sitz-legende-farbe" style="--sitz-farbe: ' . e((string)$k['Farbe']) . '"></span>'
-            . e((string)$k['Name']);
-        if (array_key_exists('Preis', $k)) {
-            $html .= ' — ' . number_format((float)$k['Preis'], 2, ',', '.') . '&nbsp;&euro;';
+            . '<span class="sitz-legende-farbe" style="--sitz-farbe: ' . e((string)$k['color_hex']) . '"></span>'
+            . e((string)$k['name']);
+        if (array_key_exists('price', $k)) {
+            $html .= ' — ' . number_format((float)$k['price'], 2, ',', '.') . '&nbsp;&euro;';
         }
         $html .= '</span>';
     }

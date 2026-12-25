@@ -55,19 +55,19 @@ endif; ?>
                 <tbody>
                 <?php foreach ($alleReservierungen as $rFlat) : ?>
                     <tr>
-                        <td><?= (int)$rFlat['ID_Reservierung'] ?></td>
+                        <td><?= (int)$rFlat['reservation_id'] ?></td>
                         <td>
-                            <?php if (($rFlat['Datum'] ?? null) !== null) : ?>
-                                <?= e(date('d.m.Y', strtotime((string)$rFlat['Datum']))) ?>
-                                <?= e(substr((string)$rFlat['Uhrzeit'], 0, 5)) ?> ·
-                                <?= e((string)($rFlat['SaalName'] ?? '–')) ?>: <?= e((string)($rFlat['Titel'] ?? '–')) ?>
+                            <?php if (($rFlat['date'] ?? null) !== null) : ?>
+                                <?= e(date('d.m.Y', strtotime((string)$rFlat['date']))) ?>
+                                <?= e(substr((string)$rFlat['screening_time'], 0, 5)) ?> ·
+                                <?= e((string)($rFlat['SaalName'] ?? '–')) ?>: <?= e((string)($rFlat['title'] ?? '–')) ?>
                             <?php else : ?>–<?php endif; ?>
                         </td>
-                        <td><?= e($rFlat['Name']) ?></td>
-                        <td><?= e($rFlat['Mail']) ?></td>
-                        <td><?= (int)$rFlat['Anzahl'] ?></td>
-                        <td><?= $rFlat['GesamtPreis'] !== null ? number_format((float)$rFlat['GesamtPreis'], 2, ',', '.') . ' €' : '–' ?></td>
-                        <td><span class="ch-badge ch-badge--<?= e($rFlat['Status']) ?>"><?= e($rFlat['Status']) ?></span></td>
+                        <td><?= e($rFlat['name']) ?></td>
+                        <td><?= e($rFlat['mail']) ?></td>
+                        <td><?= (int)$rFlat['quantity'] ?></td>
+                        <td><?= $rFlat['total_price'] !== null ? number_format((float)$rFlat['total_price'], 2, ',', '.') . ' €' : '–' ?></td>
+                        <td><span class="ch-badge ch-badge--<?= e($rFlat['status']) ?>"><?= e($rFlat['status']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -102,10 +102,10 @@ endif; ?>
         <select class="ch-input" id="vorstellung" name="auffuehrung" onchange="this.form.submit()">
             <option value=""><?= e(__t('– Bitte wählen –', '– Please select –')) ?></option>
             <?php foreach ($vorstellungen as $v) : ?>
-                <option value="<?= (int)$v['ID_Auffuehrung'] ?>"
-                    <?= $gewaehlt === (int)$v['ID_Auffuehrung'] ? 'selected' : '' ?>>
-                    <?= e($v['Datum']) ?> <?= e(substr((string)$v['Uhrzeit'], 0, 5)) ?> —
-                    <?= e($v['SaalName'] ?? '?') ?>: <?= e($v['Titel'] ?? '?') ?>
+                <option value="<?= (int)$v['screening_id'] ?>"
+                    <?= $gewaehlt === (int)$v['screening_id'] ? 'selected' : '' ?>>
+                    <?= e($v['date']) ?> <?= e(substr((string)$v['screening_time'], 0, 5)) ?> —
+                    <?= e($v['SaalName'] ?? '?') ?>: <?= e($v['title'] ?? '?') ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -145,22 +145,22 @@ endif; ?>
                     <tbody>
                     <?php foreach ($resListe as $r) : ?>
                         <tr>
-                            <td><?= (int)$r['ID_Reservierung'] ?></td>
-                            <td><?= e($r['Name']) ?></td>
-                            <td><?= e($r['Mail']) ?></td>
+                            <td><?= (int)$r['reservation_id'] ?></td>
+                            <td><?= e($r['name']) ?></td>
+                            <td><?= e($r['mail']) ?></td>
                             <td><?= ($r['Sitze'] ?? '') !== '' ? e($r['Sitze']) : '–' ?></td>
-                            <td><?= (int)$r['Anzahl'] ?></td>
+                            <td><?= (int)$r['quantity'] ?></td>
                             <td class="ch-hide-sm"><?= ($r['Snacks'] ?? '') !== '' ? e($r['Snacks']) : '–' ?></td>
                             <td class="ch-hide-sm">
                                 <?= ($r['GutscheinCode'] ?? '') !== ''
                                     ? '<span class="ch-code">' . e($r['GutscheinCode']) . '</span>' : '–' ?>
                             </td>
                             <td>
-                                <?= $r['GesamtPreis'] !== null
-                                    ? number_format((float)$r['GesamtPreis'], 2, ',', '.') . ' €' : '–' ?>
+                                <?= $r['total_price'] !== null
+                                    ? number_format((float)$r['total_price'], 2, ',', '.') . ' €' : '–' ?>
                             </td>
                             <td>
-                                <span class="ch-badge ch-badge--<?= e($r['Status']) ?>"><?= e($r['Status']) ?></span>
+                                <span class="ch-badge ch-badge--<?= e($r['status']) ?>"><?= e($r['status']) ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -186,9 +186,9 @@ endif; ?>
             <select class="ch-input" id="benutzer" name="benutzer" onchange="this.form.submit()">
                 <option value=""><?= e(__t('– Bitte wählen –', '– Please select –')) ?></option>
                 <?php foreach ($benutzerMitBuchungen as $b) : ?>
-                    <option value="<?= (int)$b['ID_Benutzer'] ?>"
-                        <?= $gewaehlterBenutzer === (int)$b['ID_Benutzer'] ? 'selected' : '' ?>>
-                        <?= e($b['Email']) ?>
+                    <option value="<?= (int)$b['member_id'] ?>"
+                        <?= $gewaehlterBenutzer === (int)$b['member_id'] ? 'selected' : '' ?>>
+                        <?= e($b['email']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -210,29 +210,29 @@ endif; ?>
                     <tbody>
                     <?php foreach ($benutzerBuchungen as $b2) : ?>
                         <tr>
-                            <td><?= (int)$b2['ID_Reservierung'] ?></td>
+                            <td><?= (int)$b2['reservation_id'] ?></td>
                             <td>
-                                <?= e($b2['Titel'] ?? 'Ticket (ohne Vorstellung)') ?>
-                                <?php if ($b2['Datum'] !== null) : ?>
+                                <?= e($b2['title'] ?? 'Ticket (ohne Vorstellung)') ?>
+                                <?php if ($b2['date'] !== null) : ?>
                                     <br><small class="ch-text-muted">
-                                        <?= e(date('d.m.Y', strtotime((string)$b2['Datum']))) ?>
-                                        <?= e(substr((string)$b2['Uhrzeit'], 0, 5)) ?> Uhr
+                                        <?= e(date('d.m.Y', strtotime((string)$b2['date']))) ?>
+                                        <?= e(substr((string)$b2['screening_time'], 0, 5)) ?> Uhr
                                     </small>
                                 <?php endif; ?>
                             </td>
                             <td><?= ($b2['Sitze'] ?? '') !== '' ? e($b2['Sitze']) : '–' ?></td>
-                            <td><?= (int)$b2['Anzahl'] ?></td>
+                            <td><?= (int)$b2['quantity'] ?></td>
                             <td class="ch-hide-sm"><?= ($b2['Snacks'] ?? '') !== '' ? e($b2['Snacks']) : '–' ?></td>
                             <td class="ch-hide-sm">
                                 <?= ($b2['GutscheinCode'] ?? '') !== ''
                                     ? '<span class="ch-code">' . e($b2['GutscheinCode']) . '</span>' : '–' ?>
                             </td>
                             <td>
-                                <?= $b2['GesamtPreis'] !== null
-                                    ? number_format((float)$b2['GesamtPreis'], 2, ',', '.') . ' €' : '–' ?>
+                                <?= $b2['total_price'] !== null
+                                    ? number_format((float)$b2['total_price'], 2, ',', '.') . ' €' : '–' ?>
                             </td>
                             <td>
-                                <span class="ch-badge ch-badge--<?= e($b2['Status']) ?>"><?= e($b2['Status']) ?></span>
+                                <span class="ch-badge ch-badge--<?= e($b2['status']) ?>"><?= e($b2['status']) ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>

@@ -5,7 +5,7 @@
  * Guestbook: write a review.
  * Changes vs. original: prepared statement, CSRF, validation, escaping.
  *
- * Rev. 46 (M4): film ratings – ?film=<ID_Film> shows the film-bound form
+ * Rev. 46 (M4): film ratings – ?film=<film_id> shows the film-bound form
  * (1–5 stars + optional text). Logged-in users only; one rating per
  * user and film (idempotent via UQ_Gaestebuch_UserFilm), status 'pending'
  * until approval (Admin interface → Guestbook). Rate limit 5/10 min + audit().
@@ -16,7 +16,7 @@ declare(strict_types=1);
 $fehler = [];
 $erfolg = false;
 
-// Rev. 46 (M4): optionaler Film-Kontext (?film=ID_Film bzw. POST-Feld film).
+// Rev. 46 (M4): optionaler Film-Kontext (?film=film_id bzw. POST-Feld film).
 $filmId = filter_var(
     $_POST['film'] ?? $_GET['film'] ?? 0,
     FILTER_VALIDATE_INT,
@@ -24,7 +24,7 @@ $filmId = filter_var(
 );
 $filmKontext = null;
 if ($filmId !== false) {
-    $stmt = pdo()->prepare('SELECT ID_Film, Titel, TitelEn, Aktiv FROM Film WHERE ID_Film = ?');
+    $stmt = pdo()->prepare('SELECT film_id, title, title_en, is_active FROM films WHERE film_id = ?');
     $stmt->execute([(int)$filmId]);
     $filmKontext = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($filmKontext === null) {
@@ -56,8 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$fehler) {
             // Rate-Limit: max. 5 Bewertungen je Konto in 10 Minuten.
             $limitStmt = pdo()->prepare(
-                'SELECT COUNT(*) AS n FROM gaestebuch
-                  WHERE ID_Benutzer = ? AND Erstellt > (NOW() - INTERVAL 10 MINUTE)'
+                'SELECT COUNT(*) AS n FROM reviews
+                  WHERE member_id = ? AND created_at > (NOW() - INTERVAL 10 MINUTE)'
             );
             $limitStmt->execute([$uid]);
             if ((int)($limitStmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] >= 5) {
@@ -66,18 +66,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!$fehler) {
             $b = benutzer();
-            $name = trim((string)($b['Name'] ?? '')) !== '' ? (string)$b['Name'] : 'Mitglied';
-            $mail = (string)($b['Email'] ?? '');
+            $name = trim((string)($b['name'] ?? '')) !== '' ? (string)$b['name'] : 'Mitglied';
+            $mail = (string)($b['email'] ?? '');
             // Idempotent: one rating per user and film (upsert).
             $stmt = pdo()->prepare(
-                "INSERT INTO gaestebuch (name, mail, text, ID_Film, ID_Benutzer, Bewertung, Status)
+                "INSERT INTO reviews (name, mail, text, film_id, member_id, rating, status)
                  VALUES (?, ?, ?, ?, ?, ?, 'pending')
                  ON DUPLICATE KEY UPDATE name = VALUES(name), mail = VALUES(mail),
-                   text = VALUES(text), Bewertung = VALUES(Bewertung),
-                   Status = 'pending', Erstellt = NOW()"
+                   text = VALUES(text), rating = VALUES(rating),
+                   status = 'pending', created_at = NOW()"
             );
-            $stmt->execute([$name, $mail, $text, (int)$filmKontext['ID_Film'], $uid, (int)$bewertung]);
-            audit('film_bewertung', 'Film #' . (int)$filmKontext['ID_Film'], 'Bewertung ' . (int)$bewertung);
+            $stmt->execute([$name, $mail, $text, (int)$filmKontext['film_id'], $uid, (int)$bewertung]);
+            audit('film_bewertung', 'Film #' . (int)$filmKontext['film_id'], 'Bewertung ' . (int)$bewertung);
             $erfolg = true;
         }
     } else {
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$fehler) {
             $stmt = pdo()->prepare(
-                'INSERT INTO gaestebuch (name, mail, text) VALUES (?, ?, ?)'
+                'INSERT INTO reviews (name, mail, text) VALUES (?, ?, ?)'
             );
             $stmt->execute([$name, $mail, $text]);
             $erfolg = true;
@@ -111,10 +111,10 @@ $eigeneBewertung = null;
 if ($filmKontext !== null && benutzer_id() !== null) {
     try {
         $stmt = pdo()->prepare(
-            'SELECT Bewertung, text, Status FROM gaestebuch
-              WHERE ID_Film = ? AND ID_Benutzer = ? LIMIT 1'
+            'SELECT rating, text, status FROM reviews
+              WHERE film_id = ? AND member_id = ? LIMIT 1'
         );
-        $stmt->execute([(int)$filmKontext['ID_Film'], benutzer_id()]);
+        $stmt->execute([(int)$filmKontext['film_id'], benutzer_id()]);
         $eigeneBewertung = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     } catch (Throwable) {
         $eigeneBewertung = null;

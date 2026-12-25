@@ -26,13 +26,13 @@ endif; ?>
     <div class="ch-panel-topbar">
         <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_receipts')) ?>">← <?= e(__t('Zurück zur Liste', 'Back to list')) ?></a>
     </div>
-    <h2 class="ch-card__title" id="beleg-vorschau-titel"><?= e(__t('Beleg-Vorschau', 'Receipt preview')) ?>: <?= e($vorschau['RechnungsNummer']) ?></h2>
+    <h2 class="ch-card__title" id="beleg-vorschau-titel"><?= e(__t('Beleg-Vorschau', 'Receipt preview')) ?>: <?= e($vorschau['invoice_number']) ?></h2>
     <?php if ($layoutMeldung !== '') : ?>
         <div class="ch-alert ch-alert--success" role="status"><?= e($layoutMeldung) ?></div>
     <?php endif; ?>
     <div class="ch-preview-layout">
         <form class="ch-form ch-preview-controls" method="post"
-              action="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['ID_Rechnung']])) ?>">
+              action="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['id']])) ?>">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="layout_speichern">
             <h3 class="ch-subsubtitle"><?= e(__t('Layout', 'Layout')) ?></h3>
@@ -71,12 +71,12 @@ endif; ?>
                  style="font-size:<?= (int)$layout['schriftgroesse'] ?>px;padding:<?= (int)$layout['rand'] ?>px;max-width:<?= $layout['breite'] === 'a4' ? '210mm' : ((int)$layout['breite'] * 4) . 'mm' ?>;">
                 <?php if (!empty($layout['logo'])) : ?><div class="ch-preview-logo">CINEHAUS</div><?php endif; ?>
                 <?php if ($layout['kopfzeile'] !== '') : ?><h4><?= e($layout['kopfzeile']) ?></h4><?php endif; ?>
-                <p><strong><?= e(__t('Rechnung', 'Invoice')) ?>:</strong> <?= e($vorschau['RechnungsNummer']) ?></p>
-                <p><strong><?= e(__t('Datum', 'Date')) ?>:</strong> <?= e(date('d.m.Y', strtotime((string)$vorschau['Datum']))) ?></p>
-                <p><strong><?= e(__t('Buchung', 'Booking')) ?>:</strong> <?= e($vorschau['BuchungsNummer'] ?? '–') ?></p>
-                <p><strong><?= e(__t('Kunden-Nr.', 'Customer no.')) ?>:</strong> <?= e($vorschau['KundenNummer'] ?? '–') ?></p>
-                <p><strong><?= e(__t('Brutto', 'Gross')) ?>:</strong> <?= number_format((float)$vorschau['BetragBrutto'], 2, ',', '.') ?> €</p>
-                <p><strong>Status:</strong> <?= e($vorschau['Status']) ?></p>
+                <p><strong><?= e(__t('Rechnung', 'Invoice')) ?>:</strong> <?= e($vorschau['invoice_number']) ?></p>
+                <p><strong><?= e(__t('Datum', 'Date')) ?>:</strong> <?= e(date('d.m.Y', strtotime((string)$vorschau['date']))) ?></p>
+                <p><strong><?= e(__t('Buchung', 'Booking')) ?>:</strong> <?= e($vorschau['booking_number'] ?? '–') ?></p>
+                <p><strong><?= e(__t('Kunden-Nr.', 'Customer no.')) ?>:</strong> <?= e($vorschau['customer_number'] ?? '–') ?></p>
+                <p><strong><?= e(__t('Brutto', 'Gross')) ?>:</strong> <?= number_format((float)$vorschau['gross_amount'], 2, ',', '.') ?> €</p>
+                <p><strong>Status:</strong> <?= e($vorschau['status']) ?></p>
                 <?php if ($layout['fusszeile'] !== '') : ?>
                     <p class="ch-preview-footer"><?= e($layout['fusszeile']) ?></p>
                 <?php endif; ?>
@@ -85,22 +85,22 @@ endif; ?>
                 <span class="ch-badge"><?= e(__t('Seite', 'Page')) ?> <?= (int)$vorschauSeite ?>/<?= (int)$vorschauSeiten ?></span>
                 <?php if ($vorschauSeiten > 1) : ?>
                     <?php if ($vorschauSeite < $vorschauSeiten) : ?>
-                        <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['ID_Rechnung'], 'seite_nr' => $vorschauSeite + 1])) ?>"><?= e(__t('Weitere Seiten ›', 'More pages ›')) ?></a>
+                        <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['id'], 'seite_nr' => $vorschauSeite + 1])) ?>"><?= e(__t('Weitere Seiten ›', 'More pages ›')) ?></a>
                     <?php endif; ?>
                     <?php if ($vorschauSeite > 1) : ?>
-                        <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['ID_Rechnung'], 'seite_nr' => $vorschauSeite - 1])) ?>">‹ <?= e(__t('Vorherige Seite', 'Previous page')) ?></a>
+                        <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_receipts', ['vorschau' => (int)$vorschau['id'], 'seite_nr' => $vorschauSeite - 1])) ?>">‹ <?= e(__t('Vorherige Seite', 'Previous page')) ?></a>
                     <?php endif; ?>
                 <?php endif; ?>
-                <?php if (!empty($vorschau['PdfPfad'])) : ?>
+                <?php if (!empty($vorschau['pdf_path'])) : ?>
                     <a class="ch-btn ch-btn--small ch-btn--primary" target="_blank" rel="noopener"
-                       href="../receipt_preview.php?id=<?= (int)$vorschau['ID_Rechnung'] ?>#page=<?= (int)$vorschauSeite ?>">
+                       href="../receipt_preview.php?id=<?= (int)$vorschau['id'] ?>#page=<?= (int)$vorschauSeite ?>">
                         <?= icon('info') ?> <?= e(__t('PDF öffnen', 'Open PDF')) ?>
                     </a>
                 <?php endif; ?>
             </div>
-            <?php if (!empty($vorschau['PdfPfad'])) : ?>
+            <?php if (!empty($vorschau['pdf_path'])) : ?>
                 <iframe class="ch-preview-frame" title="<?= e(__t('PDF-Vorschau', 'PDF preview')) ?>"
-                        src="../receipt_preview.php?id=<?= (int)$vorschau['ID_Rechnung'] ?>#page=<?= (int)$vorschauSeite ?>"
+                        src="../receipt_preview.php?id=<?= (int)$vorschau['id'] ?>#page=<?= (int)$vorschauSeite ?>"
                         style="width:100%;min-height:480px;border:1px solid var(--ch-color-line);border-radius:var(--ch-radius-sm);"></iframe>
             <?php endif; ?>
         </div>
@@ -129,16 +129,16 @@ endif; ?>
             <tbody>
             <?php foreach ($rechnungen as $re) : ?>
                 <tr>
-                    <td><a href="<?= e(seite('admin_receipts', ['vorschau' => (int)$re['ID_Rechnung']])) ?>"><code><?= e($re['RechnungsNummer']) ?></code></a></td>
-                    <td><?= e(date('d.m.Y', strtotime((string)$re['Datum']))) ?></td>
-                    <td><?= e($re['BuchungsNummer'] ?? '–') ?></td>
-                    <td class="ch-hide-sm"><?= e($re['KundenNummer'] ?? '–') ?></td>
-                    <td><?= number_format((float)$re['BetragBrutto'], 2, ',', '.') ?> €</td>
-                    <td><span class="ch-badge"><?= e($re['Status']) ?></span></td>
+                    <td><a href="<?= e(seite('admin_receipts', ['vorschau' => (int)$re['id']])) ?>"><code><?= e($re['invoice_number']) ?></code></a></td>
+                    <td><?= e(date('d.m.Y', strtotime((string)$re['date']))) ?></td>
+                    <td><?= e($re['booking_number'] ?? '–') ?></td>
+                    <td class="ch-hide-sm"><?= e($re['customer_number'] ?? '–') ?></td>
+                    <td><?= number_format((float)$re['gross_amount'], 2, ',', '.') ?> €</td>
+                    <td><span class="ch-badge"><?= e($re['status']) ?></span></td>
                     <td class="ch-table__aktionen">
-                        <?php if (!empty($re['PdfPfad'])) : ?>
+                        <?php if (!empty($re['pdf_path'])) : ?>
                             <a class="ch-btn ch-btn--small ch-btn--primary" target="_blank" rel="noopener"
-                               href="../receipt_preview.php?id=<?= (int)$re['ID_Rechnung'] ?>">
+                               href="../receipt_preview.php?id=<?= (int)$re['id'] ?>">
                                 <?= icon('info') ?> <?= e(__t('PDF-Vorschau', 'PDF preview')) ?>
                             </a>
                         <?php else : ?>
@@ -175,20 +175,20 @@ endif; ?>
                 <tbody>
                 <?php foreach ($posBelege as $pb) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y H:i', strtotime((string)$pb['Zeit']))) ?></td>
-                        <td><code>#<?= (int)$pb['ID_KassenZahlung'] ?></code></td>
-                        <td><?= e((string)($pb['BuchungsNummer'] ?? '–')) ?></td>
-                        <td><?= e((string)$pb['Typ']) ?></td>
-                        <td><?= e((string)$pb['Zahlungsart']) ?></td>
-                        <td><?= number_format((float)$pb['Betrag'], 2, ',', '.') ?> €</td>
-                        <td><span class="ch-badge"><?= e((string)$pb['Status']) ?></span></td>
+                        <td><?= e(date('d.m.Y H:i', strtotime((string)$pb['created_at']))) ?></td>
+                        <td><code>#<?= (int)$pb['id'] ?></code></td>
+                        <td><?= e((string)($pb['booking_number'] ?? '–')) ?></td>
+                        <td><?= e((string)$pb['type']) ?></td>
+                        <td><?= e((string)$pb['payment_method']) ?></td>
+                        <td><?= number_format((float)$pb['amount'], 2, ',', '.') ?> €</td>
+                        <td><span class="ch-badge"><?= e((string)$pb['status']) ?></span></td>
                         <td class="ch-table__aktionen">
                             <a class="ch-btn ch-btn--small ch-btn--primary" target="_blank" rel="noopener"
-                               href="../pos_bon_pdf.php?zahlung=<?= (int)$pb['ID_KassenZahlung'] ?>">
+                               href="../pos_bon_pdf.php?zahlung=<?= (int)$pb['id'] ?>">
                                 <?= e(__t('PDF öffnen', 'Open PDF')) ?>
                             </a>
                             <a class="ch-btn ch-btn--small"
-                               href="../pos_bon_pdf.php?zahlung=<?= (int)$pb['ID_KassenZahlung'] ?>&dl=1">
+                               href="../pos_bon_pdf.php?zahlung=<?= (int)$pb['id'] ?>&dl=1">
                                 <?= e(__t('Download', 'Download')) ?>
                             </a>
                         </td>

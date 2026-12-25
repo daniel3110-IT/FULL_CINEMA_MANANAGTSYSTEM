@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 ?>
 <?php if ($filmKontext !== null) : ?>
-<h1 class="ch-title">Film bewerten: <?= e((string)$filmKontext['Titel']) ?></h1>
+<h1 class="ch-title">Film bewerten: <?= e((string)$filmKontext['title']) ?></h1>
 
 <?php if ($erfolg) : ?>
     <div class="ch-alert ch-alert--success" role="status">
@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 <?php if ($eigeneBewertung !== null) : ?>
     <p class="ch-text-muted ch-mb">
-        Ihre bisherige Bewertung: <strong><?= (int)($eigeneBewertung['Bewertung'] ?? 0) ?>/5</strong>
-        (Status: <?= e((string)($eigeneBewertung['Status'] ?? 'pending')) ?>) –
+        Ihre bisherige Bewertung: <strong><?= (int)($eigeneBewertung['rating'] ?? 0) ?>/5</strong>
+        (Status: <?= e((string)($eigeneBewertung['status'] ?? 'pending')) ?>) –
         eine neue Eingabe ersetzt sie.
     </p>
 <?php endif; ?>
@@ -36,15 +36,15 @@ declare(strict_types=1);
     </div>
 <?php else : ?>
 <form class="ch-form" method="post"
-      action="<?= e(seite('write_review', ['film' => (int)$filmKontext['ID_Film']])) ?>" data-validate novalidate>
+      action="<?= e(seite('write_review', ['film' => (int)$filmKontext['film_id']])) ?>" data-validate novalidate>
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-    <input type="hidden" name="film" value="<?= (int)$filmKontext['ID_Film'] ?>">
+    <input type="hidden" name="film" value="<?= (int)$filmKontext['film_id'] ?>">
 
     <div class="ch-field">
         <label class="ch-label" for="b-bewertung">Bewertung (1–5 Sterne):</label>
         <select class="ch-input" id="b-bewertung" name="bewertung" required>
             <?php for ($i = 1; $i <= 5; $i++) : ?>
-                <option value="<?= $i ?>" <?= ((int)($eigeneBewertung['Bewertung'] ?? 0) === $i) ? 'selected' : '' ?>>
+                <option value="<?= $i ?>" <?= ((int)($eigeneBewertung['rating'] ?? 0) === $i) ? 'selected' : '' ?>>
                     <?= str_repeat('★', $i) ?> (<?= $i ?>/5)
                 </option>
             <?php endfor; ?>
@@ -56,7 +56,7 @@ declare(strict_types=1);
                   maxlength="2000"><?= e((string)($eigeneBewertung['text'] ?? '')) ?></textarea>
     </div>
     <button class="ch-btn ch-btn--primary" type="submit"><?= icon('check') ?>Bewertung absenden</button>
-    <a class="ch-btn" href="<?= e(seite('film', ['film' => (int)$filmKontext['ID_Film']])) ?>">Zurück zum Film</a>
+    <a class="ch-btn" href="<?= e(seite('film', ['film' => (int)$filmKontext['film_id']])) ?>">Zurück zum Film</a>
 </form>
 <?php endif; ?>
 

@@ -36,11 +36,11 @@ $PASSWORT = 'Kunde#2026x';   // Rev. 30.3: starkes Demo-Passwort (11 Zeichen) f�
 
 // ------------------------------------------------------------------ Cleanup (idempotent)
 $cleanup = [
-    'DELETE FROM Res_position WHERE ID_Reservierung BETWEEN 9100 AND 9179',
-    'DELETE FROM Reservierung WHERE ID_Reservierung BETWEEN 9100 AND 9179',
-    'DELETE FROM Gutschein WHERE ID BETWEEN 8100 AND 8114',
-    'DELETE FROM gaestebuch WHERE id BETWEEN 7100 AND 7114',
-    'DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN 201 AND 220',
+    'DELETE FROM reservation_items WHERE reservation_id BETWEEN 9100 AND 9179',
+    'DELETE FROM reservations WHERE reservation_id BETWEEN 9100 AND 9179',
+    'DELETE FROM vouchers WHERE id BETWEEN 8100 AND 8114',
+    'DELETE FROM reviews WHERE id BETWEEN 7100 AND 7114',
+    'DELETE FROM members WHERE member_id BETWEEN 201 AND 220',
 ];
 foreach ($cleanup as $sql) {
     pdo()->query($sql);
@@ -56,7 +56,7 @@ $nnamen   = ['Baumann', 'Krüger', 'Vogel', 'Schuster', 'Lorenz', 'Weber', 'Frie
 $hash = passwort_hashen($PASSWORT);
 
 $stmtBen = pdo()->prepare(
-    'INSERT INTO Benutzer (ID_Benutzer, Email, Name, PassHash, Rolle, Aktiv)
+    'INSERT INTO members (member_id, email, name, password_hash, role, is_active)
      VALUES (?, ?, ?, ?, \'kunde\', 1)'
 );
 $benutzerIds = [];
@@ -72,27 +72,27 @@ printf("20 Demo-Benutzer angelegt (ID 201–220, Passwort: %s).\n", $PASSWORT);
 // ------------------------------------------------- 2) Reservierungen (80) + Positionen
 // Basis: all screenings (past + future) with film price.
 $voZeilen = pdo()->query(
-    'SELECT a.ID_Auffuehrung, COALESCE(f.Preis, 9.0) AS Preis, f.ID_Film
-     FROM Auffuehrung a LEFT JOIN Film f ON f.ID_Film = a.ID_Film'
+    'SELECT a.screening_id, COALESCE(f.price, 9.0) AS price, f.film_id
+     FROM screenings a LEFT JOIN films f ON f.film_id = a.film_id'
 )->fetchAll(PDO::FETCH_ASSOC);
 if ($voZeilen === []) {
     fwrite(STDERR, "Keine Vorstellungen vorhanden – erst seed_test_data/seed_films ausführen.\n");
     exit(1);
 }
 
-$snacks = pdo()->query('SELECT ID, Preis FROM Snack WHERE Aktiv = 1')->fetchAll(PDO::FETCH_ASSOC);
+$snacks = pdo()->query('SELECT id, price FROM snacks WHERE is_active = 1')->fetchAll(PDO::FETCH_ASSOC);
 
 $statusMix = ['abgeholt', 'abgeholt', 'abgeholt', 'abgeholt', 'abgeholt', 'abgeholt',
               'reserviert', 'reserviert', 'reserviert', 'storniert'];
 
 $stmtRes = pdo()->prepare(
-    'INSERT INTO Reservierung
-        (ID_Reservierung, ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl,
-         Status, GesamtPreis, ID_Gutschein, GeaendertAm)
+    'INSERT INTO reservations
+        (reservation_id, screening_id, member_id, name, mail, quantity,
+         status, total_price, voucher_id, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)'
 );
 $stmtPos = pdo()->prepare(
-    'INSERT INTO Res_position (ID_Reservierung, ID_Snack, Anzahl, Einzelpreis)
+    'INSERT INTO reservation_items (reservation_id, snack_id, quantity, unit_price)
      VALUES (?, ?, ?, ?)'
 );
 
@@ -105,10 +105,10 @@ for ($i = 0; $i < 80; $i++) {
     $benMail = 'demo.' . strtolower($vornamen[$benId - 201]) . '.' . (($benId - 200)) . '@example.org';
     $anzahl = mt_rand(1, 6);
     $status = $statusMix[mt_rand(0, count($statusMix) - 1)];
-    $preis = round($anzahl * (float)$vo['Preis'] + mt_rand(0, 3) * 3.5, 2);
+    $preis = round($anzahl * (float)$vo['price'] + mt_rand(0, 3) * 3.5, 2);
     // Timestamps: spread over the last 30 days (for revenue trend charts).
     $zeitpunkt = date('Y-m-d H:i:s', time() - mt_rand(0, 30 * 24 * 3600));
-    $aid = (int)$vo['ID_Auffuehrung'];
+    $aid = (int)$vo['screening_id'];
     $stmtRes->execute([$resId, $aid, $benId, $benName, $benMail, $anzahl, $status, $preis, $zeitpunkt]);
     $resIds[$resId] = $anzahl;
 
@@ -120,8 +120,8 @@ for ($i = 0; $i < 80; $i++) {
         $posAnz = mt_rand(1, min(3, count($mix)));
         for ($p = 0; $p < $posAnz; $p++) {
             $snack = $mix[$p];
-            $snackId = (int)$snack['ID'];
-            $snackPreis = (float)$snack['Preis'];
+            $snackId = (int)$snack['id'];
+            $snackPreis = (float)$snack['price'];
             $posStueck = mt_rand(1, 2);
             $stmtPos->execute([$resId, $snackId, $posStueck, $snackPreis]);
         }
@@ -135,7 +135,7 @@ $gutscheinStatus = ['offen', 'offen', 'offen', 'offen', 'offen', 'offen', 'offen
 $resIdListe = array_keys($resIds);
 
 $stmtGut = pdo()->prepare(
-    'INSERT INTO Gutschein (ID, ID_Benutzer, Code, Typ, Wert, Status, EingeloestAm, ID_Reservierung, ErstelltAm)
+    'INSERT INTO vouchers (id, member_id, code, type, value, status, redeemed_at, reservation_id, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 for ($i = 0; $i < 15; $i++) {
@@ -174,7 +174,7 @@ $resensionen = [
     'Das Kombi-Angebot mit Snacks spart echtes Geld.',
     'Nettes Team, sichere Atmosphere, klare Kaufempfehlung.',
 ];
-$stmtGb = pdo()->prepare('INSERT INTO gaestebuch (id, name, mail, text) VALUES (?, ?, ?, ?)');
+$stmtGb = pdo()->prepare('INSERT INTO reviews (id, name, mail, text) VALUES (?, ?, ?, ?)');
 for ($i = 0; $i < 15; $i++) {
     $gbId = 7100 + $i;
     $name = $vornamen[($i * 3) % 20] . ' ' . $nnamen[($i * 3) % 20];

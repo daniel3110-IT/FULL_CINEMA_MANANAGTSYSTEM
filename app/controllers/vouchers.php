@@ -51,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $meine = [];
 if (hat_rolle('kunde')) {
     $stmt = pdo()->prepare(
-        'SELECT Code, Typ, Wert, Status, EingeloestAm
-         FROM Gutschein WHERE ID_Benutzer = ? ORDER BY ID DESC'
+        'SELECT code, type, value, status, redeemed_at
+         FROM vouchers WHERE member_id = ? ORDER BY id DESC'
     );
     $id = (int)benutzer_id();
     $stmt->execute([$id]);

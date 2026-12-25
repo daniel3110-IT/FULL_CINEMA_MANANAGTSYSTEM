@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Filmdetailseite (Rev. 8, Phase 3.3): ?film=<ID_Film>
+ * Filmdetailseite (Rev. 8, Phase 3.3): ?film=<film_id>
  *
  * - Poster (Rev. 12): real posters via Film.PosterUrl (TMDB link/upload) or
  *   lokale Datei media/movies/poster/film_<ID>.<ext>; Fallback = Generator-SVG
@@ -40,7 +40,7 @@ if ($film === null) {
 
 // Rev. 45 (G7-03): cross-link archive ↔ film detail – also archive films (Aktiv=0)
 // are readable here and link back to the archive.
-$istArchivFilm = (int)$film['Aktiv'] === 0;
+$istArchivFilm = (int)$film['is_active'] === 0;
 $filmReiheId   = (int)($film['series_id'] ?? 0);
 
 // Upcoming screenings (with hall + special).
@@ -55,26 +55,26 @@ $vorstellungen = $voAntwort['ok'] && is_array($voAntwort['data']) ? $voAntwort['
 // Rev. 12: central poster resolution (PosterUrl → local file svg/jpg/png/… → null).
 require_once __DIR__ . '/../includes/poster.php';
 $poster = poster_pfad($film);
-$premiereZukunft = $film['Premiere'] !== null
-    && new DateTimeImmutable((string)$film['Premiere']) > new DateTimeImmutable('today');
+$premiereZukunft = $film['premiere_date'] !== null
+    && new DateTimeImmutable((string)$film['premiere_date']) > new DateTimeImmutable('today');
 
 // Rev. 24 (i18n): English display with DE fallback if maintained (TitelEn/BeschreibungEn).
 $istEnglisch   = i18n_sprache() === 'en';
-$anzeigeTitel  = $istEnglisch && trim((string)($film['TitelEn'] ?? '')) !== ''
-    ? (string)$film['TitelEn'] : (string)$film['Titel'];
-$anzeigeBeschr = $istEnglisch && trim((string)($film['BeschreibungEn'] ?? '')) !== ''
-    ? (string)$film['BeschreibungEn'] : (string)($film['Beschreibung'] ?? '');
+$anzeigeTitel  = $istEnglisch && trim((string)($film['title_en'] ?? '')) !== ''
+    ? (string)$film['title_en'] : (string)$film['title'];
+$anzeigeBeschr = $istEnglisch && trim((string)($film['description_en'] ?? '')) !== ''
+    ? (string)$film['description_en'] : (string)($film['description'] ?? '');
 
-// Rev. 45 (G7-04): film reviews from the guestbook (gaestebuch.ID_Film).
+// Rev. 45 (G7-04): film reviews from the guestbook (gaestebuch.film_id).
 // Rev. 46 (M4): only approved ratings (Status='approved') + server-side
 // Aggregat (Ø + Anzahl). Auf alten DBs ohne Spalten bleibt alles leer (kein Fehler).
 $rezensionen = [];
 $bewertung = ['anzahl' => 0, 'durchschnitt' => null];
 try {
     $rezStmt = pdo()->prepare(
-        "SELECT id, name, text, Bewertung, Erstellt
-           FROM gaestebuch
-          WHERE ID_Film = ? AND Status = 'approved'
+        "SELECT id, name, text, rating, created_at
+           FROM reviews
+          WHERE film_id = ? AND status = 'approved'
             AND text IS NOT NULL AND TRIM(text) <> ''
           ORDER BY id DESC
           LIMIT 10"
@@ -83,9 +83,9 @@ try {
     $rezensionen = $rezStmt->fetchAll(PDO::FETCH_ASSOC);
 
     $aggStmt = pdo()->prepare(
-        "SELECT COUNT(*) AS anzahl, AVG(Bewertung) AS durchschnitt
-           FROM gaestebuch
-          WHERE ID_Film = ? AND Status = 'approved' AND Bewertung IS NOT NULL"
+        "SELECT COUNT(*) AS anzahl, AVG(rating) AS durchschnitt
+           FROM reviews
+          WHERE film_id = ? AND status = 'approved' AND rating IS NOT NULL"
     );
     $aggStmt->execute([$filmId]);
     $agg = $aggStmt->fetch(PDO::FETCH_ASSOC) ?: null;

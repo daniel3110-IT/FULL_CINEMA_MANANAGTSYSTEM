@@ -2,7 +2,7 @@
 
 > **Zweck:** Ausführbare, atomare Checkliste für Phase 2 (ACT). Jeder Step: exakte Dateipfade, Aktion/Regel, Verifikation.
 > **Legende:** `- [ ]` offen · `- [~]` in Arbeit · `- [x]` erledigt · `- [!]` blockiert (Grund notieren)
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 > **Erstellt:** 15.12.2026
 >
 > **Ausführungsregeln (AGENTS.md §1/§2/§4):**

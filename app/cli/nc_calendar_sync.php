@@ -6,7 +6,7 @@
  * Usage:  php app/cli/nc_calendar_sync.php [--days=14]
  *
  * Builds `CINEHAUS Showtimes` as an iCalendar (.ics) file from upcoming
- * `Auffuehrung` rows and writes it to dev_and_test/docker_dev/nc_sync/
+ * `Auffuehrung` rows and writes it to dev_and_test/docker_containers/nc_sync/
  * (import/CalDAV push is a documented operator step). No-op when the
  * `nc_calendar_sync` integration flag is OFF — never throws.
  */
@@ -35,12 +35,12 @@ if (!integration_enabled('nc_calendar_sync')) {
 
 try {
     $stmt = pdo()->prepare(
-        'SELECT a.ID_Auffuehrung, a.Beginn, f.Titel, f.Laenge, s.Name AS SaalName
-           FROM Auffuehrung a
-           JOIN Film f ON f.ID_Film = a.ID_Film
-           LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-          WHERE a.Beginn BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ? DAY)
-          ORDER BY a.Beginn LIMIT 500'
+        'SELECT a.screening_id, a.start_time, f.title, f.duration, s.name AS SaalName
+           FROM screenings a
+           JOIN films f ON f.film_id = a.film_id
+           LEFT JOIN halls s ON s.hall_id = a.hall_id
+          WHERE a.start_time BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ? DAY)
+          ORDER BY a.start_time LIMIT 500'
     );
     $stmt->execute([$days]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -57,19 +57,19 @@ $lines = [
     'X-WR-CALNAME:CINEHAUS Showtimes',
 ];
 foreach ($rows as $row) {
-    $start = (int)strtotime((string)$row['Beginn']);
-    $end = $start + max(30, (int)$row['Laenge']) * 60;
+    $start = (int)strtotime((string)$row['start_time']);
+    $end = $start + max(30, (int)$row['duration']) * 60;
     $lines[] = 'BEGIN:VEVENT';
-    $lines[] = 'UID:cinehaus-auftrag-' . (int)$row['ID_Auffuehrung'] . '@cinehaus.local';
+    $lines[] = 'UID:cinehaus-auftrag-' . (int)$row['screening_id'] . '@cinehaus.local';
     $lines[] = 'DTSTART:' . gmdate('Ymd\THis\Z', $start);
     $lines[] = 'DTEND:' . gmdate('Ymd\THis\Z', $end);
     $lines[] = 'SUMMARY:' . str_replace([',', ';'], ['\,', '\;'],
-        (string)$row['Titel'] . ' (' . (string)($row['SaalName'] ?? 'Saal') . ')');
+        (string)$row['title'] . ' (' . (string)($row['SaalName'] ?? 'halls') . ')');
     $lines[] = 'END:VEVENT';
 }
 $lines[] = 'END:VCALENDAR';
 
-$dir = __DIR__ . '/../../dev_and_test/docker_dev/nc_sync';
+$dir = __DIR__ . '/../../dev_and_test/docker_containers/nc_sync';
 if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
     fwrite(STDERR, "[nc_calendar_sync] cannot create $dir\n");
     exit(1);

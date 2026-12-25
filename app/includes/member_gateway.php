@@ -24,9 +24,9 @@ function member_stammdaten(int $benutzerId): array
     }
     return catalog_direkt(static function () use ($benutzerId): ?array {
         $stmt = pdo()->prepare(
-            'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, AuthQuelle,
-                    MitgliedBis, TreuePunkteGuthaben
-             FROM Benutzer WHERE ID_Benutzer = ?'
+            'SELECT member_id, email, name, role, is_active, auth_source,
+                    member_until, loyalty_points_balance
+             FROM members WHERE member_id = ?'
         );
         $stmt->execute([$benutzerId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -41,13 +41,13 @@ function member_eigene_buchungen(int $benutzerId): array
     }
     return catalog_direkt(static function () use ($benutzerId): array {
         $stmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, r.ID_Auffuehrung, r.Anzahl, r.GesamtPreis, r.Status,
-                    a.Datum, a.Uhrzeit, f.Titel
-             FROM Reservierung r
-             LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE r.ID_Benutzer = ?
-             ORDER BY a.Datum DESC, a.Uhrzeit DESC'
+            'SELECT r.reservation_id, r.screening_id, r.quantity, r.total_price, r.status,
+                    a.date, a.screening_time, f.title
+             FROM reservations r
+             LEFT JOIN screenings a ON a.screening_id = r.screening_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE r.member_id = ?
+             ORDER BY a.date DESC, a.screening_time DESC'
         );
         $stmt->execute([$benutzerId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -72,11 +72,11 @@ $filme = [
 ];
 
 // --- Film inserts (title-guarded) --------------------------------------------
-$findeFilm = $pdo->prepare('SELECT ID_Film FROM Film WHERE Titel = ?');
+$findeFilm = $pdo->prepare('SELECT film_id FROM films WHERE title = ?');
 $insFilm = $pdo->prepare(
-    'INSERT INTO Film (ID_Film, Titel, Genre, FSK, Laenge, Preis, LogenPreis, Aktiv,
-                       Beschreibung, Format, Sprache, Premiere, Regisseur,
-                       Erscheinungsjahr, is_classic)
+    'INSERT INTO films (film_id, title, genre, age_rating, duration, price, loge_price, is_active,
+                       description, format, language, premiere_date, director,
+                       release_year, is_classic)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'2D\', ?, ?, ?, ?, ?)'
 );
 
@@ -152,14 +152,14 @@ $kollektionen = [
             'Komet im Winter', 'Professor Pinguin 2']],
 ];
 
-$findeKoll = $pdo->prepare('SELECT ID_Kollektion FROM FilmKollektion WHERE Name = ?');
+$findeKoll = $pdo->prepare('SELECT collection_id FROM film_collections WHERE name = ?');
 $insKoll = $pdo->prepare(
-    'INSERT INTO FilmKollektion (ID_Kollektion, Name, NameEn, Beschreibung,
-                                 BeschreibungEn, Typ, Aktiv)
+    'INSERT INTO film_collections (collection_id, name, name_en, description,
+                                 description_en, type, is_active)
      VALUES (?, ?, ?, ?, ?, ?, 1)'
 );
 $insLink = $pdo->prepare(
-    'INSERT IGNORE INTO KollektionFilm (ID_Kollektion, ID_Film, Sortierung) VALUES (?, ?, ?)'
+    'INSERT IGNORE INTO collection_films (collection_id, film_id, sort_order) VALUES (?, ?, ?)'
 );
 $kollNeu = 0;
 $linksGesamt = 0;
@@ -192,10 +192,10 @@ try {
 printf("\n--- seed_archive_collections abgeschlossen ---\n");
 printf("Kollektionen neu: %d · KollektionFilm-Links gesetzt: %d\n", $kollNeu, $linksGesamt);
 $zaehler = [
-    'Klassiker (is_classic)' => $pdo->query('SELECT COUNT(*) FROM Film WHERE is_classic = 1')->fetchColumn(),
-    'Archiv (Aktiv = 0)'     => $pdo->query('SELECT COUNT(*) FROM Film WHERE Aktiv = 0')->fetchColumn(),
-    'Kollektionen aktiv'     => $pdo->query('SELECT COUNT(*) FROM FilmKollektion WHERE Aktiv = 1')->fetchColumn(),
-    'KollektionFilm'         => $pdo->query('SELECT COUNT(*) FROM KollektionFilm')->fetchColumn(),
+    'Klassiker (is_classic)' => $pdo->query('SELECT COUNT(*) FROM films WHERE is_classic = 1')->fetchColumn(),
+    'Archiv (Aktiv = 0)'     => $pdo->query('SELECT COUNT(*) FROM films WHERE is_active = 0')->fetchColumn(),
+    'Kollektionen aktiv'     => $pdo->query('SELECT COUNT(*) FROM film_collections WHERE is_active = 1')->fetchColumn(),
+    'collection_films'         => $pdo->query('SELECT COUNT(*) FROM collection_films')->fetchColumn(),
 ];
 foreach ($zaehler as $name => $n) {
     printf("%-24s %4d\n", $name, (int)$n);

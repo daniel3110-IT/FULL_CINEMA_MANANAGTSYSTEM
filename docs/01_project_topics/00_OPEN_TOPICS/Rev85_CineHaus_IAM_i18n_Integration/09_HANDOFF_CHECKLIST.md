@@ -46,7 +46,7 @@ cp /tmp/cline_rev85_09_HANDOFF_CHECKLIST.md     "$D/09_HANDOFF_CHECKLIST.md"
 ## Quick reference (verified paths)
 - Router/enum/aliases: app/index.php · RBAC: app/includes/auth.php (seiten_recht_map/rechte_laden/hat_recht/route_guard)
 - i18n: app/includes/i18n.php (__t, i18n_sprache) · flags: app/includes/integrations.php (integration_enabled/guard)
-- LDAP: app/includes/{ldap_client,ldap_config,auth_ldap,iam_sync_lib}.php · templates dev_and_test/docker_dev/ldap/templates/
+- LDAP: app/includes/{ldap_client,ldap_config,auth_ldap,iam_sync_lib}.php · templates dev_and_test/docker_containers/ldap/templates/
 - SSO: app/includes/{sso_bridge,sso_client,sso_config}.php · ERP: app/includes/erp_client.php (dolibarr/invoiceninja)
 - Nextcloud: app/includes/nextcloud_client.php (ocs/dav/caldav) · Talk: talk_client.php · schema app/sql/cinehausdb.sql
 - Seeds: app/cli/seed_all.php + seed_massive.php (modular bands) · generators app/tools/ · nav admin_nav/management_nav.php
@@ -60,7 +60,9 @@ ACT MODE (deepseek/deepseek-v4.1-flash-1214) in a fresh chat to persist the plan
 ## APPROVAL (recorded 2026-12-24)
 - [x] **HUMAN APPROVAL granted** — D-85-01..10 + A1-A6 approved as recommended (user, plan-mode question).
 - [x] User directive: complete EVERYTHING (all spec sections + Deliverables 1-10 + slices S0-S15); order flexible.
-- [ ] ACT execution pending: user must **toggle to Act mode** (deepseek/deepseek-v4.1-flash-1214, fresh chat).
-      PLAN chat cannot write application code (plan-mode tooling block + FinOps plan-only rule).
-- ACT first action = S0: persist /tmp/cline_rev85_*.md into the Rev85 wave folder (cp commands above),
-  record this approval in the wave ADR + docs/finops/ledger.md, then execute S1-S15 to full completion.
+- [x] **ACT executed (2026-12-24):** wave docs persisted in this folder; schema (12 new tables),
+      9 new routes, `seed_rev85/` (7 modules), permission union (`auth.php`), orchestrator + sync
+      services landed; 530 unittest green (see `../Rev85_ContainerControl_Standalone/03_completion_report.md`).
+- [x] Docs sync completed by the Deepdrift audit 2026-12-24 (README/AGENT/hub/ledger updated;
+      measured facts: 96 routes, 89 tables, 38 sim services). Remaining follow-ups: wave-adr test
+      coverage and the P0–P5 roadmap in `docs/Deepdrift_Reports/06_Testing_Granular_Timeline_and_Action_Plan.md`.

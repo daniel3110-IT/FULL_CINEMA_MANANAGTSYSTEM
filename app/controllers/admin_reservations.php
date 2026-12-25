@@ -14,11 +14,11 @@ declare(strict_types=1);
 requireRolle('mitarbeiter');
 
 $vorstellungen = pdo()->query(
-    'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.Name AS SaalName, f.Titel
-     FROM Auffuehrung a
-     LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-     LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-     ORDER BY a.Datum, a.Uhrzeit
+    'SELECT a.screening_id, a.date, a.screening_time, s.name AS SaalName, f.title
+     FROM screenings a
+     LEFT JOIN halls s ON s.hall_id = a.hall_id
+     LEFT JOIN films f ON f.film_id = a.film_id
+     ORDER BY a.date, a.screening_time
      LIMIT 300'
 )->fetchAll(PDO::FETCH_ASSOC);
 
@@ -31,45 +31,46 @@ $resListe = null;
 
 if ($gewaehlt > 0) {
     $stmt = pdo()->prepare(
-        'SELECT a.Datum, a.Uhrzeit, a.ID_Saal, f.Titel
-         FROM Auffuehrung a LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-         WHERE a.ID_Auffuehrung = ?'
+        'SELECT a.date, a.screening_time, a.hall_id, f.title
+         FROM screenings a LEFT JOIN films f ON f.film_id = a.film_id
+         WHERE a.screening_id = ?'
     );
     $stmt->execute([$gewaehlt]);
     $info = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
     if ($info !== null) {
-        $titel = (string)($info['Titel'] ?? '');
-        $idSaal = (int)($info['ID_Saal'] ?? 0);
+        $titel = (string)($info['title'] ?? '');
+        $idSaal = (int)($info['hall_id'] ?? 0);
 
         $stmt = pdo()->prepare(
-            'SELECT p.Reihe, p.Spalte FROM Platz p WHERE p.ID_Saal = ? ORDER BY p.Reihe, p.Spalte'
+            'SELECT p.seat_row, p.seat_column FROM seats p WHERE p.hall_id = ? ORDER BY p.seat_row, p.seat_column'
         );
         $stmt->execute([$idSaal]);
         $res = $stmt;
         while ($z = $res->fetch(PDO::FETCH_ASSOC)) {
-            $grid[(int)$z['Reihe']][] = (int)$z['Spalte'];
+            $grid[(int)$z['seat_row']][] = (int)$z['seat_column'];
         }
 
         $stmt = pdo()->prepare(
-            'SELECT rbp.Reihe, rbp.Spalte FROM Res_beinh_Platz rbp WHERE rbp.ID_Auffuehrung = ?'
+            'SELECT rbp.seat_row, rbp.seat_column FROM reservation_seats rbp WHERE rbp.screening_id = ?'
         );
         $stmt->execute([$gewaehlt]);
         $res = $stmt;
         while ($b = $res->fetch(PDO::FETCH_ASSOC)) {
-            $belegt[$b['Reihe'] . '-' . $b['Spalte']] = true;
+            $belegt[$b['seat_row'] . '-' . $b['seat_column']] = true;
         }
 
         $reservierungen = pdo()->prepare(
-            'SELECT r.ID_Reservierung, r.Name, r.Mail, r.Anzahl, r.Status, r.ID_Benutzer,
-                    r.GesamtPreis, g.Code AS GutscheinCode,
-                    (SELECT GROUP_CONCAT(CONCAT(p.Reihe, \'-\', p.Spalte) ORDER BY p.Reihe, p.Spalte SEPARATOR \', \')
-                       FROM Res_beinh_Platz p WHERE p.ID_Reservierung = r.ID_Reservierung) AS Sitze,
-                    (SELECT GROUP_CONCAT(CONCAT(s.Name, \' \', rp.Anzahl, \'×\') SEPARATOR \', \')
-                       FROM Res_position rp JOIN Snack s ON s.ID = rp.ID_Snack
-                      WHERE rp.ID_Reservierung = r.ID_Reservierung) AS Snacks
-             FROM Reservierung r
-             LEFT JOIN Gutschein g ON g.ID = r.ID_Gutschein
-            WHERE r.ID_Auffuehrung = ? ORDER BY r.ID_Reservierung'
+            'SELECT r.reservation_id, r.name, r.mail, r.quantity, r.status, r.member_id,
+                    r.total_price, g.code AS GutscheinCode,
+                    (SELECT GROUP_CONCAT(CONCAT(p.seat_row, \'-\', p.seat_column)
+                        ORDER BY p.seat_row, p.seat_column SEPARATOR \', \')
+                       FROM reservation_seats p WHERE p.reservation_id = r.reservation_id) AS Sitze,
+                    (SELECT GROUP_CONCAT(CONCAT(s.name, \' \', rp.quantity, \'×\') SEPARATOR \', \')
+                       FROM reservation_items rp JOIN snacks s ON s.id = rp.snack_id
+                      WHERE rp.reservation_id = r.reservation_id) AS Snacks
+             FROM reservations r
+             LEFT JOIN vouchers g ON g.id = r.voucher_id
+            WHERE r.screening_id = ? ORDER BY r.reservation_id'
         );
         $reservierungen->execute([$gewaehlt]);
         $resListe = $reservierungen->fetchAll(PDO::FETCH_ASSOC);
@@ -81,30 +82,31 @@ if ($gewaehlt > 0) {
 // Gutschein, Summe). Auswahl per Dropdown, Prepared Statement.
 // ---------------------------------------------------------------------------
 $benutzerMitBuchungen = pdo()->query(
-    'SELECT DISTINCT r.ID_Benutzer, b.Email
-     FROM Reservierung r
-     JOIN Benutzer b ON b.ID_Benutzer = r.ID_Benutzer
-     WHERE r.ID_Benutzer IS NOT NULL
-     ORDER BY b.Email'
+    'SELECT DISTINCT r.member_id, b.email
+     FROM reservations r
+     JOIN members b ON b.member_id = r.member_id
+     WHERE r.member_id IS NOT NULL
+     ORDER BY b.email'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $gewaehlterBenutzer = (int)($_GET['benutzer'] ?? 0);
 $benutzerBuchungen = null;
 if ($gewaehlterBenutzer > 0) {
     $stmt = pdo()->prepare(
-        'SELECT r.ID_Reservierung, a.Datum, a.Uhrzeit, f.Titel,
-                r.Name, r.Anzahl, r.Status, r.GesamtPreis, g.Code AS GutscheinCode,
-                (SELECT GROUP_CONCAT(CONCAT(p.Reihe, \'-\', p.Spalte) ORDER BY p.Reihe, p.Spalte SEPARATOR \', \')
-                   FROM Res_beinh_Platz p WHERE p.ID_Reservierung = r.ID_Reservierung) AS Sitze,
-                (SELECT GROUP_CONCAT(CONCAT(s.Name, \' \', rp.Anzahl, \'×\') SEPARATOR \', \')
-                   FROM Res_position rp JOIN Snack s ON s.ID = rp.ID_Snack
-                  WHERE rp.ID_Reservierung = r.ID_Reservierung) AS Snacks
-         FROM Reservierung r
-         LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-         LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-         LEFT JOIN Gutschein g ON g.ID = r.ID_Gutschein
-        WHERE r.ID_Benutzer = ?
-        ORDER BY r.ID_Reservierung DESC
+        'SELECT r.reservation_id, a.date, a.screening_time, f.title,
+                r.name, r.quantity, r.status, r.total_price, g.code AS GutscheinCode,
+                (SELECT GROUP_CONCAT(CONCAT(p.seat_row, \'-\', p.seat_column)
+                    ORDER BY p.seat_row, p.seat_column SEPARATOR \', \')
+                   FROM reservation_seats p WHERE p.reservation_id = r.reservation_id) AS Sitze,
+                (SELECT GROUP_CONCAT(CONCAT(s.name, \' \', rp.quantity, \'×\') SEPARATOR \', \')
+                   FROM reservation_items rp JOIN snacks s ON s.id = rp.snack_id
+                  WHERE rp.reservation_id = r.reservation_id) AS Snacks
+         FROM reservations r
+         LEFT JOIN screenings a ON a.screening_id = r.screening_id
+         LEFT JOIN films f ON f.film_id = a.film_id
+         LEFT JOIN vouchers g ON g.id = r.voucher_id
+        WHERE r.member_id = ?
+        ORDER BY r.reservation_id DESC
         LIMIT 100'
     );
     $stmt->execute([$gewaehlterBenutzer]);
@@ -138,29 +140,29 @@ if (!preg_match($datumRe, $fBis)) {
 $wo = [];
 $whereParams = [];
 if ($fSuche !== '') {
-    $wo[] = '(r.Name LIKE ? OR r.Mail LIKE ? OR CAST(r.ID_Reservierung AS CHAR) LIKE ?)';
+    $wo[] = '(r.name LIKE ? OR r.mail LIKE ? OR CAST(r.reservation_id AS CHAR) LIKE ?)';
     $like = '%' . $fSuche . '%';
     $whereParams[] = $like;
     $whereParams[] = $like;
     $whereParams[] = $like;
 }
 if ($fStatus !== '') {
-    $wo[] = 'r.Status = ?';
+    $wo[] = 'r.status = ?';
     $whereParams[] = $fStatus;
 }
 if ($fVon !== '') {
-    $wo[] = 'a.Datum >= ?';
+    $wo[] = 'a.date >= ?';
     $whereParams[] = $fVon;
 }
 if ($fBis !== '') {
-    $wo[] = 'a.Datum <= ?';
+    $wo[] = 'a.date <= ?';
     $whereParams[] = $fBis;
 }
 $whereSql = $wo !== [] ? ' WHERE ' . implode(' AND ', $wo) : '';
 
 $anzStmt = pdo()->prepare(
-    'SELECT COUNT(*) AS n FROM Reservierung r
-     LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung' . $whereSql
+    'SELECT COUNT(*) AS n FROM reservations r
+     LEFT JOIN screenings a ON a.screening_id = r.screening_id' . $whereSql
 );
 $anzStmt->execute($whereParams);
 $gesamtRes = (int)($anzStmt->fetch(PDO::FETCH_ASSOC)['n'] ?? 0);
@@ -169,13 +171,13 @@ $seiteNr = min($seiteNr, $maxSeite);
 $offset = ($seiteNr - 1) * $proSeite;
 
 $listenStmt = pdo()->prepare(
-    'SELECT r.ID_Reservierung, r.Name, r.Mail, r.Anzahl, r.Status, r.GesamtPreis,
-            a.Datum, a.Uhrzeit, s.Name AS SaalName, f.Titel
-     FROM Reservierung r
-     LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-     LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-     LEFT JOIN Film f ON f.ID_Film = a.ID_Film' . $whereSql
-    . ' ORDER BY r.ID_Reservierung DESC LIMIT ' . $proSeite . ' OFFSET ' . $offset
+    'SELECT r.reservation_id, r.name, r.mail, r.quantity, r.status, r.total_price,
+            a.date, a.screening_time, s.name AS SaalName, f.title
+     FROM reservations r
+     LEFT JOIN screenings a ON a.screening_id = r.screening_id
+     LEFT JOIN halls s ON s.hall_id = a.hall_id
+     LEFT JOIN films f ON f.film_id = a.film_id' . $whereSql
+    . ' ORDER BY r.reservation_id DESC LIMIT ' . $proSeite . ' OFFSET ' . $offset
 );
 $listenStmt->execute($whereParams);
 $alleReservierungen = $listenStmt->fetchAll(PDO::FETCH_ASSOC);

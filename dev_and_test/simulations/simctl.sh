@@ -50,17 +50,17 @@ start_dienst() {
         port_args=(-p "${PORTS[$d]}:${CPORTS[$d]}")
     fi
     # Rev. 52 (B-07/N-03): Simulatoren muessen im Integrationsnetz des Dev-Stacks
-    # erreichbar sein. web laeuft in ch_core/ch_edge/cinehaus_integration – nicht
+    # erreichbar sein. web laeuft in ch_core/ch_edge/cinemagsys_integration – nicht
     # im Docker-Default-Bridge-Netz. Netz wird bei Bedarf angelegt.
-    docker network inspect cinehaus_integration >/dev/null 2>&1 \
-        || docker network create cinehaus_integration >/dev/null
+    docker network inspect cinemagsys_integration >/dev/null 2>&1 \
+        || docker network create cinemagsys_integration >/dev/null
     # EPHEMER: --rm löscht den Container automatisch beim Beenden/Stop.
     docker run --rm -d --name "$(name "$d")" \
-        --network cinehaus_integration \
+        --network cinemagsys_integration \
         --network-alias "$(name "$d")" \
         "${port_args[@]}" "${IMAGES[$d]}" >/dev/null
     echo "Simulator '$d' gestartet → http://localhost:${PORTS[$d]} + http://$(name "$d"):${CPORTS[$d]}"
-    echo "(Container $(name "$d"), ephemeral, Netz cinehaus_integration)."
+    echo "(Container $(name "$d"), ephemeral, Netz cinemagsys_integration)."
 }
 
 stop_dienst() {
@@ -75,9 +75,9 @@ stop_dienst() {
 
 aktion="${1:-help}"; ziel="${2:-}"
 
-# Rev. 71: simulator fleet (33 compose services in docker_dev/docker-compose.sim.yml).
+# Rev. 71: simulator fleet (33 compose services in docker_containers/docker-compose.sim.yml).
 # Usage:  simctl.sh fleet <up|down|status> <group|all>
-FLEET_DIR="$(cd "$SIM_DIR/../docker_dev" 2>/dev/null && pwd)"
+FLEET_DIR="$(cd "$SIM_DIR/../docker_containers" 2>/dev/null && pwd)"
 declare -A FLEET_GROUPS=(
     [hardware]="sim-cinema-control sim-screen-masking sim-3d-cinema-rig sim-vip-seating sim-projector-thermals sim-saal-cctv"
     [pos]="sim-tse-printer sim-pos-hardware sim-customer-display sim-tip-jar sim-cash-recycler"

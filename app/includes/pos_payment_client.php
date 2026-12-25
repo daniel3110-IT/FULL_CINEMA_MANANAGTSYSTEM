@@ -2,7 +2,7 @@
 
 /**
  * Rev. 61: POS payment gateway client — HTTP/JSON to the dedicated
- * cinehaus-pos-simulator container (Dev/Test only).
+ * cinemagsys-pos-simulator container (Dev/Test only).
  *
  * Server-side truth: the client only transports the backend's decision;
  * amounts are computed in pos_booking.php. When the pos_sim integration flag

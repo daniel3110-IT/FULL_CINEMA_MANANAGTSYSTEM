@@ -55,13 +55,13 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
     <?php else : ?>
         <p>
             <strong><?= e(__t('Läuft seit', 'Running since')) ?>:</strong>
-            <?= e($fmtZeit((string)$meineOffene['GestartetAm'])) ?>
-            <?php if (!empty($meineOffene['Projekt'])) : ?>
-                · <?= e(__t('Projekt', 'Project')) ?>: <?= e((string)$meineOffene['Projekt']) ?>
+            <?= e($fmtZeit((string)$meineOffene['started_at'])) ?>
+            <?php if (!empty($meineOffene['project'])) : ?>
+                · <?= e(__t('Projekt', 'Project')) ?>: <?= e((string)$meineOffene['project']) ?>
             <?php endif; ?>
             <?php if ($meinePause !== null) : ?>
                 · <strong><?= e(__t('Pause läuft seit', 'Break running since')) ?>
-                    <?= e($fmtZeit((string)$meinePause['GestartetAm'])) ?></strong>
+                    <?= e($fmtZeit((string)$meinePause['started_at'])) ?></strong>
             <?php endif; ?>
         </p>
         <div class="ch-actionbar">
@@ -69,22 +69,22 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
                 <form method="post" action="<?= e(seite('admin_time_tracking')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="aktion" value="break_start">
-                    <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['ID_Zeiterfassung'] ?>">
+                    <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['time_entry_id'] ?>">
                     <button class="ch-btn" type="submit"><?= e(__t('Pause starten', 'Start break')) ?></button>
                 </form>
             <?php else : ?>
                 <form method="post" action="<?= e(seite('admin_time_tracking')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="aktion" value="break_end">
-                    <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['ID_Zeiterfassung'] ?>">
-                    <input type="hidden" name="break_id" value="<?= (int)$meinePause['ID_Pause'] ?>">
+                    <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['time_entry_id'] ?>">
+                    <input type="hidden" name="break_id" value="<?= (int)$meinePause['id'] ?>">
                     <button class="ch-btn" type="submit"><?= e(__t('Pause beenden', 'End break')) ?></button>
                 </form>
             <?php endif; ?>
             <form method="post" action="<?= e(seite('admin_time_tracking')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="aktion" value="clock_out">
-                <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['ID_Zeiterfassung'] ?>">
+                <input type="hidden" name="entry_id" value="<?= (int)$meineOffene['time_entry_id'] ?>">
                 <button class="ch-btn ch-btn--danger" type="submit"><?= e(__t('Ausstempeln', 'Clock out')) ?></button>
             </form>
         </div>
@@ -117,9 +117,9 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
                 <label class="ch-label" for="zt-ma"><?= e(__t('Mitarbeiter', 'Employee')) ?></label>
                 <select class="ch-input" id="zt-ma" name="id_benutzer" required>
                     <?php foreach ($mitarbeiterListe as $ma) : ?>
-                        <option value="<?= (int)$ma['ID_Benutzer'] ?>">
-                            <?= e((string)($ma['Name'] ?? '#' . $ma['ID_Benutzer'])) ?>
-                            <?= !empty($ma['PersonalNummer']) ? ' (' . e((string)$ma['PersonalNummer']) . ')' : '' ?>
+                        <option value="<?= (int)$ma['member_id'] ?>">
+                            <?= e((string)($ma['name'] ?? '#' . $ma['member_id'])) ?>
+                            <?= !empty($ma['employee_number']) ? ' (' . e((string)$ma['employee_number']) . ')' : '' ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -152,9 +152,9 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
             <select class="ch-input" id="zt-user" name="user_id">
                 <option value="0"><?= e(__t('Alle', 'All')) ?></option>
                 <?php foreach ($mitarbeiterListe as $ma) : ?>
-                    <option value="<?= (int)$ma['ID_Benutzer'] ?>"
-                        <?= (int)$ma['ID_Benutzer'] === $filterUserId ? 'selected' : '' ?>>
-                        <?= e((string)($ma['Name'] ?? '#' . $ma['ID_Benutzer'])) ?>
+                    <option value="<?= (int)$ma['member_id'] ?>"
+                        <?= (int)$ma['member_id'] === $filterUserId ? 'selected' : '' ?>>
+                        <?= e((string)($ma['name'] ?? '#' . $ma['member_id'])) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -189,16 +189,16 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
                 </tr></thead>
                 <tbody>
                 <?php foreach ($offeneSessions as $os) :
-                    $osId = (int)$os['ID_Zeiterfassung'];
+                    $osId = (int)$os['time_entry_id'];
                     $osPause = $offenePausenJeSession[$osId] ?? null; ?>
                     <tr>
                         <td><strong>
-                            <?= e((string)($os['BenutzerName'] ?? ('#' . (int)$os['ID_Benutzer']))) ?>
+                            <?= e((string)($os['BenutzerName'] ?? ('#' . (int)$os['member_id']))) ?>
                         </strong></td>
-                        <td><?= e($fmtZeit((string)$os['GestartetAm'])) ?></td>
-                        <td><?= e((string)($os['Projekt'] ?? '–')) ?></td>
+                        <td><?= e($fmtZeit((string)$os['started_at'])) ?></td>
+                        <td><?= e((string)($os['project'] ?? '–')) ?></td>
                         <td><?= $osPause !== null
-                            ? e(__t('läuft seit', 'running since')) . ' ' . e($fmtZeit((string)$osPause['GestartetAm']))
+                            ? e(__t('läuft seit', 'running since')) . ' ' . e($fmtZeit((string)$osPause['started_at']))
                             : '–' ?></td>
                         <td class="ch-table__aktionen">
                             <?php if ($osPause === null) : ?>
@@ -215,7 +215,7 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="break_end">
                                     <input type="hidden" name="entry_id" value="<?= $osId ?>">
-                                    <input type="hidden" name="break_id" value="<?= (int)$osPause['ID_Pause'] ?>">
+                                    <input type="hidden" name="break_id" value="<?= (int)$osPause['id'] ?>">
                                     <button class="ch-btn ch-btn--small" type="submit">
                                         <?= e(__t('Pause beenden', 'End break')) ?>
                                     </button>
@@ -265,21 +265,21 @@ $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.')
                 <tbody>
                 <?php foreach ($eintraege as $eintrag) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y', (int)strtotime((string)$eintrag['GestartetAm']))) ?></td>
+                        <td><?= e(date('d.m.Y', (int)strtotime((string)$eintrag['started_at']))) ?></td>
                         <?php if ($canManage) : ?>
-                            <td><?= e((string)($eintrag['BenutzerName'] ?? ('#' . (int)$eintrag['ID_Benutzer']))) ?>
-                                <?php if (!empty($eintrag['PersonalNummer'])) : ?>
-                                    <small class="ch-text-muted">(<?= e((string)$eintrag['PersonalNummer']) ?>)</small>
+                            <td><?= e((string)($eintrag['BenutzerName'] ?? ('#' . (int)$eintrag['member_id']))) ?>
+                                <?php if (!empty($eintrag['employee_number'])) : ?>
+                                    <small class="ch-text-muted">(<?= e((string)$eintrag['employee_number']) ?>)</small>
                                 <?php endif; ?></td>
                         <?php endif; ?>
-                        <td><?= e($fmtZeit((string)$eintrag['GestartetAm'])) ?></td>
-                        <td><?= !empty($eintrag['BeendetAm'])
-                            ? e($fmtZeit((string)$eintrag['BeendetAm']))
+                        <td><?= e($fmtZeit((string)$eintrag['started_at'])) ?></td>
+                        <td><?= !empty($eintrag['ended_at'])
+                            ? e($fmtZeit((string)$eintrag['ended_at']))
                             : '<em>' . e(__t('läuft', 'running')) . '</em>' ?></td>
-                        <td><?= e($fmtPause((int)($eintrag['PauseSekunden'] ?? 0))) ?></td>
+                        <td><?= e($fmtPause((int)($eintrag['break_seconds'] ?? 0))) ?></td>
                         <td><strong><?= number_format(time_tracking_net_hours($eintrag), 2, ',', '.') ?> h</strong></td>
-                        <td><?= e((string)($eintrag['Projekt'] ?? '–')) ?></td>
-                        <td class="ch-hide-sm"><?= e((string)($eintrag['Quelle'] ?? 'lokal')) ?></td>
+                        <td><?= e((string)($eintrag['project'] ?? '–')) ?></td>
+                        <td class="ch-hide-sm"><?= e((string)($eintrag['source'] ?? 'lokal')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -214,7 +214,7 @@ function mail_in_outbox(string $an, string $betreff, string $text, array $anlage
             $anlagenJson = json_encode($paket, JSON_UNESCAPED_UNICODE);
         }
         $stmt = pdo()->prepare(
-            "INSERT INTO MailOutbox (Empfaenger, Betreff, Text, AnlagenJson, Status)
+            "INSERT INTO mail_outbox (recipient, subject, text, attachments_json, status)
              VALUES (?, ?, ?, ?, 'offen')"
         );
         $stmt->execute([$an, mb_substr($betreff, 0, 200), $text, $anlagenJson]);
@@ -231,9 +231,9 @@ function mail_outbox_status(): array
 {
     $status = ['offen' => 0, 'gesendet' => 0, 'fehler' => 0];
     try {
-        $res = pdo()->query('SELECT Status, COUNT(*) AS n FROM MailOutbox GROUP BY Status');
+        $res = pdo()->query('SELECT status, COUNT(*) AS n FROM mail_outbox GROUP BY status');
         foreach ($res->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-            $status[(string)$zeile['Status']] = (int)$zeile['n'];
+            $status[(string)$zeile['status']] = (int)$zeile['n'];
         }
     } catch (Throwable) {
         // Table missing (older DB) → return zeros.
@@ -280,8 +280,8 @@ function mail_outbox_leeren(int $batch = 0): array
 
     try {
         $stmt = pdo()->prepare(
-            "SELECT ID_Mail, Empfaenger, Betreff, Text, AnlagenJson
-             FROM MailOutbox WHERE Status = 'offen' ORDER BY ID_Mail LIMIT " . $batch
+            "SELECT id, recipient, subject, text, attachments_json
+             FROM mail_outbox WHERE status = 'offen' ORDER BY id LIMIT " . $batch
         );
         $stmt->execute();
         $zeilen = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -293,8 +293,8 @@ function mail_outbox_leeren(int $batch = 0): array
     foreach ($zeilen as $zeile) {
         $ergebnis['versucht']++;
         $anlagen = [];
-        if ((string)($zeile['AnlagenJson'] ?? '') !== '') {
-            foreach ((array)json_decode((string)$zeile['AnlagenJson'], true) as $a) {
+        if ((string)($zeile['attachments_json'] ?? '') !== '') {
+            foreach ((array)json_decode((string)$zeile['attachments_json'], true) as $a) {
                 $anlagen[] = [
                     'name'  => (string)($a['name'] ?? 'anhang.bin'),
                     'daten' => base64_decode((string)($a['daten_b64'] ?? ''), true) ?: '',
@@ -303,25 +303,25 @@ function mail_outbox_leeren(int $batch = 0): array
         }
         $r = mail_transport(
             $cfg,
-            (string)$zeile['Empfaenger'],
-            (string)$zeile['Betreff'],
-            (string)$zeile['Text'],
+            (string)$zeile['recipient'],
+            (string)$zeile['subject'],
+            (string)$zeile['text'],
             $anlagen
         );
         try {
             if ($r['ok']) {
                 $up = pdo()->prepare(
-                    "UPDATE MailOutbox SET Status='gesendet', GesendetAm=NOW(),
-                     Versuche=Versuche+1, LetzterFehler=NULL WHERE ID_Mail=?"
+                    "UPDATE mail_outbox SET status='gesendet', sent_at=NOW(),
+                     attempts=attempts+1, last_error=NULL WHERE id=?"
                 );
-                $up->execute([(int)$zeile['ID_Mail']]);
+                $up->execute([(int)$zeile['id']]);
                 $ergebnis['gesendet']++;
             } else {
                 $up = pdo()->prepare(
-                    "UPDATE MailOutbox SET Versuche=Versuche+1, LetzterFehler=?,
-                     Status=IF(Versuche+1 >= ?, 'fehler', 'offen') WHERE ID_Mail=?"
+                    "UPDATE mail_outbox SET attempts=attempts+1, last_error=?,
+                     status=IF(attempts+1 >= ?, 'fehler', 'offen') WHERE id=?"
                 );
-                $up->execute([mb_substr($r['detail'], 0, 250), $maxVersuche, (int)$zeile['ID_Mail']]);
+                $up->execute([mb_substr($r['detail'], 0, 250), $maxVersuche, (int)$zeile['id']]);
                 $ergebnis['fehler']++;
             }
         } catch (Throwable $t) {

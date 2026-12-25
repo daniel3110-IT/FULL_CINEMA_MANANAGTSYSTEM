@@ -78,13 +78,13 @@ declare(strict_types=1);
         </p>
     <?php else : ?>
         <?php foreach ($offeneSessions as $ks) : ?>
-            <?php $erwartet = (float)$ks['Startbestand'] + (float)$ks['bar_summe']; ?>
+            <?php $erwartet = (float)$ks['opening_balance'] + (float)$ks['bar_summe']; ?>
             <div class="ch-mb">
                 <h3 class="ch-subsubtitle">
-                    Session #<?= (int)$ks['ID_KassenSession'] ?>
+                    Session #<?= (int)$ks['pos_session_id'] ?>
                     · <?= e((string)($ks['BenutzerName'] ?? '–')) ?>
                     · <?= e(__t('Startbestand', 'Opening float')) ?>:
-                    <?= number_format((float)$ks['Startbestand'], 2, ',', '.') ?> €
+                    <?= number_format((float)$ks['opening_balance'], 2, ',', '.') ?> €
                 </h3>
                 <p class="ch-text-muted">
                     <?= e(__t('Bar', 'Cash')) ?>:
@@ -104,21 +104,21 @@ declare(strict_types=1);
                 <form method="post" action="<?= e(seite('admin_accounting')) ?>">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="aktion" value="kasse_schliessen">
-                    <input type="hidden" name="session_id" value="<?= (int)$ks['ID_KassenSession'] ?>">
+                    <input type="hidden" name="session_id" value="<?= (int)$ks['pos_session_id'] ?>">
                     <div class="ch-form-row ch-form-row--2">
                         <div class="ch-field">
-                            <label class="ch-label" for="acct-ist-<?= (int)$ks['ID_KassenSession'] ?>">
+                            <label class="ch-label" for="acct-ist-<?= (int)$ks['pos_session_id'] ?>">
                                 <?= e(__t('Ist-Bestand gezählt (€, optional)', 'Counted cash (€, optional)')) ?>
                             </label>
-                            <input class="ch-input" id="acct-ist-<?= (int)$ks['ID_KassenSession'] ?>"
+                            <input class="ch-input" id="acct-ist-<?= (int)$ks['pos_session_id'] ?>"
                                    name="ist_bestand" type="number" step="0.01" min="0"
                                    placeholder="<?= e(number_format($erwartet, 2, '.', '')) ?>">
                         </div>
                         <div class="ch-field">
-                            <label class="ch-label" for="acct-notiz-<?= (int)$ks['ID_KassenSession'] ?>">
+                            <label class="ch-label" for="acct-notiz-<?= (int)$ks['pos_session_id'] ?>">
                                 <?= e(__t('Differenz-Notiz (optional)', 'Discrepancy note (optional)')) ?>
                             </label>
-                            <input class="ch-input" id="acct-notiz-<?= (int)$ks['ID_KassenSession'] ?>"
+                            <input class="ch-input" id="acct-notiz-<?= (int)$ks['pos_session_id'] ?>"
                                    name="notiz" maxlength="255"
                                    placeholder="<?= e(__t('z. B. Wechselgeld geprüft', 'e.g. change counted')) ?>">
                         </div>
@@ -152,12 +152,12 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($kassenbuch as $kbz) : ?>
                 <tr>
-                    <td><?= e(date('d.m.Y H:i', strtotime((string)$kbz['Zeit']))) ?></td>
-                    <td><?= e((string)$kbz['Zahlungsart']) ?></td>
-                    <td><?= number_format((float)$kbz['Betrag'], 2, ',', '.') ?> €</td>
+                    <td><?= e(date('d.m.Y H:i', strtotime((string)$kbz['created_at']))) ?></td>
+                    <td><?= e((string)$kbz['payment_method']) ?></td>
+                    <td><?= number_format((float)$kbz['amount'], 2, ',', '.') ?> €</td>
                     <td>
-                        <?= $kbz['Rueckgeld'] !== null
-                            ? number_format((float)$kbz['Rueckgeld'], 2, ',', '.') . ' €'
+                        <?= $kbz['change_returned'] !== null
+                            ? number_format((float)$kbz['change_returned'], 2, ',', '.') . ' €'
                             : '–' ?>
                     </td>
                 </tr>
@@ -201,14 +201,14 @@ declare(strict_types=1);
                     <?php
                     $s = $zeile['session'];
                     $u = $zeile['uebersicht'];
-                    $sid = (int)$s['ID_KassenSession'];
-                    $istOffen = (string)$s['Status'] === 'offen';
+                    $sid = (int)$s['pos_session_id'];
+                    $istOffen = (string)$s['status'] === 'offen';
                     ?>
                     <tr>
                         <td>#<?= $sid ?></td>
                         <td><?= e((string)($s['BenutzerName'] ?? '–')) ?></td>
-                        <td><?= e(date('d.m.Y H:i', strtotime((string)$s['EroeffnetAm']))) ?></td>
-                        <td><?= $s['GeschlossenAm'] !== null ? e(date('d.m.Y H:i', strtotime((string)$s['GeschlossenAm']))) : '–' ?></td>
+                        <td><?= e(date('d.m.Y H:i', strtotime((string)$s['opened_at']))) ?></td>
+                        <td><?= $s['closed_at'] !== null ? e(date('d.m.Y H:i', strtotime((string)$s['closed_at']))) : '–' ?></td>
                         <td><?= number_format((float)$u['startbestand'], 2, ',', '.') ?> €</td>
                         <td><?= number_format((float)$u['bar_summe'], 2, ',', '.') ?> €</td>
                         <td><?= number_format((float)$u['karte_summe'], 2, ',', '.') ?> €</td>
@@ -241,12 +241,12 @@ declare(strict_types=1);
                                         <tbody>
                                         <?php foreach ($zeile['belege'] as $b) : ?>
                                             <tr>
-                                                <td><?= e(date('d.m.Y H:i', strtotime((string)$b['ErstelltAm']))) ?></td>
-                                                <td><?= e((string)($b['BuchungsNummer'] ?? '–')) ?></td>
-                                                <td><?= e((string)$b['Typ']) ?></td>
-                                                <td><?= e((string)$b['Zahlungsart']) ?></td>
-                                                <td><?= number_format((float)$b['BetragBrutto'], 2, ',', '.') ?> €</td>
-                                                <td><a class="ch-btn ch-btn--small" href="<?= e(seite('admin_pos_bon', ['zahlung' => (int)$b['ID_KassenZahlung']])) ?>"><?= e(__t('Bon', 'Receipt')) ?></a></td>
+                                                <td><?= e(date('d.m.Y H:i', strtotime((string)$b['created_at']))) ?></td>
+                                                <td><?= e((string)($b['booking_number'] ?? '–')) ?></td>
+                                                <td><?= e((string)$b['type']) ?></td>
+                                                <td><?= e((string)$b['payment_method']) ?></td>
+                                                <td><?= number_format((float)$b['gross_amount'], 2, ',', '.') ?> €</td>
+                                                <td><a class="ch-btn ch-btn--small" href="<?= e(seite('admin_pos_bon', ['zahlung' => (int)$b['id']])) ?>"><?= e(__t('Bon', 'Receipt')) ?></a></td>
                                             </tr>
                                         <?php endforeach; ?>
                                         </tbody>
@@ -268,13 +268,13 @@ declare(strict_types=1);
 <details class="ch-card ch-mb" id="zreport" aria-labelledby="acct-zreport-titel">
     <?php // Rev. 80: collapsible accordion section. ?>
     <summary class="ch-card__title" id="acct-zreport-titel">
-        <?= e(__t('Z-Report', 'Z-Report')) ?> – Session #<?= (int)$zreportSession['ID_KassenSession'] ?>
+        <?= e(__t('Z-Report', 'Z-Report')) ?> – Session #<?= (int)$zreportSession['pos_session_id'] ?>
     </summary>
     <p class="ch-text-muted">
         <?= e(__t('Kassierer', 'Cashier')) ?>: <?= e((string)($zreportSession['BenutzerName'] ?? '–')) ?>
-        · <?= e(__t('Geöffnet', 'Opened')) ?>: <?= e(date('d.m.Y H:i', strtotime((string)$zreportSession['EroeffnetAm']))) ?>
-        · <?= e(__t('Geschlossen', 'Closed')) ?>: <?= $zreportSession['GeschlossenAm'] !== null
-            ? e(date('d.m.Y H:i', strtotime((string)$zreportSession['GeschlossenAm']))) : '–' ?>
+        · <?= e(__t('Geöffnet', 'Opened')) ?>: <?= e(date('d.m.Y H:i', strtotime((string)$zreportSession['opened_at']))) ?>
+        · <?= e(__t('Geschlossen', 'Closed')) ?>: <?= $zreportSession['closed_at'] !== null
+            ? e(date('d.m.Y H:i', strtotime((string)$zreportSession['closed_at']))) : '–' ?>
     </p>
     <div class="ch-table-scroll">
         <table class="ch-table">
@@ -286,7 +286,7 @@ declare(strict_types=1);
             <tr><th><?= e(__t('Soll-Bestand', 'Expected balance')) ?></th><td><strong><?= number_format((float)$zreportUebersicht['soll_bestand'], 2, ',', '.') ?> €</strong></td></tr>
             <tr><th><?= e(__t('Ist-Bestand', 'Actual balance')) ?></th><td><?= $zreportUebersicht['ist_bestand'] !== null ? number_format((float)$zreportUebersicht['ist_bestand'], 2, ',', '.') . ' €' : '–' ?></td></tr>
             <tr><th><?= e(__t('Differenz', 'Difference')) ?></th><td><?= $zreportUebersicht['differenz'] !== null ? number_format((float)$zreportUebersicht['differenz'], 2, ',', '.') . ' €' : '–' ?></td></tr>
-            <tr><th><?= e(__t('Notiz', 'Note')) ?></th><td><?= e((string)($zreportSession['Notiz'] ?? '–')) ?></td></tr>
+            <tr><th><?= e(__t('Notiz', 'Note')) ?></th><td><?= e((string)($zreportSession['note'] ?? '–')) ?></td></tr>
             </tbody>
         </table>
     </div>
@@ -303,11 +303,11 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($zreportBelege as $b) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y H:i', strtotime((string)$b['ErstelltAm']))) ?></td>
-                        <td><?= e((string)($b['BuchungsNummer'] ?? '–')) ?></td>
-                        <td><?= e((string)$b['Typ']) ?></td>
-                        <td><?= e((string)$b['Zahlungsart']) ?></td>
-                        <td><?= number_format((float)$b['BetragBrutto'], 2, ',', '.') ?> €</td>
+                        <td><?= e(date('d.m.Y H:i', strtotime((string)$b['created_at']))) ?></td>
+                        <td><?= e((string)($b['booking_number'] ?? '–')) ?></td>
+                        <td><?= e((string)$b['type']) ?></td>
+                        <td><?= e((string)$b['payment_method']) ?></td>
+                        <td><?= number_format((float)$b['gross_amount'], 2, ',', '.') ?> €</td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

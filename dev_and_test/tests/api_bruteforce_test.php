@@ -11,7 +11,7 @@
  *      and the success resets the failure counter
  *   5) the threshold writes an audit row AenderungsLog.Aktion = 'api_lockout'
  *
- * Requires the dev DB (cinodamenDB) + KINO_DB_* env (.env) like api_smoke.php.
+ * Requires the dev DB (cinemagsys) + KINO_DB_* env (.env) like api_smoke.php.
  * Run:  php dev_and_test/tests/api_bruteforce_test.php
  * Exit: 0 = lockout behaves as specified, 1 = deviation.
  */
@@ -62,9 +62,9 @@ function api_probe_request(string $probe, string $endpoint, string $token, strin
 }
 
 // Clean slate for the test IP.
-pdo()->prepare('DELETE FROM ApiZugriff WHERE IP = ?')->execute([$ip]);
+pdo()->prepare('DELETE FROM api_access_logs WHERE ip_address = ?')->execute([$ip]);
 pdo()->prepare(
-    "DELETE FROM AenderungsLog WHERE Aktion = 'api_lockout' AND Detail LIKE ?"
+    "DELETE FROM audit_log WHERE action = 'api_lockout' AND detail LIKE ?"
 )->execute(['%' . $ip . '%']);
 
 $all401 = true;
@@ -84,24 +84,24 @@ $check('11th attempt blocked -> 429', $code11 === 429, 'got ' . $code11);
 $check('valid token while locked -> 429', $codeValidLocked === 429, 'got ' . $codeValidLocked);
 
 $audit = (int)pdo()->query(
-    "SELECT COUNT(*) AS n FROM AenderungsLog
-      WHERE Aktion = 'api_lockout' AND Detail LIKE '%203.0.113.7%'"
+    "SELECT COUNT(*) AS n FROM audit_log
+      WHERE action = 'api_lockout' AND detail LIKE '%203.0.113.7%'"
 )->fetch(PDO::FETCH_ASSOC)['n'];
 $check('lockout audit entry written', $audit >= 1, 'rows=' . $audit);
 
 // Simulate the 15-minute sliding window draining.
-pdo()->prepare('DELETE FROM ApiZugriff WHERE IP = ?')->execute([$ip]);
+pdo()->prepare('DELETE FROM api_access_logs WHERE ip_address = ?')->execute([$ip]);
 [$codeOk] = api_probe_request($probe, 'health', $expected, $ip);
 $check('after window expiry valid token -> 200', $codeOk === 200, 'got ' . $codeOk);
 
-$stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM ApiZugriff WHERE IP = ? AND Erfolg = 0');
+$stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM api_access_logs WHERE ip_address = ? AND success = 0');
 $stmt->execute([$ip]);
 $remaining = (int)$stmt->fetch(PDO::FETCH_ASSOC)['n'];
 $check('success does not leave failure rows', $remaining === 0, 'rows=' . $remaining);
 
 // Cleanup test artefacts.
-pdo()->prepare('DELETE FROM ApiZugriff WHERE IP = ?')->execute([$ip]);
-pdo()->prepare("DELETE FROM AenderungsLog WHERE Aktion = 'api_lockout' AND Detail LIKE ?")
+pdo()->prepare('DELETE FROM api_access_logs WHERE ip_address = ?')->execute([$ip]);
+pdo()->prepare("DELETE FROM audit_log WHERE action = 'api_lockout' AND detail LIKE ?")
     ->execute(['%' . $ip . '%']);
 
 echo $failures === 0 ? "API-BRUTEFORCE-TEST GRUEN\n" : "API-BRUTEFORCE-TEST: $failures FEHLER\n";

@@ -14,15 +14,15 @@ $bon = null;
 $bonDaten = null;
 if ($zahlungId !== false) {
     $stmt = pdo()->prepare(
-        'SELECT z.ID_KassenZahlung, z.Zahlungsart, z.Betrag, z.Gegeben, z.Rueckgeld, z.TerminalRef,
-                z.Status, z.Zeit,
-                t.ID_KassenTransaktion, t.Typ, t.BetragBrutto, t.ID_Reservierung,
-                r.BuchungsNummer, s.ID_KassenSession, s.Startbestand
-         FROM KassenZahlung z
-         JOIN KassenTransaktion t ON t.ID_KassenTransaktion = z.ID_KassenTransaktion
-         JOIN KassenSession s ON s.ID_KassenSession = t.ID_KassenSession
-         LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-         WHERE z.ID_KassenZahlung = ?'
+        'SELECT z.id, z.payment_method, z.amount, z.amount_given, z.change_returned, z.terminal_ref,
+                z.status, z.created_at,
+                t.transaction_id, t.type, t.gross_amount, t.reservation_id,
+                r.booking_number, s.pos_session_id, s.opening_balance
+         FROM pos_payments z
+         JOIN pos_transactions t ON t.transaction_id = z.transaction_id
+         JOIN pos_sessions s ON s.pos_session_id = t.pos_session_id
+         LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+         WHERE z.id = ?'
     );
     $stmt->execute([$zahlungId]);
     $bon = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;

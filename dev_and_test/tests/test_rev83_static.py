@@ -28,7 +28,9 @@ SWEEP_FILES = (
     REPO / "docker-compose.yml",
     REPO / "docker-compose.dev.yml",
 )
-SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".venv", "archive"}
+# Rev. 86: "target" = Rust build artifacts (cinema_containercontrol) — binaries
+# contain "=======" byte sequences that are not merge-conflict markers.
+SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".venv", "archive", "target"}
 
 
 def _iter_files():
@@ -134,7 +136,7 @@ class WebAdminGuardTest(unittest.TestCase):
             "function ist_webadmin",
             "function webadmin_seiten",
             "function webadmin_kennung",
-            "AuthQuelle",
+            "auth_source",
         ):
             self.assertIn(needle, auth)
         guard = auth[auth.index("function route_guard"):]
@@ -210,8 +212,9 @@ class DataGatewayFoundationTest(unittest.TestCase):
             self.assertIn(needle, spec)
 
     def test_core_api_compose_wiring(self):
+        # Rev. 87: apps split merged into docker-compose.yml (apps compose deleted).
         apps = (
-            REPO / "dev_and_test" / "docker_dev" / "docker-compose.apps.yml"
+            REPO / "dev_and_test" / "docker_containers" / "docker-compose.yml"
         ).read_text(encoding="utf-8")
         for needle in (
             "CINEHAUS_SERVICE_TOKENS",
@@ -412,7 +415,7 @@ class ErpSyncTest(unittest.TestCase):
 
     def test_erp_monitor_controller(self):
         src = (APP / "controllers" / "admin_erp_sync.php").read_text(encoding="utf-8")
-        self.assertIn("AenderungsLog", src)
+        self.assertIn("audit_log", src)
         self.assertIn("erp_status_test", src)
         self.assertIn("erp_provider_auth_headers", src)
 
@@ -430,8 +433,8 @@ class FaqRouteTest(unittest.TestCase):
         self.assertTrue((APP / "controllers" / "faq.php").is_file())
         self.assertTrue((APP / "views" / "faq.php").is_file())
         ctrl = (APP / "controllers" / "faq.php").read_text(encoding="utf-8")
-        self.assertIn("WikiArtikel", ctrl)
-        self.assertIn("TitelEN", ctrl)
+        self.assertIn("wiki_articles", ctrl)
+        self.assertIn("title_en", ctrl)
 
     def test_faq_in_public_allowlist_and_nav(self):
         mode = (APP / "includes" / "app_mode.php").read_text(encoding="utf-8")
@@ -476,7 +479,7 @@ class WeatherAndShiftsTest(unittest.TestCase):
         self.assertTrue((APP / "controllers" / "admin_shifts.php").is_file())
         self.assertTrue((APP / "views" / "admin_shifts.php").is_file())
         ctrl = (APP / "controllers" / "admin_shifts.php").read_text(encoding="utf-8")
-        for needle in ("schicht_anlegen", "schicht_abbrechen", "schicht_loeschen", "Schicht"):
+        for needle in ("schicht_anlegen", "schicht_abbrechen", "schicht_loeschen", "shifts"):
             self.assertIn(needle, ctrl)
 
 
@@ -492,7 +495,7 @@ class SetupWizardAndGuiThemeTest(unittest.TestCase):
         self.assertIn("'admin_setup'", nav)
         self.assertTrue((APP / "pages" / "admin_setup.php").is_file())
         ctrl = (APP / "controllers" / "admin_setup.php").read_text(encoding="utf-8")
-        for needle in ("integration_enabled", "webadmin_kennung", "Schicht"):
+        for needle in ("integration_enabled", "webadmin_kennung", "shifts"):
             self.assertIn(needle, ctrl)
 
     def test_setup_view_has_operator_commands(self):
@@ -501,12 +504,14 @@ class SetupWizardAndGuiThemeTest(unittest.TestCase):
             self.assertIn(needle, view)
 
     def test_gui_palette_boutique(self):
+        # Rev. 85: palette in cinema_containercontrol; Rev. 86: Rust GUI.
+        # Rev. 87: legacy Python removed — palette lives in src/theme.rs.
         gui = (
-            REPO / "dev_and_test" / "tools_dev" / "cinehaus_control_gui.py"
+            REPO / "dev_and_test" / "cinema_containercontrol" / "src" / "theme.rs"
         ).read_text(encoding="utf-8")
-        for needle in ('ACCENT = "#d4af37"', 'WINDOW_BG = "#0b0d12"', 'CARD_BG = "#141821"'):
+        for needle in ("0xd4, 0xaf, 0x37", "0x0b, 0x0d, 0x12", "0x14, 0x18, 0x21"):
             self.assertIn(needle, gui)
-        self.assertNotIn('ACCENT = "#3B8ED0"', gui)
+        self.assertNotIn("0x3B, 0x8E, 0xD0", gui)
 
 
 class AutomationScriptsTest(unittest.TestCase):
@@ -523,7 +528,7 @@ class AutomationScriptsTest(unittest.TestCase):
             "SKIP_DOCKER",
             "SKIP_HTTP",
             "SKIP_PHP",
-            "docker-compose.apps.yml",
+            "docker-compose.yml",
             "summary: PASS=",
         ):
             self.assertIn(needle, src)
@@ -558,7 +563,7 @@ class BacklogCompletionTest(unittest.TestCase):
 
     def test_erp_provision_targets_erp_db(self):
         src = (
-            REPO / "dev_and_test" / "docker_dev" / "bin" / "erp-provision.sh"
+            REPO / "dev_and_test" / "docker_containers" / "bin" / "erp-provision.sh"
         ).read_text(encoding="utf-8")
         self.assertIn("cinehaus-erp-db", src)
         self.assertIn("ERP_DB_ROOT_PASS", src)
@@ -571,9 +576,9 @@ class BacklogCompletionTest(unittest.TestCase):
         # Rev. 84 (S4c): per-entry aggregation with surcharge split + cost
         # centers (replaces the Rev. 83 SQL aggregate columns).
         for needle in (
-            "MitarbeiterZeiterfassung",
+            "time_entries",
             "--monat=",
-            "PauseSekunden",
+            "break_seconds",
             "payroll_surcharge_split",
             "NachtStunden;WochenendeStunden;FeiertagStunden;",
         ):

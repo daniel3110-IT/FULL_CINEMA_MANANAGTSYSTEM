@@ -149,7 +149,7 @@ Replace legacy placeholder images in `kino/assets/img/` with **9 distinct AI-gen
 # MASTER PROMPT: KI_CINEHAUS Media Reorganization, AI Poster Generation & SQL Seed Setup
 
 You are now operating in **ACT Mode** on the project:
-`/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem`
+`$PROJECT_ROOT`
 
 Execute the following tasks completely, cleanly, and deterministically:
 

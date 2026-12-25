@@ -12,7 +12,7 @@
 | Phase P2 static | `python3 -m unittest discover -s dev_and_test/tests -p 'test_phase2_p2_regressions.py'` | 0 | 29 tests OK |
 | Code audit | `python3 dev_and_test/tools_dev/code_audit.py` | 0 | `code_audit: clean – baseline-tolerated.` |
 | Code audit baseline | `… code_audit.py --update-baseline` | 0 | 465 pre-existing findings recorded; 0 P2-regression rules |
-| Shell syntax (nc-provision) | `bash -n dev_and_test/docker_dev/bin/nc-provision.sh` | 0 | OK |
+| Shell syntax (nc-provision) | `bash -n dev_and_test/docker_containers/bin/nc-provision.sh` | 0 | OK |
 | Shell syntax (e2e booking) | `bash -n dev_and_test/tests/e2e_booking_form.sh` | 0 | OK |
 | PHP lint (`php -l`) — live container | Docker API exec in `cinehaus-web`: `php -l /var/www/html/<file>` over 22 modified files | 0 | **22/22 OK**, "No syntax errors detected" |
 | Smoke (live stack) | `bash dev_and_test/tests/smoke.sh http://localhost:8081` | 0 | **42 OK, 0 Fehler** (DB subset skipped — no `mariadb` client on the host) |
@@ -66,7 +66,7 @@ Live repair (executed):
 After the repair: `occ status` → `installed: true` (35.0.4),
 `GET http://localhost:8080/status.php` → **200**, container **running / healthy**.
 
-Code fix folded back into `dev_and_test/docker_dev/bin/nc-provision.sh`:
+Code fix folded back into `dev_and_test/docker_containers/bin/nc-provision.sh`:
 - 5.5 — idempotent PostgreSQL role/password/DB sync (socket, no password needed).
 - 5.6 — stale-config detection (`dbtype != pgsql` or `dbhost != nextcloud-db`)
   → backup + PostgreSQL `occ maintenance:install` + trusted domains.

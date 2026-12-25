@@ -12,22 +12,22 @@
 declare(strict_types=1);
 
 $endpunkte = [
-    'health'          => ['Beschreibung' => 'Status/Ping', 'Parameter' => []],
-    'filme'           => ['Beschreibung' => 'Aktive Filme', 'Parameter' => []],
-    'film'            => ['Beschreibung' => 'Filmdetail', 'Parameter' => ['id' => 'integer, Pflicht']],
-    'saele'           => ['Beschreibung' => 'Säle/Kapazität/Pärchensitze', 'Parameter' => []],
-    'specials'        => ['Beschreibung' => 'Aktive Specials/Deals', 'Parameter' => []],
-    'vouchers'      => ['Beschreibung' => 'Gutschein-Status (ohne Codes)', 'Parameter' => []],
-    'vorstellungen'   => ['Beschreibung' => 'Vorstellungen im Zeitraum', 'Parameter' => ['von' => 'JJJJ-MM-TT', 'bis' => 'JJJJ-MM-TT']],
-    'reservierungen'  => ['Beschreibung' => 'Buchungsliste', 'Parameter' => ['von' => 'JJJJ-MM-TT', 'bis' => 'JJJJ-MM-TT']],
-    'umsatz'          => ['Beschreibung' => 'Umsatz-Aggregat pro Tag', 'Parameter' => ['von' => '', 'bis' => '']],
-    'lager'           => ['Beschreibung' => 'Snack-Sortiment', 'Parameter' => []],
-    'benutzer'        => ['Beschreibung' => 'Benutzer (DSGVO-reduziert)', 'Parameter' => []],
-    'zahlungen'       => ['Beschreibung' => 'Zahlungen je Anbieter/Status (Rev. 24)', 'Parameter' => ['von' => '', 'bis' => '']],
-    'rechnungen'      => ['Beschreibung' => 'Rechnungs-/Belegdaten CRM/ERP (Rev. 24)', 'Parameter' => ['von' => '', 'bis' => '']],
-    'mitglieder'      => ['Beschreibung' => 'Mitgliedschaften je Tarif/Status (Rev. 27)', 'Parameter' => ['status' => 'alle|aktiv|gekuendigt|abgelaufen']],
-    'security'        => ['Beschreibung' => 'Sicherheits-Härtungsstatus ohne Secrets (Rev. 29)', 'Parameter' => []],
-    'icons'           => ['Beschreibung' => 'Icon-Inventar des Sprites (Rev. 29)', 'Parameter' => []],
+    'health'          => ['description' => 'Status/Ping', 'Parameter' => []],
+    'filme'           => ['description' => 'Aktive Filme', 'Parameter' => []],
+    'film'            => ['description' => 'Filmdetail', 'Parameter' => ['id' => 'integer, Pflicht']],
+    'saele'           => ['description' => 'Säle/Kapazität/Pärchensitze', 'Parameter' => []],
+    'specials'        => ['description' => 'Aktive Specials/Deals', 'Parameter' => []],
+    'vouchers'      => ['description' => 'Gutschein-Status (ohne Codes)', 'Parameter' => []],
+    'vorstellungen'   => ['description' => 'Vorstellungen im Zeitraum', 'Parameter' => ['von' => 'JJJJ-MM-TT', 'bis' => 'JJJJ-MM-TT']],
+    'reservierungen'  => ['description' => 'Buchungsliste', 'Parameter' => ['von' => 'JJJJ-MM-TT', 'bis' => 'JJJJ-MM-TT']],
+    'umsatz'          => ['description' => 'Umsatz-Aggregat pro Tag', 'Parameter' => ['von' => '', 'bis' => '']],
+    'lager'           => ['description' => 'Snack-Sortiment', 'Parameter' => []],
+    'benutzer'        => ['description' => 'Benutzer (DSGVO-reduziert)', 'Parameter' => []],
+    'zahlungen'       => ['description' => 'Zahlungen je Anbieter/Status (Rev. 24)', 'Parameter' => ['von' => '', 'bis' => '']],
+    'rechnungen'      => ['description' => 'Rechnungs-/Belegdaten CRM/ERP (Rev. 24)', 'Parameter' => ['von' => '', 'bis' => '']],
+    'mitglieder'      => ['description' => 'Mitgliedschaften je Tarif/Status (Rev. 27)', 'Parameter' => ['status' => 'alle|aktiv|gekuendigt|abgelaufen']],
+    'security'        => ['description' => 'Sicherheits-Härtungsstatus ohne Secrets (Rev. 29)', 'Parameter' => []],
+    'icons'           => ['description' => 'Icon-Inventar des Sprites (Rev. 29)', 'Parameter' => []],
 ];
 ?>
 <!DOCTYPE html>
@@ -66,7 +66,7 @@ $endpunkte = [
         <label for="endpunkt">Endpunkt</label>
         <select id="endpunkt">
             <?php foreach ($endpunkte as $name => $info) : ?>
-                <option value="<?= e($name) ?>"><?= e($name) ?> — <?= e($info['Beschreibung']) ?></option>
+                <option value="<?= e($name) ?>"><?= e($name) ?> — <?= e($info['description']) ?></option>
             <?php endforeach; ?>
         </select>
         <div id="param-bereich"></div>
@@ -83,7 +83,7 @@ $endpunkte = [
             <?php foreach ($endpunkte as $name => $info) : ?>
                 <tr>
                     <td><code><?= e($name) ?></code></td>
-                    <td><?= e($info['Beschreibung']) ?></td>
+                    <td><?= e($info['description']) ?></td>
                     <td><?= e(implode(', ', array_keys($info['Parameter']))) ?: '—' ?></td>
                 </tr>
             <?php endforeach; ?>

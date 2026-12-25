@@ -40,7 +40,7 @@ class ArchiveFilterEscapeTest(unittest.TestCase):
     def test_no_unescaped_like_without_escape(self) -> None:
         # every LIKE on the free-text search must be followed by ESCAPE '!'
         for line in self.source.splitlines():
-            if "LIKE ?" in line and "f.Titel" in line:
+            if "LIKE ?" in line and "f.title" in line:
                 self.assertIn("ESCAPE '!'", line)
 
 

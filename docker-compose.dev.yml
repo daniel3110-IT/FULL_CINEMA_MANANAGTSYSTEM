@@ -14,33 +14,33 @@
 #   docker compose -f docker-compose.dev.yml down -v
 #
 # Notes:
-#   - Separate project name (cinehaus-quickdev) and container names so this
-#     stack never collides with the full dev stack (dev_and_test/docker_dev,
+#   - Separate project name (cinemagsys-quickdev) and container names so this
+#     stack never collides with the full dev stack (dev_and_test/docker_containers,
 #     project cinehaus-dev) or the production compose (cinehaus-prod).
 #   - Web UI on 127.0.0.1:8081 (loopback only), phpMyAdmin 127.0.0.1:8082.
 #   - Secrets come from the repo-root .env (gitignored, NEVER committed).
 #   - Full dev stack with LDAP/Nextcloud/Stalwart etc.:
-#       dev_and_test/docker_dev/docker-compose.yml
+#       dev_and_test/docker_containers/docker-compose.yml
 # =============================================================================
-name: cinehaus-quickdev
+name: cinemagsys-quickdev
 
 networks:
-  ch_quickdev: {}
+  chms_quickdev: {}
 
 services:
   web:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: cinehaus-quick-web
-    networks: [ch_quickdev]
+    container_name: cinemagsys-quick-web
+    networks: [chms_quickdev]
     ports:
       - "127.0.0.1:8081:80"
     environment:
       KINO_DB_HOST: db
       KINO_DB_USER: cinehaus_app
       KINO_DB_PASS: ${KINO_DB_PASS:?set KINO_DB_PASS in .env (see .env.example)}
-      KINO_DB_NAME: cinodamenDB
+      KINO_DB_NAME: cinemagsys
       KINO_DEBUG: "1"
       KINO_SECRET_KEY: ${KINO_SECRET_KEY:-}
     volumes:
@@ -64,15 +64,15 @@ services:
 
   db:
     image: mariadb:11.4
-    container_name: cinehaus-quick-db
-    networks: [ch_quickdev]
+    container_name: cinemagsys-quick-db
+    networks: [chms_quickdev]
     environment:
       MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?set KINO_DB_ROOT_PASS in .env (see .env.example)}
-      MARIADB_DATABASE: cinodamenDB
+      MARIADB_DATABASE: cinemagsys
       MARIADB_USER: cinehaus_app
       MARIADB_PASSWORD: ${KINO_DB_PASS:?set KINO_DB_PASS in .env (see .env.example)}
     volumes:
-      - quickdev-db-data:/var/lib/mysql
+      - cinemagsys-quick-db-data:/var/lib/mysql
       # Schema + static demo catalogue import on first start (idempotent).
       # For the CLEAN baseline (no demo rows) scripts/test_setup.sh --clean
       # drops the database and runs app/cli/install_clean.php instead.
@@ -93,9 +93,9 @@ services:
   # Optional DB admin UI: docker compose -f docker-compose.dev.yml --profile tools up -d
   phpmyadmin:
     image: phpmyadmin:5.2
-    container_name: cinehaus-quick-pma
+    container_name: cinemagsys-quick-pma
     profiles: ["tools"]
-    networks: [ch_quickdev]
+    networks: [chms_quickdev]
     ports:
       - "127.0.0.1:8082:80"
     environment:
@@ -104,4 +104,4 @@ services:
     restart: "no"
 
 volumes:
-  quickdev-db-data:
+  cinemagsys-quick-db-data:

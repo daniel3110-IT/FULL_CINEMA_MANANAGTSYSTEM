@@ -76,7 +76,7 @@ function zahlung_sim_url(string $anbieter): string
 function zahlung_zeile_anlegen(int $resId, string $anbieter, string $modus, float $betrag): int
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO Zahlung (ID_Reservierung, Anbieter, Modus, Betrag, Waehrung, Status)
+        'INSERT INTO payments (reservation_id, provider, mode, amount, currency, status)
          VALUES (?, ?, ?, ?, \'EUR\', \'ausstehend\')'
     );
     $stmt->execute([$resId, $anbieter, $modus, $betrag]);
@@ -87,7 +87,7 @@ function zahlung_zeile_anlegen(int $resId, string $anbieter, string $modus, floa
 function zahlung_zeile_aktualisieren(int $zahlungId, string $status, ?string $txnId, ?string $grund): void
 {
     $stmt = pdo()->prepare(
-        'UPDATE Zahlung SET `Status` = ?, `TransaktionId` = ?, `Grund` = ? WHERE `ID_Zahlung` = ?'
+        'UPDATE payments SET `status` = ?, `transaction_id` = ?, `reason` = ? WHERE `id` = ?'
     );
     $stmt->execute([$status, $txnId, $grund, $zahlungId]);
 }

@@ -20,8 +20,8 @@ endforeach; ?>
 endforeach; ?>
 <?php if ($neu !== null) : ?>
     <div class="ch-alert ch-alert--info" role="status">
-        Neuer Code: <strong class="ch-code"><?= e($neu['Code']) ?></strong>
-        (<?= e($neu['Label']) ?>) – beim Kunden unter „Gutscheine“ einsehbar,
+        Neuer Code: <strong class="ch-code"><?= e($neu['code']) ?></strong>
+        (<?= e($neu['label']) ?>) – beim Kunden unter „Gutscheine“ einsehbar,
         falls er dem Konto zugeordnet wurde.
     </div>
 <?php endif; ?>
@@ -45,7 +45,7 @@ endforeach; ?>
                 <select class="ch-input" id="g-benutzer" name="id_benutzer">
                     <option value="0"><?= e(__t('– ohne –', '– none –')) ?></option>
                     <?php foreach ($benutzer as $b) : ?>
-                        <option value="<?= (int)$b['ID_Benutzer'] ?>"><?= e($b['Email']) ?></option>
+                        <option value="<?= (int)$b['member_id'] ?>"><?= e($b['email']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -74,19 +74,19 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($gutscheine as $g) : ?>
                     <tr>
-                        <td><span class="ch-code"><?= e($g['Code']) ?></span></td>
-                        <td><?= $g['Typ'] === 'prozent'
-                                ? number_format((float)$g['Wert'], 0, ',', '.') . ' %'
-                                : number_format((float)$g['Wert'], 2, ',', '.') . ' €' ?></td>
+                        <td><span class="ch-code"><?= e($g['code']) ?></span></td>
+                        <td><?= $g['type'] === 'prozent'
+                                ? number_format((float)$g['value'], 0, ',', '.') . ' %'
+                                : number_format((float)$g['value'], 2, ',', '.') . ' €' ?></td>
                         <td><?= ($g['BenutzerEmail'] ?? '') !== '' ? e($g['BenutzerEmail']) : '– (ohne Konto)' ?></td>
                         <td>
                             <?php
-                            $statusKlasse = match ((string)$g['Status']) {
+                            $statusKlasse = match ((string)$g['status']) {
                                 'offen'      => 'ok',
                                 'eingeloest' => 'reserviert',
                                 default      => 'storniert',
                             };
-                            $statusText = match ((string)$g['Status']) {
+                            $statusText = match ((string)$g['status']) {
                                 'offen'      => __t('offen', 'open'),
                                 'eingeloest' => __t('eingelöst', 'redeemed'),
                                 default      => __t('gesperrt', 'locked'),
@@ -94,19 +94,19 @@ endforeach; ?>
     ?>
                             <span class="ch-badge ch-badge--<?= $statusKlasse ?>"><?= $statusText ?></span>
                         </td>
-                        <td><?= $g['EingeloestAm'] !== null
-                                ? e(date('d.m.Y H:i', strtotime((string)$g['EingeloestAm'])))
+                        <td><?= $g['redeemed_at'] !== null
+                                ? e(date('d.m.Y H:i', strtotime((string)$g['redeemed_at'])))
                                 : '–' ?></td>
-                        <td><?= $g['ID_Reservierung'] !== null ? '#' . (int)$g['ID_Reservierung'] : '–' ?></td>
+                        <td><?= $g['reservation_id'] !== null ? '#' . (int)$g['reservation_id'] : '–' ?></td>
                         <td>
-                            <?php if ((string)$g['Status'] !== 'eingeloest') : ?>
+                            <?php if ((string)$g['status'] !== 'eingeloest') : ?>
                                 <form method="post" action="<?= e(seite('admin_vouchers')) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="status_toggle">
-                                    <input type="hidden" name="id_gutschein" value="<?= (int)$g['ID'] ?>">
-                                    <button class="ch-btn ch-btn--small <?= (string)$g['Status'] === 'offen' ? 'ch-btn--danger' : 'ch-btn--primary' ?>"
+                                    <input type="hidden" name="id_gutschein" value="<?= (int)$g['id'] ?>">
+                                    <button class="ch-btn ch-btn--small <?= (string)$g['status'] === 'offen' ? 'ch-btn--danger' : 'ch-btn--primary' ?>"
                                             type="submit">
-                                        <?= (string)$g['Status'] === 'offen' ? e(__t('Sperren', 'Lock')) : e(__t('Entsperren', 'Unlock')) ?>
+                                        <?= (string)$g['status'] === 'offen' ? e(__t('Sperren', 'Lock')) : e(__t('Entsperren', 'Unlock')) ?>
                                     </button>
                                 </form>
                             <?php else : ?>

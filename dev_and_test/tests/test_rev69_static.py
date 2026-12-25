@@ -103,7 +103,7 @@ class Rev69PosCashPaymentTest(unittest.TestCase):
         for needle in ('id="pos-bar-modal"', 'id="pos-gegeben"', 'id="pos-bar-rueckgeld"',
                        'id="pos-bar-summe"', 'id="pos-bar-submit"', "data-quick-cash"):
             self.assertIn(needle, self.bar, f"bar modal must contain {needle}")
-        self.assertIn("Gegeben", self.bar)
+        self.assertIn("amount_given", self.bar)
         self.assertIn("Rückgeld", self.bar)
 
     def test_view_includes_bar_modal_partial(self) -> None:
@@ -131,14 +131,14 @@ class Rev69PosBelegeTest(unittest.TestCase):
         cls.view = read("views/admin_pos.php")
 
     def test_query_includes_reservation_id_and_cash_fields(self) -> None:
-        self.assertIn("t.ID_Reservierung", self.ctrl)
-        self.assertIn("z.Gegeben, z.Rueckgeld", self.ctrl)
+        self.assertIn("t.reservation_id", self.ctrl)
+        self.assertIn("z.amount_given, z.change_returned", self.ctrl)
 
     def test_batch_line_items_loaded(self) -> None:
         self.assertIn("$belegDetails", self.ctrl)
         self.assertIn("FROM Res_beinh_Platz", self.ctrl)
         self.assertIn("FROM Res_position rp", self.ctrl)
-        self.assertIn("JOIN Snack s ON s.ID = rp.ID_Snack", self.ctrl)
+        self.assertIn("JOIN Snack s ON s.ID = rp.snack_id", self.ctrl)
 
     def test_modal_renders_details(self) -> None:
         self.assertIn("$belegDetails", self.modal)
@@ -253,7 +253,7 @@ class Rev69PdfReceiptTest(unittest.TestCase):
 
     def test_receipt_preview_member_own_and_download(self) -> None:
         self.assertIn("Rev. 69 (Slice 3): members may view the PDFs of their OWN bookings", self.preview)
-        self.assertIn("r.ID_Benutzer = ?", self.preview)
+        self.assertIn("r.member_id = ?", self.preview)
         self.assertIn("isset($_GET['dl'])", self.preview)
 
     def test_member_portal_has_belege_tab(self) -> None:

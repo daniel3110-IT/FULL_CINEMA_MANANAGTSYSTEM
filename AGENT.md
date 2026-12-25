@@ -40,26 +40,29 @@
 | `app/tools/` | Generators: posters/trailers, icons, content/AI images, SQL seed files. |
 | `app/sql/cinehausdb.sql` | THE schema (33 tables, idempotent) + static test data. Root import only. |
 | `app/assets/` | `css/` (`ch-*` design system, tokens), `js/`, `fonts/`, `img/` (posters, icons, seat plans). |
-| `dev_and_test/` (Rev. 46) | **Centralized dev/test assets** — `tools_dev/` (Control Center GUI, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh`), `docker_dev/` (dev stack, 9 services + profiles, `bin/preflight.sh`, `bin/ldap-render.sh`, `bin/db-sync-credentials.sh`, `bin/db-ensure-schema.sh`, LDIF templates), `dev_and_test/tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`), `dev_and_test/simulations/` (4 mock servers + `simctl.sh`), `dev_and_test/e2e/` (pytest suite: `test_all_services_auth.py`, `conftest.py`, `ldap_proxy.php`), `bin/demo.sh` (demo-data lifecycle). **No compat symlinks:** the legacy root paths (`tools`, `tests`, `simulations`, `docker/dev`) were removed in Rev. 46 — only the canonical `dev_and_test/...` paths are valid. |
+| `dev_and_test/` (Rev. 46) | **Centralized dev/test assets** — `tools_dev/` (legacy Control Center shim, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh`), `cinema_containercontrol/` (Rev. 86 native Rust ContainerControl GUI — eframe/egui + tokio, `src/` + `Cargo.toml` + shared registry v2; legacy Python GUI removed in Rev. 87), `docker_containers/` (dev stack, 9 services + profiles, `bin/preflight.sh`, `bin/ldap-render.sh`, `bin/db-sync-credentials.sh`, `bin/db-ensure-schema.sh`, LDIF templates), `dev_and_test/tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`), `dev_and_test/simulations/` (4 mock servers + `simctl.sh`), `dev_and_test/e2e/` (pytest suite: `test_all_services_auth.py`, `conftest.py`, `ldap_proxy.php`), `bin/demo.sh` (demo-data lifecycle). **No compat symlinks:** the legacy root paths (`tools`, `tests`, `simulations`, `docker/dev`) were removed in Rev. 46 — only the canonical `dev_and_test/...` paths are valid. |
 | `app/cli/` seeders | `seed_all.php` etc. stay app code; run via `bash dev_and_test/bin/demo.sh seed` (or `docker exec cinehaus-web php cli/seed_all.php`). |
 | `database/seeds/dev_test/` | **Dev/Test seed bundle** (Mode B, never production): `sql/` seed files, `seed_manifest.json`, `run_dev_test_seeds.sh`, `README.md`. Clean install (Mode A) = `app/cli/install_clean.php`. |
 | `scripts/` | One-command Dev/Test helpers: `test_setup.sh [--clean\|--with-demo]`, `test_reset.sh`, `seed_dev.sh`. |
-| `docker-compose.dev.yml` | Quick Dev/Test stack (web :8081 + MariaDB 11.4, project `cinehaus-quickdev`; separate from the full `dev_and_test/docker_dev/` stack). |
+| `docker-compose.dev.yml` | Quick Dev/Test stack (web :8081 + MariaDB 11.4, project `cinehaus-quickdev`; separate from the full `dev_and_test/docker_containers/` stack). |
 | `docs/` | Themed English docs — index: `docs/README.md`; setup guides: `docs/setup/quick_start.md` (clean) + `docs/setup/seed_dev_test.md` (seeded). |
 
 ## 4. Fast facts
 
 - Stack: PHP 8.5 + MariaDB 11.4, Apache `mod_php`. **No framework, no Composer, no build step, no CDN.**
-- Rev. 53: **52 routes**, **41 tables**; seat holds (`Sitzsperre`, 5 min), dynamic pricing (`Preisregel`), loyalty (`TreuePunkte`), `Reservierung.QrHash`. Admin pages: `admin_pricing_rules`, `admin_loyalty`, `admin_webhooks` (permissions `pricing.manage`, `loyalty.manage`, `webhooks.manage` — mgmt-only). Status doc: `docs/01_project_open_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`.
+- Rev. 53: **52 routes**, **41 tables**; seat holds (`Sitzsperre`, 5 min), dynamic pricing (`Preisregel`), loyalty (`TreuePunkte`), `Reservierung.QrHash`. Admin pages: `admin_pricing_rules`, `admin_loyalty`, `admin_webhooks` (permissions `pricing.manage`, `loyalty.manage`, `webhooks.manage` — mgmt-only). Status doc: `docs/01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`.
 - Rev. 54: **53 routes** (+ `admin_scan` QR ticket scan, permission `tickets.scan`); `IDX_Reservierung_Status_GeaendertAm`; guideline docs `SECURITY_AUDIT.md` / `TESTING_AND_QA.md` / `LANGUAGE_AND_RBAC_GOVERNANCE.md`.
 - Rev. 55: loyalty redemption at checkout (`loyalty_redeem`).
-- Rev. 83: **78 enum route cases** (measured 2026-12-24; audit + slice register in `docs/01_project_topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/`); Boutique Cinema tokens, 5-container apps compose (`docker-compose.apps.yml`), internal service API (`app/api/internal.php`, contract `docs/05_openapi/cinehaus-internal-api-v1.yaml`), new routes `faq`, `admin_erp_sync`, `admin_shifts`, `admin_setup`, guarded schema blocks `Schicht` + `Snack.NameEn`.
+- Rev. 83: **78 enum route cases** (measured 2026-12-24; audit + slice register in `docs/01_project_topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/`); Boutique Cinema tokens, 5-container apps compose (`dev_and_test/docker_containers/docker-compose.apps.yml`), internal service API (`app/api/internal.php`, contract `docs/05_openapi/cinehaus-internal-api-v1.yaml`), new routes `faq`, `admin_erp_sync`, `admin_shifts`, `admin_setup`, guarded schema blocks `Schicht` + `Snack.NameEn`.
 - Rev. 84: **87 enum route cases** (measured 2026-12-24; wave register in `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`); public brand CineHouse (obsidian canvas `#090A0F`/`#12141D`, crimson→amber brand gradient, `.ch-scope-lux` champagne scopes, `cinehouse.css`); routes `gastronomie`/`restaurant`, `bar`/`lounge-bar`, `admin_restaurant`, `admin_bar`, `admin_floors`, `admin_talk`, `admin_ai_chat` + JSON `chat_mgmt_send`/`chat_mgmt_status`; **77 tables** (+`MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation`, `BarDrink`, `BarPreorder`, `Holiday`, `TipPool`, `OpsZone`); `Benutzer.AccountMode` + `RecordMode` (D6), halls 10–15 (`club`), `payroll_rules.php`, Talk flag (`talk`), RBAC-RAG (`WikiArtikel.Visibility`); dev/sim accounts `cli/seed_mode_accounts.php` (#88001/#88002); ADRs in `docs/adr/`, knowledge in `docs/PROJECT_KNOWLEDGE/`.
+- Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/01_project_topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/Deepdrift_Reports/01…06`.
+- Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/01_project_topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/adr/ADR-Rev86-01-*`.
+- Rev. 87: remediation wave (`docs/01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
 - Rev. 57: **single-tenant cleanup** — removed the multi-tenant (`Mandant`, `includes/tenant.php`, `admin_tenant`, `tenant.manage`), staff-shift (`Schicht`, `includes/shifts.php`, `admin_shifts`, `shifts.manage`), analytics (`TagesKPI`, `includes/analytics.php`, `admin_analytics`, `analytics.view`, `cli/aggregate_kpi.php`) and AI-forecast (`Prognose`, `includes/forecasting.php`, `admin_forecasting`, `forecasting.view`) extensions. No multi-tenant code remains.
-- DB `cinodamenDB`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
+- DB `cinemagsys`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
 - Auth: roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt` plus RBAC (`hat_recht()`, `requireRecht()`, `seiten_recht_map()`).
 - Integrations (LDAP, Nextcloud, simulators, LLM) are switchable:
-  `integration_enabled()` resolves `dev_and_test/docker_dev/integrations.json` → `CINEHAUS_INTEGRATION_*` → OFF.
+  `integration_enabled()` resolves `dev_and_test/docker_containers/integrations.json` → `CINEHAUS_INTEGRATION_*` → OFF.
 - Container control: CLI or the CINEHAUS Control Center only. The web admin has
   a read-only page `admin_containers` (dev/simulation); the Docker proxy
   exposes no start/stop/delete endpoints.
@@ -70,7 +73,7 @@
 
 ```bash
 # setup (once)
-cp .env.example .env      # KINO_DB_*  ·  dev stack: cp dev_and_test/docker_dev/.env.example dev_and_test/docker_dev/.env
+cp .env.example .env      # KINO_DB_*  ·  dev stack: cp dev_and_test/docker_containers/.env.example dev_and_test/docker_containers/.env
 
 # gates — run before every commit
 bash dev_and_test/tests/quality_gate.sh   # Rev. 46/H-4: php -l sweep + bash -n + py_compile
@@ -96,8 +99,16 @@ php app/cli/seed_all.php --ohne=news,films   # skip modules
 php app/cli/seed_all.php --mit-synthetic     # + synthetic band 50000–79999
 php app/cli/seed_sim_test_data.php --benutzer=45
 
-# dev stack
-bash dev_and_test/docker_dev/bin/preflight.sh && (cd dev_and_test/docker_dev && docker compose up -d --build)
+# dev stack — STRICT lifecycle: always via docker compose from dev_and_test/docker_containers
+# (docs/guidelines/DOCKER_STACK_LIFECYCLE.md; docker compose ps = read-only status,
+#  never create/stop/remove containers directly with docker rm/stop or docker ps)
+bash dev_and_test/docker_containers/bin/stack.sh start|stop|clean|status   # all-in-one manager (dev_and_test/docker_containers/README.md)
+bash dev_and_test/docker_containers/bin/preflight.sh
+(cd dev_and_test/docker_containers && docker compose --profile sso up -d --build)            # start / rebuild
+(cd dev_and_test/docker_containers && docker compose --profile sso stop)                     # stop (keep containers)
+(cd dev_and_test/docker_containers && docker compose --profile sso down --remove-orphans)    # delete containers/networks (volumes kept)
+(cd dev_and_test/docker_containers && docker compose --profile sso down -v --remove-orphans) # full reset (wipes volumes)
+(cd dev_and_test/docker_containers && docker compose ps)                                     # read-only status
 docker exec cinehaus-web php cli/seed_all.php           # or: bash dev_and_test/bin/demo.sh seed
 bash dev_and_test/bin/demo.sh import|reset --yes|seed|status   # Rev. 46 demo-data lifecycle
 bash dev_and_test/simulations/simctl.sh start stripe|--alle
@@ -111,7 +122,7 @@ bash dev_and_test/simulations/simctl.sh stop  stripe|--alle
 3. State changes call `audit('aktion', 'objekt', 'detail')`.
 4. External clients return `['ok'=>bool,'data'=>mixed,'error'=>string]` and **never throw**; guard with `integration_guard('<name>')`.
 5. UI strings: `__t('Deutsch','English')`; German stays the default locale.
-6. No new dependencies (PHP stdlib/extensions, Python stdlib + `customtkinter`), no new SQL file, no new top-level folder. **Exception (client order Rev. 46):** `dev_and_test/` is the designated home for all non-production assets (tests, simulations, dev Docker stack, dev tooling, demo lifecycle) — new dev/test assets go there, never into `app/`.
+6. No new dependencies (PHP stdlib/extensions, Python stdlib + `customtkinter`; Dev/Test GUI: Rust `eframe`/`egui` + `tokio` per ADR-Rev86-01), no new SQL file, no new top-level folder. **Exception (client order Rev. 46):** `dev_and_test/` is the designated home for all non-production assets (tests, simulations, dev Docker stack, dev tooling, demo lifecycle) — new dev/test assets go there, never into `app/`.
 7. `declare(strict_types=1);`, 4 spaces, ≤120 cols, UTF-8/LF, final newline.
 8. Revision markers in comments: `// Rev. N: <why>` — numbering must match the docs.
 9. `$panelAktiv` must be set by the router (`index.php`) before any admin shell include. Sub-pages render their `<h1 class="ch-title">` only when `$inAdminShell` is empty/false.
@@ -218,8 +229,8 @@ Full workflow: `docs/01_project_requirements/README.md` · `docs/00_future_proje
 > AI/media asset work; it does not change the rules above.
 
 ### 12.1 Ground truth (single source of truth)
-- Workstation hardware/tools/AI stack: `docs/SYSTEM_INVENTORY.md` (symlink →
-  `00_PROJECT_TEMPLATES/SYSTEM_INVENTORY.md`). Reference it; never duplicate.
+- Workstation hardware/tools/AI stack: `docs/PROJECT_KNOWLEDGE/02_TECH_STACK_AND_INFRA.md`
+  (`docs/SYSTEM_INVENTORY.md` symlink is currently absent — see Deepdrift report 01). Reference it; never duplicate.
 - Canonical escalation rules: `00_PROJECT_TEMPLATES/rules/3TIER_PIPELINE.md`.
 - Cinema production pipeline: `docs/PIPELINE_SPEC.md`.
 - API routing & cost matrix: `docs/API_ROUTING_MATRIX.md`.
@@ -235,8 +246,8 @@ Full workflow: `docs/01_project_requirements/README.md` · `docs/00_future_proje
    UI placeholders, 3D stubs, synthesized audio via code + CLI — use
    `00_PROJECT_TEMPLATES/scripts/asset_generator/` (stdlib-only: icon/audio/
    diagram/3d) or existing `app/tools/` generators. Exhaust Tier 1 before any model.
-2. **Tier 2 — Local AI:** `/home/daniel/.lmstudio` (LLM text/code/prompt work on
-   64 GiB RAM) and `/home/daniel/pinokio` (image/audio/TTS/light video: `comfy`,
+2. **Tier 2 — Local AI:** `$HOME/.lmstudio` (LLM text/code/prompt work on
+   64 GiB RAM) and `$HOME/pinokio` (image/audio/TTS/light video: `comfy`,
    `fooocus`, `VoiceStudio-Pinokio`). Inspect existing local models/workflows
    FIRST; respect Radeon 680M iGPU thermal + shared-memory limits; keep iGPU jobs
    short/iterative and offload heavy renders.

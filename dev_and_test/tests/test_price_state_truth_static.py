@@ -53,11 +53,11 @@ class PriceStateTruthTest(unittest.TestCase):
 
     def test_film_price_comes_from_db(self) -> None:
         self.assertIn("SELECT ID_Film, Titel, Preis FROM Film", self.ticket)
-        self.assertRegex(self.ticket, r"\$preissumme\s*=\s*[^;]*\$film\['Preis'\]")
+        self.assertRegex(self.ticket, r"\$preissumme\s*=\s*[^;]*\$film\['price'\]")
 
     def test_seat_price_comes_from_db(self) -> None:
-        # Sitzpreis aus Platz-Klasse (k.Preis), Gesamtpreis serverseitig summiert.
-        self.assertIn("k.Preis", self.seats)
+        # Sitzpreis aus Platz-Klasse (k.price), Gesamtpreis serverseitig summiert.
+        self.assertIn("k.price", self.seats)
         self.assertRegex(self.seats, r"\$gesamtPreis\s*=\s*\$gesamt\b")
 
 

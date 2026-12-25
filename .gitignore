@@ -26,15 +26,15 @@ app/config.php
 database/seeds/dev_test/.env
 database/seeds/dev_test/.env.*
 # Docker dev stack template may go into the repo (Rev. 32)
-!dev_and_test/docker_dev/.env.example
+!dev_and_test/docker_containers/.env.example
 # Docker dev secrets: NEVER commit (Rev. 32)
-dev_and_test/docker_dev/.env
+dev_and_test/docker_containers/.env
 # proxy token generated locally (Rev. 32)
 dev_and_test/tools_dev/.docker_proxy_token
-dev_and_test/docker_dev/integrations.json
-dev_and_test/docker_dev/ldap/generated/
-dev_and_test/docker_dev/ldap/generated.nfs-orphan*/
-dev_and_test/docker_dev/ldap/acl/olcAccess-backup-*.ldif
+dev_and_test/docker_containers/integrations.json
+dev_and_test/docker_containers/ldap/generated/
+dev_and_test/docker_containers/ldap/generated.nfs-orphan*/
+dev_and_test/docker_containers/ldap/acl/olcAccess-backup-*.ldif
 dev_and_test/simulations/_data_store/
 *.pem
 *.key
@@ -86,3 +86,6 @@ cline_tmp/
 # query/*.json) are machine-local and never committed.
 app/cache/*
 !app/cache/.gitkeep
+
+# --- Rev. 86: Rust build artifacts (native cinema_containercontrol GUI) ---
+dev_and_test/cinema_containercontrol/target/

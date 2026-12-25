@@ -41,7 +41,7 @@ function account_zeiterfassung_aktion(int $uid, string $aktion): array
                 'No open time entry.'
             )];
         } else {
-            $erg = time_tracking_clock_out((int)$offen['ID_Zeiterfassung']);
+            $erg = time_tracking_clock_out((int)$offen['time_entry_id']);
             $res['ok'] = (bool)$erg['ok'];
             $res[$res['ok'] ? 'erfolg' : 'fehler'] = $res['ok']
                 ? __t('Ausgestempelt.', 'Clocked out.')
@@ -55,7 +55,7 @@ function account_zeiterfassung_aktion(int $uid, string $aktion): array
                 'No open time entry.'
             )];
         } else {
-            $erg = time_tracking_break_start((int)$offen['ID_Zeiterfassung']);
+            $erg = time_tracking_break_start((int)$offen['time_entry_id']);
             $res['ok'] = (bool)$erg['ok'];
             $res[$res['ok'] ? 'erfolg' : 'fehler'] = $res['ok']
                 ? __t('Pause gestartet.', 'Break started.')
@@ -64,7 +64,7 @@ function account_zeiterfassung_aktion(int $uid, string $aktion): array
     } elseif ($aktion === 'pause_ende') {
         $offen = time_tracking_open_entry($uid);
         $offenePauseRow = $offen !== null
-            ? time_tracking_open_break((int)$offen['ID_Zeiterfassung']) : null;
+            ? time_tracking_open_break((int)$offen['time_entry_id']) : null;
         if ($offen === null || $offenePauseRow === null) {
             $res = ['ok' => false, 'erfolg' => '', 'fehler' => __t(
                 'Keine offene Pause.',
@@ -72,8 +72,8 @@ function account_zeiterfassung_aktion(int $uid, string $aktion): array
             )];
         } else {
             $erg = time_tracking_break_end(
-                (int)$offenePauseRow['ID_Pause'],
-                (int)$offen['ID_Zeiterfassung']
+                (int)$offenePauseRow['id'],
+                (int)$offen['time_entry_id']
             );
             $res['ok'] = (bool)$erg['ok'];
             $res[$res['ok'] ? 'erfolg' : 'fehler'] = $res['ok']
@@ -128,14 +128,14 @@ function account_zahlungsmethode_hinzufuegen(array $benutzer): array
         return ['ok' => false, 'fehler' => $fehler];
     }
     try {
-        $existing = json_decode((string)($benutzer['Zahlungsinfo'] ?? '[]'), true);
+        $existing = json_decode((string)($benutzer['payment_info'] ?? '[]'), true);
         if (!is_array($existing)) {
             $existing = [];
         }
         $existing[] = $zahlDaten;
-        $stmtZ = pdo()->prepare('UPDATE Benutzer SET Zahlungsinfo = ? WHERE ID_Benutzer = ?');
-        $stmtZ->execute([json_encode($existing, JSON_UNESCAPED_UNICODE), $benutzer['ID_Benutzer']]);
-        audit('zahlungsmethode_hinzugefuegt', (string)($benutzer['Email'] ?? ''), $typ);
+        $stmtZ = pdo()->prepare('UPDATE members SET payment_info = ? WHERE member_id = ?');
+        $stmtZ->execute([json_encode($existing, JSON_UNESCAPED_UNICODE), $benutzer['member_id']]);
+        audit('zahlungsmethode_hinzugefuegt', (string)($benutzer['email'] ?? ''), $typ);
         return ['ok' => true, 'fehler' => ''];
     } catch (PDOException) {
         return ['ok' => false, 'fehler' => __t(
@@ -153,14 +153,14 @@ function account_zahlungsmethode_hinzufuegen(array $benutzer): array
 function account_zahlungsmethode_loeschen(array $benutzer, int $idx): array
 {
     try {
-        $existing = json_decode((string)($benutzer['Zahlungsinfo'] ?? '[]'), true);
+        $existing = json_decode((string)($benutzer['payment_info'] ?? '[]'), true);
         if (!is_array($existing) || !isset($existing[$idx])) {
             return ['ok' => false, 'fehler' => ''];
         }
         unset($existing[$idx]);
-        $stmtZ = pdo()->prepare('UPDATE Benutzer SET Zahlungsinfo = ? WHERE ID_Benutzer = ?');
-        $stmtZ->execute([json_encode(array_values($existing), JSON_UNESCAPED_UNICODE), $benutzer['ID_Benutzer']]);
-        audit('zahlungsmethode_geloescht', (string)($benutzer['Email'] ?? ''), 'Index #' . $idx);
+        $stmtZ = pdo()->prepare('UPDATE members SET payment_info = ? WHERE member_id = ?');
+        $stmtZ->execute([json_encode(array_values($existing), JSON_UNESCAPED_UNICODE), $benutzer['member_id']]);
+        audit('zahlungsmethode_geloescht', (string)($benutzer['email'] ?? ''), 'Index #' . $idx);
         return ['ok' => true, 'fehler' => ''];
     } catch (PDOException) {
         return ['ok' => false, 'fehler' => __t(

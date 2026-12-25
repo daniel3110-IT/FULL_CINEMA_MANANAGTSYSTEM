@@ -33,16 +33,18 @@ except ImportError:                    # … or as a plain script (GUI)
     from stack_model import COMPOSE_DIR, REPO_ROOT, StackModel
 
 # Rev. 47: COMPOSE_DIR is layout-aware (stack_model.resolve_compose_dir) –
-# canonical dev_and_test/docker_dev (legacy docker/dev fallback for old checkouts).
+# canonical dev_and_test/docker_containers (legacy docker/dev fallback for old checkouts).
 SIMCTL = REPO_ROOT / "simulations" / "simctl.sh"
 LDAP_RENDER = COMPOSE_DIR / "bin" / "ldap-render.sh"
 
 # Rev. 40: `docker compose down` ohne --profile laesst Profil-Dienste stehen
 # (ldap/lam, nextcloud, collabora, coturn, phpmyadmin; Rev. 50: stalwart-mail).
 # Sie halten die Projektnetze belegt, waehrend `down` dennoch rc=0 liefert.
-DEV_PROFILES = ("tools", "identity", "nextcloud", "office", "talk", "mail")
-INTEGRATION_NETWORK = "cinehaus_integration"
-PROJECT_LABEL = "com.docker.compose.project=cinehaus-dev"
+# Rev. 85: added the profiles introduced in Rev. 71–82 (sim, sso, erp, sim-bus).
+DEV_PROFILES = ("tools", "identity", "nextcloud", "office", "talk", "mail",
+                "sim", "sso", "erp", "sim-bus")
+INTEGRATION_NETWORK = "cinemagsys_integration"
+PROJECT_LABEL = "com.docker.compose.project=cinemagsys-dev"
 
 
 def run(args: list[str], timeout: int = 120,
@@ -159,7 +161,7 @@ def _diagnose_dev_stack(services: list[str], log) -> None:
     """Rev. 40: nach einem fehlgeschlagenen compose up Status + Logs zeigen.
 
     `compose up` meldet bei einer verletzten depends_on-Bedingung nur
-    "container cinehaus-ldap is unhealthy" – ohne Logs ist die Ursache nicht
+    "container cinemagsys-ldap is unhealthy" – ohne Logs ist die Ursache nicht
     sichtbar. Dieser Helfer liest den Status aus `compose ps --format json`
     und zeigt die letzten Zeilen der betroffenen Container.
     """
@@ -195,7 +197,7 @@ def _diagnose_dev_stack(services: list[str], log) -> None:
         log(f"[stack] no unhealthy/exited dev container found ({summary})")
     if "ldap" in services and "unhealthy" in states.get("ldap", ""):
         log("[stack] LDAP unhealthy (stale bootstrap volume?) – reset with: "
-            "bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes")
+            "bash dev_and_test/docker_containers/bin/ldap-reset.sh --yes")
 
 
 # Rev. 48: a leftover Docker Desktop config (~/.docker/config.json with

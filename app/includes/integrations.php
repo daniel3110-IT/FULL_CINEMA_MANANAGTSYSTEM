@@ -8,9 +8,9 @@
  * is optional and centrally enabled/disabled here.
  *
  * Resolution order (first hit wins):
- *   1) dev_and_test/docker_dev/integrations.json – vom Control Center VOR
+ *   1) dev_and_test/docker_containers/integrations.json – vom Control Center VOR
  *      `compose up` geschrieben, im Web-Container read-only gemountet
- *      (Rev. 46: symlink removal – legacy path dev_and_test/docker_dev only as fallback).
+ *      (Rev. 46: symlink removal – legacy path dev_and_test/docker_containers only as fallback).
  *   2) Env variable CINEHAUS_INTEGRATION_<NAME>=0|1 – for production/LAMP
  *      without GUI (no proxy, no Docker access needed).
  *   3) Default: false (safe = core only).
@@ -41,7 +41,7 @@ function integration_flags(): array
         // Fallback for host LAMP installations without a compose mount.
         // Rev. 46: kanonischer Pfad zuerst (dev_and_test/), Legacy als Fallback.
         $kandidaten = [
-            __DIR__ . '/../../dev_and_test/docker_dev/integrations.json',
+            __DIR__ . '/../../dev_and_test/docker_containers/integrations.json',
             __DIR__ . '/../../docker/dev/integrations.json',
         ];
         foreach ($kandidaten as $kandidat) {
@@ -126,7 +126,7 @@ function integration_source(string $name): array
  *
  * In the Docker dev stack (CINEHAUS_ENV=docker-dev), "localhost" is the
  * web container itself – but the simulators run as separate containers in the
- * cinehaus_integration network. Configured localhost/127.0.0.1 bases are
+ * cinemagsys_integration network. Configured localhost/127.0.0.1 bases are
  * therefore rewritten to the service name; for host LAMP it stays
  * konfigurierte Wert unveraendert.
  */

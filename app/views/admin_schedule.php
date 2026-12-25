@@ -54,9 +54,9 @@ endforeach; ?>
         <legend class="ch-label"><?= e(__t('Säle', 'Auditoriums')) ?></legend>
         <?php foreach ($saete as $s) : ?>
             <label style="margin-right:.75rem;white-space:nowrap;">
-                <input type="checkbox" name="saal[]" value="<?= (int)$s['ID_Saal'] ?>"
-                    <?= in_array((int)$s['ID_Saal'], $filterSaal, true) ? 'checked' : '' ?>>
-                <?= e($s['Name']) ?>
+                <input type="checkbox" name="saal[]" value="<?= (int)$s['hall_id'] ?>"
+                    <?= in_array((int)$s['hall_id'], $filterSaal, true) ? 'checked' : '' ?>>
+                <?= e($s['name']) ?>
             </label>
         <?php endforeach; ?>
     </fieldset>
@@ -65,8 +65,8 @@ endforeach; ?>
         <select class="ch-input" id="plan-film" name="film">
             <option value="0"><?= e(__t('Alle Filme', 'All films')) ?></option>
             <?php foreach ($filme as $f) : ?>
-                <option value="<?= (int)$f['ID_Film'] ?>" <?= $filterFilm === (int)$f['ID_Film'] ? 'selected' : '' ?>>
-                    <?= e($f['Titel']) ?>
+                <option value="<?= (int)$f['film_id'] ?>" <?= $filterFilm === (int)$f['film_id'] ? 'selected' : '' ?>>
+                    <?= e($f['title']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -123,17 +123,17 @@ endforeach; ?>
         <div class="ch-field"><label class="ch-label"><?= e(__t('Film', 'Film')) ?></label>
             <select class="ch-input" name="id_film" required>
                 <?php foreach ($filme as $f) : ?>
-                    <option value="<?= (int)$f['ID_Film'] ?>"><?= e($f['Titel']) ?></option>
+                    <option value="<?= (int)$f['film_id'] ?>"><?= e($f['title']) ?></option>
                 <?php endforeach; ?>
             </select></div>
         <div class="ch-field"><label class="ch-label"><?= e(__t('Saal', 'Auditorium')) ?></label>
             <select class="ch-input" name="id_saal" required>
                 <?php foreach ($saete as $s) : ?>
-                    <option value="<?= (int)$s['ID_Saal'] ?>"><?= e($s['Name']) ?>
-                        (<?= match ((string)$s['Typ']) {
+                    <option value="<?= (int)$s['hall_id'] ?>"><?= e($s['name']) ?>
+                        (<?= match ((string)$s['type']) {
                             'imax'   => 'IMAX · 2D+3D',
                             'lounge' => 'Luxus-Lounge · nur Events',
-                            'gross'  => (string)($s['Formate'] ?? '2D') === '2D+3D' ? 'groß · 2D+3D' : 'groß',
+                            'gross'  => (string)($s['formats'] ?? '2D') === '2D+3D' ? 'groß · 2D+3D' : 'groß',
                             default  => 'klein',
                          } ?>)</option>
                 <?php endforeach; ?>
@@ -142,10 +142,10 @@ endforeach; ?>
             <select class="ch-input" name="id_special">
                 <option value="0"><?= e(__t('– ohne –', '– none –')) ?></option>
                 <?php foreach ($specials as $sp) : ?>
-                    <option value="<?= (int)$sp['ID'] ?>">
-                        <?= match ($sp['Kategorie']) {
-                            'deal' => 'Deal', 'event' => 'Event', default => 'Special'
-                        } ?>: <?= e($sp['Name']) ?>
+                    <option value="<?= (int)$sp['id'] ?>">
+                        <?= match ($sp['category']) {
+                            'deal' => 'Deal', 'event' => 'event', default => 'specials'
+                        } ?>: <?= e($sp['name']) ?>
                     </option>
                 <?php endforeach; ?>
             </select></div>
@@ -181,26 +181,26 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($plan as $p) : ?>
                     <tr>
-                        <td><?= e($p['Datum']) ?></td>
+                        <td><?= e($p['date']) ?></td>
                         <?php if ($editModus) : ?>
                             <td colspan="4">
                                 <form class="ch-form ch-form--inline" method="post"
                                       action="<?= e(seite('admin_schedule', $basisGet + ['modus' => 'bearbeiten'])) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="bearbeiten">
-                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['ID_Auffuehrung'] ?>">
+                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['screening_id'] ?>">
                                     <div class="ch-field">
                                         <label class="ch-label"><?= e(__t('Uhrzeit', 'Time')) ?></label>
                                         <input class="ch-input" type="time" name="uhrzeit"
-                                               value="<?= e(substr((string)$p['Uhrzeit'], 0, 5)) ?>" required>
+                                               value="<?= e(substr((string)$p['screening_time'], 0, 5)) ?>" required>
                                     </div>
                                     <div class="ch-field">
                                         <label class="ch-label"><?= e(__t('Saal', 'Auditorium')) ?></label>
                                         <select class="ch-input" name="id_saal" required>
                                             <?php foreach ($saete as $s) : ?>
-                                                <option value="<?= (int)$s['ID_Saal'] ?>"
-                                                    <?= (int)$p['ID_Saal'] === (int)$s['ID_Saal'] ? 'selected' : '' ?>>
-                                                    <?= e($s['Name']) ?></option>
+                                                <option value="<?= (int)$s['hall_id'] ?>"
+                                                    <?= (int)$p['hall_id'] === (int)$s['hall_id'] ? 'selected' : '' ?>>
+                                                    <?= e($s['name']) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -209,10 +209,10 @@ endforeach; ?>
                                         <select class="ch-input" name="id_special">
                                             <option value="0"><?= e(__t('– ohne –', '– none –')) ?></option>
                                             <?php foreach ($specials as $sp) : ?>
-                                                <option value="<?= (int)$sp['ID'] ?>"
-                                                    <?= (int)($p['ID_Special'] ?? 0) === (int)$sp['ID']
+                                                <option value="<?= (int)$sp['id'] ?>"
+                                                    <?= (int)($p['special_id'] ?? 0) === (int)$sp['id']
                                                         ? 'selected' : '' ?>>
-                                                    <?= e($sp['Name']) ?></option>
+                                                    <?= e($sp['name']) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -223,7 +223,7 @@ endforeach; ?>
                                         <?= e(__t('Abbrechen', 'Cancel')) ?>
                                     </a>
                                 </form>
-                                <small class="ch-text-muted"><?= e((string)($p['Titel'] ?? '–')) ?></small>
+                                <small class="ch-text-muted"><?= e((string)($p['title'] ?? '–')) ?></small>
                             </td>
                             <td>
                                 <form method="post"
@@ -231,23 +231,23 @@ endforeach; ?>
                                       onsubmit="return confirm('<?= $loeschFrage ?>');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="loeschen">
-                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['ID_Auffuehrung'] ?>">
+                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['screening_id'] ?>">
                                     <button class="ch-btn ch-btn--small ch-btn--danger" type="submit">
                                         <?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?>
                                     </button>
                                 </form>
                             </td>
                         <?php else : ?>
-                            <td><?= e($p['Uhrzeit']) ?></td>
+                            <td><?= e($p['screening_time']) ?></td>
                             <td><?= e($p['SaalName'] ?? '–') ?></td>
-                            <td><?= e($p['Titel'] ?? '–') ?></td>
+                            <td><?= e($p['title'] ?? '–') ?></td>
                             <td><?= ($p['SpecialName'] ?? '') !== '' ? e($p['SpecialName']) : '–' ?></td>
                             <td>
                                 <form method="post" action="<?= e(seite('admin_schedule')) ?>"
                                       onsubmit="return confirm('<?= $loeschFrage ?>');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="loeschen">
-                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['ID_Auffuehrung'] ?>">
+                                    <input type="hidden" name="id_auffuehrung" value="<?= (int)$p['screening_id'] ?>">
                                     <button class="ch-btn ch-btn--small ch-btn--danger" type="submit">
                                         <?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?>
                                     </button>

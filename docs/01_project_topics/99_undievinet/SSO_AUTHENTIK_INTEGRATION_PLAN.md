@@ -8,7 +8,7 @@
 ## 1. Goal
 
 Integrate **Authentik** as the central Open-Source SSO Identity Provider (IdP) into the
-full dev stack (`dev_and_test/docker_dev/`) with zero-touch auto-configuration, LDAP
+full dev stack (`dev_and_test/docker_containers/`) with zero-touch auto-configuration, LDAP
 federation, seamless single sign-on across stack services, and full toggle/config
 controls in the CINEHAUS Admin Panel.
 
@@ -26,7 +26,7 @@ controls in the CINEHAUS Admin Panel.
 
 ## 3. Current state (analyzed)
 
-- **Stack** (`dev_and_test/docker_dev/docker-compose.yml`, Rev. 51): web · db · phpMyAdmin ·
+- **Stack** (`dev_and_test/docker_containers/docker-compose.yml`, Rev. 51): web · db · phpMyAdmin ·
   ldap · lam · nextcloud-db · nextcloud · redis · collabora · stalwart-mail · pos-simulator.
   Networks: `ch_core` (internal), `ch_edge`, `ch_integration` (external).
 - **LDAP** (`ldap` service, profile `identity`): OpenLDAP at `dc=cinehaus,dc=local`;
@@ -65,7 +65,7 @@ Volumes: `authentik_db_data`, `authentik_media`; blueprints mounted at `/bluepri
 
 ## 5. Zero-touch auto-configuration (blueprints)
 
-`dev_and_test/docker_dev/authentik/blueprints/*.yaml` — auto-applied by Authentik's
+`dev_and_test/docker_containers/authentik/blueprints/*.yaml` — auto-applied by Authentik's
 blueprint watcher from the mounted `/blueprints` directory on first boot:
 
 | Blueprint | Creates |

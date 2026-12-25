@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$fehler) {
             if ($aktion === 'anlegen') {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO Snack (Kategorie, Name, Beschreibung, Groesse, VolumenMl, GewichtG, Preis, Allergene, Aktiv, Kombifaehig)
+                    'INSERT INTO snacks (category, name, description, size_label, volume_ml, weight_grams, price, allergens, is_active, combinable)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
                 );
                 $stmt->execute([
@@ -73,9 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 audit('snack_angelegt', $name, 'Kategorie: ' . $kategorie);
             } else {
                 $stmt = pdo()->prepare(
-                    'UPDATE Snack SET Kategorie = ?, Name = ?, Beschreibung = ?, Groesse = ?,
-                            VolumenMl = ?, GewichtG = ?, Preis = ?, Allergene = ?, Kombifaehig = ?
-                     WHERE ID = ?'
+                    'UPDATE snacks SET category = ?, name = ?, description = ?, size_label = ?,
+                            volume_ml = ?, weight_grams = ?, price = ?, allergens = ?, combinable = ?
+                     WHERE id = ?'
                 );
                 $stmt->execute([
                     $kategorie,
@@ -97,15 +97,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'aktiv_toggle') {
         $id = (int)($_POST['id_snack'] ?? 0);
-        $stmt = pdo()->prepare('UPDATE Snack SET Aktiv = 1 - Aktiv WHERE ID = ?');
+        $stmt = pdo()->prepare('UPDATE snacks SET is_active = 1 - is_active WHERE id = ?');
         $stmt->execute([$id]);
-        $stmt = pdo()->prepare('SELECT Name, Aktiv FROM Snack WHERE ID = ?');
+        $stmt = pdo()->prepare('SELECT name, is_active FROM snacks WHERE id = ?');
         $stmt->execute([$id]);
         $s = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
         audit(
             'snack_aktiv_geaendert',
-            (string)($s['Name'] ?? '#' . $id),
-            'Aktiv=' . (int)($s['Aktiv'] ?? 0)
+            (string)($s['name'] ?? '#' . $id),
+            'Aktiv=' . (int)($s['is_active'] ?? 0)
         );
         $erfolg[] = __t('Status geändert (Soft-Delete).', 'Status changed (soft delete).');
     }
@@ -113,15 +113,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'hart_loeschen') {
         $id = (int)($_POST['id_snack'] ?? 0);
         // Hard delete ONLY for unused entries (no bookings).
-        $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM Res_position WHERE ID_Snack = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM reservation_items WHERE snack_id = ?');
         $stmt->execute([$id]);
         if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
             $fehler[] = __t('Dieser Artikel hat Buchungen und kann nur deaktiviert (Soft-Delete) werden.', 'This item has bookings and can only be deactivated (soft delete).');
         } else {
-            $stmt = pdo()->prepare('SELECT Name FROM Snack WHERE ID = ?');
+            $stmt = pdo()->prepare('SELECT name FROM snacks WHERE id = ?');
             $stmt->execute([$id]);
-            $name = (string)(($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['Name'] ?? '#' . $id);
-            $stmt = pdo()->prepare('DELETE FROM Snack WHERE ID = ?');
+            $name = (string)(($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['name'] ?? '#' . $id);
+            $stmt = pdo()->prepare('DELETE FROM snacks WHERE id = ?');
             $stmt->execute([$id]);
             audit('snack_geloescht', $name, 'Hard-Delete (unbenutzt)');
             $erfolg[] = __t('Artikel gelöscht.', 'Item deleted.');
@@ -131,16 +131,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $katsSql = "'" . implode("','", array_keys($kategorien)) . "'";
 $snacks = pdo()->query(
-    'SELECT ID, Kategorie, Name, Beschreibung, Groesse, VolumenMl, GewichtG, Preis, Allergene, Aktiv, Kombifaehig
-     FROM Snack
-     ORDER BY FIELD(Kategorie, ' . $katsSql . '), Name, VolumenMl, GewichtG'
+    'SELECT id, category, name, description, size_label, volume_ml, weight_grams, price,
+     allergens, is_active, combinable
+     FROM snacks
+     ORDER BY FIELD(category, ' . $katsSql . '), name, volume_ml, weight_grams'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // Bearbeitungsmodus?
 $bearbeiten = null;
 if (isset($_GET['edit'])) {
     $id = (int)$_GET['edit'];
-    $stmt = pdo()->prepare('SELECT * FROM Snack WHERE ID = ?');
+    $stmt = pdo()->prepare('SELECT * FROM snacks WHERE id = ?');
     $stmt->execute([$id]);
     $bearbeiten = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
 }

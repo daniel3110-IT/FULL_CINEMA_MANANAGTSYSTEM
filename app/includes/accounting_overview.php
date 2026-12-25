@@ -25,15 +25,15 @@ function accounting_alle_buchungen(int $limit = 150): array
     // Website bookings = reservations that have no POS transaction (guest or member).
     try {
         $web = pdo()->query(
-            "SELECT r.ID_Reservierung, r.BuchungsNummer, r.Name, r.Mail, r.Anzahl,
-                    r.GesamtPreis, r.Status,
-                    re.ID_Rechnung, re.RechnungsNummer, re.Datum, re.PdfPfad, re.Status AS RechnungStatus,
-                    CASE WHEN r.ID_Benutzer IS NULL THEN 'guest' ELSE 'member' END AS kundentyp
-               FROM Reservierung r
-               LEFT JOIN Rechnung re ON re.ID_Reservierung = r.ID_Reservierung
-              WHERE r.ID_Auffuehrung IS NOT NULL
-                AND NOT EXISTS (SELECT 1 FROM KassenTransaktion kt WHERE kt.ID_Reservierung = r.ID_Reservierung)
-              ORDER BY r.ID_Reservierung DESC
+            "SELECT r.reservation_id, r.booking_number, r.name, r.mail, r.quantity,
+                    r.total_price, r.status,
+                    re.id, re.invoice_number, re.date, re.pdf_path, re.status AS RechnungStatus,
+                    CASE WHEN r.member_id IS NULL THEN 'guest' ELSE 'member' END AS kundentyp
+               FROM reservations r
+               LEFT JOIN invoices re ON re.reservation_id = r.reservation_id
+              WHERE r.screening_id IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM pos_transactions kt WHERE kt.reservation_id = r.reservation_id)
+              ORDER BY r.reservation_id DESC
               LIMIT " . max(1, $limit)
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
@@ -42,15 +42,15 @@ function accounting_alle_buchungen(int $limit = 150): array
     foreach ($web as $w) {
         $zeilen[] = [
             'quelle' => (string)$w['kundentyp'] === 'member' ? 'web_member' : 'web_guest',
-            'zeit' => !empty($w['Datum']) ? ((string)$w['Datum'] . ' 00:00:00') : '',
-            'buchung' => (string)($w['BuchungsNummer'] ?? ('#' . (int)$w['ID_Reservierung'])),
-            'kunde' => trim((string)($w['Name'] ?? '') . ' ' . (string)($w['Mail'] ?? '')),
+            'zeit' => !empty($w['date']) ? ((string)$w['date'] . ' 00:00:00') : '',
+            'buchung' => (string)($w['booking_number'] ?? ('#' . (int)$w['reservation_id'])),
+            'kunde' => trim((string)($w['name'] ?? '') . ' ' . (string)($w['mail'] ?? '')),
             'typ' => 'web',
             'zahlungsart' => '',
-            'betrag' => (float)($w['GesamtPreis'] ?? 0),
-            'status' => (string)($w['RechnungStatus'] ?? $w['Status'] ?? ''),
-            'pdf_link' => (!empty($w['PdfPfad']) && !empty($w['ID_Rechnung']))
-                ? '../receipt_preview.php?id=' . (int)$w['ID_Rechnung']
+            'betrag' => (float)($w['total_price'] ?? 0),
+            'status' => (string)($w['RechnungStatus'] ?? $w['status'] ?? ''),
+            'pdf_link' => (!empty($w['pdf_path']) && !empty($w['id']))
+                ? '../receipt_preview.php?id=' . (int)$w['id']
                 : '',
         ];
     }
@@ -58,12 +58,12 @@ function accounting_alle_buchungen(int $limit = 150): array
     // POS transactions (tickets, snacks, combos).
     try {
         $pos = pdo()->query(
-            'SELECT t.ID_KassenTransaktion, t.Typ, t.BetragBrutto, t.ErstelltAm,
-                    z.Zahlungsart, z.ID_KassenZahlung, z.Status, r.BuchungsNummer
-               FROM KassenTransaktion t
-               JOIN KassenZahlung z ON z.ID_KassenTransaktion = t.ID_KassenTransaktion
-               LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-              ORDER BY t.ID_KassenTransaktion DESC
+            'SELECT t.transaction_id, t.type, t.gross_amount, t.created_at,
+                    z.payment_method, z.id, z.status, r.booking_number
+               FROM pos_transactions t
+               JOIN pos_payments z ON z.transaction_id = t.transaction_id
+               LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+              ORDER BY t.transaction_id DESC
               LIMIT ' . max(1, $limit)
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
@@ -72,14 +72,14 @@ function accounting_alle_buchungen(int $limit = 150): array
     foreach ($pos as $p) {
         $zeilen[] = [
             'quelle' => 'pos',
-            'zeit' => (string)($p['ErstelltAm'] ?? ''),
-            'buchung' => (string)($p['BuchungsNummer'] ?? ('POS#' . (int)$p['ID_KassenTransaktion'])),
+            'zeit' => (string)($p['created_at'] ?? ''),
+            'buchung' => (string)($p['booking_number'] ?? ('POS#' . (int)$p['transaction_id'])),
             'kunde' => 'Kassensystem',
-            'typ' => (string)$p['Typ'],
-            'zahlungsart' => (string)$p['Zahlungsart'],
-            'betrag' => (float)$p['BetragBrutto'],
-            'status' => (string)$p['Status'],
-            'pdf_link' => '../pos_bon_pdf.php?zahlung=' . (int)$p['ID_KassenZahlung'],
+            'typ' => (string)$p['type'],
+            'zahlungsart' => (string)$p['payment_method'],
+            'betrag' => (float)$p['gross_amount'],
+            'status' => (string)$p['status'],
+            'pdf_link' => '../pos_bon_pdf.php?zahlung=' . (int)$p['id'],
         ];
     }
 
@@ -113,23 +113,23 @@ function accounting_mitglied_umsatz(): array
     // Active subscriptions (aktiv / gekuendigt = still paid until period end).
     try {
         $stmt = pdo()->query(
-            "SELECT Typ, COUNT(*) AS n, COALESCE(SUM(Preis), 0) AS s
-               FROM MitgliedAbo
-              WHERE Status IN ('aktiv', 'gekuendigt') AND GueltigBis >= CURDATE()
-              GROUP BY Typ"
+            "SELECT type, COUNT(*) AS n, COALESCE(SUM(price), 0) AS s
+               FROM subscriptions
+              WHERE status IN ('aktiv', 'gekuendigt') AND valid_until >= CURDATE()
+              GROUP BY type"
         );
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            if ((string)$row['Typ'] === 'monat') {
+            if ((string)$row['type'] === 'monat') {
                 $out['abos_monat'] = (int)$row['n'];
                 $out['monat_summe'] = round((float)$row['s'], 2);
-            } elseif ((string)$row['Typ'] === 'jahr') {
+            } elseif ((string)$row['type'] === 'jahr') {
                 $out['abos_jahr'] = (int)$row['n'];
                 $out['jahr_summe'] = round((float)$row['s'], 2);
             }
         }
         $countStmt = pdo()->query(
-            "SELECT COUNT(DISTINCT ID_Benutzer) FROM MitgliedAbo
-              WHERE Status IN ('aktiv', 'gekuendigt') AND GueltigBis >= CURDATE()"
+            "SELECT COUNT(DISTINCT member_id) FROM subscriptions
+              WHERE status IN ('aktiv', 'gekuendigt') AND valid_until >= CURDATE()"
         );
         $out['aktive_mitglieder'] = (int)$countStmt->fetchColumn();
     } catch (PDOException) {
@@ -141,10 +141,10 @@ function accounting_mitglied_umsatz(): array
     // Member-attributed booking revenue (bookings by users with a membership).
     try {
         $stmt = pdo()->query(
-            "SELECT COALESCE(SUM(r.GesamtPreis), 0)
-               FROM Reservierung r
-               JOIN Benutzer b ON b.ID_Benutzer = r.ID_Benutzer
-              WHERE b.Mitgliedschaft IN ('monat', 'jahr')"
+            "SELECT COALESCE(SUM(r.total_price), 0)
+               FROM reservations r
+               JOIN members b ON b.member_id = r.member_id
+              WHERE b.membership_type IN ('monat', 'jahr')"
         );
         $out['mitglied_gesamt_umsatz'] = round((float)$stmt->fetchColumn(), 2);
     } catch (PDOException) {
@@ -152,11 +152,11 @@ function accounting_mitglied_umsatz(): array
     }
     try {
         $stmt = pdo()->query(
-            "SELECT COALESCE(SUM(rp.Anzahl * rp.Einzelpreis), 0)
-               FROM Res_position rp
-               JOIN Reservierung r ON r.ID_Reservierung = rp.ID_Reservierung
-               JOIN Benutzer b ON b.ID_Benutzer = r.ID_Benutzer
-              WHERE b.Mitgliedschaft IN ('monat', 'jahr')"
+            "SELECT COALESCE(SUM(rp.quantity * rp.unit_price), 0)
+               FROM reservation_items rp
+               JOIN reservations r ON r.reservation_id = rp.reservation_id
+               JOIN members b ON b.member_id = r.member_id
+              WHERE b.membership_type IN ('monat', 'jahr')"
         );
         $out['mitglied_snack_umsatz'] = round((float)$stmt->fetchColumn(), 2);
     } catch (PDOException) {

@@ -34,7 +34,7 @@ def read(rel: str) -> str:
 
 
 class Rev65LoyaltyTierFixTest(unittest.TestCase):
-    """OT-001 — PDOException Unknown column 'LoyaltyTier' in Mein CineCube."""
+    """OT-001 — PDOException Unknown column 'loyalty_tier' in Mein CineCube."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -59,7 +59,7 @@ class Rev65LoyaltyTierFixTest(unittest.TestCase):
         self.assertIn("treue_stufe_fuer_punkte", self.profile)
 
     def test_schema_guards_loyalty_tier_and_backfills(self) -> None:
-        self.assertIn("COLUMN_NAME = 'LoyaltyTier'", self.sql)
+        self.assertIn("COLUMN_NAME = 'loyalty_tier'", self.sql)
         self.assertIn("ADD COLUMN `LoyaltyTier`", self.sql)
         self.assertIn("Rev. 65 (OT-001): backfill LoyaltyTier", self.sql)
         block = self.sql[self.sql.index("-- Rev. 63:"):]

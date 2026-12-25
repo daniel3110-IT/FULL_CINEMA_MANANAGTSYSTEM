@@ -12,8 +12,8 @@
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `SQLSTATE[HY000] [1045] Access denied` | `.env` missing/wrong `KINO_DB_PASS`, or `cinehaus_app` user not created | fill `.env`, re-create DB user (GUIDE §7a), or grant privileges |
-| `Table 'cinodamenDB.Film' doesn't exist` | schema not imported (or empty volume) | `sudo mariadb -u root < app/sql/cinehausdb.sql` |
-| `Unknown database 'cinodamenDB'` | schema never imported | same as above |
+| `Table 'cinemagsys.Film' doesn't exist` | schema not imported (or empty volume) | `sudo mariadb -u root < app/sql/cinehausdb.sql` |
+| `Unknown database 'cinemagsys'` | schema never imported | same as above |
 | `seed_all.php` exits without message | DB pre-check failed silently | re-run; the pre-check prints the hint for 1045 |
 
 ---
@@ -80,10 +80,10 @@ The POS is a standalone shell at `?seite=admin_pos` (no public nav/footer).
 
 | Symptom | Fix |
 |---|---|
-| `cinehaus-ldap is unhealthy` | reset stale volumes: `bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes` |
+| `cinehaus-ldap is unhealthy` | reset stale volumes: `bash dev_and_test/docker_containers/bin/ldap-reset.sh --yes` |
 | compose up does nothing for a profile | start with the profile, e.g. `docker compose --profile identity up -d` |
-| schema missing in an existing volume | `bash dev_and_test/docker_dev/bin/db-ensure-schema.sh` (re-imports the idempotent schema, no data loss) |
-| port conflicts | change published ports in `dev_and_test/docker_dev/.env`; default app port **8081** |
+| schema missing in an existing volume | `bash dev_and_test/docker_containers/bin/db-ensure-schema.sh` (re-imports the idempotent schema, no data loss) |
+| port conflicts | change published ports in `dev_and_test/docker_containers/.env`; default app port **8081** |
 | container start fails silently | check `docker logs <container>`; the Control Center serializes compose actions |
 
 ---

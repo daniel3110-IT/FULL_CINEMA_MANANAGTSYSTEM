@@ -108,8 +108,8 @@ $ccLoad = [
             <?= e(__t('Saal', 'Hall')) ?>
             <select name="id_saal">
                 <?php foreach ($hallen as $saal) : ?>
-                    <option value="<?= (int)$saal['ID_Saal'] ?>">
-                        <?= e((string)($saal['Name'] ?? ('Saal ' . (int)$saal['ID_Saal']))) ?>
+                    <option value="<?= (int)$saal['hall_id'] ?>">
+                        <?= e((string)($saal['name'] ?? ('Saal ' . (int)$saal['hall_id']))) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

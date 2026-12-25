@@ -52,11 +52,11 @@ updated: 2026-12-18
 
 | Layer | Path | Change |
 |---|---|---|
-| Dev compose | `dev_and_test/docker_dev/docker-compose.yml` | ports, NC 30, redis, env, hook mount, coturn removed |
+| Dev compose | `dev_and_test/docker_containers/docker-compose.yml` | ports, NC 30, redis, env, hook mount, coturn removed |
 | Prod compose | `docker-compose.yml` | Stalwart ports |
-| Env | `dev_and_test/docker_dev/.env` | remove `TURN_SECRET` |
+| Env | `dev_and_test/docker_containers/.env` | remove `TURN_SECRET` |
 | Registry | `dev_and_test/tools_dev/stack_registry.json` | -coturn, +redis, +endpoint |
-| Hook | `dev_and_test/docker_dev/nextcloud/nextcloud-before-start.sh` | new |
+| Hook | `dev_and_test/docker_containers/nextcloud/nextcloud-before-start.sh` | new |
 | Docs | `docs/.../requirement_infra_upgrade_rev51/*`, `effort_estimate…` | new/updated |
 
 ### Risks

@@ -2,7 +2,7 @@
 
 > **Zweck:** Konkrete, ausführbare Doku-Änderungen im globalen Doku-Baum `KI_CINEHAUS/docs/`, verknüpft mit den Findings aus `01_audit_und_fehleranalyse.md` und den Steps aus `03_step_by_step_implementierung.md`.
 > **Prinzip (gilt):** `docs/README.md` = einzige Einstiegs-/Indexseite; **eine Quelle je Thema**; Kennzahlen datiert; keine erfundenen Zahlen; jede Änderung erst nach Verifikation (G1).
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 > **Erstellt:** 15.12.2026 · **Status:** Plan.
 > **Vorsicht:** Zeilennummern beziehen sich auf den gelesenen Stand 15.12.2026 — vor Ersetzvorgang die aktuelle Zielzeile lesen (exakter `old_text`-Treffer).
 

@@ -21,50 +21,51 @@ require_once __DIR__ . '/receipt.php';   // beleg_firmen_daten(), beleg_verzeich
 function pos_bon_daten(int $zahlungId): ?array
 {
     $stmt = pdo()->prepare(
-        'SELECT z.ID_KassenZahlung, z.Zahlungsart, z.Betrag, z.Gegeben, z.Rueckgeld, z.TerminalRef,
-                z.Status, z.Zeit,
-                t.ID_KassenTransaktion, t.Typ, t.BetragBrutto, t.ID_Reservierung,
-                s.ID_KassenSession, s.Startbestand,
-                r.BuchungsNummer, r.Name AS KundenName, r.Mail AS KundenMail, r.Anzahl AS TicketAnzahl
-           FROM KassenZahlung z
-           JOIN KassenTransaktion t ON t.ID_KassenTransaktion = z.ID_KassenTransaktion
-           JOIN KassenSession s ON s.ID_KassenSession = t.ID_KassenSession
-           LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-          WHERE z.ID_KassenZahlung = ?'
+        'SELECT z.id, z.payment_method, z.amount, z.amount_given, z.change_returned, z.terminal_ref,
+                z.status, z.created_at,
+                t.transaction_id, t.type, t.gross_amount, t.reservation_id,
+                s.pos_session_id, s.opening_balance,
+                r.booking_number, r.name AS KundenName, r.mail AS KundenMail, r.quantity AS TicketAnzahl
+           FROM pos_payments z
+           JOIN pos_transactions t ON t.transaction_id = z.transaction_id
+           JOIN pos_sessions s ON s.pos_session_id = t.pos_session_id
+           LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+          WHERE z.id = ?'
     );
     $stmt->execute([$zahlungId]);
     $bon = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($bon === null) {
         return null;
     }
-    $resId = (int)($bon['ID_Reservierung'] ?? 0);
+    $resId = (int)($bon['reservation_id'] ?? 0);
     $bon['film'] = null;
     $bon['sitze'] = [];
     $bon['snacks'] = [];
     if ($resId > 0) {
         $fStmt = pdo()->prepare(
-            'SELECT f.Titel, a.Datum, a.Uhrzeit, sa.Name AS SaalName
-               FROM Reservierung r
-               LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN Saal sa ON sa.ID_Saal = a.ID_Saal
-              WHERE r.ID_Reservierung = ?'
+            'SELECT f.title, a.date, a.screening_time, sa.name AS SaalName
+               FROM reservations r
+               LEFT JOIN screenings a ON a.screening_id = r.screening_id
+               LEFT JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN halls sa ON sa.hall_id = a.hall_id
+              WHERE r.reservation_id = ?'
         );
         $fStmt->execute([$resId]);
         $bon['film'] = $fStmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
         $sStmt = pdo()->prepare(
-            'SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Reservierung = ? ORDER BY Reihe, Spalte'
+            'SELECT seat_row, seat_column FROM reservation_seats WHERE reservation_id = ?'
+            . ' ORDER BY seat_row, seat_column'
         );
         $sStmt->execute([$resId]);
         foreach ($sStmt->fetchAll(PDO::FETCH_ASSOC) as $s) {
-            $bon['sitze'][] = $s['Reihe'] . '-' . $s['Spalte'];
+            $bon['sitze'][] = $s['seat_row'] . '-' . $s['seat_column'];
         }
 
         $pStmt = pdo()->prepare(
-            'SELECT s.Name, rp.Anzahl, rp.Einzelpreis
-               FROM Res_position rp JOIN Snack s ON s.ID = rp.ID_Snack
-              WHERE rp.ID_Reservierung = ? ORDER BY s.Name'
+            'SELECT s.name, rp.quantity, rp.unit_price
+               FROM reservation_items rp JOIN snacks s ON s.id = rp.snack_id
+              WHERE rp.reservation_id = ? ORDER BY s.name'
         );
         $pStmt->execute([$resId]);
         $bon['snacks'] = $pStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -131,12 +132,12 @@ function pos_bon_pdf_bauen(array $d): string
 
     // Meta block (right column)
     $meta = [
-        'Bon-Nr.'     => '#' . (int)$d['ID_KassenZahlung'],
-        'Transaktion' => '#' . (int)$d['ID_KassenTransaktion'],
-        'Datum'       => date('d.m.Y H:i', strtotime((string)$d['Zeit'])),
+        'Bon-Nr.'     => '#' . (int)$d['id'],
+        'Transaktion' => '#' . (int)$d['transaction_id'],
+        'date'       => date('d.m.Y H:i', strtotime((string)$d['created_at'])),
     ];
-    if (!empty($d['BuchungsNummer'])) {
-        $meta['Buchung'] = (string)$d['BuchungsNummer'];
+    if (!empty($d['booking_number'])) {
+        $meta['Buchung'] = (string)$d['booking_number'];
     }
     $my = 98.0;
     foreach ($meta as $label => $wert) {
@@ -151,12 +152,12 @@ function pos_bon_pdf_bauen(array $d): string
 
     // Film / showtime / seats
     $film = $d['film'] ?? null;
-    $titel = is_array($film) && !empty($film['Titel']) ? (string)$film['Titel'] : 'Snack-Verkauf';
+    $titel = is_array($film) && !empty($film['title']) ? (string)$film['title'] : 'Snack-Verkauf';
     $w->text($links, PdfWriter::yObenNachPdf($y), $titel, 13, true);
     $y += 16;
-    if (is_array($film) && !empty($film['Datum'])) {
-        $zeile = date('d.m.Y', strtotime((string)$film['Datum']))
-            . ' ' . substr((string)($film['Uhrzeit'] ?? ''), 0, 5) . ' Uhr'
+    if (is_array($film) && !empty($film['date'])) {
+        $zeile = date('d.m.Y', strtotime((string)$film['date']))
+            . ' ' . substr((string)($film['screening_time'] ?? ''), 0, 5) . ' Uhr'
             . (!empty($film['SaalName']) ? ' - ' . (string)$film['SaalName'] : '');
         $w->text($links, PdfWriter::yObenNachPdf($y), $zeile, 10);
         $y += 13;
@@ -169,16 +170,16 @@ function pos_bon_pdf_bauen(array $d): string
     // Itemized lines: tickets + snacks
     $y += 8;
     $w->text($links, PdfWriter::yObenNachPdf($y), 'Position', 9, true);
-    $w->text(440, PdfWriter::yObenNachPdf($y), 'Betrag', 9, true);
+    $w->text(440, PdfWriter::yObenNachPdf($y), 'amount', 9, true);
     $w->linie($links, PdfWriter::yObenNachPdf($y + 4), $rechts, PdfWriter::yObenNachPdf($y + 4));
     $y += 15;
 
     $snackSumme = 0.0;
     foreach ((array)$d['snacks'] as $sn) {
-        $snackSumme += (int)$sn['Anzahl'] * (float)$sn['Einzelpreis'];
+        $snackSumme += (int)$sn['quantity'] * (float)$sn['unit_price'];
     }
     $snackSumme = round($snackSumme, 2);
-    $gesamt = round((float)$d['Betrag'], 2);
+    $gesamt = round((float)$d['amount'], 2);
     $ticketSumme = round(max(0.0, $gesamt - $snackSumme), 2);
 
     if ($ticketSumme > 0.0) {
@@ -188,9 +189,9 @@ function pos_bon_pdf_bauen(array $d): string
         $y += 14;
     }
     foreach ((array)$d['snacks'] as $sn) {
-        $zeileSum = (int)$sn['Anzahl'] * (float)$sn['Einzelpreis'];
-        $label = (int)$sn['Anzahl'] . 'x ' . (string)$sn['Name']
-            . ' (' . number_format((float)$sn['Einzelpreis'], 2, ',', '.') . ' EUR)';
+        $zeileSum = (int)$sn['quantity'] * (float)$sn['unit_price'];
+        $label = (int)$sn['quantity'] . 'x ' . (string)$sn['name']
+            . ' (' . number_format((float)$sn['unit_price'], 2, ',', '.') . ' EUR)';
         $w->text($links, PdfWriter::yObenNachPdf($y), mb_substr($label, 0, 58), 10);
         $w->text(440, PdfWriter::yObenNachPdf($y), number_format($zeileSum, 2, ',', '.') . ' EUR', 10);
         $y += 14;
@@ -219,24 +220,24 @@ function pos_bon_pdf_bauen(array $d): string
     $y += 18;
 
     // Payment block (method, tendered/change for cash, terminal ref for card)
-    $zahlartLabel = (string)$d['Zahlungsart'] === 'bar' ? 'Barzahlung' : 'EC / Karte';
+    $zahlartLabel = (string)$d['payment_method'] === 'bar' ? 'Barzahlung' : 'EC / Karte';
     $w->text($links, PdfWriter::yObenNachPdf($y), 'Zahlungsart: ' . $zahlartLabel, 10, true);
     $y += 13;
-    if ((string)$d['Zahlungsart'] === 'bar') {
-        $gegebenTxt = 'Gegeben: ' . number_format((float)$d['Gegeben'], 2, ',', '.') . ' EUR';
+    if ((string)$d['payment_method'] === 'bar') {
+        $gegebenTxt = 'Gegeben: ' . number_format((float)$d['amount_given'], 2, ',', '.') . ' EUR';
         $w->text($links, PdfWriter::yObenNachPdf($y), $gegebenTxt, 10);
-        $rueckTxt = 'Rueckgeld: ' . number_format((float)$d['Rueckgeld'], 2, ',', '.') . ' EUR';
+        $rueckTxt = 'Rueckgeld: ' . number_format((float)$d['change_returned'], 2, ',', '.') . ' EUR';
         $w->text(280, PdfWriter::yObenNachPdf($y), $rueckTxt, 10);
         $y += 13;
-    } elseif (!empty($d['TerminalRef'])) {
-        $w->text($links, PdfWriter::yObenNachPdf($y), 'Terminal-Ref.: ' . (string)$d['TerminalRef'], 10);
+    } elseif (!empty($d['terminal_ref'])) {
+        $w->text($links, PdfWriter::yObenNachPdf($y), 'Terminal-Ref.: ' . (string)$d['terminal_ref'], 10);
         $y += 13;
     }
-    $w->text($links, PdfWriter::yObenNachPdf($y), 'Status: ' . (string)$d['Status'], 9);
+    $w->text($links, PdfWriter::yObenNachPdf($y), 'Status: ' . (string)$d['status'], 9);
     $y += 16;
 
     // Transaction QR-style code + payload (bottom-left)
-    $payload = 'CINEHAUS|Z' . (int)$d['ID_KassenZahlung'] . '|T' . (int)$d['ID_KassenTransaktion']
+    $payload = 'CINEHAUS|Z' . (int)$d['id'] . '|T' . (int)$d['transaction_id']
         . '|EUR' . number_format($gesamt, 2, '.', '');
     $matrix = pos_bon_qr_matrix($payload);
     $mod = 3.0;

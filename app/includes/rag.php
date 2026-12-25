@@ -111,7 +111,9 @@ function rag_artikel_indexieren(int $idWiki): int
             . 'text-embedding-nomic-embed-text-v1.5) und anschließend erneut indexieren.'
         );
     }
-    $stmt = pdo()->prepare('SELECT Titel, TitelEN, Inhalt, InhaltEN, Sprache FROM WikiArtikel WHERE ID_Wiki = ?');
+    $stmt = pdo()->prepare(
+        'SELECT title, title_en, content, content_en, language FROM wiki_articles WHERE wiki_id = ?'
+    );
     $stmt->execute([$idWiki]);
     $artikel = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
     if ($artikel === null) {
@@ -121,16 +123,16 @@ function rag_artikel_indexieren(int $idWiki): int
     // Rev. 48: The gate above ensures an embedding model is set.
     $modell = trim(ki_config('ki_embedding_modell'));
 
-    $spr = $artikel['Sprache'] ?? 'de';
+    $spr = $artikel['language'] ?? 'de';
     $textsToIndex = [];
     // Always index German content
-    $textsToIndex[] = ((string)$artikel['Titel']) . "\n\n" . ((string)$artikel['Inhalt']);
+    $textsToIndex[] = ((string)$artikel['title']) . "\n\n" . ((string)$artikel['content']);
     // If bilingual or English, also index English content
     if ($spr === 'en' || $spr === 'both') {
-        $enTitle = trim((string)$artikel['TitelEN']);
-        $enContent = trim((string)$artikel['InhaltEN']);
+        $enTitle = trim((string)$artikel['title_en']);
+        $enContent = trim((string)$artikel['content_en']);
         if ($enTitle !== '' || $enContent !== '') {
-            $textsToIndex[] = ($enTitle ?: $artikel['Titel']) . "\n\n" . $enContent;
+            $textsToIndex[] = ($enTitle ?: $artikel['title']) . "\n\n" . $enContent;
         }
     }
 
@@ -148,14 +150,14 @@ function rag_artikel_indexieren(int $idWiki): int
         $vektoren[] = rag_vektor_packen(ki_embedding($chunk));
     }
 
-    $stmt = pdo()->prepare('DELETE FROM KiChunk WHERE ID_Wiki = ?');
+    $stmt = pdo()->prepare('DELETE FROM ai_chunks WHERE wiki_id = ?');
     $stmt->execute([$idWiki]);
 
     $seq = 0;
     foreach ($chunken as $i => $text) {
         $blob = $vektoren[$i];
         $stmt = pdo()->prepare(
-            'INSERT INTO KiChunk (ID_Wiki, Seq, Text, Embedding, Modell) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO ai_chunks (wiki_id, sequence, text, embedding, model) VALUES (?, ?, ?, ?, ?)'
         );
         $stmt->execute([$idWiki, $seq, $text, $blob, $modell]);
         $seq++;
@@ -166,7 +168,7 @@ function rag_artikel_indexieren(int $idWiki): int
 /**
  * Semantic search: top-K chunks of all active articles (cosine similarity).
  *
- * Rev. 43: locale-aware — filters WikiArtikel by Sprache column.
+ * Rev. 43: locale-aware — filters wiki_articles by language column.
  * @return list<array{titel:string,text:string,score:float}>
  */
 /**
@@ -176,7 +178,7 @@ function rag_artikel_indexieren(int $idWiki): int
 function rag_sichtbarkeit_erlaubt(string $visibility): bool
 {
     $rolle = function_exists('benutzer') && is_array(benutzer())
-        ? (string)(benutzer()['Rolle'] ?? '') : '';
+        ? (string)(benutzer()['role'] ?? '') : '';
     switch ($visibility) {
         case 'staff':
             return in_array($rolle, ['mitarbeiter', 'mgmt'], true);
@@ -196,21 +198,21 @@ function rag_suche(string $frage, int $topk = 4, string $locale = 'de'): array
     $vektorFrage = ki_embedding($frage);
     $langFilter = ($locale === 'en') ? 'en' : 'de';
     $rest = pdo()->query(
-        "SELECT c.Text, c.Embedding, w.Titel, COALESCE(w.Visibility, 'public') AS Visibility
-         FROM KiChunk c
-         JOIN WikiArtikel w ON w.ID_Wiki = c.ID_Wiki
-         WHERE w.Aktiv = 1 AND (w.Sprache IS NULL OR w.Sprache = '' OR w.Sprache = '$langFilter')"
+        "SELECT c.text, c.embedding, w.title, COALESCE(w.visibility, 'public') AS visibility
+         FROM ai_chunks c
+         JOIN wiki_articles w ON w.wiki_id = c.wiki_id
+         WHERE w.is_active = 1 AND (w.language IS NULL OR w.language = '' OR w.language = '$langFilter')"
     );
     $treffer = [];
     while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
         // Rev. 84 (S6c): RBAC visibility filter (mgmt vs. staff vs. public).
-        if (!rag_sichtbarkeit_erlaubt((string)($zeile['Visibility'] ?? 'public'))) {
+        if (!rag_sichtbarkeit_erlaubt((string)($zeile['visibility'] ?? 'public'))) {
             continue;
         }
         $treffer[] = [
-            'titel' => (string)$zeile['Titel'],
-            'text'  => (string)$zeile['Text'],
-            'score' => rag_cosinus($vektorFrage, rag_vektor_entpacken((string)$zeile['Embedding'])),
+            'titel' => (string)$zeile['title'],
+            'text'  => (string)$zeile['text'],
+            'score' => rag_cosinus($vektorFrage, rag_vektor_entpacken((string)$zeile['embedding'])),
         ];
     }
     usort($treffer, static fn(array $a, array $b): int => $b['score'] <=> $a['score']);

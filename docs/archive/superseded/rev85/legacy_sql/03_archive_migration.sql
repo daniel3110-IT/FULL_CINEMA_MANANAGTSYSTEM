@@ -15,9 +15,9 @@
 -- ---------------------------------------------------------------------------
 
 SET NAMES utf8mb4;
-CREATE DATABASE IF NOT EXISTS `cinodamenDB`
+CREATE DATABASE IF NOT EXISTS `cinemagsys`
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- ---------------------------------------------------------------------------
 -- 1) FilmReihe (film series / franchises)
@@ -42,7 +42,7 @@ ALTER TABLE `Film` ADD COLUMN IF NOT EXISTS `Regisseur`        varchar(120) NULL
 -- 2b) Widen Genre for real multi-genre labels (varchar(25) -> varchar(60)).
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND COLUMN_NAME = 'Genre' AND CHARACTER_MAXIMUM_LENGTH < 60) > 0,
   'ALTER TABLE `Film` MODIFY `Genre` varchar(60) NOT NULL',
   'SELECT 1'));
@@ -53,7 +53,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- ---------------------------------------------------------------------------
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND INDEX_NAME = 'IDX_Film_classic') = 0,
   'ALTER TABLE `Film` ADD KEY `IDX_Film_classic` (`is_classic`)',
   'SELECT 1'));
@@ -61,7 +61,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND INDEX_NAME = 'IDX_Film_serie') = 0,
   'ALTER TABLE `Film` ADD KEY `IDX_Film_serie` (`series_id`)',
   'SELECT 1'));
@@ -69,7 +69,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND INDEX_NAME = 'IDX_Film_jahr') = 0,
   'ALTER TABLE `Film` ADD KEY `IDX_Film_jahr` (`Erscheinungsjahr`)',
   'SELECT 1'));
@@ -80,7 +80,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- ---------------------------------------------------------------------------
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-    WHERE CONSTRAINT_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE CONSTRAINT_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND CONSTRAINT_NAME = 'FK_Film_Reihe') = 0,
   'ALTER TABLE `Film` ADD CONSTRAINT `FK_Film_Reihe`
      FOREIGN KEY (`series_id`) REFERENCES `FilmReihe` (`ID_Reihe`) ON DELETE SET NULL',
@@ -97,7 +97,7 @@ ALTER TABLE `gaestebuch` ADD COLUMN IF NOT EXISTS `Erstellt`    datetime NOT NUL
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'gaestebuch'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'gaestebuch'
       AND INDEX_NAME = 'IDX_Gaestebuch_Film') = 0,
   'ALTER TABLE `gaestebuch` ADD KEY `IDX_Gaestebuch_Film` (`ID_Film`)',
   'SELECT 1'));
@@ -105,7 +105,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-    WHERE CONSTRAINT_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'gaestebuch'
+    WHERE CONSTRAINT_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'gaestebuch'
       AND CONSTRAINT_NAME = 'FK_Gaestebuch_Film') = 0,
   'ALTER TABLE `gaestebuch` ADD CONSTRAINT `FK_Gaestebuch_Film`
      FOREIGN KEY (`ID_Film`) REFERENCES `Film` (`ID_Film`) ON DELETE SET NULL',
@@ -114,7 +114,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
-    WHERE CONSTRAINT_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'gaestebuch'
+    WHERE CONSTRAINT_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'gaestebuch'
       AND CONSTRAINT_NAME = 'FK_Gaestebuch_Benutzer') = 0,
   'ALTER TABLE `gaestebuch` ADD CONSTRAINT `FK_Gaestebuch_Benutzer`
      FOREIGN KEY (`ID_Benutzer`) REFERENCES `Benutzer` (`ID_Benutzer`) ON DELETE SET NULL',

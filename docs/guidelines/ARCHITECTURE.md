@@ -11,7 +11,7 @@
 | Layer | Choice | Hard rule |
 |---|---|---|
 | Runtime | PHP 8.5, Apache `mod_php` (`pdo_mysql`, `ldap`, `intl`) | no framework, no Composer, no build step |
-| Database | MariaDB 11.4, `cinodamenDB`, user `cinehaus_app` = DML-only | schema changes only via root import |
+| Database | MariaDB 11.4, `cinemagsys`, user `cinehaus_app` = DML-only | schema changes only via root import |
 | Frontend | server-rendered PHP + vanilla JS/CSS (`ch-*` design system) | no CDN, assets local |
 | AI | OpenAI-compatible HTTP, configured in admin panel | DB-first, env fallback, **no AI container** |
 | Tooling | Python 3.11+ stdlib + `customtkinter` | no pip dependencies |
@@ -27,7 +27,7 @@
 | API spec | `app/api/openapi.yaml`, `docs/05_openapi/cinehaus-api-v2.yaml` | v1 current, v2 target |
 | CLI | `app/cli/*.php` (23) | seeds (`seed_all.php`), `backup`, `config_check`, `gdpr_delete`, `iam_sync`, `mail_queue` |
 | Generators | `app/tools/*` | posters/trailers, icons, content/AI images, SQL seed files |
-| Control Center | `dev_and_test/tools_dev/cinehaus_control_gui.py` (steuert compose), `docker_proxy.py` (read-only Status), `stack_model.py`, `stack_executor.py` | writes `dev_and_test/docker_dev/integrations.json`, drives `docker compose` |
+| Control Center | `dev_and_test/tools_dev/cinehaus_control_gui.py` (steuert compose), `docker_proxy.py` (read-only Status), `stack_model.py`, `stack_executor.py` | writes `dev_and_test/docker_containers/integrations.json`, drives `docker compose` |
 | Tests | `dev_and_test/tests/*` | `smoke.sh`, `api_smoke.php`, `e2e_rev16/23/32`, `e2e_core_only.sh`, `e2e_rbac.sh` |
 
 ## 3. Request flow (web)
@@ -52,7 +52,7 @@ flowchart LR
 
 | Flag source (first hit wins) | Used by |
 |---|---|
-| `dev_and_test/docker_dev/integrations.json` | dev stack, written by the Control Center, mounted read-only |
+| `dev_and_test/docker_containers/integrations.json` | dev stack, written by the Control Center, mounted read-only |
 | `CINEHAUS_INTEGRATION_<NAME>` = `0` / `1` | prod / LAMP without GUI |
 | default `false` | safe core-only mode |
 
@@ -64,7 +64,7 @@ flowchart LR
 
 | Part | Location | Note |
 |---|---|---|
-| LDAP | `dev_and_test/docker_dev/ldap/templates/*.ldif.tpl` → `ldap/generated/` | `bin/ldap-render.sh` injects secrets from `.env`; service accounts in `ou=services` |
+| LDAP | `dev_and_test/docker_containers/ldap/templates/*.ldif.tpl` → `ldap/generated/` | `bin/ldap-render.sh` injects secrets from `.env`; service accounts in `ou=services` |
 | Webapp auth | `includes/auth.php`, `includes/auth_ldap.php` | roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt`; RBAC 8 roles / 31 permissions via `hat_recht()` + `seiten_recht_map()` |
 | Break-glass | local argon2id hash (`AuthQuelle='lokal'`) | LDAP accounts use `PassHash='!ldap'`, no local fallback |
 | Session | `session_start_secure()` | httponly, SameSite, timeout |

@@ -26,28 +26,28 @@ declare(strict_types=1);
         <h1 class="ch-title"><?= e($anzeigeTitel) ?></h1>
 
         <p class="ch-mb">
-            <span class="ch-badge"><?= e($film['Format']) ?></span>
-            <span class="ch-badge"><?= e($film['Sprache']) ?></span>
+            <span class="ch-badge"><?= e($film['format']) ?></span>
+            <span class="ch-badge"><?= e($film['language']) ?></span>
             <?php if ($istArchivFilm) : ?>
                 <span class="ch-badge ch-badge--series">Archivfilm – nicht im Programm</span>
             <?php endif; ?>
             <?php if ($premiereZukunft) : ?>
                 <span class="ch-badge ch-badge--ok">Premiere am
-                    <?= e(date('d.m.Y', strtotime((string)$film['Premiere']))) ?></span>
+                    <?= e(date('d.m.Y', strtotime((string)$film['premiere_date']))) ?></span>
             <?php endif; ?>
         </p>
 
-        <?php if ((int)$film['FSK'] >= 12) : ?>
+        <?php if ((int)$film['age_rating'] >= 12) : ?>
             <p class="ch-filmdetail__warnung">
-                <?= icon('warning') ?> Freigegeben ab <?= (int)$film['FSK'] ?> Jahren –
+                <?= icon('warning') ?> Freigegeben ab <?= (int)$film['age_rating'] ?> Jahren –
                 Bitte Ausweispflicht beachten.
             </p>
         <?php endif; ?>
 
         <p class="ch-text-muted">
-            <?= e((string)$film['Genre']) ?> · <?= e((string)$film['Laenge']) ?> ·
-            Ticket <?= number_format((float)$film['Preis'], 2, ',', '.') ?>&nbsp;&euro; ·
-            Loge <?= number_format((float)$film['LogenPreis'], 2, ',', '.') ?>&nbsp;&euro;
+            <?= e((string)$film['genre']) ?> · <?= e((string)$film['duration']) ?> ·
+            Ticket <?= number_format((float)$film['price'], 2, ',', '.') ?>&nbsp;&euro; ·
+            Loge <?= number_format((float)$film['loge_price'], 2, ',', '.') ?>&nbsp;&euro;
         </p>
 
         <?php if ($anzeigeBeschr !== '') : ?>
@@ -67,13 +67,13 @@ declare(strict_types=1);
         <p class="ch-stack-inline">
             <?php if ($vorstellungen !== []) : ?>
                 <a class="ch-btn ch-btn--primary"
-                   href="<?= e(seite('seats', ['screening' => (int)$vorstellungen[0]['ID_Auffuehrung']])) ?>">
+                   href="<?= e(seite('seats', ['screening' => (int)$vorstellungen[0]['screening_id']])) ?>">
                     <?= icon('seat') ?> nächsten Platz wählen
                 </a>
             <?php endif; ?>
             <a class="ch-btn" href="<?= e(seite('combo')) ?>"><?= icon('popcorn') ?> Kombi-Builder</a>
             <a class="ch-btn" href="<?= e(seite('program')) ?>">Zurück zum Programm</a>
-            <a class="ch-btn" href="<?= e(seite('archive', ['suche' => (string)$film['Titel']])) ?>">
+            <a class="ch-btn" href="<?= e(seite('archive', ['suche' => (string)$film['title']])) ?>">
                 Im Filmarchiv suchen
             </a>
             <?php if ($filmReiheId > 0) : ?>
@@ -94,10 +94,10 @@ declare(strict_types=1);
         <div class="ch-slot-list">
             <?php foreach ($vorstellungen as $vo) : ?>
                 <a class="ch-slot"
-                   href="<?= e(seite('seats', ['screening' => (int)$vo['ID_Auffuehrung']])) ?>"
+                   href="<?= e(seite('seats', ['screening' => (int)$vo['screening_id']])) ?>"
                    title="Direkt zur Sitzwahl">
-                    <?= e(date('d.m.', strtotime((string)$vo['Datum']))) ?>
-                    · <?= e(substr((string)$vo['Uhrzeit'], 0, 5)) ?>
+                    <?= e(date('d.m.', strtotime((string)$vo['date']))) ?>
+                    · <?= e(substr((string)$vo['screening_time'], 0, 5)) ?>
                     · <?= e($vo['SaalName'] ?? '?') ?>
                     <?php if (($vo['SpecialName'] ?? '') !== '') : ?>
                         <span class="ch-badge"><?= e($vo['SpecialName']) ?></span>
@@ -144,12 +144,12 @@ declare(strict_types=1);
             <article class="ch-card ch-mb">
                 <p class="ch-mb">
                     <strong><?= e((string)($rez['name'] ?? 'Anonym')) ?></strong>
-                    <?php if ($rez['Bewertung'] !== null) : ?>
-                        <span class="ch-badge"><?= (int)$rez['Bewertung'] ?>/5</span>
+                    <?php if ($rez['rating'] !== null) : ?>
+                        <span class="ch-badge"><?= (int)$rez['rating'] ?>/5</span>
                     <?php endif; ?>
-                    <?php if (!empty($rez['Erstellt'])) : ?>
+                    <?php if (!empty($rez['created_at'])) : ?>
                         <small class="ch-text-muted">
-                            <?= e(date('d.m.Y', strtotime((string)$rez['Erstellt']))) ?>
+                            <?= e(date('d.m.Y', strtotime((string)$rez['created_at']))) ?>
                         </small>
                     <?php endif; ?>
                 </p>

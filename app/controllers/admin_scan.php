@@ -33,23 +33,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $resId = (int)($daten['r'] ?? 0);
             try {
                 $stmt = pdo()->prepare(
-                    'SELECT r.ID_Reservierung, r.ID_Auffuehrung, r.Status, r.BuchungsNummer,
-                            r.Anzahl, r.Name, a.Datum, a.Uhrzeit, f.Titel
-                       FROM Reservierung r
-                       LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-                       LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-                      WHERE r.ID_Reservierung = ?'
+                    'SELECT r.reservation_id, r.screening_id, r.status, r.booking_number,
+                            r.quantity, r.name, a.date, a.screening_time, f.title
+                       FROM reservations r
+                       LEFT JOIN screenings a ON a.screening_id = r.screening_id
+                       LEFT JOIN films f ON f.film_id = a.film_id
+                      WHERE r.reservation_id = ?'
                 );
                 $stmt->execute([$resId]);
                 $res = $stmt->fetch(PDO::FETCH_ASSOC);
                 if (!is_array($res)) {
                     $fehler[] = 'Reservation not found.';
-                } elseif ((string)$res['Status'] === 'abgeholt') {
+                } elseif ((string)$res['status'] === 'abgeholt') {
                     $fehler[] = 'This ticket was already redeemed (status: abgeholt).';
-                } elseif ((string)$res['Status'] === 'storniert') {
+                } elseif ((string)$res['status'] === 'storniert') {
                     $fehler[] = 'This reservation was cancelled (storniert).';
                 } else {
-                    pdo()->prepare('UPDATE Reservierung SET Status = ? WHERE ID_Reservierung = ?')
+                    pdo()->prepare('UPDATE reservations SET status = ? WHERE reservation_id = ?')
                         ->execute(['abgeholt', $resId]);
                     audit('ticket_scan', 'Reservierung#' . $resId, 'QR e-ticket redeemed at door');
                     $erfolg = $res;
@@ -64,10 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $letzte = [];
 try {
     $letzte = pdo()->query(
-        'SELECT ID_Reservierung, BuchungsNummer, Status, QrHash
-           FROM Reservierung
-          WHERE QrHash IS NOT NULL
-          ORDER BY ID_Reservierung DESC
+        'SELECT reservation_id, booking_number, status, qr_hash
+           FROM reservations
+          WHERE qr_hash IS NOT NULL
+          ORDER BY reservation_id DESC
           LIMIT 10'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException) {

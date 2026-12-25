@@ -34,48 +34,48 @@ declare(strict_types=1);
 
 <h2 class="ch-title" style="font-size:1.2rem;">Treue-Stufen</h2>
 <?php foreach ($stufen as $s) :
-    $vorteileListe = json_decode((string)($s['Vorteile'] ?? '[]'), true);
+    $vorteileListe = json_decode((string)($s['perks'] ?? '[]'), true);
     $vorteileText = is_array($vorteileListe) ? implode("\n", $vorteileListe) : ''; ?>
     <details class="ch-card" style="margin-bottom:.75rem;">
         <summary class="ch-card__title" style="cursor:pointer;">
-            <?= e((string)$s['Bezeichnung']) ?> (<?= e((string)$s['Schluessel']) ?>)
-            · ab <?= (int)$s['MinPunkte'] ?> Pkt.
-            · <?= e(number_format((float)$s['RabattProzent'], 2, ',', '.')) ?> %
-            <?php if ((int)$s['Aktiv'] !== 1) : ?><span class="ch-badge">inaktiv</span><?php endif; ?>
+            <?= e((string)$s['label']) ?> (<?= e((string)$s['key_name']) ?>)
+            · ab <?= (int)$s['min_points'] ?> Pkt.
+            · <?= e(number_format((float)$s['discount_percent'], 2, ',', '.')) ?> %
+            <?php if ((int)$s['is_active'] !== 1) : ?><span class="ch-badge">inaktiv</span><?php endif; ?>
         </summary>
         <form class="ch-form" method="post" action="<?= e(seite('admin_loyalty_tiers')) ?>">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="tier_speichern">
-            <input type="hidden" name="id_stufe" value="<?= (int)$s['ID_Stufe'] ?>">
+            <input type="hidden" name="id_stufe" value="<?= (int)$s['id'] ?>">
             <div class="ch-form-row">
                 <div class="ch-field">
-                    <label class="ch-label" for="ts-bez-<?= (int)$s['ID_Stufe'] ?>">Bezeichnung</label>
-                    <input class="ch-input" type="text" id="ts-bez-<?= (int)$s['ID_Stufe'] ?>"
+                    <label class="ch-label" for="ts-bez-<?= (int)$s['id'] ?>">Bezeichnung</label>
+                    <input class="ch-input" type="text" id="ts-bez-<?= (int)$s['id'] ?>"
                            name="bezeichnung" maxlength="60" required
-                           value="<?= e((string)$s['Bezeichnung']) ?>">
+                           value="<?= e((string)$s['label']) ?>">
                 </div>
                 <div class="ch-field">
-                    <label class="ch-label" for="ts-min-<?= (int)$s['ID_Stufe'] ?>">Min. Punkte</label>
-                    <input class="ch-input" type="number" id="ts-min-<?= (int)$s['ID_Stufe'] ?>"
-                           name="min_punkte" min="0" value="<?= (int)$s['MinPunkte'] ?>">
+                    <label class="ch-label" for="ts-min-<?= (int)$s['id'] ?>">Min. Punkte</label>
+                    <input class="ch-input" type="number" id="ts-min-<?= (int)$s['id'] ?>"
+                           name="min_punkte" min="0" value="<?= (int)$s['min_points'] ?>">
                 </div>
                 <div class="ch-field">
-                    <label class="ch-label" for="ts-rab-<?= (int)$s['ID_Stufe'] ?>">Rabatt %</label>
-                    <input class="ch-input" type="number" id="ts-rab-<?= (int)$s['ID_Stufe'] ?>"
+                    <label class="ch-label" for="ts-rab-<?= (int)$s['id'] ?>">Rabatt %</label>
+                    <input class="ch-input" type="number" id="ts-rab-<?= (int)$s['id'] ?>"
                            name="rabatt_prozent" min="0" max="100" step="0.01"
-                           value="<?= e(number_format((float)$s['RabattProzent'], 2, '.', '')) ?>">
+                           value="<?= e(number_format((float)$s['discount_percent'], 2, '.', '')) ?>">
                 </div>
             </div>
             <div class="ch-field">
-                <label class="ch-label" for="ts-vor-<?= (int)$s['ID_Stufe'] ?>">
+                <label class="ch-label" for="ts-vor-<?= (int)$s['id'] ?>">
                     Vorteile (eine Zeile pro Vorteil)
                 </label>
-                <textarea class="ch-input" id="ts-vor-<?= (int)$s['ID_Stufe'] ?>" name="vorteile"
+                <textarea class="ch-input" id="ts-vor-<?= (int)$s['id'] ?>" name="vorteile"
                           rows="3"><?= e($vorteileText) ?></textarea>
             </div>
             <label class="ch-label">
                 <input type="checkbox" name="aktiv" value="1"
-                    <?= (int)$s['Aktiv'] === 1 ? 'checked' : '' ?>> aktiv
+                    <?= (int)$s['is_active'] === 1 ? 'checked' : '' ?>> aktiv
             </label>
             <button class="ch-btn ch-btn--primary" type="submit">Stufe speichern</button>
         </form>
@@ -128,55 +128,55 @@ declare(strict_types=1);
 <?php foreach ($praemien as $p) : ?>
     <details class="ch-card" style="margin-bottom:.75rem;">
         <summary class="ch-card__title" style="cursor:pointer;">
-            <?= e((string)$p['Name']) ?> · <?= (int)$p['PunkteKosten'] ?> Pkt.
-            · <?= e((string)$p['Typ']) ?>
-            <?php if ((int)$p['Aktiv'] !== 1) : ?><span class="ch-badge">inaktiv</span><?php endif; ?>
+            <?= e((string)$p['name']) ?> · <?= (int)$p['points_cost'] ?> Pkt.
+            · <?= e((string)$p['type']) ?>
+            <?php if ((int)$p['is_active'] !== 1) : ?><span class="ch-badge">inaktiv</span><?php endif; ?>
         </summary>
         <form class="ch-form" method="post" action="<?= e(seite('admin_loyalty_tiers')) ?>">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="praemie_speichern">
-            <input type="hidden" name="id_praemie" value="<?= (int)$p['ID_Praemie'] ?>">
+            <input type="hidden" name="id_praemie" value="<?= (int)$p['reward_id'] ?>">
             <div class="ch-form-row">
                 <div class="ch-field">
-                    <label class="ch-label" for="pe-name-<?= (int)$p['ID_Praemie'] ?>">Name</label>
-                    <input class="ch-input" type="text" id="pe-name-<?= (int)$p['ID_Praemie'] ?>"
-                           name="name" maxlength="80" required value="<?= e((string)$p['Name']) ?>">
+                    <label class="ch-label" for="pe-name-<?= (int)$p['reward_id'] ?>">Name</label>
+                    <input class="ch-input" type="text" id="pe-name-<?= (int)$p['reward_id'] ?>"
+                           name="name" maxlength="80" required value="<?= e((string)$p['name']) ?>">
                 </div>
                 <div class="ch-field">
-                    <label class="ch-label" for="pe-kosten-<?= (int)$p['ID_Praemie'] ?>">
+                    <label class="ch-label" for="pe-kosten-<?= (int)$p['reward_id'] ?>">
                         Punkte-Kosten
                     </label>
-                    <input class="ch-input" type="number" id="pe-kosten-<?= (int)$p['ID_Praemie'] ?>"
-                           name="punkte_kosten" min="1" value="<?= (int)$p['PunkteKosten'] ?>">
+                    <input class="ch-input" type="number" id="pe-kosten-<?= (int)$p['reward_id'] ?>"
+                           name="punkte_kosten" min="1" value="<?= (int)$p['points_cost'] ?>">
                 </div>
             </div>
             <div class="ch-form-row">
                 <div class="ch-field">
-                    <label class="ch-label" for="pe-typ-<?= (int)$p['ID_Praemie'] ?>">Typ</label>
-                    <select class="ch-input" id="pe-typ-<?= (int)$p['ID_Praemie'] ?>" name="typ">
+                    <label class="ch-label" for="pe-typ-<?= (int)$p['reward_id'] ?>">Typ</label>
+                    <select class="ch-input" id="pe-typ-<?= (int)$p['reward_id'] ?>" name="typ">
                         <?php foreach (['rabatt', 'freiticket', 'snack', 'vip'] as $t) : ?>
                             <option value="<?= e($t) ?>"
-                                <?= (string)$p['Typ'] === $t ? 'selected' : '' ?>><?= e($t) ?></option>
+                                <?= (string)$p['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="ch-field">
-                    <label class="ch-label" for="pe-wert-<?= (int)$p['ID_Praemie'] ?>">Wert EUR</label>
-                    <input class="ch-input" type="number" id="pe-wert-<?= (int)$p['ID_Praemie'] ?>"
+                    <label class="ch-label" for="pe-wert-<?= (int)$p['reward_id'] ?>">Wert EUR</label>
+                    <input class="ch-input" type="number" id="pe-wert-<?= (int)$p['reward_id'] ?>"
                            name="wert" min="0" step="0.01"
-                           value="<?= $p['Wert'] !== null
-                               ? e(number_format((float)$p['Wert'], 2, '.', '')) : '' ?>">
+                           value="<?= $p['value'] !== null
+                               ? e(number_format((float)$p['value'], 2, '.', '')) : '' ?>">
                 </div>
             </div>
             <div class="ch-field">
-                <label class="ch-label" for="pe-besch-<?= (int)$p['ID_Praemie'] ?>">Beschreibung</label>
-                <input class="ch-input" type="text" id="pe-besch-<?= (int)$p['ID_Praemie'] ?>"
+                <label class="ch-label" for="pe-besch-<?= (int)$p['reward_id'] ?>">Beschreibung</label>
+                <input class="ch-input" type="text" id="pe-besch-<?= (int)$p['reward_id'] ?>"
                        name="beschreibung" maxlength="255"
-                       value="<?= e((string)($p['Beschreibung'] ?? '')) ?>">
+                       value="<?= e((string)($p['description'] ?? '')) ?>">
             </div>
             <label class="ch-label">
                 <input type="checkbox" name="aktiv" value="1"
-                    <?= (int)$p['Aktiv'] === 1 ? 'checked' : '' ?>> aktiv
+                    <?= (int)$p['is_active'] === 1 ? 'checked' : '' ?>> aktiv
             </label>
             <button class="ch-btn ch-btn--primary" type="submit">Prämie speichern</button>
         </form>
@@ -184,7 +184,7 @@ declare(strict_types=1);
               onsubmit="return confirm('Prämie wirklich löschen?');" style="margin-top:.5rem;">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="praemie_loeschen">
-            <input type="hidden" name="id_praemie" value="<?= (int)$p['ID_Praemie'] ?>">
+            <input type="hidden" name="id_praemie" value="<?= (int)$p['reward_id'] ?>">
             <button class="ch-btn" type="submit">Löschen</button>
         </form>
     </details>

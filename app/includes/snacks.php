@@ -35,35 +35,42 @@ function snack_kategorien(): array
 /** Max quantity per item per order. */
 const SNACK_MAX_MENGE = 10;
 
-/** All active snacks, grouped by category (display order). */
+/** All active snacks, grouped by category (display order).
+ *  Degrades to [] on legacy databases (e.g. missing Snack.NameEn from Rev. 83)
+ *  instead of a fatal PDO error — same contract as gastronomy.php/bar.php. */
 function snacks_aktive_gruppieren(): array
 {
     $kategorien = snack_kategorien();
     $reihenfolge = "'" . implode("','", array_keys($kategorien)) . "'";
-    $res = pdo()->query(
-        'SELECT ID, Kategorie, Name, NameEn, Beschreibung, Groesse, VolumenMl, GewichtG, Preis,
-                Allergene, Kombifaehig
-         FROM Snack
-         WHERE Aktiv = 1
-         ORDER BY FIELD(Kategorie, ' . $reihenfolge . '), Name, VolumenMl, GewichtG'
-    );
-    $gruppiert = [];
-    while ($zeile = $res->fetch(PDO::FETCH_ASSOC)) {
-        $gruppiert[(string)$zeile['Kategorie']][] = $zeile;
+    try {
+        $res = pdo()->query(
+            'SELECT id, category, name, name_en, description, size_label, volume_ml, weight_grams, price,
+                    allergens, combinable, dietary_json
+             FROM snacks
+             WHERE is_active = 1
+             ORDER BY FIELD(category, ' . $reihenfolge . '), name, volume_ml, weight_grams'
+        );
+        $gruppiert = [];
+        while ($zeile = $res->fetch(PDO::FETCH_ASSOC)) {
+            $gruppiert[(string)$zeile['category']][] = $zeile;
+        }
+        return $gruppiert;
+    } catch (Throwable $e) {
+        error_log('[snacks] catalogue unavailable (schema drift?): ' . $e->getMessage());
+        return [];
     }
-    return $gruppiert;
 }
 
 /** Rev. 84 (S23 remainder): EN snack display name (Snack.NameEn), DE fallback. */
 function snack_anzeige_name(array $snack): string
 {
     if (i18n_sprache() === 'en') {
-        $en = trim((string)($snack['NameEn'] ?? ''));
+        $en = trim((string)($snack['name_en'] ?? ''));
         if ($en !== '') {
             return $en;
         }
     }
-    return (string)($snack['Name'] ?? '');
+    return (string)($snack['name'] ?? '');
 }
 
 /**
@@ -86,16 +93,16 @@ function snack_bestellung_pruefen(array $mengen, bool $kombiKontext = false): ar
 
     // Fetch only active snacks from the DB – client IDs are never blindly trusted.
     // In combo context additionally only combo-capable items (client order A2).
-    $sql = 'SELECT ID, Name, Preis, Kombifaehig FROM Snack WHERE Aktiv = 1';
+    $sql = 'SELECT id, name, price, combinable FROM snacks WHERE is_active = 1';
     if ($kombiKontext) {
-        $sql .= ' AND Kombifaehig = 1';
+        $sql .= ' AND combinable = 1';
     }
     $stmt = pdo()->prepare($sql);
     $stmt->execute();
     $res = $stmt;
     $katalog = [];
     while ($zeile = $res->fetch(PDO::FETCH_ASSOC)) {
-        $katalog[(int)$zeile['ID']] = ['Name' => (string)$zeile['Name'], 'Preis' => (float)$zeile['Preis']];
+        $katalog[(int)$zeile['id']] = ['name' => (string)$zeile['name'], 'price' => (float)$zeile['price']];
     }
 
     $gesamtStueck = 0;
@@ -114,15 +121,15 @@ function snack_bestellung_pruefen(array $mengen, bool $kombiKontext = false): ar
             continue;
         }
         if ($menge > SNACK_MAX_MENGE) {
-            $fehler[] = 'Maximal ' . SNACK_MAX_MENGE . ' Stück pro Artikel („' . $katalog[$id]['Name'] . '‘).';
+            $fehler[] = 'Maximal ' . SNACK_MAX_MENGE . ' Stück pro Artikel („' . $katalog[$id]['name'] . '‘).';
             continue;
         }
-        $zeilensumme = round($katalog[$id]['Preis'] * $menge, 2);
+        $zeilensumme = round($katalog[$id]['price'] * $menge, 2);
         $positionen[] = [
-            'ID'          => $id,
-            'Name'        => $katalog[$id]['Name'],
-            'Einzelpreis' => $katalog[$id]['Preis'],
-            'Anzahl'      => $menge,
+            'id'          => $id,
+            'name'        => $katalog[$id]['name'],
+            'unit_price' => $katalog[$id]['price'],
+            'quantity'      => $menge,
             'Summe'       => $zeilensumme,
         ];
         $summe += $zeilensumme;
@@ -155,15 +162,15 @@ function snack_bestellung_pruefen(array $mengen, bool $kombiKontext = false): ar
 function snack_groessen_text(array $snack): string
 {
     $teile = [];
-    if ($snack['VolumenMl'] !== null && (string)$snack['VolumenMl'] !== '') {
-        $ml = (int)$snack['VolumenMl'];
+    if ($snack['volume_ml'] !== null && (string)$snack['volume_ml'] !== '') {
+        $ml = (int)$snack['volume_ml'];
         $teile[] = $ml >= 1000 ? number_format($ml / 1000, 1, ',', '.') . ' l' : $ml . ' ml';
     }
-    if ($snack['GewichtG'] !== null && (string)$snack['GewichtG'] !== '') {
-        $teile[] = (int)$snack['GewichtG'] . ' g';
+    if ($snack['weight_grams'] !== null && (string)$snack['weight_grams'] !== '') {
+        $teile[] = (int)$snack['weight_grams'] . ' g';
     }
-    if ((string)($snack['Groesse'] ?? '') !== '') {
-        $teile[] = (string)$snack['Groesse'];
+    if ((string)($snack['size_label'] ?? '') !== '') {
+        $teile[] = (string)$snack['size_label'];
     }
     return $teile === [] ? '–' : implode(' · ', $teile);
 }

@@ -29,31 +29,31 @@ if ($action === 'movies_search') {
 }
 
 if ($action === 'editions') {
-    $rows = pdo()->query('SELECT EditionKey, LabelDe, LabelEn, DescriptionDe, DescriptionEn, RequiresHallTech
-                            FROM ShowtimeEdition ORDER BY Sortierung')->fetchAll(PDO::FETCH_ASSOC);
+    $rows = pdo()->query('SELECT edition_key, label_de, label_en, description_de, description_en, requires_hall_tech
+                            FROM showtime_editions ORDER BY sort_order')->fetchAll(PDO::FETCH_ASSOC);
     $items = [];
     foreach ($rows as $r) {
         $items[] = [
-            'key' => (string)$r['EditionKey'],
-            'label' => $lang === 'en' ? (string)$r['LabelEn'] : (string)$r['LabelDe'],
-            'description' => $lang === 'en' ? (string)($r['DescriptionEn'] ?? '') : (string)($r['DescriptionDe'] ?? ''),
-            'requiresHallTech' => $r['RequiresHallTech'],
+            'key' => (string)$r['edition_key'],
+            'label' => $lang === 'en' ? (string)$r['label_en'] : (string)$r['label_de'],
+            'description' => $lang === 'en' ? (string)($r['description_en'] ?? '') : (string)($r['description_de'] ?? ''),
+            'requiresHallTech' => $r['requires_hall_tech'],
         ];
     }
     $out(200, ['ok' => true, 'items' => $items]);
 }
 
 if ($action === 'fanshop') {
-    $rows = pdo()->query('SELECT ID_Item, Sku, Category, NameDe, NameEn, Price
-                            FROM FanShopItem WHERE IsActive = 1 ORDER BY Category, ID_Item')->fetchAll(PDO::FETCH_ASSOC);
+    $rows = pdo()->query('SELECT item_id, sku, category, name_de, name_en, price
+                            FROM fanshop_items WHERE is_active = 1 ORDER BY category, item_id')->fetchAll(PDO::FETCH_ASSOC);
     $items = [];
     foreach ($rows as $r) {
         $items[] = [
-            'id' => (int)$r['ID_Item'],
-            'sku' => (string)$r['Sku'],
-            'category' => (string)$r['Category'],
-            'name' => ($lang === 'en' && !empty($r['NameEn'])) ? (string)$r['NameEn'] : (string)$r['NameDe'],
-            'price' => (float)$r['Price'],
+            'id' => (int)$r['item_id'],
+            'sku' => (string)$r['sku'],
+            'category' => (string)$r['category'],
+            'name' => ($lang === 'en' && !empty($r['name_en'])) ? (string)$r['name_en'] : (string)$r['name_de'],
+            'price' => (float)$r['price'],
         ];
     }
     $out(200, ['ok' => true, 'items' => $items]);

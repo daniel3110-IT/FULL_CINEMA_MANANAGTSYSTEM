@@ -36,9 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler[] = 'Bitte einen Namen (max. 150 Zeichen) angeben.';
     }
 
-    // Email already taken?
+    // email already taken?
     if (!$fehler) {
-        $stmt = pdo()->prepare('SELECT ID_Benutzer FROM Benutzer WHERE Email = ?');
+        $stmt = pdo()->prepare('SELECT member_id FROM members WHERE email = ?');
         $stmt->execute([$wertEmail]);
         if (($stmt->fetch(PDO::FETCH_ASSOC) ?: null) !== null) {
             $fehler[] = 'Diese E-Mail-Adresse ist bereits registriert.';
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $hash  = passwort_hashen($pass1);
         $rolle = 'kunde';   // öffentlich registriert => immer 'kunde'
         $stmt = pdo()->prepare(
-            'INSERT INTO Benutzer (Email, Name, PassHash, Rolle) VALUES (?, ?, ?, ?)'
+            'INSERT INTO members (email, name, password_hash, role) VALUES (?, ?, ?, ?)'
         );
         $stmt->execute([$wertEmail, $wertName, $hash, $rolle]);
 

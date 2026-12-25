@@ -15,11 +15,11 @@ require_once __DIR__ . '/../db.php';
 /**
  * Active specials, deals or events incl. number of upcoming screenings.
  * Rev. 21 (R1): category 'event' (one-off screenings) + film link
- * (Special.ID_Film → film title) added.
+ * (Special.film_id → film title) added.
  *
  * @param string $category 'special', 'deal' or 'event'
  * @return list<array{ID:int, Name:string, Beschreibung:?string, Kategorie:string,
- *                    Vorstellungen:int, ID_Film:?int, FilmTitel:?string}>
+ *                    Vorstellungen:int, film_id:?int, FilmTitel:?string}>
  */
 function specials_aktive_mit_anzahl(string $kategorie): array
 {
@@ -27,27 +27,27 @@ function specials_aktive_mit_anzahl(string $kategorie): array
         throw new InvalidArgumentException('Ungültige Special-Kategorie.');
     }
     $stmt = pdo()->prepare(
-        'SELECT sp.ID, sp.Name, sp.Beschreibung, sp.Kategorie, sp.ID_Film,
-                sp.Saison, sp.Zielgruppe,
-                f.Titel AS FilmTitel,
-                (SELECT COUNT(*) FROM Auffuehrung a
-                  WHERE a.ID_Special = sp.ID AND a.Datum >= CURDATE()) AS Vorstellungen
-         FROM Special sp
-         LEFT JOIN Film f ON f.ID_Film = sp.ID_Film
-         WHERE sp.Aktiv = 1 AND sp.Kategorie = ?
-         ORDER BY sp.Name'
+        'SELECT sp.id, sp.name, sp.description, sp.category, sp.film_id,
+                sp.season, sp.target_group,
+                f.title AS FilmTitel,
+                (SELECT COUNT(*) FROM screenings a
+                  WHERE a.special_id = sp.id AND a.date >= CURDATE()) AS Vorstellungen
+         FROM specials sp
+         LEFT JOIN films f ON f.film_id = sp.film_id
+         WHERE sp.is_active = 1 AND sp.category = ?
+         ORDER BY sp.name'
     );
     $stmt->execute([$kategorie]);
     $res = $stmt;
     $liste = [];
     while ($zeile = $res->fetch(PDO::FETCH_ASSOC)) {
         $liste[] = [
-            'ID'            => (int)$zeile['ID'],
-            'Name'          => (string)$zeile['Name'],
-            'Beschreibung'  => $zeile['Beschreibung'] !== null ? (string)$zeile['Beschreibung'] : null,
-            'Kategorie'     => (string)$zeile['Kategorie'],
+            'id'            => (int)$zeile['id'],
+            'name'          => (string)$zeile['name'],
+            'description'  => $zeile['description'] !== null ? (string)$zeile['description'] : null,
+            'category'     => (string)$zeile['category'],
             'Vorstellungen' => (int)$zeile['Vorstellungen'],
-            'ID_Film'       => $zeile['ID_Film'] !== null ? (int)$zeile['ID_Film'] : null,
+            'film_id'       => $zeile['film_id'] !== null ? (int)$zeile['film_id'] : null,
             'FilmTitel'     => $zeile['FilmTitel'] !== null ? (string)$zeile['FilmTitel'] : null,
         ];
     }

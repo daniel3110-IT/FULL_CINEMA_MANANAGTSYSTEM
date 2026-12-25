@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'kasse_schliessen') {
         $sessionIdPost = (int)($_POST['session_id'] ?? 0);
         $sessionOffen = $sessionIdPost > 0 ? pos_session_holen($sessionIdPost) : null;
-        if ($sessionOffen === null || (string)$sessionOffen['Status'] !== 'offen') {
+        if ($sessionOffen === null || (string)$sessionOffen['status'] !== 'offen') {
             $fehler[] = __t('Keine offene Kasse vorhanden.', 'No open register session.');
         } else {
             // Rev. 68 (Slice 2): optional Ist-Bestand + Notiz from the Z-report form.
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $neu = (string)($_POST['neuer_status'] ?? '');
         if ($rid > 0 && in_array($neu, ['offen', 'bezahlt', 'storniert'], true)) {
             try {
-                $upd = pdo()->prepare('UPDATE Rechnung SET Status = ? WHERE ID_Rechnung = ?');
+                $upd = pdo()->prepare('UPDATE invoices SET status = ? WHERE id = ?');
                 $upd->execute([$neu, $rid]);
                 audit('rechnung_status', 'Rechnung#' . $rid, $neu);
                 $meldungen[] = __t('Rechnungsstatus aktualisiert.', 'Invoice status updated.');
@@ -138,16 +138,16 @@ if (isset($_GET['csv'])) {
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
     fputcsv($out, [
-        'Session', 'Kassierer', 'EroeffnetAm', 'GeschlossenAm', 'Startbestand',
-        'Bar', 'Karte', 'Stornos', 'SollBestand', 'IstBestand', 'Differenz', 'Status',
+        'Session', 'Kassierer', 'opened_at', 'closed_at', 'opening_balance',
+        'Bar', 'Karte', 'Stornos', 'SollBestand', 'actual_balance', 'difference', 'status',
     ], ';', '"', '\\');
     foreach ($csvZeilen as $sitzung) {
         $u = pos_session_uebersicht($sitzung);
         fputcsv($out, [
-            (int)$sitzung['ID_KassenSession'],
+            (int)$sitzung['pos_session_id'],
             (string)($sitzung['BenutzerName'] ?? ''),
-            (string)($sitzung['EroeffnetAm'] ?? ''),
-            (string)($sitzung['GeschlossenAm'] ?? ''),
+            (string)($sitzung['opened_at'] ?? ''),
+            (string)($sitzung['closed_at'] ?? ''),
             number_format((float)$u['startbestand'], 2, ',', ''),
             number_format((float)$u['bar_summe'], 2, ',', ''),
             number_format((float)$u['karte_summe'], 2, ',', ''),
@@ -155,7 +155,7 @@ if (isset($_GET['csv'])) {
             number_format((float)$u['soll_bestand'], 2, ',', ''),
             $u['ist_bestand'] !== null ? number_format((float)$u['ist_bestand'], 2, ',', '') : '',
             $u['differenz'] !== null ? number_format((float)$u['differenz'], 2, ',', '') : '',
-            (string)$sitzung['Status'],
+            (string)$sitzung['status'],
         ], ';', '"', '\\');
     }
     fclose($out);
@@ -165,7 +165,7 @@ if (isset($_GET['csv'])) {
 // ------------------------------------------------------------------ View data
 $offeneSessions = [];
 foreach (pos_sessions_offen() as $ks) {
-    $summen = pos_session_summen((int)$ks['ID_KassenSession']);
+    $summen = pos_session_summen((int)$ks['pos_session_id']);
     $ks['bar_summe'] = $summen['bar_summe'];
     $ks['karte_summe'] = $summen['karte_summe'];
     $ks['bar_anzahl'] = $summen['bar_anzahl'];
@@ -175,7 +175,7 @@ foreach (pos_sessions_offen() as $ks) {
 
 $aktuelleSession = $offeneSessions[0] ?? null;
 $kassenbuch = $aktuelleSession !== null
-    ? pos_session_kassenbuch((int)$aktuelleSession['ID_KassenSession'])
+    ? pos_session_kassenbuch((int)$aktuelleSession['pos_session_id'])
     : [];
 
 // Rev. 68 (Slice 2): session analytics — all sessions + KPI aggregates.
@@ -187,8 +187,8 @@ $kpi = [
 $ticketAnzahlJeSession = [];
 try {
     $tStmt = pdo()->query(
-        "SELECT ID_KassenSession, COUNT(*) AS n FROM KassenTransaktion
-          WHERE Typ = 'ticket' GROUP BY ID_KassenSession"
+        "SELECT pos_session_id, COUNT(*) AS n FROM pos_transactions
+          WHERE type = 'ticket' GROUP BY pos_session_id"
     );
     $ticketAnzahlJeSession = $tStmt->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (PDOException) {
@@ -197,7 +197,7 @@ try {
 
 foreach (pos_sessions_alle($statusFilter !== '' ? $statusFilter : null) as $sitzung) {
     $uebersicht = pos_session_uebersicht($sitzung);
-    $sitzungId = (int)$sitzung['ID_KassenSession'];
+    $sitzungId = (int)$sitzung['pos_session_id'];
     $sessionZeilen[] = [
         'session' => $sitzung,
         'uebersicht' => $uebersicht,
@@ -207,7 +207,7 @@ foreach (pos_sessions_alle($statusFilter !== '' ? $statusFilter : null) as $sitz
     $kpi['bar_summe'] = round($kpi['bar_summe'] + (float)$uebersicht['bar_summe'], 2);
     $kpi['karte_summe'] = round($kpi['karte_summe'] + (float)$uebersicht['karte_summe'], 2);
     $kpi['tickets'] += (int)($ticketAnzahlJeSession[$sitzungId] ?? 0);
-    if ((string)$sitzung['Status'] === 'offen') {
+    if ((string)$sitzung['status'] === 'offen') {
         $kpi['offen']++;
     } else {
         $kpi['geschlossen']++;
@@ -322,12 +322,12 @@ usort($alleBuchungenAnzeige, static function (array $a, array $b) use ($sortBy, 
 // Rev. 72 (Slice 6): invoice list (Rechnung) for the payment-status workflow panel.
 $rechnungen = [];
 try {
-    $sqlR = 'SELECT re.ID_Rechnung, re.RechnungsNummer, re.Datum, re.Status, re.BetragBrutto,
-                    re.Typ, re.PdfPfad, r.BuchungsNummer
-               FROM Rechnung re
-               LEFT JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung'
-        . ($rechnungStatusFilter !== '' ? ' WHERE re.Status = ?' : '')
-        . ' ORDER BY re.ID_Rechnung DESC LIMIT 120';
+    $sqlR = 'SELECT re.id, re.invoice_number, re.date, re.status, re.gross_amount,
+                    re.type, re.pdf_path, r.booking_number
+               FROM invoices re
+               LEFT JOIN reservations r ON r.reservation_id = re.reservation_id'
+        . ($rechnungStatusFilter !== '' ? ' WHERE re.status = ?' : '')
+        . ' ORDER BY re.id DESC LIMIT 120';
     $stmtR = pdo()->prepare($sqlR);
     $stmtR->execute($rechnungStatusFilter !== '' ? [$rechnungStatusFilter] : []);
     $rechnungen = $stmtR->fetchAll(PDO::FETCH_ASSOC);
@@ -352,7 +352,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'buchungen') {
     fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
     fputcsv(
         $out,
-        ['Quelle', 'Zeit', 'Buchung', 'Kunde', 'Art', 'Zahlungsart', 'Betrag', 'Status'],
+        ['source', 'created_at', 'Buchung', 'Kunde', 'Art', 'payment_method', 'amount', 'status'],
         ';',
         '"',
         '\\'
@@ -387,7 +387,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'buchungen_datev') {
     fwrite($outD, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
     fputcsv(
         $outD,
-        ['Buchungsdatum', 'Konto', 'Betrag', 'Bezeichnung', 'Buchungstext', 'Zahlungsart', 'Quelle'],
+        ['Buchungsdatum', 'Konto', 'amount', 'label', 'Buchungstext', 'payment_method', 'source'],
         ';',
         '"',
         '\\'

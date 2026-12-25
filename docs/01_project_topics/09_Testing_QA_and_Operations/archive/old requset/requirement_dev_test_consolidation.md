@@ -13,7 +13,7 @@ legacy artefacts, and close the outstanding Phase-03 Docker host gates.
 
 | Area | Path | Check |
 |---|---|---|
-| Dev stack | `dev_and_test/docker_dev/` | compose project, `.env.example`, `bin/*.sh`, LDIF templates |
+| Dev stack | `dev_and_test/docker_containers/` | compose project, `.env.example`, `bin/*.sh`, LDIF templates |
 | Tooling | `dev_and_test/tools_dev/` | Control Center, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh` |
 | Tests | `dev_and_test/tests/` | `smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`, unittest suites |
 | Simulators | `dev_and_test/simulations/` | 4 mock servers + `simctl.sh` |
@@ -56,7 +56,7 @@ legacy artefacts, and close the outstanding Phase-03 Docker host gates.
 ## Acceptance criteria
 
 - No broken symlinks: `find . -maxdepth 1 -xtype l` returns nothing.
-- `bash dev_and_test/docker_dev/bin/preflight.sh` → 0 errors.
+- `bash dev_and_test/docker_containers/bin/preflight.sh` → 0 errors.
 - `bash dev_and_test/tests/e2e_core_only.sh` → green.
 - `bash dev_and_test/tests/e2e_rbac.sh` → green.
 - `bash dev_and_test/bin/demo.sh status` reproducible after
@@ -93,7 +93,7 @@ legacy artefacts, and close the outstanding Phase-03 Docker host gates.
 - Removing a symlink can break external scripts/tooling → caller inventory first.
 - Open: keep the symlinks until the next major release (lower risk)?
 - Open: rename `dev_and_test/` to `dev/` once consolidation is final?
-- Open: is the root `docker/` directory fully superseded by `dev_and_test/docker_dev/`?
+- Open: is the root `docker/` directory fully superseded by `dev_and_test/docker_containers/`?
 
 ## Execution log — Rev. 46 wave (17.12.2026)
 
@@ -103,8 +103,8 @@ finish consolidation now; canonical tree `dev_and_test/` only.
 | FR | Status | Evidence |
 |---|---|---|
 | FR-1 symlink inventory/decision | **DONE** | 4 symlinks inventoried (callers: docs, scripts, `integrations.php`, test imports) and **removed**: root `tests`, `tools`, `simulations`, `docker/dev` deleted; `docker/` stays (holds `apache-vhost.conf` for the production Dockerfile) |
-| FR-2 five areas functional | DONE (static) / host gate open | `dev_and_test/{bin,docker_dev,simulations,tests,tools_dev}` verified by `test_phase2_foundation_static.py`; runtime checks on Docker host |
-| FR-3 remove obsolete legacy artefacts | **DONE** | 75 files path-swept to canonical `dev_and_test/...` paths (AGENT.md, README.md, docs guides/architecture/guidelines/flach, dev_and_test scripts/tools/docs, kino code texts); functional fixes: `kino/includes/integrations.php` resolves `dev_and_test/docker_dev/integrations.json` (legacy candidate only as fallback), `e2e_rbac.sh` CSV default next to script, stack tests import from `tools_dev` |
+| FR-2 five areas functional | DONE (static) / host gate open | `dev_and_test/{bin,docker_containers,simulations,tests,tools_dev}` verified by `test_phase2_foundation_static.py`; runtime checks on Docker host |
+| FR-3 remove obsolete legacy artefacts | **DONE** | 75 files path-swept to canonical `dev_and_test/...` paths (AGENT.md, README.md, docs guides/architecture/guidelines/flach, dev_and_test scripts/tools/docs, kino code texts); functional fixes: `kino/includes/integrations.php` resolves `dev_and_test/docker_containers/integrations.json` (legacy candidate only as fallback), `e2e_rbac.sh` CSV default next to script, stack tests import from `tools_dev` |
 | FR-4 registry <-> compose sync | **DONE** | added `nextcloud-db` to `stack_registry.json`; test asserts every compose service is registered |
 | FR-5 extend preflight | **DONE** | `preflight.sh` validates `docker compose config -q` |
 | FR-6 host gates | **host gate open** | run `preflight.sh`, `e2e_core_only.sh`, `e2e_rbac.sh`, `smoke.sh`, `quality_gate.sh` (runbook: `IMPLEMENTATION_STATUS.md`) |

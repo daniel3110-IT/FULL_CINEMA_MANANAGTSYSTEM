@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int)($_POST['queue_id'] ?? 0);
             if ($id > 0) {
                 pdo()->prepare(
-                    'UPDATE WebhookQueue SET Versuche = 0, NaechsterVersuch = NOW() WHERE ID = ?'
+                    'UPDATE webhook_queue SET attempts = 0, next_attempt_at = NOW() WHERE id = ?'
                 )->execute([$id]);
                 audit('webhook_retry', 'WebhookQueue#' . $id, 'Manual retry scheduled');
                 $okMeldung = 'Queue entry scheduled for immediate retry.';
@@ -39,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int)($ergebnis['failed'] ?? 0)
             );
         } elseif ($aktion === 'clear') {
-            pdo()->exec('DELETE FROM WebhookQueue');
-            audit('webhook_clear', 'WebhookQueue', 'Queue cleared manually');
+            pdo()->exec('DELETE FROM webhook_queue');
+            audit('webhook_clear', 'webhook_queue', 'Queue cleared manually');
             $okMeldung = 'Webhook queue cleared.';
         }
     } catch (PDOException $e) {
@@ -53,13 +53,13 @@ $ziele = [];
 $letzterLauf = '';
 try {
     $queue = pdo()->query(
-        'SELECT q.ID, q.ID_Webhook, q.Event, q.Payload, q.Versuche, q.NaechsterVersuch, w.URL
-           FROM WebhookQueue q
-           LEFT JOIN Webhook w ON w.ID = q.ID_Webhook
-          ORDER BY q.NaechsterVersuch ASC
+        'SELECT q.id, q.webhook_id, q.event, q.payload, q.attempts, q.next_attempt_at, w.url
+           FROM webhook_queue q
+           LEFT JOIN webhooks w ON w.id = q.webhook_id
+          ORDER BY q.next_attempt_at ASC
           LIMIT 100'
     )->fetchAll(PDO::FETCH_ASSOC);
-    $ziele = pdo()->query('SELECT ID, URL, Aktiv FROM Webhook ORDER BY ID')->fetchAll(PDO::FETCH_ASSOC);
+    $ziele = pdo()->query('SELECT id, url, is_active FROM webhooks ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     $letzterLauf = trim(konfiguration('webhook_last_run'));
 } catch (PDOException) {
     $fehler[] = 'Webhook tables are not available (schema not imported?).';

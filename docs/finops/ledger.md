@@ -82,7 +82,7 @@ auf Qwen4 Max (stoppen + Nutzer fragen) · Budget-Checkpoints 50/80/100 % je Pha
 | Integrationen (LDAP, Nextcloud) | keine (Rev. 47 entfernt) | dev/lokal | n/a | Flags über `integrations.json`; Healthchecks für ldap/lam/nextcloud-db/nextcloud, keine für collabora/coturn (Upstream-Image ohne Standard-Probe); Rev. 49: Mailcow entfernt |
 
 **Rev. 47 (Kundenauftrag):** alle `deploy.resources.limits` wurden aus `docker-compose.yml` (prod)
-und `dev_and_test/docker_dev/docker-compose.yml` (dev) entfernt — die frühere Worst-Case-Summe
+und `dev_and_test/docker_containers/docker-compose.yml` (dev) entfernt — die frühere Worst-Case-Summe
 (5 376 MB / 4,85 vCPU, Stand Rev. 39–46) entfällt. Die RAM-Werte im Control Center
 (`stack_registry.json`) bleiben nur als Schätzwerte für den Budget-Hinweis.
 
@@ -132,3 +132,10 @@ und `dev_and_test/docker_dev/docker-compose.yml` (dev) entfernt — die frühere
 - Wave: Rev. 85 CineHaus IAM + full DE/EN i18n + multi-instance integration hub.
 - Models: PLAN qwen/qwen3.6-plus (plan complete, this set) -> ACT deepseek/deepseek-v4.1-flash-1214.
 - Budget: 85/12/3; no frontier escalation; external IMDb/TMDB API OFF (D-85-07); cloud instances OFF (D-85-10).
+
+## Deepdrift audit ledger note (2026-12-24)
+- Cycle: Deepdrift architectural/codebase/UI-UX/docs audit at Rev. 85 baseline (docs-only: 10 new .md
+  + 1 export + targeted updates of ~35 existing docs; zero code/compose/schema edits; zero deletions).
+- Models: PLAN qwen/qwen3.6-plus → ACT deepseek/deepseek-v4.1-flash-1214 (fresh-chat handoff, no mode hopping).
+- Findings: 96 routes / 89 tables / 38 sim services / 63 container targets measured; 12 bug/security
+  findings + consolidation blueprint (38 → 6 `fcms-sim-*`) + P0–P5 roadmap in docs/Deepdrift_Reports/01…06.

@@ -23,7 +23,7 @@ function time_tracking_may_act(int $entryId, int $myId, bool $canManage): bool
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Benutzer FROM MitarbeiterZeiterfassung WHERE ID_Zeiterfassung = ?'
+            'SELECT member_id FROM time_entries WHERE time_entry_id = ?'
         );
         $stmt->execute([$entryId]);
         $owner = (int)$stmt->fetchColumn();
@@ -127,15 +127,15 @@ if ($canManage) {
 // My own open session + open break (self-service clock actions).
 $meineOffene = time_tracking_open_entry($myId);
 $meinePause = $meineOffene !== null
-    ? time_tracking_open_break((int)$meineOffene['ID_Zeiterfassung'])
+    ? time_tracking_open_break((int)$meineOffene['time_entry_id'])
     : null;
 
 // Open break per session (for manage actions on the list).
 $offenePausenJeSession = [];
 foreach ($offeneSessions as $os) {
-    $p = time_tracking_open_break((int)$os['ID_Zeiterfassung']);
+    $p = time_tracking_open_break((int)$os['time_entry_id']);
     if ($p !== null) {
-        $offenePausenJeSession[(int)$os['ID_Zeiterfassung']] = $p;
+        $offenePausenJeSession[(int)$os['time_entry_id']] = $p;
     }
 }
 

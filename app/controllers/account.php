@@ -32,8 +32,8 @@ $tab = (string)($_GET['tab'] ?? 'profil');
 if (!in_array($tab, $accountTabs, true)) {
     $tab = 'profil';
 }
-$showMembership   = (string)$b['Rolle'] === 'kunde';
-$showStaffPerks   = in_array((string)$b['Rolle'], ['mgmt', 'mitarbeiter'], true);
+$showMembership   = (string)$b['role'] === 'kunde';
+$showStaffPerks   = in_array((string)$b['role'], ['mgmt', 'mitarbeiter'], true);
 $showTimeTracking = $showStaffPerks;
 if ($tab === 'mitgliedschaft' && !$showMembership) {
     $tab = 'profil';
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fehler[] = 'Membership enrollment is not available for staff accounts.';
         } else {
             $typ = (string)($_POST['tarif'] ?? '');
-            $ergebnisMitglied = mitglied_beitreten((int)$b['ID_Benutzer'], $typ);
+            $ergebnisMitglied = mitglied_beitreten((int)$b['member_id'], $typ);
             umleitung(seite('account') . '&' . ($ergebnisMitglied['ok'] ? 'mitglied_ok=' : 'mitglied_fehler=')
                 . urlencode($ergebnisMitglied['detail']));   // PRG with message
         }
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (ist_personal()) {
             $fehler[] = 'Membership cancellation is not available for staff accounts.';
         } else {
-            $ergebnisMitglied = mitglied_kuendigen((int)$b['ID_Benutzer']);
+            $ergebnisMitglied = mitglied_kuendigen((int)$b['member_id']);
             umleitung(seite('account') . '&' . ($ergebnisMitglied['ok'] ? 'mitglied_ok=' : 'mitglied_fehler=')
                 . urlencode($ergebnisMitglied['detail']));
         }
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ['zeit_einstempeln', 'zeit_ausstempeln', 'pause_start', 'pause_ende'],
         true
     )) {
-        $zeitAktion = account_zeiterfassung_aktion((int)$b['ID_Benutzer'], $aktion);
+        $zeitAktion = account_zeiterfassung_aktion((int)$b['member_id'], $aktion);
         if ($zeitAktion['erfolg'] !== '') {
             $erfolg[] = $zeitAktion['erfolg'];
         }
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'gruppe_zahlen', 'gruppe_verlassen', 'gruppe_stornieren',
     ], true)) {
         require_once __DIR__ . '/../includes/account_gruppenkino.php';
-        $gkAktion = account_gruppenkino_aktion((int)$b['ID_Benutzer'], $aktion);
+        $gkAktion = account_gruppenkino_aktion((int)$b['member_id'], $aktion);
         if ($gkAktion['ok']) {
             $gkZiel = seite('account') . '&tab=gruppenkino';
             if ((string)($gkAktion['code'] ?? '') !== '') {
@@ -141,18 +141,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!$fehler) {
                 $stmt = pdo()->prepare(
-                    'UPDATE Benutzer SET Name = ?, Telefon = ?, Geburtsdatum = ?,
-                            Strasse = ?, Plz = ?, Ort = ?
-                     WHERE ID_Benutzer = ?'
+                    'UPDATE members SET name = ?, phone = ?, date_of_birth = ?,
+                            street = ?, postal_code = ?, city = ?
+                     WHERE member_id = ?'
                 );
                 $telefonya = $telefon !== '' ? $telefon : null;
                 $strassena = $strasse !== '' ? $strasse : null;
                 $plza      = $plz !== '' ? $plz : null;
                 $orta      = $ort !== '' ? $ort : null;
-                $stmt->execute([$name, $telefonya, $geburt, $strassena, $plza, $orta, $b['ID_Benutzer']]);
-                audit('profil_geaendert', (string)$b['Email'], 'Profil inkl. Rev.-25-Felder aktualisiert');
+                $stmt->execute([$name, $telefonya, $geburt, $strassena, $plza, $orta, $b['member_id']]);
+                audit('profil_geaendert', (string)$b['email'], 'Profil inkl. Rev.-25-Felder aktualisiert');
                 $erfolg[] = 'Profil gespeichert.';
-                $b['Name'] = $name;
+                $b['name'] = $name;
             }
         }
     }
@@ -162,11 +162,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $neu  = (string)($_POST['passwort_neu'] ?? '');
         $neu2 = (string)($_POST['passwort_neu2'] ?? '');
 
-        $stmt = pdo()->prepare('SELECT PassHash FROM Benutzer WHERE ID_Benutzer = ?');
-        $stmt->execute([$b['ID_Benutzer']]);
+        $stmt = pdo()->prepare('SELECT password_hash FROM members WHERE member_id = ?');
+        $stmt->execute([$b['member_id']]);
         $hashZeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
-        if ($hashZeile === null || !password_verify($alt, $hashZeile['PassHash'])) {
+        if ($hashZeile === null || !password_verify($alt, $hashZeile['password_hash'])) {
             $fehler[] = 'Aktuelles Passwort ist falsch.';
         } elseif (mb_strlen($neu) < 10) {
             $fehler[] = 'Das neue Passwort muss mindestens 10 Zeichen lang sein.';
@@ -174,9 +174,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fehler[] = 'Die neuen Passwörter stimmen nicht überein.';
         } else {
             $neuHash = passwort_hashen($neu);
-            $stmt = pdo()->prepare('UPDATE Benutzer SET PassHash = ? WHERE ID_Benutzer = ?');
-            $stmt->execute([$neuHash, $b['ID_Benutzer']]);
-            audit('passwort_geaendert', (string)$b['Email']);
+            $stmt = pdo()->prepare('UPDATE members SET password_hash = ? WHERE member_id = ?');
+            $stmt->execute([$neuHash, $b['member_id']]);
+            audit('passwort_geaendert', (string)$b['email']);
             $erfolg[] = 'Passwort geändert.';
         }
     }
@@ -186,21 +186,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($resId > 0) {
             // Only the OWN, active reservation may be cancelled.
             $stmt = pdo()->prepare(
-                'SELECT r.ID_Reservierung, a.Datum, a.Uhrzeit
-                 FROM Reservierung r
-                 LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-                 WHERE r.ID_Reservierung = ? AND r.ID_Benutzer = ? AND r.Status = ' . "'reserviert'"
+                'SELECT r.reservation_id, a.date, a.screening_time
+                 FROM reservations r
+                 LEFT JOIN screenings a ON a.screening_id = r.screening_id
+                 WHERE r.reservation_id = ? AND r.member_id = ? AND r.status = ' . "'reserviert'"
             );
-            $stmt->execute([$resId, $b['ID_Benutzer']]);
+            $stmt->execute([$resId, $b['member_id']]);
             $res = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
             if ($res === null) {
                 $fehler[] = 'Reservierung nicht gefunden oder bereits storniert.';
             } else {
                 // Deadline: ≥ 30 minutes before screening (server check, not just UI).
-                $vorstellung = strtotime(((string)$res['Datum']) . ' ' . ((string)$res['Uhrzeit']));
+                $vorstellung = strtotime(((string)$res['date']) . ' ' . ((string)$res['screening_time']));
                 if (
-                    $res['Datum'] === null || $vorstellung === false
+                    $res['date'] === null || $vorstellung === false
                     || (time() > $vorstellung - 1800)
                 ) {
                     $fehler[] = 'Eine Stornierung ist nur mindestens 30 Minuten vorbeginnendem Film möglich.';
@@ -208,16 +208,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     pdo()->beginTransaction();
                     try {
                         // Remove seat rows → UNIQUE occupancy frees the seat.
-                        $stmt = pdo()->prepare('DELETE FROM Res_beinh_Platz WHERE ID_Reservierung = ?');
+                        $stmt = pdo()->prepare('DELETE FROM reservation_seats WHERE reservation_id = ?');
                         $stmt->execute([$resId]);
 
                         $stmt = pdo()->prepare(
-                            'UPDATE Reservierung SET Status = ' . "'storniert'" . ' WHERE ID_Reservierung = ?'
+                            'UPDATE reservations SET status = ' . "'storniert'" . ' WHERE reservation_id = ?'
                         );
                         $stmt->execute([$resId]);
 
                         pdo()->commit();
-                        audit('stornierung', (string)$b['Email'], 'Reservierung #' . $resId);
+                        audit('stornierung', (string)$b['email'], 'Reservierung #' . $resId);
                         $erfolg[] = 'Reservierung storniert – die Sitze wurden freigegeben.';
                     } catch (PDOException $e) {
                         pdo()->rollBack();
@@ -231,28 +231,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // --- eigene Reservierungen auflisten ---------------------------------------
 $stmt = pdo()->prepare(
-    'SELECT r.ID_Reservierung, r.Status, r.Name, r.Mail, r.Anzahl,
-            a.Datum, a.Uhrzeit, f.Titel, s.Name AS SaalName
-     FROM Reservierung r
-     LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-     LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-     LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-     WHERE r.ID_Benutzer = ?
-     ORDER BY a.Datum DESC, a.Uhrzeit DESC
+    'SELECT r.reservation_id, r.status, r.name, r.mail, r.quantity,
+            a.date, a.screening_time, f.title, s.name AS SaalName
+     FROM reservations r
+     LEFT JOIN screenings a ON a.screening_id = r.screening_id
+     LEFT JOIN films f ON f.film_id = a.film_id
+     LEFT JOIN halls s ON s.hall_id = a.hall_id
+     WHERE r.member_id = ?
+     ORDER BY a.date DESC, a.screening_time DESC
      LIMIT 100'
 );
-$stmt->execute([$b['ID_Benutzer']]);
+$stmt->execute([$b['member_id']]);
 $eigeneReservierungen = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // G8-02 Phase 3: side-effectful helpers + request flags moved to the controller
 // verschoben (View liest keine Request-Daten; kunden_nummer_fuer() erzeugt lazy DB-Daten).
 require_once __DIR__ . '/../includes/numbers.php';
-$kundenNummerAnzeige = kunden_nummer_fuer((int)$b['ID_Benutzer']) ?? ($b['KundenNummer'] ?? null);
-$mitgliedStatus = mitglied_status((int)$b['ID_Benutzer']);
+$kundenNummerAnzeige = kunden_nummer_fuer((int)$b['member_id']) ?? ($b['customer_number'] ?? null);
+$mitgliedStatus = mitglied_status((int)$b['member_id']);
 $mitgliedOk = isset($_GET['mitglied_ok']) ? (string)$_GET['mitglied_ok'] : null;
 $mitgliedFehler = isset($_GET['mitglied_fehler']) ? (string)$_GET['mitglied_fehler'] : null;
 
 // Rev. 80: saved payment methods (JSON in Benutzer.Zahlungsinfo; token/last-4 only).
-$zahlungsmethoden = json_decode((string)($b['Zahlungsinfo'] ?? '[]'), true);
+$zahlungsmethoden = json_decode((string)($b['payment_info'] ?? '[]'), true);
 if (!is_array($zahlungsmethoden)) {
     $zahlungsmethoden = [];
 }
@@ -268,9 +268,9 @@ if (!in_array($zeitAnsicht, ['tag', 'woche', 'monat', 'jahr'], true)) {
 $offenerEintrag = null;
 $offenePause = null;
 if ($showTimeTracking) {
-    $offenerEintrag = time_tracking_open_entry((int)$b['ID_Benutzer']);
+    $offenerEintrag = time_tracking_open_entry((int)$b['member_id']);
     $offenePause = $offenerEintrag !== null
-        ? time_tracking_open_break((int)$offenerEintrag['ID_Zeiterfassung']) : null;
+        ? time_tracking_open_break((int)$offenerEintrag['time_entry_id']) : null;
     $jetzt = new DateTimeImmutable('now');
     if ($zeitAnsicht === 'tag') {
         $zVon = $jetzt->format('Y-m-d');
@@ -285,7 +285,7 @@ if ($showTimeTracking) {
         $zVon = $jetzt->modify('first day of january this year')->format('Y-m-d');
         $zBis = $jetzt->modify('last day of december this year')->format('Y-m-d');
     }
-    $zeitEintraege = time_tracking_entries((int)$b['ID_Benutzer'], $zVon, $zBis, 500);
+    $zeitEintraege = time_tracking_entries((int)$b['member_id'], $zVon, $zBis, 500);
     foreach ($zeitEintraege as $ze) {
         $zeitSumme = round($zeitSumme + time_tracking_net_hours($ze), 2);
     }
@@ -301,11 +301,11 @@ $mitarbeiterRabattBedingungen = konfiguration(
 $mitarbeiterNummer = '';
 if ($showStaffPerks) {
     try {
-        $stmtM = pdo()->prepare('SELECT PersonalNummer, Abteilung FROM Mitarbeiter WHERE ID_Benutzer = ?');
-        $stmtM->execute([(int)$b['ID_Benutzer']]);
+        $stmtM = pdo()->prepare('SELECT employee_number, department FROM employees WHERE member_id = ?');
+        $stmtM->execute([(int)$b['member_id']]);
         $maZeile = $stmtM->fetch(PDO::FETCH_ASSOC);
         if (is_array($maZeile)) {
-            $mitarbeiterNummer = (string)($maZeile['PersonalNummer'] ?? '');
+            $mitarbeiterNummer = (string)($maZeile['employee_number'] ?? '');
         }
     } catch (Throwable) {
         $mitarbeiterNummer = '';
@@ -321,7 +321,7 @@ $gkCode = '';
 if (in_array($tab, ['gruppenkino', 'buchungen'], true)) {
     require_once __DIR__ . '/../includes/account_gruppenkino.php';
     $gkCode = strtoupper(trim((string)($_GET['code'] ?? '')));
-    $gkDaten = account_gruppenkino_daten((int)$b['ID_Benutzer'], $gkCode);
+    $gkDaten = account_gruppenkino_daten((int)$b['member_id'], $gkCode);
     $gkFilme = $gkDaten['filme'];
     $gkMeineGruppen = $gkDaten['meine'];
 }

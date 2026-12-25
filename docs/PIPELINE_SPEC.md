@@ -32,7 +32,7 @@ icons, seat plans, audio cues, TTS narration, content images, PDFs) under a
 
 ## 4. Tier escalation gates
 1. **Tier 1 exhausted?** Produce a deterministic placeholder before any model.
-2. **Tier 2 (local):** inspect `/home/daniel/.lmstudio` models and `/home/daniel/pinokio`
+2. **Tier 2 (local):** inspect `$HOME/.lmstudio` models and `$HOME/pinokio`
    apps FIRST; reuse before creating. Respect Radeon 680M iGPU thermal limits —
    keep iGPU jobs short/iterative; offload heavy renders. LLM text work runs on
    64 GiB RAM (cheap, CPU-bound).

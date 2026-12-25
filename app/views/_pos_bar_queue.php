@@ -30,11 +30,11 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($posVorbestellungen as $pre) : ?>
                     <tr>
-                        <td><?= (int)$pre['ID_BarPreorder'] ?></td>
-                        <td><?= e((string)$pre['GuestName']) ?></td>
-                        <td><?= e((string)$pre['PickupSlot']) ?></td>
-                        <td><?= e(number_format((float)$pre['Total'], 2, ',', '.')) ?> €</td>
-                        <td><span class="ch-pos-chip"><?= e((string)$pre['Status']) ?></span></td>
+                        <td><?= (int)$pre['id'] ?></td>
+                        <td><?= e((string)$pre['guest_name']) ?></td>
+                        <td><?= e((string)$pre['pickup_slot']) ?></td>
+                        <td><?= e(number_format((float)$pre['total'], 2, ',', '.')) ?> €</td>
+                        <td><span class="ch-pos-chip"><?= e((string)$pre['status']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

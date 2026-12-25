@@ -30,8 +30,8 @@ function treue_stufen(): array
     }
     try {
         $stufen = pdo()->query(
-            'SELECT ID_Stufe, Schluessel, Bezeichnung, MinPunkte, RabattProzent, Vorteile
-               FROM TreueStufe WHERE Aktiv = 1 ORDER BY MinPunkte ASC'
+            'SELECT id, key_name, label, min_points, discount_percent, perks
+               FROM loyalty_tiers WHERE is_active = 1 ORDER BY min_points ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
         $stufen = [];
@@ -47,7 +47,7 @@ function treue_stufe_fuer_punkte(int $punkte): ?array
 {
     $treffer = null;
     foreach (treue_stufen() as $stufe) {
-        if ($punkte >= (int)$stufe['MinPunkte']) {
+        if ($punkte >= (int)$stufe['min_points']) {
             $treffer = $stufe;
         }
     }
@@ -61,16 +61,16 @@ function treue_stufe_fuer_punkte(int $punkte): ?array
 function treue_stufe_aktualisieren(int $benutzerId): string
 {
     try {
-        $stmt = pdo()->prepare('SELECT TreuePunkteGuthaben FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT loyalty_points_balance FROM members WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         $punkte = (int)$stmt->fetchColumn();
         $stufe = treue_stufe_fuer_punkte($punkte);
         if ($stufe === null) {
             return '';
         }
-        pdo()->prepare('UPDATE Benutzer SET LoyaltyTier = ? WHERE ID_Benutzer = ?')
-            ->execute([$stufe['Schluessel'], $benutzerId]);
-        return (string)$stufe['Schluessel'];
+        pdo()->prepare('UPDATE members SET loyalty_tier = ? WHERE member_id = ?')
+            ->execute([$stufe['key_name'], $benutzerId]);
+        return (string)$stufe['key_name'];
     } catch (PDOException) {
         return '';
     }
@@ -108,10 +108,10 @@ function mitglied_identitaet_sichern(int $benutzerId): array
     $qr = mitglied_qr_berechnen($mitgliederId);
     try {
         pdo()->prepare(
-            'UPDATE Benutzer
-                SET MitgliederID = COALESCE(MitgliederID, ?),
-                    QrMitgliederCode = COALESCE(QrMitgliederCode, ?)
-              WHERE ID_Benutzer = ?'
+            'UPDATE members
+                SET membership_id = COALESCE(membership_id, ?),
+                    qr_membership_code = COALESCE(qr_membership_code, ?)
+              WHERE member_id = ?'
         )->execute([$mitgliederId, $qr, $benutzerId]);
     } catch (PDOException) {
         // Rev. 63 columns not migrated → identity helpers are a no-op.
@@ -127,12 +127,12 @@ function merkliste_filme(int $benutzerId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT m.ID_Merkliste, m.ID_Film, m.Benachrichtigen, m.HinzugefuegtAm,
-                    f.Titel, f.Genre, f.FSK, f.Premiere, f.PosterUrl, f.is_classic
-               FROM Merkliste m
-               JOIN Film f ON f.ID_Film = m.ID_Film
-              WHERE m.ID_Benutzer = ?
-              ORDER BY m.HinzugefuegtAm DESC'
+            'SELECT m.id, m.film_id, m.notify, m.added_at,
+                    f.title, f.genre, f.age_rating, f.premiere_date, f.poster_url, f.is_classic
+               FROM watchlist m
+               JOIN films f ON f.film_id = m.film_id
+              WHERE m.member_id = ?
+              ORDER BY m.added_at DESC'
         );
         $stmt->execute([$benutzerId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -150,8 +150,8 @@ function journal_statistik(int $benutzerId): array
     $stats = ['filme' => 0, 'bewertung_schnitt' => 0.0, 'top_genre' => ''];
     try {
         $stmt = pdo()->prepare(
-            'SELECT COUNT(*) AS n, AVG(Bewertung) AS avg_b
-               FROM FilmJournal WHERE ID_Benutzer = ?'
+            'SELECT COUNT(*) AS n, AVG(rating) AS avg_b
+               FROM film_journal WHERE member_id = ?'
         );
         $stmt->execute([$benutzerId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -159,10 +159,10 @@ function journal_statistik(int $benutzerId): array
         $stats['bewertung_schnitt'] = round((float)($row['avg_b'] ?? 0), 2);
 
         $stmt = pdo()->prepare(
-            'SELECT f.Genre, COUNT(*) AS n
-               FROM FilmJournal j JOIN Film f ON f.ID_Film = j.ID_Film
-              WHERE j.ID_Benutzer = ?
-              GROUP BY f.Genre ORDER BY n DESC LIMIT 1'
+            'SELECT f.genre, COUNT(*) AS n
+               FROM film_journal j JOIN films f ON f.film_id = j.film_id
+              WHERE j.member_id = ?
+              GROUP BY f.genre ORDER BY n DESC LIMIT 1'
         );
         $stmt->execute([$benutzerId]);
         $stats['top_genre'] = (string)($stmt->fetchColumn() ?: '');
@@ -187,13 +187,13 @@ function treue_rabatt_betrag(float $summe, ?int $benutzerId): float
         return 0.0;
     }
     try {
-        $stmt = pdo()->prepare('SELECT LoyaltyTier FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT loyalty_tier FROM members WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         $stufe = (string)($stmt->fetchColumn() ?: '');
         $pct = 0.0;
         foreach (treue_stufen() as $s) {
-            if ((string)$s['Schluessel'] === $stufe) {
-                $pct = (float)$s['RabattProzent'];
+            if ((string)$s['key_name'] === $stufe) {
+                $pct = (float)$s['discount_percent'];
                 break;
             }
         }

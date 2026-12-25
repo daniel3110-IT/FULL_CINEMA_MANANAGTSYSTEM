@@ -579,12 +579,12 @@ Governance-Regel wird ad absurdum geführt; Onboarding/Public-Repo-Qualität lei
 - [ ] **Status:** OFFEN (`PROJEKT_ROADMAP.md:80-84`, H-2)
 
 **Beschreibung**
-Die Rev.-46-Konsolidierung nach `dev_and_test/` (tools_dev, docker_dev, tests, simulations, bin) hinterlässt Kompatibilitäts-Symlinks (`tools`, `docker/dev`, `tests`, `simulations`) an alten Pfaden. Vollständigkeit, Symlink-Audit, `preflight.sh`-Erweiterung, `stack_registry.json`-Abgleich und Host-Gates sind laut Roadmap offen.
+Die Rev.-46-Konsolidierung nach `dev_and_test/` (tools_dev, docker_containers, tests, simulations, bin) hinterlässt Kompatibilitäts-Symlinks (`tools`, `docker/dev`, `tests`, `simulations`) an alten Pfaden. Vollständigkeit, Symlink-Audit, `preflight.sh`-Erweiterung, `stack_registry.json`-Abgleich und Host-Gates sind laut Roadmap offen.
 
 **Betroffene Dateien / Module**
 - `dev_and_test/` (alle 5 Bereiche)
 - Symlinks `tools/`, `docker/dev`, `tests/`, `simulations/`
-- `dev_and_test/docker_dev/bin/preflight.sh`, `stack_registry.json`
+- `dev_and_test/docker_containers/bin/preflight.sh`, `stack_registry.json`
 
 **Auswirkung auf das Projekt**
 Unklare Pfad-Wahrheit; Tests/Vorflug („preflight") ggf. unvollständig → unsichere Feature-/Test-Basis für alle Folgearbeiten.
@@ -605,7 +605,7 @@ Die ADR „Mailcow behalten/ersetzen/abschalten" (`requirement_mailcow_evaluatio
 
 **Betroffene Dateien / Module**
 - `docs/00_future_project/requirement_mailcow_evaluation.md`, `requirement_identity_ldap_audit.md`
-- `dev_and_test/docker_dev/ldap/` (LDIF-Templates), `docker_dev/bin/ldap-render.sh`, `nc-provision.sh`
+- `dev_and_test/docker_containers/ldap/` (LDIF-Templates), `docker_containers/bin/ldap-render.sh`, `nc-provision.sh`
 - `kino/includes/auth_ldap.php`, `kino/includes/ldap_client.php`
 - `test_credentials.md`
 
@@ -775,9 +775,9 @@ E2E-/Integrations-Coverage erweitern (Checkout, Archiv, RBAC, CI); externe Film-
 Neuer Container hinter Compose-Profil, LDAP-Bind, TLS, DKIM/SPF/DMARC, `MailOutbox`-Transport hinter Flag.
 
 **Betroffene Dateien / Module**
-- `dev_and_test/docker_dev/docker-compose.yml` (Profil)
+- `dev_and_test/docker_containers/docker-compose.yml` (Profil)
 - `kino/includes/mail.php`, `kino/includes/integrations.php` (Flag-Vertrag)
-- `docker_dev/ldap/` (Bind)
+- `docker_containers/ldap/` (Bind)
 
 **Auswirkung:** Ohne Mail-Backend-Entscheidung (H-12) kein moderner Mail-Stack; Änderung des Integration-Flag-Contracts nötig.
 
@@ -796,7 +796,7 @@ Neuer Container hinter Compose-Profil, LDAP-Bind, TLS, DKIM/SPF/DMARC, `MailOutb
 Browser-basierter Webmail-Client für Mitarbeiterpostfächer, LDAP-Login, Container hinter Profil, `ch-*`-Theming; kein lokaler Mail-State.
 
 **Betroffene Dateien / Module**
-- Neuer Container (Profil), `dev_and_test/docker_dev/`
+- Neuer Container (Profil), `dev_and_test/docker_containers/`
 - `kino/includes/header.php`/Design-System (`ch-*`)
 
 **Auswirkung:** Mitarbeiter haben keinen Browser-Mail-Zugang; hängt an Mail-Backend.

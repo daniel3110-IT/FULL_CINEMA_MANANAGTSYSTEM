@@ -61,7 +61,7 @@ function externer_link_variablen(string $vorlage): array
 /** Visible for the current viewer? NULL/'' group = all staff. */
 function externer_link_sichtbar(array $link, array $meineGruppen): bool
 {
-    $gruppe = trim((string)($link['LdapGruppe'] ?? ''));
+    $gruppe = trim((string)($link['ldap_group'] ?? ''));
     if ($gruppe === '') {
         return true;
     }
@@ -79,10 +79,10 @@ function meine_ldap_gruppen(): array
     if ($b === null) {
         return [];
     }
-    if ((string)$b['Rolle'] === 'mgmt') {
+    if ((string)$b['role'] === 'mgmt') {
         return ['__mgmt_all__'];
     }
-    return benutzer_rollen((int)$b['ID_Benutzer']);
+    return benutzer_rollen((int)$b['member_id']);
 }
 
 /** All active links (sorted), enriched + filtered for the current viewer. @return list<array> */
@@ -91,12 +91,12 @@ function externe_links_fuer_mich(): array
     $gruppen = meine_ldap_gruppen();
     $istMgmt = in_array('__mgmt_all__', $gruppen, true);
     $alle = pdo()->query(
-        'SELECT * FROM ExternerLink WHERE Aktiv = 1 ORDER BY Sortierung, ID_ExternerLink'
+        'SELECT * FROM external_links WHERE is_active = 1 ORDER BY sort_order, id'
     )->fetchAll(PDO::FETCH_ASSOC);
     $sichtbar = [];
     foreach ($alle as $link) {
         if ($istMgmt || externer_link_sichtbar($link, $gruppen)) {
-            $link['AufgeloesteUrl'] = externer_link_url((string)$link['UrlVorlage']);
+            $link['AufgeloesteUrl'] = externer_link_url((string)$link['url_template']);
             $sichtbar[] = $link;
         }
     }
@@ -108,8 +108,8 @@ function externe_link_gruppen_katalog(): array
 {
     $katalog = ['admins'];
     try {
-        foreach (pdo()->query('SELECT Schluessel FROM PersonalRolle ORDER BY Sortierung')->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $katalog[] = (string)$r['Schluessel'];
+        foreach (pdo()->query('SELECT key_name FROM roles ORDER BY sort_order')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $katalog[] = (string)$r['key_name'];
         }
     } catch (Throwable) {
         // older DB without PersonalRolle → fall back to the documented set

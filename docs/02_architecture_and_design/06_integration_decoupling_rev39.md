@@ -15,12 +15,12 @@ LLM) is optional and can be switched off without breaking a single core page.
 flowchart TB
     subgraph CORE["CORE (always on)"]
         W["web · Apache + PHP 8.5<br/>front controller index.php"]
-        D["db · MariaDB 11.4<br/>cinodamenDB"]
+        D["db · MariaDB 11.4<br/>cinemagsys"]
         W -->|PDO prepared| D
     end
 
     subgraph FLAGS["Flag resolution (§5.2)"]
-        J["dev_and_test/docker_dev/integrations.json<br/>(written by Control Center)"]
+        J["dev_and_test/docker_containers/integrations.json<br/>(written by Control Center)"]
         E["env CINEHAUS_INTEGRATION_*"]
         F["integration_enabled(name)"]
         J --> F
@@ -38,7 +38,7 @@ flowchart TB
 
     F -->|guards every client call| INT
     W -->|only if flag ON, timeout ≤ 3 s| INT
-    G["Control Center GUI<br/>dev_and_test/tools_dev/cinehaus_control_gui.py"] -->|docker CLI| DEVSTACK["dev_and_test/docker_dev compose project"]
+    G["Control Center GUI<br/>dev_and_test/tools_dev/cinehaus_control_gui.py"] -->|docker CLI| DEVSTACK["dev_and_test/docker_containers compose project"]
     G -->|writes| J
 ```
 
@@ -55,7 +55,7 @@ flowchart TB
 
 | Priority | Source | Typical use |
 |---:|---|---|
-| 1 | `dev_and_test/docker_dev/integrations.json` (read-only mount `/etc/cinehaus/integrations.json`) | dev, written by the GUI **before** `compose up` |
+| 1 | `dev_and_test/docker_containers/integrations.json` (read-only mount `/etc/cinehaus/integrations.json`) | dev, written by the GUI **before** `compose up` |
 | 2 | `CINEHAUS_INTEGRATION_<NAME>=0|1` env | production / LAMP without GUI |
 | 3 | default **false** | safe = core only |
 
@@ -213,10 +213,10 @@ Budget guard: Σ `ram_mb` of effective rows; >85 % yellow, >100 % red with a
 confirm dialog. `plan_commands()` is the dry-run/test
 surface: it returns `(cwd, argv)` tuples, so a test can assert the exact
 compose call (`dev_and_test/tests/test_stack_executor.py`). When `ldap` is effective the
-LDIF render (`dev_and_test/docker_dev/bin/ldap-render.sh`) is planned **before** `compose up`
+LDIF render (`dev_and_test/docker_containers/bin/ldap-render.sh`) is planned **before** `compose up`
 and a failed render aborts the start (an empty `ldap/generated/` makes the
 `ldap` container exit 1). Since Rev. 40 the rendered LDIFs are copied **into**
-the `ldap` image (`dev_and_test/docker_dev/ldap/Dockerfile`) instead of being bind-mounted
+the `ldap` image (`dev_and_test/docker_containers/ldap/Dockerfile`) instead of being bind-mounted
 into `/container/service/slapd/assets/config/bootstrap/ldif/custom`: osixia's
 `startup.sh` starts with `chown -R openldap:openldap …` under `set -e`, which
 aborts with exit 1 on host mounts (read-only in Rev. 37, unmappable UIDs in
@@ -248,13 +248,13 @@ entfernt.
 ## 9. Operating the dev stack
 
 ```bash
-bash dev_and_test/docker_dev/bin/preflight.sh        # .env + integrations.json + LDIF render + ports
-cd dev_and_test/docker_dev && docker compose up -d --build
+bash dev_and_test/docker_containers/bin/preflight.sh        # .env + integrations.json + LDIF render + ports
+cd dev_and_test/docker_containers && docker compose up -d --build
 docker exec cinehaus-web php cli/seed_all.php                 # baseline demo data
 docker exec cinehaus-web php cli/seed_all.php --mit-synthetic # +40/module
 bash dev_and_test/tests/smoke.sh http://localhost:8081
 bash dev_and_test/tests/e2e_core_only.sh            # S0
-docker compose --profile identity up -d && bash dev_and_test/docker_dev/bin/nc-provision.sh
+docker compose --profile identity up -d && bash dev_and_test/docker_containers/bin/nc-provision.sh
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py  # per-container switches, budget, IAM sync
 ```
 
@@ -264,8 +264,8 @@ Troubleshooting highlights:
 |---|---|
 | `could not find driver` | image without `pdo_mysql` → rebuild both Dockerfiles |
 | first boot imports nothing | schema mount must point at `app/sql/cinehausdb.sql` |
-| `Table 'cinodamenDB.Film' doesn't exist` | stale `db_data` volume: the first-boot import of `05_cinehausdb.sh` aborted on older revisions (root password already set by the MariaDB entrypoint) → `bash dev_and_test/docker_dev/bin/db-ensure-schema.sh` (idempotent, no data loss), then `docker exec cinehaus-web php cli/seed_all.php`; alternatively `docker compose down -v` for a clean re-import |
-| LDAP bind fails after `.env` change | `bash dev_and_test/docker_dev/bin/ldap-render.sh`, then `docker compose up -d --build ldap` + `docker compose rm -sf ldap && docker volume rm cinehaus-dev_ldap_data cinehaus-dev_ldap_config` (the bootstrap LDIF only runs on an empty volume) |
+| `Table 'cinemagsys.Film' doesn't exist` | stale `db_data` volume: the first-boot import of `05_cinehausdb.sh` aborted on older revisions (root password already set by the MariaDB entrypoint) → `bash dev_and_test/docker_containers/bin/db-ensure-schema.sh` (idempotent, no data loss), then `docker exec cinehaus-web php cli/seed_all.php`; alternatively `docker compose down -v` for a clean re-import |
+| LDAP bind fails after `.env` change | `bash dev_and_test/docker_containers/bin/ldap-render.sh`, then `docker compose up -d --build ldap` + `docker compose rm -sf ldap && docker volume rm cinehaus-dev_ldap_data cinehaus-dev_ldap_config` (the bootstrap LDIF only runs on an empty volume) |
 | `cinehaus-ldap` exits (1) at start | check `docker logs cinehaus-ldap`: out-of-sync volumes → `docker compose rm -sf ldap && docker volume rm cinehaus-dev_ldap_data cinehaus-dev_ldap_config`; since Rev. 40 the LDIFs live in the image (no host bind mount, so the osixia `chown -R` cannot fail) |
 | `integrations.json` is a directory | `preflight.sh` removes it and copies the example (R-09) |
 | proxy unreachable from container | set `DOCKER_PROXY_BIND=172.17.0.1` |

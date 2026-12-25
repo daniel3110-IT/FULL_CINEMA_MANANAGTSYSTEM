@@ -68,15 +68,15 @@ $neueFilme = [
 $termineTemplate = [[1, '15:30'], [1, '18:00'], [3, '20:30'], [5, '16:00'], [8, '19:00'], [10, '17:30'], [12, '20:00']];
 $saalRotation    = [1, 2, 4, 3, 5, 6, 7, 2, 1, 4];
 
-$findeFilm     = $pdo->prepare('SELECT ID_Film FROM Film WHERE Titel = ?');
+$findeFilm     = $pdo->prepare('SELECT film_id FROM films WHERE title = ?');
 $insertFilm    = $pdo->prepare(
-    'INSERT INTO Film (Titel, Genre, FSK, Laenge, Preis, LogenPreis, Aktiv, Beschreibung,
-                       Format, Sprache, Premiere)
+    'INSERT INTO films (title, genre, age_rating, duration, price, loge_price, is_active, description,
+                       format, language, premiere_date)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
 );
-$pruefeSlot   = $pdo->prepare('SELECT COUNT(*) FROM Auffuehrung WHERE ID_Saal = ? AND Datum = ? AND Uhrzeit = ?');
-$insertVo     = $pdo->prepare('INSERT INTO Auffuehrung (Datum, Uhrzeit, ID_Saal, ID_Film, ID_Special) VALUES (?, ?, ?, ?, ?)');
-$hatVorstellungen = $pdo->prepare('SELECT COUNT(*) FROM Auffuehrung WHERE ID_Film = ?');
+$pruefeSlot   = $pdo->prepare('SELECT COUNT(*) FROM screenings WHERE hall_id = ? AND date = ? AND screening_time = ?');
+$insertVo     = $pdo->prepare('INSERT INTO screenings (date, screening_time, hall_id, film_id, special_id) VALUES (?, ?, ?, ?, ?)');
+$hatVorstellungen = $pdo->prepare('SELECT COUNT(*) FROM screenings WHERE film_id = ?');
 
 /** Slot free? then insert. @return bool whether inserted. */
 $legeVo = static function (string $datum, string $uhrzeit, int $saal, int $film, ?int $special) use ($pruefeSlot, $insertVo): bool {
@@ -95,7 +95,7 @@ foreach ($neueFilme as $idx => [$titel, $genre, $fsk, $laenge, $preis, $logen, $
     $findeFilm->execute([$titel]);
     $zeile = $findeFilm->fetch();
     if ($zeile !== false) {
-        $idFilm = (int)$zeile['ID_Film'];
+        $idFilm = (int)$zeile['film_id'];
         $uebersprungen++;
         printf("Film „%s“ existiert bereits (#%d).\n", $titel, $idFilm);
     } else {
@@ -147,7 +147,7 @@ foreach ($ueerraschungsFilme as $i => $ut) {
         continue;
     }
     $datum = $mitwoche->modify('+' . (7 * $i) . ' days')->format('Y-m-d');
-    if ($legeVo($datum, '20:00', 6, (int)$zeile['ID_Film'], 4)) {
+    if ($legeVo($datum, '20:00', 6, (int)$zeile['film_id'], 4)) {
         printf("Mittwochs-Überraschung: „%s“ am %s (Saal Türkis).\n", $ut, $datum);
     }
 }

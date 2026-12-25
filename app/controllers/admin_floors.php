@@ -18,27 +18,27 @@ $floorsStempelOffen = 0;
 $floorsFehler = '';
 
 try {
-    $floorsZonen = pdo()->query('SELECT * FROM OpsZone ORDER BY SortOrder, ID_OpsZone')
+    $floorsZonen = pdo()->query('SELECT * FROM ops_zones ORDER BY sort_order, id')
         ->fetchAll(PDO::FETCH_ASSOC);
     foreach (pdo()->query(
-        "SELECT COALESCE(Zone, 'kino') AS Zone, COUNT(*) AS n FROM Schicht
-          WHERE Status <> 'abgesagt' AND Beginn >= NOW()
-          GROUP BY COALESCE(Zone, 'kino')"
+        "SELECT COALESCE(zone, 'kino') AS zone, COUNT(*) AS n FROM shifts
+          WHERE status <> 'abgesagt' AND start_time >= NOW()
+          GROUP BY COALESCE(zone, 'kino')"
     )->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-        $floorsSchichten[(string)$zeile['Zone']] = (int)$zeile['n'];
+        $floorsSchichten[(string)$zeile['zone']] = (int)$zeile['n'];
     }
     foreach (pdo()->query(
-        "SELECT Area, COUNT(*) AS n FROM TableReservation
-          WHERE Status <> 'cancelled' AND DATE(SlotStart) = CURDATE()
-          GROUP BY Area"
+        "SELECT area, COUNT(*) AS n FROM table_reservations
+          WHERE status <> 'cancelled' AND DATE(slot_start) = CURDATE()
+          GROUP BY area"
     )->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-        $floorsReservierungen[(string)$zeile['Area']] = (int)$zeile['n'];
+        $floorsReservierungen[(string)$zeile['area']] = (int)$zeile['n'];
     }
     $floorsVorbestellungen = (int)pdo()->query(
-        "SELECT COUNT(*) FROM BarPreorder WHERE Status IN ('requested','prepared')"
+        "SELECT COUNT(*) FROM bar_preorders WHERE status IN ('requested','prepared')"
     )->fetchColumn();
     $floorsStempelOffen = (int)pdo()->query(
-        'SELECT COUNT(*) FROM MitarbeiterZeiterfassung WHERE BeendetAm IS NULL'
+        'SELECT COUNT(*) FROM time_entries WHERE ended_at IS NULL'
     )->fetchColumn();
 } catch (Throwable $e) {
     error_log('[admin_floors] ' . $e->getMessage());

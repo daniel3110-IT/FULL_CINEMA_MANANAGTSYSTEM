@@ -96,4 +96,9 @@ foreach ($barGetraenke as $barItems) {
     }
 }
 
+// Rev. 88: unified catalog — Dolibarr REST (cached) first, legacy DB fallback.
+require_once __DIR__ . '/../includes/gastro_catalog.php';
+$gastroKatalog = gastro_catalog_load('bar');
+$gastroPills   = gastro_scope_pills('bar');
+
 $renderView = true;

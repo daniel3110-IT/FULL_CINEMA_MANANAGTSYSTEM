@@ -19,11 +19,11 @@ function member_journal_eintraege(int $benutzerId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT j.ID_Journal, j.ID_Film, j.BesuchtAm, j.Bewertung, j.Notiz, j.Erstellt,
-                    f.Titel, f.Genre, f.FSK, f.PosterUrl
-               FROM FilmJournal j JOIN Film f ON f.ID_Film = j.ID_Film
-              WHERE j.ID_Benutzer = ?
-              ORDER BY j.BesuchtAm DESC, j.ID_Journal DESC LIMIT 50'
+            'SELECT j.id, j.film_id, j.visited_at, j.rating, j.note, j.created_at,
+                    f.title, f.genre, f.age_rating, f.poster_url
+               FROM film_journal j JOIN films f ON f.film_id = j.film_id
+              WHERE j.member_id = ?
+              ORDER BY j.visited_at DESC, j.id DESC LIMIT 50'
         );
         $stmt->execute([$benutzerId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -40,7 +40,7 @@ function member_journal_speichern(
     ?int $bewertung,
     string $notiz = ''
 ): array {
-    $stmt = pdo()->prepare('SELECT COUNT(*) FROM Film WHERE ID_Film = ?');
+    $stmt = pdo()->prepare('SELECT COUNT(*) FROM films WHERE film_id = ?');
     $stmt->execute([$filmId]);
     if ((int)$stmt->fetchColumn() < 1) {
         return ['ok' => false, 'msg' => 'Film nicht gefunden.'];
@@ -57,7 +57,7 @@ function member_journal_speichern(
     }
     $notiz = mb_substr(trim($notiz), 0, 1000);
     pdo()->prepare(
-        'INSERT INTO FilmJournal (ID_Benutzer, ID_Film, BesuchtAm, Bewertung, Notiz)
+        'INSERT INTO film_journal (member_id, film_id, visited_at, rating, note)
          VALUES (?, ?, ?, ?, ?)'
     )->execute([$benutzerId, $filmId, $besuchtAm, $bewertung, $notiz !== '' ? $notiz : null]);
     return ['ok' => true, 'msg' => 'Journal-Eintrag gespeichert.'];
@@ -66,7 +66,7 @@ function member_journal_speichern(
 /** Genre preferences of a member (FavoritenGenres JSON + journal top genre). */
 function member_genre_praeferenzen(int $benutzerId): array
 {
-    $stmt = pdo()->prepare('SELECT FavoritenGenres FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT favorite_genres FROM members WHERE member_id = ?');
     $stmt->execute([$benutzerId]);
     $roh = (string)($stmt->fetchColumn() ?: '');
     $genres = json_decode($roh, true);
@@ -91,20 +91,20 @@ function member_empfehlungen(int $benutzerId): array
 {
     try {
         $genres = member_genre_praeferenzen($benutzerId);
-        $sql = 'SELECT f.ID_Film, f.Titel, f.Genre, f.FSK, f.Premiere, f.PosterUrl, f.is_classic
-                  FROM Film f
-                 WHERE f.Aktiv = 1
-                   AND f.ID_Film NOT IN (SELECT ID_Film FROM FilmJournal WHERE ID_Benutzer = ?)';
+        $sql = 'SELECT f.film_id, f.title, f.genre, f.age_rating, f.premiere_date, f.poster_url, f.is_classic
+                  FROM films f
+                 WHERE f.is_active = 1
+                   AND f.film_id NOT IN (SELECT film_id FROM film_journal WHERE member_id = ?)';
         $params = [$benutzerId];
         if ($genres !== []) {
             $teile = [];
             foreach ($genres as $g) {
-                $teile[] = 'f.Genre LIKE ?';
+                $teile[] = 'f.genre LIKE ?';
                 $params[] = '%' . $g . '%';
             }
             $sql .= ' AND (' . implode(' OR ', $teile) . ')';
         }
-        $sql .= ' ORDER BY f.Premiere DESC, f.ID_Film DESC LIMIT 8';
+        $sql .= ' ORDER BY f.premiere_date DESC, f.film_id DESC LIMIT 8';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -118,20 +118,20 @@ function member_release_alerts(int $benutzerId): array
 {
     try {
         $genres = member_genre_praeferenzen($benutzerId);
-        $sql = 'SELECT f.ID_Film, f.Titel, f.Genre, f.FSK, f.Premiere, f.PosterUrl
-                  FROM Film f
-                 WHERE f.Aktiv = 1 AND f.Premiere > CURDATE()
-                   AND (f.ID_Film IN (SELECT ID_Film FROM Merkliste WHERE ID_Benutzer = ?)';
+        $sql = 'SELECT f.film_id, f.title, f.genre, f.age_rating, f.premiere_date, f.poster_url
+                  FROM films f
+                 WHERE f.is_active = 1 AND f.premiere_date > CURDATE()
+                   AND (f.film_id IN (SELECT film_id FROM watchlist WHERE member_id = ?)';
         $params = [$benutzerId];
         if ($genres !== []) {
             $teile = [];
             foreach ($genres as $g) {
-                $teile[] = 'f.Genre LIKE ?';
+                $teile[] = 'f.genre LIKE ?';
                 $params[] = '%' . $g . '%';
             }
             $sql .= ' OR ' . implode(' OR ', $teile);
         }
-        $sql .= ') ORDER BY f.Premiere ASC LIMIT 12';
+        $sql .= ') ORDER BY f.premiere_date ASC LIMIT 12';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -145,18 +145,18 @@ function member_statistik(int $benutzerId): array
 {
     $stats = journal_statistik($benutzerId);
     try {
-        $stmt = pdo()->prepare('SELECT COUNT(*) FROM Merkliste WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM watchlist WHERE member_id = ?');
         $stmt->execute([$benutzerId]);
         $stats['merkliste'] = (int)$stmt->fetchColumn();
     } catch (PDOException) {
         $stats['merkliste'] = 0;   // Rev. 63 tables not migrated yet
     }
-    $stmt = pdo()->prepare('SELECT TreuePunkteGuthaben FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT loyalty_points_balance FROM members WHERE member_id = ?');
     $stmt->execute([$benutzerId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-    $stats['punkte'] = (int)($row['TreuePunkteGuthaben'] ?? 0);
+    $stats['punkte'] = (int)($row['loyalty_points_balance'] ?? 0);
     // Rev. 65 (OT-001): tier derived from points — no LoyaltyTier column read.
-    $stats['tier'] = (string)(treue_stufe_fuer_punkte($stats['punkte'])['Schluessel'] ?? 'bronze');
+    $stats['tier'] = (string)(treue_stufe_fuer_punkte($stats['punkte'])['key_name'] ?? 'bronze');
     return $stats;
 }
 
@@ -165,18 +165,18 @@ function member_digital_pass(int $benutzerId): array
 {
     $ident = mitglied_identitaet_sichern($benutzerId);
     $stmt = pdo()->prepare(
-        'SELECT Name, TreuePunkteGuthaben, Mitgliedschaft, MitgliedBis FROM Benutzer WHERE ID_Benutzer = ?'
+        'SELECT name, loyalty_points_balance, membership_type, member_until FROM members WHERE member_id = ?'
     );
     $stmt->execute([$benutzerId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     // Rev. 65 (OT-001): tier derived from points — no LoyaltyTier column read.
-    $tier = treue_stufe_fuer_punkte((int)($row['TreuePunkteGuthaben'] ?? 0));
+    $tier = treue_stufe_fuer_punkte((int)($row['loyalty_points_balance'] ?? 0));
     return [
         'mitglieder_id'  => $ident['mitglieder_id'],
         'qr_code'        => $ident['qr_code'],
-        'tier'           => (string)($tier['Schluessel'] ?? 'bronze'),
-        'mitgliedschaft' => (string)($row['Mitgliedschaft'] ?? 'keine'),
-        'gueltig_bis'    => $row['MitgliedBis'] ?? null,
+        'tier'           => (string)($tier['key_name'] ?? 'bronze'),
+        'mitgliedschaft' => (string)($row['membership_type'] ?? 'keine'),
+        'gueltig_bis'    => $row['member_until'] ?? null,
     ];
 }
 
@@ -212,7 +212,7 @@ function member_praeferenzen_speichern(int $benutzerId, array $daten): array
     $genres = array_slice(array_values(array_unique($genres)), 0, 10);
     $saal = (int)($daten['bevorzugter_saal'] ?? 0);
     if ($saal > 0) {
-        $stmt = pdo()->prepare('SELECT COUNT(*) FROM Saal WHERE ID_Saal = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM halls WHERE hall_id = ?');
         $stmt->execute([$saal]);
         if ((int)$stmt->fetchColumn() < 1) {
             return ['ok' => false, 'msg' => 'Der gewählte Saal existiert nicht.'];
@@ -226,12 +226,12 @@ function member_praeferenzen_speichern(int $benutzerId, array $daten): array
     $push = !empty($daten['push_optin']) ? 1 : 0;
     $genresJson = json_encode($genres, JSON_UNESCAPED_UNICODE) ?: '[]';
     pdo()->prepare(
-        'UPDATE Benutzer SET Land = ?, SprachPraeferenz = ?, FavoritenGenres = ?,
-                BevorzugterSaal = ?, NewsletterOptIn = ?, PushOptIn = ?
-          WHERE ID_Benutzer = ?'
+        'UPDATE members SET country = ?, language_preference = ?, favorite_genres = ?,
+                preferred_hall_id = ?, newsletter_opt_in = ?, push_opt_in = ?
+          WHERE member_id = ?'
     )->execute([$land, $sprache, $genresJson, $saal > 0 ? $saal : null, $nl, $push, $benutzerId]);
     if ($plz !== '') {
-        pdo()->prepare('UPDATE Benutzer SET Plz = ? WHERE ID_Benutzer = ?')
+        pdo()->prepare('UPDATE members SET postal_code = ? WHERE member_id = ?')
             ->execute([$plz, $benutzerId]);
     }
     audit('praeferenzen_geaendert', 'Benutzer #' . $benutzerId);
@@ -249,18 +249,18 @@ function member_journal_diagramme(int $benutzerId): array
     $monate = [];
     try {
         $stmt = pdo()->prepare(
-            'SELECT f.Genre, COUNT(*) AS n
-               FROM FilmJournal j JOIN Film f ON f.ID_Film = j.ID_Film
-              WHERE j.ID_Benutzer = ?
-              GROUP BY f.Genre ORDER BY n DESC, f.Genre LIMIT 6'
+            'SELECT f.genre, COUNT(*) AS n
+               FROM film_journal j JOIN films f ON f.film_id = j.film_id
+              WHERE j.member_id = ?
+              GROUP BY f.genre ORDER BY n DESC, f.genre LIMIT 6'
         );
         $stmt->execute([$benutzerId]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-            $genre[] = ['label' => (string)$z['Genre'], 'wert' => (float)$z['n']];
+            $genre[] = ['label' => (string)$z['genre'], 'wert' => (float)$z['n']];
         }
         $stmt = pdo()->prepare(
-            "SELECT DATE_FORMAT(BesuchtAm, '%Y-%m') AS Monat, COUNT(*) AS n
-               FROM FilmJournal WHERE ID_Benutzer = ? GROUP BY Monat"
+            "SELECT DATE_FORMAT(visited_at, '%Y-%m') AS Monat, COUNT(*) AS n
+               FROM film_journal WHERE member_id = ? GROUP BY Monat"
         );
         $stmt->execute([$benutzerId]);
         $roh = [];

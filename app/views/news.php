@@ -11,9 +11,9 @@ declare(strict_types=1);
 <?php if ($newsModus === 'detail') : ?>
         <article class="ch-card">
             <p class="ch-text-muted">
-                <span class="ch-badge"><?= e($eintrag['Kategorie']) ?></span>
-                <?= e(date('d.m.Y', strtotime((string)$eintrag['PubliziertAm']))) ?>
-                · <?= e(i18n_relativ((string)$eintrag['PubliziertAm'])) ?>
+                <span class="ch-badge"><?= e($eintrag['category']) ?></span>
+                <?= e(date('d.m.Y', strtotime((string)$eintrag['published_at']))) ?>
+                · <?= e(i18n_relativ((string)$eintrag['published_at'])) ?>
             </p>
             <h1 class="ch-title"><?= e($titel) ?></h1>
             <div><?= nl2br(e($text)) ?></div>
@@ -38,25 +38,25 @@ declare(strict_types=1);
             <?php else : ?>
                 <div class="ch-grid ch-grid--filme">
                     <?php foreach ($eintraege as $n) :
-                        $titel = news_feld($n, 'Titel');
-                        $text  = news_feld($n, 'Text');
+                        $titel = news_feld($n, 'title');
+                        $text  = news_feld($n, 'text');
                         $kuerze = mb_substr(preg_replace('/\s+/u', ' ', $text) ?? $text, 0, 160);
                         ?>
                         <article class="ch-card ch-card--film">
                             <p class="ch-text-muted">
-                                <span class="ch-badge"><?= e($n['Kategorie']) ?></span>
-                                <?= e(i18n_relativ((string)$n['PubliziertAm'])) ?>
+                                <span class="ch-badge"><?= e($n['category']) ?></span>
+                                <?= e(i18n_relativ((string)$n['published_at'])) ?>
                             </p>
                             <h2 class="ch-card__title"><?= e($titel) ?></h2>
                             <p class="ch-text-muted"><?= e($kuerze) ?>…</p>
                             <p class="ch-mb">
                             <small class="ch-text-muted"><?= e(date(
                                 'd.m.Y',
-                                strtotime((string)$n['PubliziertAm'])
+                                strtotime((string)$n['published_at'])
                             )) ?></small>
                             </p>
                             <a class="ch-btn ch-btn--primary"
-                               href="<?= e(seite('news', ['news' => (int)$n['ID']])) ?>">
+                               href="<?= e(seite('news', ['news' => (int)$n['id']])) ?>">
                                 <?= __t('Weiterlesen', 'Read more') ?>
                             </a>
                         </article>

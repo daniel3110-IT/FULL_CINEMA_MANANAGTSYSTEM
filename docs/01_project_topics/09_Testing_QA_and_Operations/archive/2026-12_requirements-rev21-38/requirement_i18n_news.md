@@ -134,7 +134,7 @@ redirect to the same page without parameter (PRG pattern). Default `de`.
 
 **One-time operational step (only for legacy DBs without DDL rights):**
 ```bash
-sudo mariadb cinodamenDB < kino/sql/news_tabelle.sql   # create table (root)
+sudo mariadb cinemagsys < kino/sql/news_tabelle.sql   # create table (root)
 php kino/cli/seed_news.php                             # 6+1 demo news (app rights)
 ```
 

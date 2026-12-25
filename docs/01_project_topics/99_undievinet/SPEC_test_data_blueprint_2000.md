@@ -3,7 +3,7 @@
 > **Parent:** [SPEC_nextcloud_and_erp_integration.md](./SPEC_nextcloud_and_erp_integration.md) (§2.5)
 > **Wave:** Rev. 72 · **Language:** English · **Tier:** T3
 > **Status:** PLAN — specification only (no seed script, **no code** in this wave).
-> **Anchors:** `dev_and_test/docker_dev/bin/nc-provision-bulk.sh`,
+> **Anchors:** `dev_and_test/docker_containers/bin/nc-provision-bulk.sh`,
 > `app/cli/erp_sync.php`, `integrations.json`.
 
 ## 1. Goal & determinism

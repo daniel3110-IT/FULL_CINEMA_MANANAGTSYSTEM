@@ -14,7 +14,7 @@
  *   4. Cloud      – OPENAI_API_KEY present (OpenAI-compatible endpoint)
  *
  * Manual override: KINO_LLM_PROVIDER=lmstudio|ollama|openai|none (see
- * dev_and_test/docker_dev/.env.example). Secrets stay in env vars only – the DB config
+ * dev_and_test/docker_containers/.env.example). Secrets stay in env vars only – the DB config
  * table may store endpoint NAMES, never keys.
  *
  * Requires the curl extension; on failure every method returns a structured

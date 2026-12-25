@@ -7,7 +7,7 @@
  *   - Original-Poster:  media/movies/poster/<film-slug>_original.<ext>
  *                       (slug from the title; ext: jpg/jpeg/png/webp/avif)
  *   - Platzhalter je Film: media/movies/poster/<film-slug>_placeholder.svg
- *   - LEGACY (still supported): media/movies/poster/film_<ID_Film>.<ext>
+ *   - LEGACY (still supported): media/movies/poster/film_<film_id>.<ext>
  *   - Generic: coming_soon_placeholder.svg (future premieres without poster)
  *                special_placeholder.svg   (specials/surprises, specials.php)
  *   - Archiv:     media/movies/poster/archiveposter/ – hier landen Poster
@@ -55,13 +55,13 @@ function film_slug(string $titel): string
     $s = preg_replace('/[^A-Za-z0-9]+/', '_', $s) ?? '';
     $s = trim($s, '_');
     if ($s === '') {
-        $s = 'Film';
+        $s = 'films';
     }
     return mb_substr($s, 0, 60);
 }
 
 /**
- * Poster path for a film row (array with ID_Film, title; PosterUrl/Premiere optional).
+ * Poster path for a film row (array with film_id, title; PosterUrl/Premiere optional).
  * @return string|null Relative web path or absolute URL; null = no poster.
  */
 function poster_pfad(array $film): ?string
@@ -69,7 +69,7 @@ function poster_pfad(array $film): ?string
     $base = __DIR__ . '/..';
 
     // 1) PosterUrl: local path (only if file exists) or external URL.
-    $extern = trim((string)($film['PosterUrl'] ?? ''));
+    $extern = trim((string)($film['poster_url'] ?? ''));
     $rel = ltrim($extern, '/');
     // Rev. 46 (M-6): lokal akzeptierte Ordner – Rev. 14 `poster/` (singular)
     // and the new test poster folder `posters/` (plural, seeds 100–108).
@@ -85,8 +85,8 @@ function poster_pfad(array $film): ?string
         return $extern;
     }
 
-    $id   = (int)($film['ID_Film'] ?? 0);
-    $slug = film_slug((string)($film['Titel'] ?? ''));
+    $id   = (int)($film['film_id'] ?? 0);
+    $slug = film_slug((string)($film['title'] ?? ''));
 
     // 2) <slug>_original.<ext> – real formats before the placeholder.
     if ($slug !== '') {
@@ -123,7 +123,7 @@ function poster_pfad(array $film): ?string
     }
 
     // 5) Coming-soon placeholder for future premieres without own poster.
-    $premiere = trim((string)($film['Premiere'] ?? ''));
+    $premiere = trim((string)($film['premiere_date'] ?? ''));
     if ($premiere !== '' && $premiere !== '0000-00-00') {
         try {
             if (

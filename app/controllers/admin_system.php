@@ -32,8 +32,8 @@ $erfolg = [];
 function system_config_speichern(string $schluessel, string $wert): void
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+        'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
     );
     $stmt->execute([$schluessel, $wert]);
 }
@@ -364,7 +364,7 @@ function system_simulatoren_status(): array
     require_once __DIR__ . '/../includes/payments.php';   // zahlung_sim_url() + integrations
     $zeilen = [];
 
-    // POS payment simulator container (services/pos_payment_simulator, --profile sim)
+    // POS payment simulator container (simulations/services/pos_payment_simulator, --profile sim)
     $posUrl = simulator_basis_url(
         trim((string)(getenv('POS_SIM_BASE_URL') ?: 'http://127.0.0.1:9090')),
         'cinehaus-pos-simulator',
@@ -375,8 +375,8 @@ function system_simulatoren_status(): array
         'Zahlungssimulator-Container — Test & Status',
         'Payment simulator container — test & status'
     ), 'detail' => __t(
-        'POS-Kartenzahlung (services/pos_payment_simulator)',
-        'POS card payment (services/pos_payment_simulator)'
+        'POS-Kartenzahlung (simulations/services/pos_payment_simulator)',
+        'POS card payment (simulations/services/pos_payment_simulator)'
     )] + system_simulator_ping($posUrl);
 
     // Payment provider simulators (mode "simulation")

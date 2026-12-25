@@ -65,7 +65,7 @@ Owner decision: Mailcow is not part of the system anymore; the evaluation
 were removed: `stack_registry.json` row, `MAILCOW_DIR` handling in stack
 executor/model, Control Center row + probes, `iam_sync.php --mailcow` and
 `iam_mailcow*()`, LDAP service account `svc_mailcow` (+ `LDAP_MAILCOW_BIND_PASS`),
-`dev_and_test/docker_dev/mailcow/`, `MAILCOW_*` env keys, docs and tests.
+`dev_and_test/docker_containers/mailcow/`, `MAILCOW_*` env keys, docs and tests.
 The webapp keeps `MailOutbox` (queue/simulation) unchanged.
 Stalwart (M-8 / WP-5.0) and webmail (M-9 / WP-5.1) remain future work — now
 without any Mailcow dependency; the `integration_enabled('mail')` contract

@@ -21,9 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aktion = (string)($_POST['aktion'] ?? '');
 
     if ($aktion === 'getraenk_status') {
-        $drinkId = (int)($_POST['ID_BarDrink'] ?? 0);
+        $drinkId = (int)($_POST['id'] ?? 0);
         if ($drinkId > 0) {
-            $stmt = pdo()->prepare('UPDATE BarDrink SET Active = 1 - Active WHERE ID_BarDrink = ?');
+            $stmt = pdo()->prepare('UPDATE bar_drinks SET is_active = 1 - is_active WHERE id = ?');
             $stmt->execute([$drinkId]);
             audit('bar_getraenk_status', '#' . $drinkId, 'Active toggled');
             umleitung(seite('admin_bar') . '&ok=1');
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $barAdminFehler[] = __t('Ungültiger Auslastungswert.', 'Invalid occupancy value.');
         } else {
             $stmt = pdo()->prepare(
-                "UPDATE Konfiguration SET Wert = ? WHERE Schlüssel = 'bar_occupancy_override'"
+                "UPDATE configurations SET value = ? WHERE key_name = 'bar_occupancy_override'"
             );
             $stmt->execute([$wert]);
             audit('bar_auslastung_override', 'bar_occupancy_override', $wert === '' ? 'auto' : $wert);
@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($aktion === 'vorbestellung_status') {
-        $preId  = (int)($_POST['ID_BarPreorder'] ?? 0);
+        $preId  = (int)($_POST['id'] ?? 0);
         $status = (string)($_POST['status'] ?? '');
         if ($preId > 0 && in_array($status, ['prepared', 'delivered', 'cancelled'], true)) {
-            $stmt = pdo()->prepare('UPDATE BarPreorder SET Status = ? WHERE ID_BarPreorder = ?');
+            $stmt = pdo()->prepare('UPDATE bar_preorders SET status = ? WHERE id = ?');
             $stmt->execute([$status, $preId]);
             audit('bar_vorbestellung_status', '#' . $preId, $status);
             umleitung(seite('admin_bar') . '&ok=1');
@@ -66,15 +66,15 @@ $barAdminDrinks = [];
 $barAdminPreorders = [];
 try {
     $barAdminDrinks = pdo()->query(
-        'SELECT ID_BarDrink, Category, Name, Abv, Price, Active
-           FROM BarDrink ORDER BY Category, SortOrder, ID_BarDrink LIMIT 200'
+        'SELECT id, category, name, abv, price, is_active
+           FROM bar_drinks ORDER BY category, sort_order, id LIMIT 200'
     )->fetchAll(PDO::FETCH_ASSOC);
     $barAdminPreorders = pdo()->query(
-        'SELECT p.ID_BarPreorder, p.GuestName, p.GuestEmail, p.PickupSlot, p.Total,
-                p.Status, p.RecordMode, p.CreatedAt, a.Datum, a.Uhrzeit
-           FROM BarPreorder p
-           LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = p.ID_Auffuehrung
-          ORDER BY p.CreatedAt DESC LIMIT 100'
+        'SELECT p.id, p.guest_name, p.guest_email, p.pickup_slot, p.total,
+                p.status, p.record_mode, p.created_at, a.date, a.screening_time
+           FROM bar_preorders p
+           LEFT JOIN screenings a ON a.screening_id = p.screening_id
+          ORDER BY p.created_at DESC LIMIT 100'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     error_log('[admin_bar] query: ' . $e->getMessage());

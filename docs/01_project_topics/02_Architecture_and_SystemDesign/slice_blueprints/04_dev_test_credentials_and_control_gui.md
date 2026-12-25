@@ -27,7 +27,7 @@ values stay in the gitignored `.env`. Production never ships or imports `dev_and
 | Area | File | Verified state |
 |---|---|---|
 | Credentials monolith | `test_credentials.md` (repo root) | §0 auth standard + LDAP; §0.3 app admin; §0.4 employee accounts; §7.1–7.6 infra accounts, LDAP users, groups/roles, URLs/ports (8081/8080/8082/8085/8181–8184/8090), RBAC matrix (`kasse` → `admin_reservations` 200 · `admin_snacks` 403) |
-| Dev/test tree | `dev_and_test/` | `docker_dev/` (compose stack, `.env.example`, `bin/preflight.sh`, `bin/ldap-render.sh`), `tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`, `quality_gate.sh`), `simulations/`, `tools_dev/` (`cinehaus_control_gui.py`, `stack_model.py`, `stack_registry.json`, `stack_executor.py`, `code_audit.py`, `php_lint_fallback.py`, `seed_infra.sh`), `bin/demo.sh` |
+| Dev/test tree | `dev_and_test/` | `docker_containers/` (compose stack, `.env.example`, `bin/preflight.sh`, `bin/ldap-render.sh`), `tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`, `quality_gate.sh`), `simulations/`, `tools_dev/` (`cinehaus_control_gui.py`, `stack_model.py`, `stack_registry.json`, `stack_executor.py`, `code_audit.py`, `php_lint_fallback.py`, `seed_infra.sh`), `bin/demo.sh` |
 | Control GUI | `dev_and_test/tools_dev/cinehaus_control_gui.py` | Tk + customtkinter; sidebar + header + per-container ON/OFF switches (registry: `stack_registry.json` → `stack_model.py`); console tail; `--self-check` headless; worker results via callback queue (100 ms tick); no root |
 | GUI doc references | `docs/README.md` L149, `test_credentials.md` refs | canonical dev/test pointers already listed |
 | POS simulator state | — | does not exist yet (created by slice 02 T2.8) |
@@ -117,7 +117,7 @@ New panel **"POS-Simulation"** (Group 3 area):
 
 ## 5. Zero-error Dev/Test startup (T4.5)
 
-- Run `bash dev_and_test/docker_dev/bin/preflight.sh` → no errors.
+- Run `bash dev_and_test/docker_containers/bin/preflight.sh` → no errors.
 - `python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check` → exit 0.
 - `bash dev_and_test/tests/quality_gate.sh` → green.
 - `sudo mariadb -u root < app/sql/cinehausdb.sql` → idempotent re-import without errors
@@ -141,7 +141,7 @@ New panel **"POS-Simulation"** (Group 3 area):
 - [ ] Root `test_credentials.md` is a pointer; no credential table remains there; `grep -rn "test_credentials.md" docs/ AGENT.md README.md` shows updated links only.
 - [ ] Control GUI shows exactly 3 groups; every registry service appears in a group; `--self-check` exit 0.
 - [ ] POS simulation panel writes `pos_terminal_state.json` (atomic) and `--set-pos-karte reject` flips it; slice 02 Karte payment honours it.
-- [ ] `bash dev_and_test/docker_dev/bin/preflight.sh`, `--self-check`, schema re-import and `quality_gate.sh` all pass with zero errors.
+- [ ] `bash dev_and_test/docker_containers/bin/preflight.sh`, `--self-check`, schema re-import and `quality_gate.sh` all pass with zero errors.
 - [ ] No real secret exists anywhere in the new credential folder (fictional test values only).
 
 ## 8. Verification commands
@@ -150,7 +150,7 @@ New panel **"POS-Simulation"** (Group 3 area):
 python3 -c "import json;json.load(open('dev_and_test/credentials/credentials.json'));print('json ok')"
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py --set-pos-karte reject && cat dev_and_test/simulations/pos_terminal_state.json
-bash dev_and_test/docker_dev/bin/preflight.sh
+bash dev_and_test/docker_containers/bin/preflight.sh
 sudo mariadb -u root < app/sql/cinehausdb.sql
 bash dev_and_test/tests/quality_gate.sh
 grep -rn "test_credentials.md" docs/ AGENT.md README.md | head -20

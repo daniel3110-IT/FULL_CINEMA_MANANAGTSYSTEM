@@ -1,5 +1,5 @@
 # CINEHAUS simulator base image (Rev. 71) — Python 3 stdlib only, no pip.
-# Shared by all sim-* containers in dev_and_test/docker_dev/docker-compose.sim.yml.
+# Shared by all sim-* containers in dev_and_test/docker_containers/docker-compose.sim.yml.
 # Contract: GET /health + /state, POST /event + /reset (see server.py).
 FROM python:3.12-alpine
 WORKDIR /app

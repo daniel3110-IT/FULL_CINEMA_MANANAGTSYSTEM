@@ -123,20 +123,25 @@ function benutzer(): ?array
 {
     session_start_secure();
     static $cache = null;
-    static $geladen = false;
+    static $geladenFuer = null;
 
-    if ($geladen) {
+    // Rev. 88: key the request cache on the session user id – it must
+    // invalidate when the user changes WITHIN one request. index.php includes
+    // header.php before the login controller; header calls benutzer() as a
+    // guest (cached null). After benutzer_eingeloggt() the stale null made
+    // ist_webadmin() false, so cinewebadmin was redirected to `management`
+    // instead of `admin_panel` right after login.
+    $id = (int)($_SESSION['benutzer_id'] ?? 0);
+    if ($geladenFuer === $id) {
         return $cache;
     }
-    $geladen = true;
-
-    $id = (int)($_SESSION['benutzer_id'] ?? 0);
+    $geladenFuer = $id;
     if ($id <= 0) {
         return $cache = null;
     }
     $stmt = pdo()->prepare(
-        'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, AuthQuelle FROM Benutzer
-         WHERE ID_Benutzer = ? AND Aktiv = 1'
+        'SELECT member_id, email, name, role, is_active, auth_source FROM members
+         WHERE member_id = ? AND is_active = 1'
     );
     $stmt->execute([$id]);
     $row = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -153,7 +158,7 @@ function benutzer(): ?array
 function benutzer_id(): ?int
 {
     $b = benutzer();
-    return $b === null ? null : (int)$b['ID_Benutzer'];
+    return $b === null ? null : (int)$b['member_id'];
 }
 
 /**
@@ -168,7 +173,7 @@ function hat_rolle(string $rolle): bool
         return false;
     }
     $stufen = ['kunde' => 0, 'mitarbeiter' => 1, 'mgmt' => 2];
-    $hat  = $stufen[$b['Rolle']] ?? -1;
+    $hat  = $stufen[$b['role']] ?? -1;
     $soll = $stufen[$rolle] ?? PHP_INT_MAX;
     return $hat >= $soll;
 }
@@ -177,7 +182,7 @@ function hat_rolle(string $rolle): bool
 function ist_personal(): bool
 {
     $b = benutzer();
-    return $b !== null && in_array((string)$b['Rolle'], ['mgmt', 'mitarbeiter'], true);
+    return $b !== null && in_array((string)$b['role'], ['mgmt', 'mitarbeiter'], true);
 }
 
 // ---------------------------------------------------------------------------
@@ -202,11 +207,11 @@ function ist_webadmin(): bool
     if ($b === null) {
         return false;
     }
-    if ((string)($b['AuthQuelle'] ?? '') !== 'lokal') {
+    if ((string)($b['auth_source'] ?? '') !== 'lokal') {
         return false;   // LDAP/SSO identities never hold Website-Admin access
     }
     $kennung = webadmin_kennung();
-    foreach (['Name', 'Email'] as $feld) {
+    foreach (['name', 'email'] as $feld) {
         $wert = trim((string)($b[$feld] ?? ''));
         if ($wert !== '' && strcasecmp($wert, $kennung) === 0) {
             return true;
@@ -246,7 +251,7 @@ function darf_mitgliederbereich(): bool
     if ($b === null) {
         return false;
     }
-    return in_array((string)$b['Rolle'], ['kunde', 'mgmt'], true);
+    return in_array((string)$b['role'], ['kunde', 'mgmt'], true);
 }
 
 /** Guard for the member center: 403 for staff, login link for guests (Rev. 65). */
@@ -290,7 +295,7 @@ function requireCineClub(): void
         redirect_nach_login_merken((string)($_SERVER['REQUEST_URI'] ?? ''));
         umleitung(seite('login'));
     }
-    if (hat_aktive_mitgliedschaft((int)$b['ID_Benutzer'])) {
+    if (hat_aktive_mitgliedschaft((int)$b['member_id'])) {
         return;
     }
     http_response_code(403);
@@ -401,6 +406,12 @@ function seiten_recht_map(): array
         'admin_halltech'      => 'halltech.manage',
         'admin_imdb'          => 'imdb.manage',
         'admin_organizations' => 'organization.manage',
+        // Rev. 89: Management Center modules — "Mein Konto" self-service hub,
+        // unified app launcher and the Simulation & Test Containers subpage.
+        // (Fail-closed: mgmt short-circuits; employees need the permission.)
+        'my_account'           => 'account.self',
+        'admin_launcher'       => 'launcher.use',
+        'admin_sim_containers' => 'containers.manage',
     ];
 }
 
@@ -419,20 +430,20 @@ function rechte_laden(int $benutzerId): array
         // Rev. 85 (S5): permission union = role permissions UNION inherited
         // department permissions (roles ∪ departments, D-85-05).
         $stmt = pdo()->prepare(
-            'SELECT DISTINCT rr.Recht
-             FROM MitarbeiterRolle mr
-             JOIN RolleRecht rr ON rr.ID_Rolle = mr.ID_Rolle
-             WHERE mr.ID_Benutzer = ?
+            'SELECT DISTINCT rr.permission
+             FROM member_roles mr
+             JOIN role_permissions rr ON rr.role_id = mr.role_id
+             WHERE mr.member_id = ?
              UNION
-             SELECT DISTINCT dr.Recht
-             FROM MitarbeiterRolle mr
-             JOIN PersonalRolle pr ON pr.ID_Rolle = mr.ID_Rolle
-             JOIN DepartmentRecht dr ON dr.ID_Department = pr.ID_Department
-             WHERE mr.ID_Benutzer = ?'
+             SELECT DISTINCT dr.permission
+             FROM member_roles mr
+             JOIN roles pr ON pr.role_id = mr.role_id
+             JOIN department_permissions dr ON dr.department_id = pr.department_id
+             WHERE mr.member_id = ?'
         );
         $stmt->execute([$benutzerId, $benutzerId]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-            $rechte[(string)$zeile['Recht']] = true;
+            $rechte[(string)$zeile['permission']] = true;
         }
     } catch (Throwable) {
         // Table missing (older DB) → empty set; core stays usable.
@@ -447,10 +458,10 @@ function hat_recht(string $recht): bool
     if ($b === null) {
         return false;
     }
-    if ((string)$b['Rolle'] === 'mgmt') {
+    if ((string)$b['role'] === 'mgmt') {
         return true;
     }
-    return isset(rechte_laden((int)$b['ID_Benutzer'])[$recht]);
+    return isset(rechte_laden((int)$b['member_id'])[$recht]);
 }
 
 /**
@@ -471,13 +482,13 @@ function benutzer_rollen(int $benutzerId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT pr.Schluessel FROM MitarbeiterRolle mr
-             JOIN PersonalRolle pr ON pr.ID_Rolle = mr.ID_Rolle
-             WHERE mr.ID_Benutzer = ? ORDER BY pr.Sortierung'
+            'SELECT pr.key_name FROM member_roles mr
+             JOIN roles pr ON pr.role_id = mr.role_id
+             WHERE mr.member_id = ? ORDER BY pr.sort_order'
         );
         $stmt->execute([$benutzerId]);
         return array_map(
-            static fn(array $z): string => (string)$z['Schluessel'],
+            static fn(array $z): string => (string)$z['key_name'],
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
     } catch (Throwable) {
@@ -591,6 +602,13 @@ function route_guard(string $route): void
            . e(__t('Zur Startseite', 'Back to the home page')) . '</a></p></main>';
         exit;
     }
+    if ($route === 'admin_launcher') {
+        // Rev. 89: the unified app launcher is staff self-service — every staff
+        // member (mitarbeiter/mgmt) may open it regardless of role seeds; the
+        // entries themselves stay permission-filtered (service_launcher.php)
+        // and controllers/admin_launcher.php guards with requireRolle().
+        return;
+    }
     if (!str_starts_with($route, 'admin_')) {
         return;
     }
@@ -617,7 +635,7 @@ function route_guard(string $route): void
 function login_versuch_registrieren(string $email, bool $erfolg): void
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO LoginVersuch (Email, IP, Erfolg) VALUES (?, ?, ?)'
+        'INSERT INTO login_attempts (email, ip_address, success) VALUES (?, ?, ?)'
     );
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '?');
     $ok = (int)$erfolg;
@@ -630,8 +648,8 @@ function login_gesperrt(string $email): bool
     // Rev. P2 (S-04/Q-2): null-sicherer COUNT-Zugriff; zusaetzlich IP-Fenster,
     // so an attacker cannot permanently lock a single victim email.
     $stmt = pdo()->prepare(
-        'SELECT COUNT(*) AS n FROM LoginVersuch
-         WHERE Email = ? AND Erfolg = 0 AND Zeit > (NOW() - INTERVAL 15 MINUTE)'
+        'SELECT COUNT(*) AS n FROM login_attempts
+         WHERE email = ? AND success = 0 AND created_at > (NOW() - INTERVAL 15 MINUTE)'
     );
     $stmt->execute([$email]);
     $zeile = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -640,8 +658,8 @@ function login_gesperrt(string $email): bool
     }
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '?');
     $stmtIp = pdo()->prepare(
-        'SELECT COUNT(*) AS n FROM LoginVersuch
-         WHERE IP = ? AND Erfolg = 0 AND Zeit > (NOW() - INTERVAL 15 MINUTE)'
+        'SELECT COUNT(*) AS n FROM login_attempts
+         WHERE ip_address = ? AND success = 0 AND created_at > (NOW() - INTERVAL 15 MINUTE)'
     );
     $stmtIp->execute([$ip]);
     $zeileIp = $stmtIp->fetch(PDO::FETCH_ASSOC);
@@ -657,7 +675,7 @@ function audit(string $aktion, string $objekt = '', string $detail = ''): void
 {
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO AenderungsLog (ID_Benutzer, Aktion, Objekt, Detail) VALUES (?, ?, ?, ?)'
+            'INSERT INTO audit_log (member_id, action, object, detail) VALUES (?, ?, ?, ?)'
         );
         $stmt->execute([benutzer_id(), $aktion, $objekt, $detail]);
     } catch (PDOException) {
@@ -706,7 +724,7 @@ function benutzer_eingeloggt(int $id, string $rolle): void
     // Rev. 84 (S5b, D6): stamp the account mode (prod|dev|sim) into the session.
     $_SESSION['account_mode'] = 'prod';
     try {
-        $stmt = pdo()->prepare('SELECT AccountMode FROM Benutzer WHERE ID_Benutzer = ?');
+        $stmt = pdo()->prepare('SELECT account_mode FROM members WHERE member_id = ?');
         $stmt->execute([$id]);
         $modus = (string)($stmt->fetchColumn() ?: 'prod');
         if (in_array($modus, ['prod', 'dev', 'sim'], true)) {

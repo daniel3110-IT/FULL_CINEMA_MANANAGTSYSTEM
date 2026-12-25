@@ -19,7 +19,7 @@ require_once __DIR__ . '/../includes/group_booking.php';
 require_once __DIR__ . '/../includes/qr_ticket.php';
 
 $b = benutzer();
-$benutzerId = (int)$b['ID_Benutzer'];
+$benutzerId = (int)$b['member_id'];
 $tabs = ['club', 'pass', 'watchlist', 'journal', 'profile', 'receipts'];
 $tab = (string)($_GET['tab'] ?? 'club');
 // Rev. 67 (WP1): seat preferences merged into the profile tab — legacy deep
@@ -165,12 +165,12 @@ if ($tab === 'receipts') {
     $meineBelege = [];
     try {
         $stmt = pdo()->prepare(
-            'SELECT re.ID_Rechnung, re.RechnungsNummer, re.Datum, re.BetragBrutto, re.Status, re.PdfPfad,
-                    r.BuchungsNummer
-               FROM Rechnung re
-               JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung
-              WHERE r.ID_Benutzer = ?
-              ORDER BY re.ID_Rechnung DESC
+            'SELECT re.id, re.invoice_number, re.date, re.gross_amount, re.status, re.pdf_path,
+                    r.booking_number
+               FROM invoices re
+               JOIN reservations r ON r.reservation_id = re.reservation_id
+              WHERE r.member_id = ?
+              ORDER BY re.id DESC
               LIMIT 100'
         );
         $stmt->execute([$benutzerId]);
@@ -184,9 +184,9 @@ if ($tab === 'profile') {
     // app/sql/11_slice01_schema_sync.sql on legacy databases.
     try {
         $stmt = pdo()->prepare(
-            'SELECT Land, SprachPraeferenz, FavoritenGenres, BevorzugterSaal,
-                    NewsletterOptIn, PushOptIn, Plz
-               FROM Benutzer WHERE ID_Benutzer = ?'
+            'SELECT country, language_preference, favorite_genres, preferred_hall_id,
+                    newsletter_opt_in, push_opt_in, postal_code
+               FROM members WHERE member_id = ?'
         );
         $stmt->execute([$benutzerId]);
         $profil = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -194,7 +194,7 @@ if ($tab === 'profile') {
         error_log('[member] Profil-Spalten degrade: ' . $e->getMessage());
         $profil = [];
     }
-    $saalListe = pdo()->query('SELECT ID_Saal, Name, Typ FROM Saal ORDER BY ID_Saal')
+    $saalListe = pdo()->query('SELECT hall_id, name, type FROM halls ORDER BY hall_id')
         ->fetchAll(PDO::FETCH_ASSOC);
     // Rev. 67 (WP1): seat preferences are part of the profile tab now.
     $praeferenzen = member_sitzpraeferenzen($benutzerId);

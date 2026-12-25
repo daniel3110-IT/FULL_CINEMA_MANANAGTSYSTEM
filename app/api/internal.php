@@ -107,9 +107,9 @@ if ($methode === 'GET' && $pfad === 'internal/v1/health') {
 if ($methode === 'GET' && $pfad === 'internal/v1/catalog/films') {
     try {
         $rows = pdo()->query(
-            'SELECT ID_Film, Titel, TitelEn, Genre, FSK, Laenge, Preis, LogenPreis,
-                    Beschreibung, BeschreibungEn, Format, Sprache, Premiere, PosterUrl
-             FROM Film WHERE Aktiv = 1 ORDER BY Titel'
+            'SELECT film_id, title, title_en, genre, age_rating, duration, price, loge_price,
+                    description, description_en, format, language, premiere_date, poster_url
+             FROM films WHERE is_active = 1 ORDER BY title'
         )->fetchAll(PDO::FETCH_ASSOC);
         internal_out(200, ['data' => $rows]);
     } catch (Throwable $e) {
@@ -120,7 +120,7 @@ if ($methode === 'GET' && $pfad === 'internal/v1/catalog/films') {
 
 if ($methode === 'GET' && preg_match('#^internal/v1/catalog/films/(\d+)$#', $pfad, $m) === 1) {
     try {
-        $stmt = pdo()->prepare('SELECT * FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT * FROM films WHERE film_id = ?');
         $stmt->execute([(int)$m[1]]);
         internal_out(200, ['data' => $stmt->fetch(PDO::FETCH_ASSOC) ?: null]);
     } catch (Throwable $e) {
@@ -136,14 +136,14 @@ if ($methode === 'GET' && $pfad === 'internal/v1/catalog/screenings') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.ID_Film, a.Datum, a.Uhrzeit,
-                    s.Name AS SaalName, s.Typ AS SaalTyp, sp.Name AS SpecialName
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             LEFT JOIN Special sp ON sp.ID = a.ID_Special
-             WHERE a.ID_Film = ? AND a.Datum >= CURDATE()
-               AND (s.Typ IS NULL OR s.Typ <> \'lounge\' OR a.ID_Special IS NOT NULL)
-             ORDER BY a.Datum, a.Uhrzeit'
+            'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
+                    s.name AS SaalName, s.type AS SaalTyp, sp.name AS SpecialName
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             LEFT JOIN specials sp ON sp.id = a.special_id
+             WHERE a.film_id = ? AND a.date >= CURDATE()
+               AND (s.type IS NULL OR s.type <> \'lounge\' OR a.special_id IS NOT NULL)
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute([(int)$filmId]);
         internal_out(200, ['data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -156,17 +156,17 @@ if ($methode === 'GET' && $pfad === 'internal/v1/catalog/screenings') {
 if ($methode === 'GET' && $pfad === 'internal/v1/catalog/programme') {
     $specialId = filter_var($_GET['special'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     try {
-        $sql = 'SELECT a.ID_Auffuehrung, a.ID_Film, a.Datum, a.Uhrzeit,
-                       s.Name AS SaalName, sp.Name AS SpecialName
-                FROM Auffuehrung a
-                LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-                LEFT JOIN Special sp ON sp.ID = a.ID_Special
-                WHERE a.Datum >= CURDATE()';
+        $sql = 'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
+                       s.name AS SaalName, sp.name AS SpecialName
+                FROM screenings a
+                LEFT JOIN halls s ON s.hall_id = a.hall_id
+                LEFT JOIN specials sp ON sp.id = a.special_id
+                WHERE a.date >= CURDATE()';
         if ($specialId !== false) {
-            $stmt = pdo()->prepare($sql . ' AND a.ID_Special = ? ORDER BY a.Datum, a.Uhrzeit');
+            $stmt = pdo()->prepare($sql . ' AND a.special_id = ? ORDER BY a.date, a.screening_time');
             $stmt->execute([(int)$specialId]);
         } else {
-            $stmt = pdo()->query($sql . ' ORDER BY a.Datum, a.Uhrzeit');
+            $stmt = pdo()->query($sql . ' ORDER BY a.date, a.screening_time');
         }
         internal_out(200, ['data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
     } catch (Throwable $e) {
@@ -183,11 +183,11 @@ if ($methode === 'GET' && $pfad === 'internal/v1/booking/screening') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.Datum, a.Uhrzeit, a.ID_Special, s.ID_Saal, s.Name AS SaalName, s.Typ AS SaalTyp, f.Titel
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE a.ID_Auffuehrung = ?'
+            'SELECT a.date, a.screening_time, a.special_id, s.hall_id, s.name AS SaalName, s.type AS SaalTyp, f.title
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE a.screening_id = ?'
         );
         $stmt->execute([(int)$auffuehrungId]);
         internal_out(200, ['data' => $stmt->fetch(PDO::FETCH_ASSOC) ?: null]);
@@ -204,11 +204,11 @@ if ($methode === 'GET' && $pfad === 'internal/v1/booking/screenings') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.ID_Saal, s.Name AS SaalName
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             WHERE a.ID_Film = ?
-             ORDER BY a.Datum, a.Uhrzeit'
+            'SELECT a.screening_id, a.date, a.screening_time, s.hall_id, s.name AS SaalName
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             WHERE a.film_id = ?
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute([(int)$filmId]);
         internal_out(200, ['data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -225,7 +225,7 @@ if ($methode === 'GET' && $pfad === 'internal/v1/booking/occupied') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Auffuehrung = ?'
+            'SELECT seat_row, seat_column FROM reservation_seats WHERE screening_id = ?'
         );
         $stmt->execute([(int)$auffuehrungId]);
         internal_out(200, ['data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -243,9 +243,9 @@ if ($methode === 'GET' && $pfad === 'internal/v1/member/profile') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, AuthQuelle,
-                    MitgliedBis, TreuePunkteGuthaben
-             FROM Benutzer WHERE ID_Benutzer = ?'
+            'SELECT member_id, email, name, role, is_active, auth_source,
+                    member_until, loyalty_points_balance
+             FROM members WHERE member_id = ?'
         );
         $stmt->execute([(int)$benutzerId]);
         internal_out(200, ['data' => $stmt->fetch(PDO::FETCH_ASSOC) ?: null]);
@@ -262,13 +262,13 @@ if ($methode === 'GET' && $pfad === 'internal/v1/member/bookings') {
     }
     try {
         $stmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, r.ID_Auffuehrung, r.Anzahl, r.GesamtPreis, r.Status,
-                    a.Datum, a.Uhrzeit, f.Titel
-             FROM Reservierung r
-             LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE r.ID_Benutzer = ?
-             ORDER BY a.Datum DESC, a.Uhrzeit DESC'
+            'SELECT r.reservation_id, r.screening_id, r.quantity, r.total_price, r.status,
+                    a.date, a.screening_time, f.title
+             FROM reservations r
+             LEFT JOIN screenings a ON a.screening_id = r.screening_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE r.member_id = ?
+             ORDER BY a.date DESC, a.screening_time DESC'
         );
         $stmt->execute([(int)$benutzerId]);
         internal_out(200, ['data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);

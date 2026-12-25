@@ -16,7 +16,7 @@
 #           aus dev_and_test/tests/rbac_matrix.csv)
 #
 # Cleanup der Probe-Buchungen: automatisch, wenn KINO_DB_EXEC gesetzt ist
-#   KINO_DB_EXEC="docker exec -i cinehaus-db mariadb -uroot -pXXX cinodamenDB"
+#   KINO_DB_EXEC="docker exec -i cinehaus-db mariadb -uroot -pXXX cinemagsys"
 # oder KINO_DB_PASS fuer einen lokalen mariadb-Client.
 #
 # Exit: 0 = gruen, 1 = mindestens ein Verstoss.
@@ -42,7 +42,7 @@ db_exec() {
     elif [ -n "${KINO_DB_PASS:-}" ]; then
         mariadb -h "${KINO_DB_HOST:-127.0.0.1}" -P "${KINO_DB_PORT:-3306}" \
             -u "${KINO_DB_USER:-cinehaus_app}" -p"$KINO_DB_PASS" \
-            "${KINO_DB_NAME:-cinodamenDB}" -N -B -e "$1" 2>/dev/null
+            "${KINO_DB_NAME:-cinemagsys}" -N -B -e "$1" 2>/dev/null
     else
         return 127
     fi
@@ -51,15 +51,15 @@ db_exec() {
 aufraeumen() {
     db_exec "SELECT 1" >/dev/null 2>&1 || return 1
     local ids id
-    ids="$(db_exec "SELECT ID_Reservierung FROM Reservierung WHERE Mail = '$PROBE_MAIL'")"
+    ids="$(db_exec "SELECT reservation_id FROM Reservierung WHERE Mail = '$PROBE_MAIL'")"
     [ -n "$ids" ] || return 0
     for id in $ids; do
-        db_exec "DELETE FROM Res_beinh_Platz WHERE ID_Reservierung = $id;"
-        db_exec "DELETE FROM Rechnung WHERE ID_Reservierung = $id;"
-        db_exec "DELETE FROM Zahlung WHERE ID_Reservierung = $id;"
-        db_exec "DELETE FROM Reservierung WHERE ID_Reservierung = $id;"
+        db_exec "DELETE FROM reservation_seats WHERE reservation_id = $id;"
+        db_exec "DELETE FROM invoices WHERE reservation_id = $id;"
+        db_exec "DELETE FROM payments WHERE reservation_id = $id;"
+        db_exec "DELETE FROM reservations WHERE reservation_id = $id;"
     done
-    db_exec "DELETE FROM MailOutbox WHERE Empfaenger = '$PROBE_MAIL';"
+    db_exec "DELETE FROM mail_outbox WHERE recipient = '$PROBE_MAIL';"
     return 0
 }
 

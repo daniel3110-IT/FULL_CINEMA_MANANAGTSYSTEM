@@ -32,10 +32,10 @@
     <?php if ($erfolg !== null) : ?>
         <div class="ch-alert ch-alert--success" role="status">
             Gutschein erstellt:
-            <strong class="ch-code"><?= e($erfolg['Code']) ?></strong><br>
-            <?= $erfolg['Typ'] === 'prozent'
-                ? number_format((float)$erfolg['Wert'], 0, ',', '.') . '&nbsp;% Rabatt'
-                : number_format((float)$erfolg['Wert'], 2, ',', '.') . '&nbsp;€ Guthaben' ?>
+            <strong class="ch-code"><?= e($erfolg['code']) ?></strong><br>
+            <?= $erfolg['type'] === 'prozent'
+                ? number_format((float)$erfolg['value'], 0, ',', '.') . '&nbsp;% Rabatt'
+                : number_format((float)$erfolg['value'], 2, ',', '.') . '&nbsp;€ Guthaben' ?>
             – im Checkout unter „Gutscheincode“ eingeben.
         </div>
     <?php endif; ?>
@@ -73,14 +73,14 @@
                 <tbody>
                 <?php foreach ($meine as $g) : ?>
                 <tr>
-                    <td><span class="ch-code"><?= e($g['Code']) ?></span></td>
-                    <td><?= $g['Typ'] === 'prozent' ? 'Rabatt' : 'Guthaben' ?></td>
-                    <td><?= $g['Typ'] === 'prozent'
-                            ? number_format((float)$g['Wert'], 0, ',', '.') . '&nbsp;%'
-                            : number_format((float)$g['Wert'], 2, ',', '.') . '&nbsp;€' ?></td>
+                    <td><span class="ch-code"><?= e($g['code']) ?></span></td>
+                    <td><?= $g['type'] === 'prozent' ? 'Rabatt' : 'Guthaben' ?></td>
+                    <td><?= $g['type'] === 'prozent'
+                            ? number_format((float)$g['value'], 0, ',', '.') . '&nbsp;%'
+                            : number_format((float)$g['value'], 2, ',', '.') . '&nbsp;€' ?></td>
                     <td>
                         <?php
-                        $gutscheinStatus = match ((string)$g['Status']) {
+                        $gutscheinStatus = match ((string)$g['status']) {
                             'offen'      => ['ok', 'offen'],
                             'eingeloest' => ['reserviert', 'eingelöst'],
                             default      => ['storniert', 'gesperrt'],
@@ -88,8 +88,8 @@
     ?>
                         <span class="ch-badge ch-badge--<?= $gutscheinStatus[0] ?>"><?= $gutscheinStatus[1] ?></span>
                     </td>
-                    <td><?= $g['EingeloestAm'] !== null
-                            ? e(date('d.m.Y H:i', strtotime((string)$g['EingeloestAm'])))
+                    <td><?= $g['redeemed_at'] !== null
+                            ? e(date('d.m.Y H:i', strtotime((string)$g['redeemed_at'])))
                             : '–' ?></td>
                 </tr>
                 <?php endforeach; ?>

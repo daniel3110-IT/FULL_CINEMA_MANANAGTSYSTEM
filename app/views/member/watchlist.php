@@ -17,7 +17,7 @@ declare(strict_types=1);
             <label class="ch-label" for="merk-film">Film</label>
             <select class="ch-input" id="merk-film" name="film" required>
                 <?php foreach ($alleFilme as $f) : ?>
-                    <option value="<?= (int)$f['ID_Film'] ?>"><?= e((string)$f['Titel']) ?></option>
+                    <option value="<?= (int)$f['film_id'] ?>"><?= e((string)$f['title']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -36,24 +36,24 @@ declare(strict_types=1);
             <thead><tr><th>Film</th><th>Start</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($merkliste as $mFilm) :
-                $kommend = !empty($mFilm['Premiere'])
-                    && strtotime((string)$mFilm['Premiere']) > time(); ?>
+                $kommend = !empty($mFilm['premiere_date'])
+                    && strtotime((string)$mFilm['premiere_date']) > time(); ?>
                 <tr>
                     <td>
-                        <?= e((string)$mFilm['Titel']) ?>
+                        <?= e((string)$mFilm['title']) ?>
                         <?php if ($kommend) : ?>
                             <span class="ch-badge">Kommt bald</span>
                         <?php endif; ?>
                     </td>
                     <td>
-                        <?= !empty($mFilm['Premiere'])
-                            ? e(date('d.m.Y', strtotime((string)$mFilm['Premiere']))) : '–' ?>
+                        <?= !empty($mFilm['premiere_date'])
+                            ? e(date('d.m.Y', strtotime((string)$mFilm['premiere_date']))) : '–' ?>
                     </td>
                     <td>
                         <form method="post" action="<?= e(seite('member')) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="watchlist_remove">
-                            <input type="hidden" name="film" value="<?= (int)$mFilm['ID_Film'] ?>">
+                            <input type="hidden" name="film" value="<?= (int)$mFilm['film_id'] ?>">
                             <button class="ch-btn" type="submit">Entfernen</button>
                         </form>
                     </td>

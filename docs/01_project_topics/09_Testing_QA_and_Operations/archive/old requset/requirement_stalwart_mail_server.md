@@ -56,7 +56,7 @@ and DB remain unaffected when Stalwart or LDAP is off.
 | NFR-4 | Timeouts in the PHP client | ≤ 3 s (CODING_GUIDELINES §4) |
 | NFR-5 | Backup | daily archive of the named volume, documented in a guide |
 | NFR-6 | TLS | TLS 1.3 in prod, dev loopback only |
-| NFR-7 | Secrets | env only (`docker_dev/.env`), never in compose or docs |
+| NFR-7 | Secrets | env only (`docker_containers/.env`), never in compose or docs |
 
 ## Implementation plan (draft)
 

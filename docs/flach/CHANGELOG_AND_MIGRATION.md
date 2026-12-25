@@ -42,7 +42,7 @@ Status date: December 2026 · Audience: all developers · Language: English (bin
 | `docs/02_architecture_and_design/` | `docs/architecture/` | optional |
 | `docs/03_guides/` | `docs/guides/` | optional |
 | `docs/04_status_and_history/` | `docs/status/` | optional |
-| `dev_and_test/docker_dev/` (new) | – | added (this delivery) |
+| `dev_and_test/docker_containers/` (new) | – | added (this delivery) |
 | `docker/local-apache/` (new) | – | added (this delivery) |
 
 ### 2.2 API v1 → v2 endpoint mapping

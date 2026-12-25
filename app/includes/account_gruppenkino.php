@@ -69,7 +69,7 @@ function account_gruppe_verlassen(int $benutzerId, string $code): array
         return ['ok' => false, 'msg' => __t('Gruppe nicht gefunden.', 'Group not found.'), 'code' => $code];
     }
     $g = $d['gruppe'];
-    if ((int)$g['ID_Ersteller'] === $benutzerId) {
+    if ((int)$g['creator_member_id'] === $benutzerId) {
         return [
             'ok' => false,
             'msg' => __t(
@@ -79,7 +79,7 @@ function account_gruppe_verlassen(int $benutzerId, string $code): array
             'code' => $code,
         ];
     }
-    if ((string)$g['Status'] === 'storniert') {
+    if ((string)$g['status'] === 'storniert') {
         return [
             'ok' => false,
             'msg' => __t('Die Gruppe wurde storniert.', 'The group was cancelled.'),
@@ -87,9 +87,9 @@ function account_gruppe_verlassen(int $benutzerId, string $code): array
         ];
     }
     $stmt = pdo()->prepare(
-        'SELECT ID_Teilnehmer, Status FROM GruppenTeilnehmer WHERE ID_Gruppe = ? AND ID_Benutzer = ?'
+        'SELECT id, status FROM group_participants WHERE group_id = ? AND member_id = ?'
     );
-    $stmt->execute([(int)$g['ID_Gruppe'], $benutzerId]);
+    $stmt->execute([(int)$g['group_id'], $benutzerId]);
     $teil = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($teil === false) {
         return [
@@ -98,7 +98,7 @@ function account_gruppe_verlassen(int $benutzerId, string $code): array
             'code' => $code,
         ];
     }
-    if ((string)$teil['Status'] === 'bezahlt') {
+    if ((string)$teil['status'] === 'bezahlt') {
         return [
             'ok' => false,
             'msg' => __t(
@@ -109,10 +109,10 @@ function account_gruppe_verlassen(int $benutzerId, string $code): array
         ];
     }
     pdo()->prepare(
-        'UPDATE GruppenTeilnehmer
-            SET ID_Benutzer = NULL, Name = ?, Email = NULL, Status = ?, BeigetretenAm = NULL
-          WHERE ID_Teilnehmer = ?'
-    )->execute(['Offener Platz', 'eingeladen', (int)$teil['ID_Teilnehmer']]);
+        'UPDATE group_participants
+            SET member_id = NULL, name = ?, email = NULL, status = ?, joined_at = NULL
+          WHERE id = ?'
+    )->execute(['Offener Platz', 'eingeladen', (int)$teil['id']]);
     audit('gruppe_verlassen', strtoupper(trim($code)), 'Teilnehmer #' . $benutzerId);
     return [
         'ok' => true,
@@ -129,14 +129,14 @@ function account_gruppe_stornieren(int $benutzerId, string $code): array
         return ['ok' => false, 'msg' => __t('Gruppe nicht gefunden.', 'Group not found.'), 'code' => $code];
     }
     $g = $d['gruppe'];
-    if ((int)$g['ID_Ersteller'] !== $benutzerId) {
+    if ((int)$g['creator_member_id'] !== $benutzerId) {
         return [
             'ok' => false,
             'msg' => __t('Nur der Ersteller kann die Gruppe stornieren.', 'Only the creator can cancel the group.'),
             'code' => $code,
         ];
     }
-    if ((string)$g['Status'] === 'storniert') {
+    if ((string)$g['status'] === 'storniert') {
         return [
             'ok' => true,
             'msg' => __t('Die Gruppe ist bereits storniert.', 'The group is already cancelled.'),
@@ -153,11 +153,11 @@ function account_gruppe_stornieren(int $benutzerId, string $code): array
             'code' => $code,
         ];
     }
-    $gruppId = (int)$g['ID_Gruppe'];
+    $gruppId = (int)$g['group_id'];
     pdo()->beginTransaction();
     try {
-        pdo()->prepare('DELETE FROM GruppenSitz WHERE ID_Gruppe = ?')->execute([$gruppId]);
-        pdo()->prepare('UPDATE GruppenBuchung SET Status = ? WHERE ID_Gruppe = ?')->execute(['storniert', $gruppId]);
+        pdo()->prepare('DELETE FROM group_seats WHERE group_id = ?')->execute([$gruppId]);
+        pdo()->prepare('UPDATE group_bookings SET status = ? WHERE group_id = ?')->execute(['storniert', $gruppId]);
         pdo()->commit();
     } catch (PDOException) {
         if (pdo()->inTransaction()) {
@@ -188,26 +188,26 @@ function account_gruppenkino_daten(int $benutzerId, string $codeParam): array
     $filme = [];
     try {
         $zeilen = pdo()->query(
-            'SELECT f.ID_Film, f.Titel, f.FSK, f.Laenge,
-                    a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.Name AS SaalName
-               FROM Auffuehrung a
-               JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-              WHERE f.Aktiv = 1 AND a.Datum >= CURDATE()
-              ORDER BY a.Datum, a.Uhrzeit LIMIT 80'
+            'SELECT f.film_id, f.title, f.age_rating, f.duration,
+                    a.screening_id, a.date, a.screening_time, s.name AS SaalName
+               FROM screenings a
+               JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
+              WHERE f.is_active = 1 AND a.date >= CURDATE()
+              ORDER BY a.date, a.screening_time LIMIT 80'
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($zeilen as $z) {
-            $fid = (int)$z['ID_Film'];
+            $fid = (int)$z['film_id'];
             if (!isset($filme[$fid])) {
                 $filme[$fid] = [
-                    'id' => $fid, 'titel' => (string)$z['Titel'],
-                    'fsk' => (int)$z['FSK'], 'laenge' => (string)$z['Laenge'],
+                    'id' => $fid, 'titel' => (string)$z['title'],
+                    'fsk' => (int)$z['age_rating'], 'laenge' => (string)$z['duration'],
                     'vorstellungen' => [],
                 ];
             }
             $filme[$fid]['vorstellungen'][] = [
-                'id' => (int)$z['ID_Auffuehrung'],
-                'datum' => (string)$z['Datum'], 'uhrzeit' => (string)$z['Uhrzeit'],
+                'id' => (int)$z['screening_id'],
+                'datum' => (string)$z['date'], 'uhrzeit' => (string)$z['screening_time'],
                 'saal' => (string)($z['SaalName'] ?? '–'),
             ];
         }
@@ -220,22 +220,22 @@ function account_gruppenkino_daten(int $benutzerId, string $codeParam): array
     $sitzeJeGruppe = [];
     try {
         $stmt = pdo()->prepare(
-            'SELECT g.ID_Gruppe, g.ID_Ersteller, g.Code, g.Titel, g.Status, g.GesamtBetrag,
-                    a.Datum, a.Uhrzeit, s.Name AS SaalName, f.Titel AS FilmTitel,
-                    mt.Status AS MeinStatus, mt.Anteil AS MeinAnteil,
-                    (SELECT COUNT(*) FROM GruppenTeilnehmer t WHERE t.ID_Gruppe = g.ID_Gruppe) AS Anzahl,
-                    (SELECT COUNT(*) FROM GruppenTeilnehmer t2
-                      WHERE t2.ID_Gruppe = g.ID_Gruppe AND t2.Status = ?) AS Bezahlt,
-                    (SELECT COUNT(*) FROM GruppenSitz gs WHERE gs.ID_Gruppe = g.ID_Gruppe) AS SitzAnzahl
-               FROM GruppenBuchung g
-               JOIN Auffuehrung a ON a.ID_Auffuehrung = g.ID_Auffuehrung
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN GruppenTeilnehmer mt ON mt.ID_Gruppe = g.ID_Gruppe AND mt.ID_Benutzer = ?
-              WHERE g.ID_Ersteller = ?
-                 OR EXISTS (SELECT 1 FROM GruppenTeilnehmer t3
-                             WHERE t3.ID_Gruppe = g.ID_Gruppe AND t3.ID_Benutzer = ?)
-              ORDER BY g.ID_Gruppe DESC LIMIT 20'
+            'SELECT g.group_id, g.creator_member_id, g.code, g.title, g.status, g.total_amount,
+                    a.date, a.screening_time, s.name AS SaalName, f.title AS FilmTitel,
+                    mt.status AS MeinStatus, mt.share_amount AS MeinAnteil,
+                    (SELECT COUNT(*) FROM group_participants t WHERE t.group_id = g.group_id) AS quantity,
+                    (SELECT COUNT(*) FROM group_participants t2
+                      WHERE t2.group_id = g.group_id AND t2.status = ?) AS Bezahlt,
+                    (SELECT COUNT(*) FROM group_seats gs WHERE gs.group_id = g.group_id) AS SitzAnzahl
+               FROM group_bookings g
+               JOIN screenings a ON a.screening_id = g.screening_id
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
+               LEFT JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN group_participants mt ON mt.group_id = g.group_id AND mt.member_id = ?
+              WHERE g.creator_member_id = ?
+                 OR EXISTS (SELECT 1 FROM group_participants t3
+                             WHERE t3.group_id = g.group_id AND t3.member_id = ?)
+              ORDER BY g.group_id DESC LIMIT 20'
         );
         $stmt->execute(['bezahlt', $benutzerId, $benutzerId, $benutzerId]);
         $meine = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -244,31 +244,31 @@ function account_gruppenkino_daten(int $benutzerId, string $codeParam): array
     }
 
     if ($meine !== []) {
-        $ids = array_map(static fn (array $g): int => (int)$g['ID_Gruppe'], $meine);
+        $ids = array_map(static fn (array $g): int => (int)$g['group_id'], $meine);
         $platzhalter = implode(',', array_fill(0, count($ids), '?'));
         try {
             $stmt = pdo()->prepare(
-                'SELECT ID_Gruppe, ID_Benutzer, Name, Anteil, Status
-                   FROM GruppenTeilnehmer WHERE ID_Gruppe IN (' . $platzhalter . ')
-                  ORDER BY ID_Teilnehmer'
+                'SELECT group_id, member_id, name, share_amount, status
+                   FROM group_participants WHERE group_id IN (' . $platzhalter . ')
+                  ORDER BY id'
             );
             $stmt->execute($ids);
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $t) {
-                $teilnehmerJeGruppe[(int)$t['ID_Gruppe']][] = $t;
+                $teilnehmerJeGruppe[(int)$t['group_id']][] = $t;
             }
             $stmt = pdo()->prepare(
-                'SELECT ID_Gruppe, Reihe, Spalte FROM GruppenSitz
-                  WHERE ID_Gruppe IN (' . $platzhalter . ') ORDER BY Reihe, Spalte'
+                'SELECT group_id, seat_row, seat_column FROM group_seats
+                  WHERE group_id IN (' . $platzhalter . ') ORDER BY seat_row, seat_column'
             );
             $stmt->execute($ids);
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $s) {
-                $sitzeJeGruppe[(int)$s['ID_Gruppe']][] = $s;
+                $sitzeJeGruppe[(int)$s['group_id']][] = $s;
             }
         } catch (Throwable) {
             // Degrade gracefully — the group rows still render without details.
         }
         foreach ($meine as &$g) {
-            $gid = (int)$g['ID_Gruppe'];
+            $gid = (int)$g['group_id'];
             $g['Teilnehmer'] = $teilnehmerJeGruppe[$gid] ?? [];
             $g['Sitze'] = $sitzeJeGruppe[$gid] ?? [];
         }

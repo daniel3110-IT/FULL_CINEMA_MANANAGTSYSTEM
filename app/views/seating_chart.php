@@ -19,18 +19,18 @@ Der IMAX-Saal „Violett" und der Saal „Rot" laufen zusätzlich in 3D; die Lux
 
 <div class="ch-grid ch-grid--2">
     <?php foreach ($saele as $saal) : ?>
-        <?php $typLabel = saal_typ_label((string)$saal['Typ']); ?>
+        <?php $typLabel = saal_typ_label((string)$saal['type']); ?>
         <figure class="ch-card ch-stack" style="margin:0">
             <figcaption class="ch-card__title">
-                <?= saal_farbchip((string)$saal['Name']) ?>
-                <span class="ch-text-muted">(<?= $typLabel ?><?php if ((string)($saal['Formate'] ?? '2D') === '2D+3D') :
+                <?= saal_farbchip((string)$saal['name']) ?>
+                <span class="ch-text-muted">(<?= $typLabel ?><?php if ((string)($saal['formats'] ?? '2D') === '2D+3D') :
                     ?> · 2D + 3D<?php
-                                             endif; ?><?php if ((string)$saal['Typ'] === 'lounge') :
+                                             endif; ?><?php if ((string)$saal['type'] === 'lounge') :
     ?> · nur für Events<?php
                                              endif; ?>)</span>
             </figcaption>
-            <img src="<?= CINEMA_ASSETS_WEB ?>/halls/hall_<?= (int)$saal['ID_Saal'] ?>.svg"
-                 alt="Sitzplan <?= e($saal['Name']) ?> (<?= $typLabel ?>)"
+            <img src="<?= CINEMA_ASSETS_WEB ?>/halls/hall_<?= (int)$saal['hall_id'] ?>.svg"
+                 alt="Sitzplan <?= e($saal['name']) ?> (<?= $typLabel ?>)"
                  class="ch-img" loading="lazy">
         </figure>
     <?php endforeach; ?>

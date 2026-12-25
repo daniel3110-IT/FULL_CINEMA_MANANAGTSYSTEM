@@ -48,7 +48,7 @@ dc=cinehaus,dc=local
 ## Verify
 ```bash
 python3 dev_and_test/tools_dev/generate_ldap_staff.py
-bash dev_and_test/docker_dev/bin/ldap-render.sh && bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes
+bash dev_and_test/docker_containers/bin/ldap-render.sh && bash dev_and_test/docker_containers/bin/ldap-reset.sh --yes
 docker exec cinehaus-ldap ldapsearch -x -H ldap://localhost -D cn=admin,dc=cinehaus,dc=local -w "$LDAP_ADMIN_PASS" \
   -b ou=people,dc=cinehaus,dc=local dn | grep -c '^dn:'   # 253
 docker exec cinehaus-ldap ldapsearch -x -H ldap://localhost -D cn=admin,dc=cinehaus,dc=local -w "$LDAP_ADMIN_PASS" \

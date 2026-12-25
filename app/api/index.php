@@ -68,7 +68,7 @@ function api_fehler(int $code, string $meldung, ?string $errorCode = null): neve
 function api_loggen(string $ip, string $endpunkt, bool $erfolg): void
 {
     try {
-        $stmt = pdo()->prepare('INSERT INTO ApiZugriff (IP, Endpunkt, Erfolg) VALUES (?, ?, ?)');
+        $stmt = pdo()->prepare('INSERT INTO api_access_logs (ip_address, endpoint, success) VALUES (?, ?, ?)');
         $ok = (int)$erfolg;
         $stmt->execute([$ip, $endpunkt, $ok]);
     } catch (PDOException) {
@@ -93,8 +93,8 @@ function api_locked(string $ip): bool
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT COUNT(*) AS n FROM ApiZugriff
-              WHERE IP = ? AND Erfolg = 0 AND Zeit > (NOW() - INTERVAL ? MINUTE)'
+            'SELECT COUNT(*) AS n FROM api_access_logs
+              WHERE ip_address = ? AND success = 0 AND created_at > (NOW() - INTERVAL ? MINUTE)'
         );
         $stmt->execute([$ip, API_LOCK_WINDOW]);
         // Rev. P2 (Q-2): null-safe access to COUNT(*) – no ['n'] on null.
@@ -109,7 +109,7 @@ function api_locked(string $ip): bool
 function api_reset_failures(string $ip): void
 {
     try {
-        pdo()->prepare('DELETE FROM ApiZugriff WHERE IP = ? AND Erfolg = 0')->execute([$ip]);
+        pdo()->prepare('DELETE FROM api_access_logs WHERE ip_address = ? AND success = 0')->execute([$ip]);
     } catch (PDOException) {
         // log table missing → nothing to reset
     }
@@ -120,7 +120,7 @@ function api_audit(string $aktion, string $objekt, string $detail): void
 {
     try {
         pdo()->prepare(
-            'INSERT INTO AenderungsLog (ID_Benutzer, Aktion, Objekt, Detail) VALUES (NULL, ?, ?, ?)'
+            'INSERT INTO audit_log (member_id, action, object, detail) VALUES (NULL, ?, ?, ?)'
         )->execute([$aktion, $objekt, $detail]);
     } catch (PDOException) {
         error_log('API-Audit fehlgeschlagen: ' . $aktion . ' / ' . $objekt);
@@ -165,7 +165,7 @@ if ($token === '' || !hash_equals($erwartet, $token)) {
     if (api_locked($ip)) {
         api_audit(
             'api_lockout',
-            'ApiZugriff',
+            'api_access_logs',
             'IP ' . $ip . ' nach ' . API_LOCK_THRESHOLD . ' Fehlversuchen gesperrt'
         );
         error_log('REST-API-Lockout: IP ' . $ip . ' nach ' . API_LOCK_THRESHOLD
@@ -204,8 +204,8 @@ $endpunkt = strval(preg_replace('/[^a-z0-9_]/', '', $endpunkt) ?? '');
 // -------------------- Rate-Limit (Rev. 9: 300 req/min/IP) --------------------
 try {
     $stmt = pdo()->prepare(
-        'SELECT COUNT(*) AS n FROM ApiZugriff
-         WHERE IP = ? AND Zeit > (NOW() - INTERVAL 1 MINUTE)'
+        'SELECT COUNT(*) AS n FROM api_access_logs
+         WHERE ip_address = ? AND created_at > (NOW() - INTERVAL 1 MINUTE)'
     );
     $stmt->execute([$ip]);
     $ratenZeile = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -234,19 +234,19 @@ switch ($endpunkt) {
     case '':
     case 'health':
         api_loggen($ip, 'health', true);
-        api_out(200, ['status' => 'ok', 'version' => 'v1', 'Zeit' => date('c')]);
+        api_out(200, ['status' => 'ok', 'version' => 'v1', 'created_at' => date('c')]);
         // no break needed (api_out exits).
 
     case 'filme':
         api_loggen($ip, 'filme', true);
         $zeilen = pdo()->query(
-            'SELECT ID_Film, Titel, Genre, FSK, Laenge, Preis, LogenPreis, Format, Sprache, Premiere
-             FROM Film WHERE Aktiv = 1 ORDER BY Titel'
+            'SELECT film_id, title, genre, age_rating, duration, price, loge_price, format, language, premiere_date
+             FROM films WHERE is_active = 1 ORDER BY title'
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['filme' => $zeilen]);
 
     // Rev. 15: film detail of individual active films (incl. poster/trailer for
-    // externe Systeme/Partner-Seiten). ?id=<ID_Film>
+    // externe Systeme/Partner-Seiten). ?id=<film_id>
     case 'film':
         $filmId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($filmId === false) {
@@ -254,9 +254,9 @@ switch ($endpunkt) {
             api_fehler(400, 'Parameter id fehlt oder ist ungültig (Ganzzahl > 0).');
         }
         $stmt = pdo()->prepare(
-            'SELECT ID_Film, Titel, Genre, FSK, Laenge, Preis, LogenPreis, Beschreibung,
-                    Format, Sprache, Premiere, Trailer, TrailerEnUrl, PosterUrl
-             FROM Film WHERE ID_Film = ? AND Aktiv = 1'
+            'SELECT film_id, title, genre, age_rating, duration, price, loge_price, description,
+                    format, language, premiere_date, trailer_url, trailer_en_url, poster_url
+             FROM films WHERE film_id = ? AND is_active = 1'
         );
         $stmt->execute([$filmId]);
         $film = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -269,7 +269,7 @@ switch ($endpunkt) {
         $film['PosterAufgeloest'] = poster_pfad($film);
         // Rev. 46 (M-5): Cast/Crew personalities of the film (read-only).
         require_once __DIR__ . '/../includes/personalities.php';
-        $film['persoenlichkeiten'] = film_persoenlichkeiten((int)$film['ID_Film'], false);
+        $film['persoenlichkeiten'] = film_persoenlichkeiten((int)$film['film_id'], false);
         api_loggen($ip, 'film', true);
         api_out(200, ['film' => $film]);
 
@@ -292,19 +292,19 @@ switch ($endpunkt) {
         api_loggen($ip, 'bar', true);
         try {
             $getraenke = pdo()->query(
-                'SELECT ID_BarDrink, Category, Name, NameEn, TastingNotes, TastingNotesEn,
-                        GlassIcon, FilmPairing, Abv, Price
-                   FROM BarDrink WHERE Active = 1
-                  ORDER BY Category, SortOrder, ID_BarDrink'
+                'SELECT id, category, name, name_en, tasting_notes, tasting_notes_en,
+                        glass_icon, film_pairing, abv, price
+                   FROM bar_drinks WHERE is_active = 1
+                  ORDER BY category, sort_order, id'
             )->fetchAll(PDO::FETCH_ASSOC);
             $ladung = (int)pdo()->query(
-                "SELECT (SELECT COUNT(*) FROM TableReservation
-                          WHERE Area IN ('bar','lounge') AND Status <> 'cancelled'
-                            AND SlotStart BETWEEN NOW() - INTERVAL 30 MINUTE
+                "SELECT (SELECT COUNT(*) FROM table_reservations
+                          WHERE area IN ('bar','lounge') AND status <> 'cancelled'
+                            AND slot_start BETWEEN NOW() - INTERVAL 30 MINUTE
                                               AND NOW() + INTERVAL 3 HOUR)
-                      + (SELECT COUNT(*) FROM BarPreorder
-                          WHERE Status IN ('requested','prepared')
-                            AND CreatedAt > NOW() - INTERVAL 3 HOUR)"
+                      + (SELECT COUNT(*) FROM bar_preorders
+                          WHERE status IN ('requested','prepared')
+                            AND created_at > NOW() - INTERVAL 3 HOUR)"
             )->fetchColumn();
         } catch (Throwable) {
             $getraenke = [];
@@ -322,15 +322,15 @@ switch ($endpunkt) {
         api_loggen($ip, 'gastronomie', true);
         try {
             $speisen = pdo()->query(
-                'SELECT ID_MenuItem, Category, Name, NameEn, Description, DescriptionEn,
-                        Dietary, Allergens, Price, InSeat
-                   FROM MenuItem WHERE Active = 1
-                  ORDER BY Category, SortOrder, ID_MenuItem'
+                'SELECT id, category, name, name_en, description, description_en,
+                        dietary, allergens, price, in_seat
+                   FROM menu_items WHERE is_active = 1
+                  ORDER BY category, sort_order, id'
             )->fetchAll(PDO::FETCH_ASSOC);
             $plaene = pdo()->query(
-                'SELECT ID_MenuPlan, Kind, Title, TitleEn, Description, DescriptionEn,
-                        Courses, Price, ValidFrom, ValidTo
-                   FROM MenuPlan WHERE Active = 1 ORDER BY Kind, ID_MenuPlan'
+                'SELECT id, kind, title, title_en, description, description_en,
+                        courses, price, valid_from, valid_to
+                   FROM menu_plans WHERE is_active = 1 ORDER BY kind, id'
             )->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable) {
             $speisen = [];
@@ -342,13 +342,13 @@ switch ($endpunkt) {
     case 'saele':
         api_loggen($ip, 'saele', true);
         $zeilen = pdo()->query(
-            'SELECT s.ID_Saal, s.Name, s.Typ,
-                    COUNT(p.ID_Saal) AS Plaetze,
-                    COALESCE(SUM(p.Sitztyp = \'paar\'), 0) AS Paarsitze
-             FROM Saal s
-             LEFT JOIN Platz p ON p.ID_Saal = s.ID_Saal
-             GROUP BY s.ID_Saal, s.Name, s.Typ
-             ORDER BY s.ID_Saal'
+            'SELECT s.hall_id, s.name, s.type,
+                    COUNT(p.hall_id) AS Plaetze,
+                    COALESCE(SUM(p.seat_type = \'paar\'), 0) AS Paarsitze
+             FROM halls s
+             LEFT JOIN seats p ON p.hall_id = s.hall_id
+             GROUP BY s.hall_id, s.name, s.type
+             ORDER BY s.hall_id'
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['saele' => $zeilen]);
 
@@ -356,12 +356,12 @@ switch ($endpunkt) {
     case 'specials':
         api_loggen($ip, 'specials', true);
         $zeilen = pdo()->query(
-            "SELECT sp.ID, sp.Name, sp.Beschreibung, sp.Kategorie,
-                    (SELECT COUNT(*) FROM Auffuehrung a
-                      WHERE a.ID_Special = sp.ID AND a.Datum >= CURDATE()) AS VorstellungenZukunft
-             FROM Special sp
-             WHERE sp.Aktiv = 1
-             ORDER BY sp.Kategorie, sp.Name"
+            "SELECT sp.id, sp.name, sp.description, sp.category,
+                    (SELECT COUNT(*) FROM screenings a
+                      WHERE a.special_id = sp.id AND a.date >= CURDATE()) AS VorstellungenZukunft
+             FROM specials sp
+             WHERE sp.is_active = 1
+             ORDER BY sp.category, sp.name"
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['specials' => $zeilen]);
         // no break needed (api_out ends the request, return type never).
@@ -371,8 +371,8 @@ switch ($endpunkt) {
     case 'vouchers':
         api_loggen($ip, 'vouchers', true);
         $zeilen = pdo()->query(
-            'SELECT ID, Typ, Wert, Status, EingeloestAm, ErstelltAm
-             FROM Gutschein ORDER BY ID'
+            'SELECT id, type, value, status, redeemed_at, created_at
+             FROM vouchers ORDER BY id'
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['vouchers' => $zeilen]);
         // no break needed (api_out ends the request, return type never).
@@ -382,13 +382,13 @@ switch ($endpunkt) {
         $bis  = api_datum('bis', date('Y-m-d', strtotime($von . ' +14 day')));
         api_loggen($ip, 'vorstellungen', true);
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.Name AS Saal, s.Typ AS SaalTyp,
-                    f.ID_Film, f.Titel, f.FSK
-             FROM Auffuehrung a
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             WHERE a.Datum BETWEEN ? AND ?
-             ORDER BY a.Datum, a.Uhrzeit'
+            'SELECT a.screening_id, a.date, a.screening_time, s.name AS halls, s.type AS SaalTyp,
+                    f.film_id, f.title, f.age_rating
+             FROM screenings a
+             LEFT JOIN films f ON f.film_id = a.film_id
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             WHERE a.date BETWEEN ? AND ?
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute([$von, $bis]);
         api_out(200, ['von' => $von, 'bis' => $bis, 'vorstellungen' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -399,13 +399,13 @@ switch ($endpunkt) {
         $bis = api_datum('bis', date('Y-m-d'));
         api_loggen($ip, 'reservierungen', true);
         $stmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, a.Datum, a.Uhrzeit, f.Titel,
-                    r.Anzahl, r.Status, r.GesamtPreis, r.GeaendertAm
-             FROM Reservierung r
-             LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE r.GeaendertAm BETWEEN ? AND ?
-             ORDER BY r.GeaendertAm DESC
+            'SELECT r.reservation_id, a.date, a.screening_time, f.title,
+                    r.quantity, r.status, r.total_price, r.updated_at
+             FROM reservations r
+             LEFT JOIN screenings a ON a.screening_id = r.screening_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE r.updated_at BETWEEN ? AND ?
+             ORDER BY r.updated_at DESC
              LIMIT 1000'
         );
         // Rev. P2 (B-09): GeaendertAm is DATETIME – the date-only upper bound
@@ -427,12 +427,12 @@ switch ($endpunkt) {
         }
         api_loggen($ip, 'reservierung', true);
         $stmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, a.Datum, a.Uhrzeit, f.Titel, r.Anzahl, r.Status,
-                    r.GesamtPreis, r.GeaendertAm
-               FROM Reservierung r
-               LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-              WHERE r.ID_Reservierung = ?'
+            'SELECT r.reservation_id, a.date, a.screening_time, f.title, r.quantity, r.status,
+                    r.total_price, r.updated_at
+               FROM reservations r
+               LEFT JOIN screenings a ON a.screening_id = r.screening_id
+               LEFT JOIN films f ON f.film_id = a.film_id
+              WHERE r.reservation_id = ?'
         );
         $stmt->execute([$resId]);
         $zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -465,12 +465,12 @@ switch ($endpunkt) {
         $bis = api_datum('bis', date('Y-m-d'));
         api_loggen($ip, 'umsatz', true);
         $stmt = pdo()->prepare(
-            "SELECT DATE(r.GeaendertAm) AS Tag, COUNT(*) AS Buchungen,
-                    COALESCE(SUM(r.GesamtPreis), 0) AS Umsatz,
-                    COALESCE(SUM(r.Status = 'storniert'), 0) AS Stornos
-             FROM Reservierung r
-             WHERE r.GeaendertAm BETWEEN ? AND ?
-             GROUP BY DATE(r.GeaendertAm)
+            "SELECT DATE(r.updated_at) AS Tag, COUNT(*) AS Buchungen,
+                    COALESCE(SUM(r.total_price), 0) AS Umsatz,
+                    COALESCE(SUM(r.status = 'storniert'), 0) AS Stornos
+             FROM reservations r
+             WHERE r.updated_at BETWEEN ? AND ?
+             GROUP BY DATE(r.updated_at)
              ORDER BY Tag"
         );
         // Rev. P2 (B-09): DATETIME upper bound must include the end day.
@@ -481,8 +481,8 @@ switch ($endpunkt) {
     case 'lager':
         api_loggen($ip, 'lager', true);
         $zeilen = pdo()->query(
-            'SELECT ID, Kategorie, Name, Groesse, VolumenMl, GewichtG, Preis, Aktiv
-             FROM Snack ORDER BY Kategorie, Name'
+            'SELECT id, category, name, size_label, volume_ml, weight_grams, price, is_active
+             FROM snacks ORDER BY category, name'
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['snacks' => $zeilen]);
 
@@ -492,15 +492,15 @@ switch ($endpunkt) {
         $bis = api_datum('bis', date('Y-m-d'));
         api_loggen($ip, 'zahlungen', true);
         $stmt = pdo()->prepare(
-            'SELECT z.ID_Zahlung, z.ID_Reservierung, r.BuchungsNummer, z.Anbieter, z.Modus,
-                    z.TransaktionId, z.Betrag, z.Waehrung, z.Status, z.Zeit
-             FROM Zahlung z
-             LEFT JOIN Reservierung r ON r.ID_Reservierung = z.ID_Reservierung
-             WHERE z.Zeit BETWEEN ? AND ?
-             ORDER BY z.Zeit DESC
+            'SELECT z.id, z.reservation_id, r.booking_number, z.provider, z.mode,
+                    z.transaction_id, z.amount, z.currency, z.status, z.created_at
+             FROM payments z
+             LEFT JOIN reservations r ON r.reservation_id = z.reservation_id
+             WHERE z.created_at BETWEEN ? AND ?
+             ORDER BY z.created_at DESC
              LIMIT 1000'
         );
-        // Rev. P2 (B-09): z.Zeit is DATETIME – include the end day fully.
+        // Rev. P2 (B-09): z.created_at is DATETIME – include the end day fully.
         $stmt->execute([$von . ' 00:00:00', $bis . ' 23:59:59']);
         api_out(200, ['von' => $von, 'bis' => $bis,
                       'zahlungen' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -511,13 +511,13 @@ switch ($endpunkt) {
         $bis = api_datum('bis', date('Y-m-d'));
         api_loggen($ip, 'rechnungen', true);
         $stmt = pdo()->prepare(
-            'SELECT re.ID_Rechnung, re.RechnungsNummer, re.ID_Reservierung, r.BuchungsNummer,
-                    re.KundenNummer, re.Typ, re.BetragNetto, re.BetragUst, re.BetragBrutto,
-                    re.Datum, re.Status, re.PdfPfad
-             FROM Rechnung re
-             LEFT JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung
-             WHERE re.Datum BETWEEN ? AND ?
-             ORDER BY re.Datum DESC
+            'SELECT re.id, re.invoice_number, re.reservation_id, r.booking_number,
+                    re.customer_number, re.type, re.net_amount, re.tax_amount, re.gross_amount,
+                    re.date, re.status, re.pdf_path
+             FROM invoices re
+             LEFT JOIN reservations r ON r.reservation_id = re.reservation_id
+             WHERE re.date BETWEEN ? AND ?
+             ORDER BY re.date DESC
              LIMIT 1000'
         );
         $stmt->execute([$von, $bis]);
@@ -531,13 +531,13 @@ switch ($endpunkt) {
             $statusFilter = 'alle';
         }
         api_loggen($ip, 'mitglieder', true);
-        $sql = 'SELECT a.ID_Abo, a.ID_Benutzer, b.KundenNummer, a.Typ, a.Status,
-                       a.StartDatum, a.GueltigBis, a.Preis, a.TransaktionId
-                FROM MitgliedAbo a JOIN Benutzer b ON b.ID_Benutzer = a.ID_Benutzer';
+        $sql = 'SELECT a.id, a.member_id, b.customer_number, a.type, a.status,
+                       a.start_date, a.valid_until, a.price, a.transaction_id
+                FROM subscriptions a JOIN members b ON b.member_id = a.member_id';
         if ($statusFilter !== 'alle') {
-            $sql .= ' WHERE a.Status = ?';
+            $sql .= ' WHERE a.status = ?';
         }
-        $sql .= ' ORDER BY a.ID_Abo DESC LIMIT 1000';
+        $sql .= ' ORDER BY a.id DESC LIMIT 1000';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($statusFilter !== 'alle' ? [$statusFilter] : []);
         api_out(200, ['status_filter' => $statusFilter,
@@ -578,9 +578,9 @@ switch ($endpunkt) {
         // GDPR-compliant customer export – only with legal basis/data processing agreement.
         api_loggen($ip, 'benutzer', true);
         $zeilen = pdo()->query(
-            'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, CreatedAt,
-                    Mitgliedschaft, MitgliedBis
-             FROM Benutzer ORDER BY ID_Benutzer'
+            'SELECT member_id, email, name, role, is_active, created_at,
+                    membership_type, member_until
+             FROM members ORDER BY member_id'
         )->fetchAll(PDO::FETCH_ASSOC);
         api_out(200, ['benutzer' => $zeilen]);
         // no break needed (api_out ends the request, return type never).
@@ -628,7 +628,7 @@ switch ($endpunkt) {
         // no break needed (api_out ends the request, return type never).
 
     // Rev. 46 (M4): film ratings aggregate + approved reviews (read-only).
-    // GET api/index.php?endpunkt=film_ratings&film=<ID_Film>
+    // GET api/index.php?endpunkt=film_ratings&film=<film_id>
     case 'film_ratings':
         $filmId = filter_var($_GET['film'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($filmId === false) {
@@ -636,18 +636,18 @@ switch ($endpunkt) {
             api_fehler(400, 'Parameter film fehlt oder ist ungültig (Ganzzahl > 0).');
         }
         $stmt = pdo()->prepare(
-            "SELECT COUNT(*) AS anzahl, AVG(Bewertung) AS durchschnitt
-               FROM gaestebuch
-              WHERE ID_Film = ? AND Status = 'approved' AND Bewertung IS NOT NULL"
+            "SELECT COUNT(*) AS anzahl, AVG(rating) AS durchschnitt
+               FROM reviews
+              WHERE film_id = ? AND status = 'approved' AND rating IS NOT NULL"
         );
         $stmt->execute([$filmId]);
         $agg = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $anzahl = (int)($agg['anzahl'] ?? 0);
         $schnitt = $anzahl > 0 ? round((float)$agg['durchschnitt'], 2) : null;
         $stmt = pdo()->prepare(
-            "SELECT id AS ID_Bewertung, name, Bewertung, text, Erstellt
-               FROM gaestebuch
-              WHERE ID_Film = ? AND Status = 'approved' AND Bewertung IS NOT NULL
+            "SELECT id AS ID_Bewertung, name, rating, text, created_at
+               FROM reviews
+              WHERE film_id = ? AND status = 'approved' AND rating IS NOT NULL
               ORDER BY id DESC LIMIT 100"
         );
         $stmt->execute([$filmId]);

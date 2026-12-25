@@ -34,7 +34,7 @@ note. Original file names kept — other documents reference them by name.
 | File | Scope |
 |---|---|
 | `00_MASTER_SYSTEM_ARCHITECTURE.md` | Target-state specification + findings register |
-| `01_FIX_DOCKER_DEV_STACK_EXECUTION.md` | P0 dev-stack fix (SQL errors, LDAP, credential sync) |
+| `01_FIX_DOCKER_CONTAINERS_STACK_EXECUTION.md` | P0 dev-stack fix (SQL errors, LDAP, credential sync) |
 | `02_EXECUTION_PLAN_INFRASTRUCTURE_PROD_HOST.md` | Infrastructure / prod host execution plan |
 | `03_EXECUTION_PLAN_BACKEND_CORE_ROUTING.md` | Backend core & routing execution plan |
 | `04_EXECUTION_PLAN_API_CONTRACTS.md` | API contracts execution plan |
@@ -43,7 +43,7 @@ note. Original file names kept — other documents reference them by name.
 | `07_EXECUTION_PLAN_INTEGRATION_TESTING.md` | Integration testing execution plan |
 | `08_IMPLEMENTATION_SEQUENCE_AND_VERIFICATION_PROTOCOL.md` | Implementation sequence & verification protocol |
 | `09_DOCS_AUDIT_REORGANIZATION_ARCHIVING.md` | Docs audit, AGENT.md diffs, requirements archiving |
-| `FIx_Docker-dev-setck.md` | Original problem statement (raw note, referenced by `01_FIX_DOCKER_DEV_STACK_EXECUTION.md`) |
+| `FIx_Docker-dev-setck.md` | Original problem statement (raw note, referenced by `01_FIX_DOCKER_CONTAINERS_STACK_EXECUTION.md`) |
 
 ## 2026-12_requirements-rev21-38/
 

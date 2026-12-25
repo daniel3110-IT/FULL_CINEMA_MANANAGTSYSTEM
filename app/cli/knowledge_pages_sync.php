@@ -84,17 +84,17 @@ function artikel_sichern(int $id, string $titel, string $kategorie, string $inha
     if (trim($inhalt) === '') {
         return ['status' => 'übersprungen (leerer Text)', 'geaendert' => false];
     }
-    $stmt = pdo()->prepare('SELECT Inhalt FROM WikiArtikel WHERE ID_Wiki = ?');
+    $stmt = pdo()->prepare('SELECT content FROM wiki_articles WHERE wiki_id = ?');
     $stmt->execute([$id]);
     $alt = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
     if ($alt === null) {
-        $stmt = pdo()->prepare('INSERT INTO WikiArtikel (ID_Wiki, Titel, Kategorie, Inhalt, Aktiv) VALUES (?, ?, ?, ?, 1)');
+        $stmt = pdo()->prepare('INSERT INTO wiki_articles (wiki_id, title, category, content, is_active) VALUES (?, ?, ?, ?, 1)');
         $stmt->execute([$id, $titel, $kategorie, $inhalt]);
         return ['status' => 'angelegt', 'geaendert' => true];
     }
-    if ((string)$alt['Inhalt'] !== $inhalt) {
-        $stmt = pdo()->prepare('UPDATE WikiArtikel SET Titel = ?, Kategorie = ?, Inhalt = ?, Aktiv = 1 WHERE ID_Wiki = ?');
+    if ((string)$alt['content'] !== $inhalt) {
+        $stmt = pdo()->prepare('UPDATE wiki_articles SET title = ?, category = ?, content = ?, is_active = 1 WHERE wiki_id = ?');
         $stmt->execute([$titel, $kategorie, $inhalt, $id]);
         return ['status' => 'aktualisiert', 'geaendert' => true];
     }
@@ -105,9 +105,9 @@ function artikel_sichern(int $id, string $titel, string $kategorie, string $inha
 // Hauptlauf
 // ---------------------------------------------------------------------------
 $seiten = [
-    101 => ['Datenschutz', 'Recht', __DIR__ . '/../pages/privacy.php'],
-    102 => ['Impressum', 'Recht', __DIR__ . '/../pages/imprint.php'],
-    103 => ['Barrierefreiheit', 'Haus', __DIR__ . '/../pages/accessibility.php'],
+    101 => ['Datenschutz', 'permission', __DIR__ . '/../pages/privacy.php'],
+    102 => ['Impressum', 'permission', __DIR__ . '/../pages/imprint.php'],
+    103 => ['accessibility', 'Haus', __DIR__ . '/../pages/accessibility.php'],
 ];
 
 $geaendert = [];

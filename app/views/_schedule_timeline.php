@@ -36,20 +36,20 @@ declare(strict_types=1);
         </thead>
         <tbody>
         <?php foreach ($saale as $saal) :
-            if ($filterSaal !== [] && !in_array((int)$saal['ID_Saal'], $filterSaal, true)) {
+            if ($filterSaal !== [] && !in_array((int)$saal['hall_id'], $filterSaal, true)) {
                 continue;
             }
             $hatInhalt = false;
-            foreach ($raster[(int)$saal['ID_Saal']] ?? [] as $liste) {
+            foreach ($raster[(int)$saal['hall_id']] ?? [] as $liste) {
                 $hatInhalt = true;
                 break;
             }
             ?>
             <tr class="<?= $hatInhalt ? '' : 'ch-zeitplan__leer' ?>">
-                <td class="ch-zeitplan__saal"><?= e($saal['Name']) ?></td>
+                <td class="ch-zeitplan__saal"><?= e($saal['name']) ?></td>
                 <?php for ($i = 0; $i < 7; $i++) :
                     $tagKey = date('Y-m-d', strtotime('+' . $i . ' day', $montag));
-                    $bloecke = $raster[(int)$saal['ID_Saal']][$tagKey] ?? [];
+                    $bloecke = $raster[(int)$saal['hall_id']][$tagKey] ?? [];
                     $konflikt = false;
                     for ($x = 0; $x < count($bloecke); $x++) {
                         for ($y = $x + 1; $y < count($bloecke); $y++) {

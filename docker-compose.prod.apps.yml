@@ -18,7 +18,7 @@
 #   public-web 8090 · admin-suite 8091 · pos-kiosk 8092 · cinema-control 8093
 #   core-api 8094 · MariaDB has NO host port (internal network only)
 # =============================================================================
-name: cinehaus-prod-apps
+name: cinemagsys-prod-apps
 
 x-logging: &prod-logging
   driver: json-file
@@ -45,23 +45,23 @@ networks:
   ch_edge: {}
 
 volumes:
-  cinehaus-db:
-    name: cinehaus-db-prod
+  cinemagsys-db:
+    name: cinemagsys-db-prod
 
 services:
   db:
     image: mariadb:11.4
-    container_name: cinehaus-db
+    container_name: cinemagsys-db
     restart: unless-stopped
     networks: [ch_core]
     logging: *prod-logging
     environment:
       MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?set KINO_DB_ROOT_PASS in .env.prod}
-      MARIADB_DATABASE: cinodamenDB
+      MARIADB_DATABASE: cinemagsys
       MARIADB_USER: cinehaus_app
       MARIADB_PASSWORD: ${KINO_DB_PASS:?set KINO_DB_PASS in .env.prod}
     volumes:
-      - cinehaus-db:/var/lib/mysql
+      - cinemagsys-db:/var/lib/mysql
       - ./app/sql/cinehausdb.sql:/docker-entrypoint-initdb.d/10-cinehausdb.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -72,7 +72,7 @@ services:
 
   core-api:
     <<: *app-common
-    container_name: cinehaus-core-api
+    container_name: cinemagsys-core-api
     ports:
       - "127.0.0.1:8094:80"
     environment:
@@ -88,7 +88,7 @@ services:
   # S16 lockdown; then remove ch_core here and the DB keys from .env.prod.
   public-web:
     <<: *app-common
-    container_name: cinehaus-public-web
+    container_name: cinemagsys-public-web
     ports:
       - "127.0.0.1:8090:80"
     environment:
@@ -103,7 +103,7 @@ services:
 
   admin-suite:
     <<: *app-common
-    container_name: cinehaus-admin-suite
+    container_name: cinemagsys-admin-suite
     ports:
       - "127.0.0.1:8091:80"
     environment:
@@ -118,7 +118,7 @@ services:
 
   pos-kiosk:
     <<: *app-common
-    container_name: cinehaus-pos-kiosk
+    container_name: cinemagsys-pos-kiosk
     ports:
       - "127.0.0.1:8092:80"
     environment:
@@ -133,7 +133,7 @@ services:
 
   cinema-control:
     <<: *app-common
-    container_name: cinehaus-cinema-control
+    container_name: cinemagsys-cinema-control
     ports:
       - "127.0.0.1:8093:80"
     environment:

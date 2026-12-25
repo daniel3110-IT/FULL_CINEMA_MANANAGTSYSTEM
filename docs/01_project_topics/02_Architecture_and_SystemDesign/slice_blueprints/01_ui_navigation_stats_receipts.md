@@ -141,7 +141,7 @@ nav dropdowns, L80–116) — works without JS and is CSP-friendly:
 
 | Fix | Where | Detail |
 |---|---|---|
-| Static cache headers | `app/.htaccess` (create if absent; verify `AllowOverride` in the Docker Apache config under `dev_and_test/docker_dev/`) | `Cache-Control: public, max-age=604800` for `css\|js\|svg\|png\|jpg\|webp\|ico\|woff2`; rely on Apache's default `ETag` (`FileETag MTime Size`); `?v=filemtime` busts on edits |
+| Static cache headers | `app/.htaccess` (create if absent; verify `AllowOverride` in the Docker Apache config under `dev_and_test/docker_containers/`) | `Cache-Control: public, max-age=604800` for `css\|js\|svg\|png\|jpg\|webp\|ico\|woff2`; rely on Apache's default `ETag` (`FileETag MTime Size`); `?v=filemtime` busts on edits |
 | Defer scripts | `app/includes/footer.php` L82 | add `defer` to `copyright.js`; `consent.js` already defers; ES modules defer implicitly |
 | Fragment cache | `admin_statistics`, `management` KPI blocks | `query_cache_holen` TTL 60 s, tag `stats`; invalidate on booking/checkout writes |
 | Session lock | keep the Rev. 57 pattern | `session_write_close()` before slow external probes (footer L13–15 already does) |

@@ -19,12 +19,12 @@
 --   sudo mariadb -u root < app/sql/12_slice05_imax_format.sql
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- 1) Extend Film.Format enum with IMAX variants (idempotent guard).
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Film'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Film'
       AND COLUMN_NAME = 'Format' AND COLUMN_TYPE NOT LIKE '%IMAX%') > 0,
   'ALTER TABLE `Film` MODIFY `Format` enum(''2D'',''3D'',''IMAX'',''2D+IMAX'',''3D+IMAX'') NOT NULL DEFAULT ''2D''',
   'SELECT 1'));

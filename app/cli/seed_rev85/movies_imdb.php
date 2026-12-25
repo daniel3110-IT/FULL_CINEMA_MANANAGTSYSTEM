@@ -4,8 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/_common.php';
 $dry = r85_flag('REV85_DRY');
 if ($dry) { echo "[dry] would seed 400 films + 400 imdb records\\n"; return; }
-r85_cleanup_band('ImdbRecord', 'ID_Film', 95000, 95399);
-r85_cleanup_band('Film', 'ID_Film', 95000, 95399);
+r85_cleanup_band('imdb_records', 'film_id', 95000, 95399);
+r85_cleanup_band('films', 'film_id', 95000, 95399);
 $adjDe = ['Dunkle','Letzte','Stille','Goldene','Verlorene','Ewige','Kalte','Wilde'];
 $adjEn = ['Dark','Last','Silent','Golden','Lost','Eternal','Cold','Wild'];
 $nounDe = ['Nacht','Ufer','Stimme','Reise','Grenze','Licht','Brücke','Stunde'];
@@ -34,7 +34,7 @@ for ($n = 0; $n < 400; $n++) {
                'Handlung des Films ' . $num, 'Plot of the film ' . $num,
                number_format(5.5 + (($n * 7) % 35) / 10, 1, '.', ''), 95000 + $n];
 }
-r85_insert_chunked('INSERT INTO `Film` (`ID_Film`,`Titel`,`Genre`,`FSK`,`Laenge`,`LogenPreis`,`Preis`,`Aktiv`,`Beschreibung`,`Format`,`Sprache`,`Premiere`,`TitelEn`,`BeschreibungEn`,`ImdbId`,`OriginalTitle`,`Rated`,`GenreEn`)', $frows, 18, 25);
+r85_insert_chunked('INSERT INTO `films` (`film_id`,`title`,`genre`,`age_rating`,`duration`,`loge_price`,`price`,`is_active`,`description`,`format`,`language`,`premiere_date`,`title_en`,`description_en`,`imdb_id`,`original_title`,`rated`,`genre_en`)', $frows, 18, 25);
 echo "[movies_imdb] films=400\\n";
-r85_insert_chunked('INSERT INTO `ImdbRecord` (`ImdbId`,`TitleDe`,`TitleEn`,`OriginalTitle`,`Year`,`Rated`,`RuntimeMin`,`GenreDe`,`GenreEn`,`Director`,`PlotDe`,`PlotEn`,`Rating`,`ID_Film`)', $irows, 14, 40);
+r85_insert_chunked('INSERT INTO `imdb_records` (`imdb_id`,`title_de`,`title_en`,`original_title`,`year`,`rated`,`runtime_min`,`genre_de`,`genre_en`,`director`,`plot_de`,`plot_en`,`rating`,`film_id`)', $irows, 14, 40);
 echo "[movies_imdb] imdb=400\\n";

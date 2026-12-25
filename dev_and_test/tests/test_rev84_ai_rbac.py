@@ -14,7 +14,7 @@ def _read(rel: str) -> str:
 
 class TalkClientTest(unittest.TestCase):
     def test_flag_default_off_in_example(self) -> None:
-        cfg = json.loads(_read("../dev_and_test/docker_dev/integrations.example.json"))
+        cfg = json.loads(_read("../dev_and_test/docker_containers/integrations.example.json"))
         self.assertIn("talk", cfg["flags"])
 
     def test_client_contract(self) -> None:
@@ -38,7 +38,7 @@ class TalkClientTest(unittest.TestCase):
 class RagVisibilityTest(unittest.TestCase):
     def test_visibility_column_guarded(self) -> None:
         sql = (APP / "sql" / "cinehausdb.sql").read_text(encoding="utf-8")
-        self.assertIn("COLUMN_NAME = 'Visibility'", sql)
+        self.assertIn("COLUMN_NAME = 'visibility'", sql)
         self.assertIn("enum(''public'',''staff'',''mgmt'',''accounting'')", sql)
 
     def test_rag_filter(self) -> None:
@@ -47,7 +47,7 @@ class RagVisibilityTest(unittest.TestCase):
         self.assertIn("case 'staff':", rag)
         self.assertIn("return $rolle === 'mgmt';", rag)
         self.assertIn("hat_recht('accounting.view')", rag)
-        self.assertIn("COALESCE(w.Visibility, 'public') AS Visibility", rag)
+        self.assertIn("COALESCE(w.visibility, 'public') AS Visibility", rag)
         self.assertIn("if (!rag_sichtbarkeit_erlaubt(", rag)
 
 
@@ -160,7 +160,9 @@ class TalkHandoverAndAutomationTest(unittest.TestCase):
         lib = _read("includes/snacks.php")
         self.assertIn("function snack_anzeige_name(array $snack): string", lib)
         self.assertIn("Name, NameEn,", lib)
-        self.assertIn("snack_anzeige_name($snack)", _read("views/snacks.php"))
+        # Rev. 88: the EN display helper is wired in the unified catalog
+        # fallback builder (the snacks view renders the shared partial).
+        self.assertIn("snack_anzeige_name($row)", _read("includes/gastro_catalog.php"))
 
 
 if __name__ == "__main__":

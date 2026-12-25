@@ -37,9 +37,9 @@ function catalog_filme(): array
         return gateway_request('GET', 'internal/v1/catalog/films');
     }
     return catalog_direkt(static fn (): array => pdo()->query(
-        'SELECT ID_Film, Titel, TitelEn, Genre, FSK, Laenge, Preis, LogenPreis,
-                Beschreibung, BeschreibungEn, Format, Sprache, Premiere, PosterUrl
-         FROM Film WHERE Aktiv = 1 ORDER BY Titel'
+        'SELECT film_id, title, title_en, genre, age_rating, duration, price, loge_price,
+                description, description_en, format, language, premiere_date, poster_url
+         FROM films WHERE is_active = 1 ORDER BY title'
     )->fetchAll(PDO::FETCH_ASSOC));
 }
 
@@ -50,7 +50,7 @@ function catalog_film(int $filmId): array
         return gateway_request('GET', 'internal/v1/catalog/films/' . $filmId);
     }
     return catalog_direkt(static function () use ($filmId): ?array {
-        $stmt = pdo()->prepare('SELECT * FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT * FROM films WHERE film_id = ?');
         $stmt->execute([$filmId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     });
@@ -64,14 +64,14 @@ function catalog_vorstellungen(int $filmId): array
     }
     return catalog_direkt(static function () use ($filmId): array {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.ID_Film, a.Datum, a.Uhrzeit,
-                    s.Name AS SaalName, s.Typ AS SaalTyp, sp.Name AS SpecialName
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             LEFT JOIN Special sp ON sp.ID = a.ID_Special
-             WHERE a.ID_Film = ? AND a.Datum >= CURDATE()
-               AND (s.Typ IS NULL OR s.Typ <> \'lounge\' OR a.ID_Special IS NOT NULL)
-             ORDER BY a.Datum, a.Uhrzeit'
+            'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
+                    s.name AS SaalName, s.type AS SaalTyp, sp.name AS SpecialName
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             LEFT JOIN specials sp ON sp.id = a.special_id
+             WHERE a.film_id = ? AND a.date >= CURDATE()
+               AND (s.type IS NULL OR s.type <> \'lounge\' OR a.special_id IS NOT NULL)
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute([$filmId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -88,17 +88,17 @@ function catalog_programm_vorstellungen(?int $specialId = null): array
         );
     }
     return catalog_direkt(static function () use ($specialId): array {
-        $sql = 'SELECT a.ID_Auffuehrung, a.ID_Film, a.Datum, a.Uhrzeit,
-                       s.Name AS SaalName, sp.Name AS SpecialName
-                FROM Auffuehrung a
-                LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-                LEFT JOIN Special sp ON sp.ID = a.ID_Special
-                WHERE a.Datum >= CURDATE()';
+        $sql = 'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
+                       s.name AS SaalName, sp.name AS SpecialName
+                FROM screenings a
+                LEFT JOIN halls s ON s.hall_id = a.hall_id
+                LEFT JOIN specials sp ON sp.id = a.special_id
+                WHERE a.date >= CURDATE()';
         if ($specialId !== null) {
-            $stmt = pdo()->prepare($sql . ' AND a.ID_Special = ? ORDER BY a.Datum, a.Uhrzeit');
+            $stmt = pdo()->prepare($sql . ' AND a.special_id = ? ORDER BY a.date, a.screening_time');
             $stmt->execute([$specialId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
-        return pdo()->query($sql . ' ORDER BY a.Datum, a.Uhrzeit')->fetchAll(PDO::FETCH_ASSOC);
+        return pdo()->query($sql . ' ORDER BY a.date, a.screening_time')->fetchAll(PDO::FETCH_ASSOC);
     });
 }

@@ -54,16 +54,16 @@ $reStatusLabels = [
                 </tr></thead>
                 <tbody>
                 <?php foreach ($rechnungen as $re) : ?>
-                    <?php $reId = (int)$re['ID_Rechnung']; $reStatus = (string)$re['Status']; ?>
+                    <?php $reId = (int)$re['id']; $reStatus = (string)$re['status']; ?>
                     <tr>
-                        <td><code><?= e((string)$re['RechnungsNummer']) ?></code></td>
-                        <td><?= e((string)($re['BuchungsNummer'] ?? '–')) ?></td>
-                        <td><?= e((string)$re['Datum']) ?></td>
-                        <td><?= e((string)$re['Typ']) ?></td>
-                        <td><?= number_format((float)$re['BetragBrutto'], 2, ',', '.') ?> €</td>
+                        <td><code><?= e((string)$re['invoice_number']) ?></code></td>
+                        <td><?= e((string)($re['booking_number'] ?? '–')) ?></td>
+                        <td><?= e((string)$re['date']) ?></td>
+                        <td><?= e((string)$re['type']) ?></td>
+                        <td><?= number_format((float)$re['gross_amount'], 2, ',', '.') ?> €</td>
                         <td><span class="ch-badge"><?= e($reStatusLabels[$reStatus] ?? $reStatus) ?></span></td>
                         <td>
-                            <?php if (!empty($re['PdfPfad'])) : ?>
+                            <?php if (!empty($re['pdf_path'])) : ?>
                                 <a class="ch-btn ch-btn--small" target="_blank" rel="noopener"
                                    href="../receipt_preview.php?id=<?= $reId ?>">PDF</a>
                             <?php else : ?>–<?php endif; ?>

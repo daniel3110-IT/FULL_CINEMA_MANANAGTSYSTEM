@@ -19,24 +19,27 @@ def src(rel: str) -> str:
 
 class CastCrewMigrationTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.up = src("app/sql/09_castcrew_migration.sql")
-        self.down = src("app/sql/09_castcrew_migration_down.sql")
+        # Rev. 85 (parallel IAM/i18n wave): the standalone migration files were
+        # archived — the tables are consolidated in app/sql/cinehausdb.sql.
+        base = "docs/archive/superseded/rev85/legacy_sql/"
+        self.up = src(base + "09_castcrew_migration.sql")
+        self.down = src(base + "09_castcrew_migration_down.sql")
 
     def test_tables_and_fks_present(self) -> None:
-        for table in ("CastCrew", "FilmCastCrew", "SpecialCastCrew"):
+        for table in ("cast_crew", "film_cast_crew", "special_cast_crew"):
             self.assertIn(f"CREATE TABLE IF NOT EXISTS `{table}`", self.up)
         self.assertIn("REFERENCES `Film` (`ID_Film`) ON DELETE CASCADE", self.up)
         self.assertIn("REFERENCES `Special` (`ID`) ON DELETE CASCADE", self.up)
         self.assertIn("REFERENCES `CastCrew` (`ID_Person`) ON DELETE CASCADE", self.up)
 
     def test_i18n_columns_present(self) -> None:
-        for col in ("NameEn", "RolleEn", "BeschreibungEn"):
+        for col in ("name_en", "role_en", "description_en"):
             self.assertIn(f"`{col}`", self.up)
         self.assertIn("09_castcrew_migration OK", self.up)
 
     def test_down_migration_drops_in_reverse_order(self) -> None:
         pos = [self.down.index(f"DROP TABLE IF EXISTS `{t}`")
-               for t in ("SpecialCastCrew", "FilmCastCrew", "CastCrew")]
+               for t in ("special_cast_crew", "film_cast_crew", "cast_crew")]
         self.assertEqual(pos, sorted(pos), "join tables must be dropped first")
 
 
@@ -104,7 +107,7 @@ class FilmExpansionSeedTest(unittest.TestCase):
             self.assertGreaterEqual(per_film.get(fid, 0), 2)
 
     def test_idempotent_and_verification(self) -> None:
-        for table in ("FilmReihe", "Film", "Auffuehrung", "CastCrew", "FilmCastCrew"):
+        for table in ("film_series", "films", "screenings", "cast_crew", "film_cast_crew"):
             self.assertIn(f"INSERT IGNORE INTO `{table}`", self.sql)
         self.assertIn("AND `series_id` IS NULL", self.sql)
         self.assertIn("10_seed_film_expansion OK", self.sql)
@@ -120,8 +123,8 @@ class PersonalitiesSurfaceTest(unittest.TestCase):
         for fn in ("function person_anzeige", "function film_persoenlichkeiten",
                    "function special_persoenlichkeiten", "function alle_persoenlichkeiten"):
             self.assertIn(fn, php)
-        self.assertIn("NameEn", php)
-        self.assertIn("BeschreibungEn", php)
+        self.assertIn("name_en", php)
+        self.assertIn("description_en", php)
         self.assertIn("catch (Throwable)", php)
 
     def test_archive_person_filter(self) -> None:
@@ -162,7 +165,9 @@ class M4RatingsSchemaTest(unittest.TestCase):
     def test_demo_seeds_approved(self) -> None:
         self.assertIn("`Status`) VALUES", self.db)
         self.assertIn("'approved');", self.db)
-        seed06 = src("database/seeds/dev_test/sql/06_archive_seed_reviews.sql")
+        # Rev. 85 (parallel IAM/i18n wave): archived with the seed-SQL cleanup
+        seed06 = src("docs/archive/superseded/rev85/archive_seed_sql/"
+                     "06_archive_seed_reviews.sql")
         self.assertIn("`Status`) VALUES", seed06)
         self.assertEqual(seed06.count("'approved')"), 15)
         self.assertIn("`Status`=VALUES(`Status`)", seed06)

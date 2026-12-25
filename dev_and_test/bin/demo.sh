@@ -8,18 +8,18 @@
 #   seed [seed_all args]  e.g. --ohne=news,films · --mit-synthetic · --benutzer=45
 #   status            container health + table counter
 #
-# PROD GUARD: this script only ever targets the DEV container `cinehaus-db`
+# PROD GUARD: this script only ever targets the DEV container `cinemagsys-db`
 # (compose project label must be `cinehaus-dev`). The production stack
 # (`cinehaus-prod`, port 8090) is never addressed — no prod configuration is read
 # or written. Do NOT pass prod credentials into this script.
 # =============================================================================
 set -euo pipefail
 
-DB_CT="cinehaus-db"
-WEB_CT="cinehaus-web"
+DB_CT="cinemagsys-db"
+WEB_CT="cinemagsys-web"
 DEV_PROJECT="cinehaus-dev"
-DB_NAME="cinodamenDB"
-SQL_IN_CT="/opt/cinehaus/sql/cinehausdb.sql"   # read-only mount from docker_dev compose
+DB_NAME="cinemagsys"
+SQL_IN_CT="/opt/cinehaus/sql/cinehausdb.sql"   # read-only mount from docker_containers compose
 
 CMD="${1:-help}"
 [ $# -gt 0 ] && shift
@@ -31,7 +31,7 @@ running() { docker ps --format '{{.Names}}' | grep -qx "$1"; }
 
 guard_dev() {
     command -v docker >/dev/null 2>&1 || die "docker CLI nicht gefunden – dev stack erforderlich."
-    running "$DB_CT" || die "Container $DB_CT läuft nicht (Start: cd dev_and_test/docker_dev && docker compose up -d)."
+    running "$DB_CT" || die "Container $DB_CT läuft nicht (Start: cd dev_and_test/docker_containers && docker compose up -d)."
     local proj dbname
     proj="$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$DB_CT" 2>/dev/null || true)"
     [ "$proj" = "$DEV_PROJECT" ] || die "Container $DB_CT gehört zu Projekt '$proj' (erwartet '$DEV_PROJECT') – Abbruch (PROD-Schutz)."

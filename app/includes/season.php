@@ -6,7 +6,7 @@
  * Liefert kleine, IM CODE erzeugte Inline-SVG-Icons (Konvention: keine externen
  * files/CDNs) for the seasons weihnachten/ostern/herbst/halloween as well as
  * Zielgruppen-Badges (kinder/familie/erwachsene). Nutzung:
- *   <?= saison_badge((string)$special['Saison'], (string)$special['Zielgruppe']) ?>
+ *   <?= saison_badge((string)$special['season'], (string)$special['target_group']) ?>
  */
 
 declare(strict_types=1);

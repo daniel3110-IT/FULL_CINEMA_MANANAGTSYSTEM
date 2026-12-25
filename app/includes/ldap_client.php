@@ -3,7 +3,7 @@
 /**
  * LdapClient – OpenLDAP integration of the Cinehaus webapp (Rev. 39, IAM).
  *
- * OpenLDAP (dev_and_test/docker_dev, profile "identity") is the central identity source
+ * OpenLDAP (dev_and_test/docker_containers, profile "identity") is the central identity source
  * for employees, roles and groups. This class encapsulates all LDAP
  * operations of the webapp (Admin interface → LDAP, login, REST API, iam_sync.php).
  *
@@ -111,7 +111,7 @@ final class LdapClient
         }
         if ($this->bindPass === '') {
             return ['ok' => false, 'data' => null,
-                    'error' => 'LDAP_BIND_PASS fehlt (dev_and_test/docker_dev/.env + ldap-render.sh).'];
+                    'error' => 'LDAP_BIND_PASS fehlt (dev_and_test/docker_containers/.env + ldap-render.sh).'];
         }
         /** @var \LDAP\Connection|false $conn */
         $conn = @ldap_connect($this->host, $this->port);
@@ -186,23 +186,39 @@ final class LdapClient
         if (!$r['ok']) {
             return ['ok' => false, 'data' => [], 'error' => $r['error']];
         }
-        $res = @ldap_search(
-            $this->conn,
-            'ou=groups,' . $this->baseDn,
-            '(objectClass=groupOfUniqueNames)',
-            ['cn', 'uniqueMember', 'description']
-        );
-        if ($res === false) {
-            return ['ok' => false, 'data' => [], 'error' => 'LDAP-Suche fehlgeschlagen.'];
-        }
-        $eintraege = ldap_get_entries($this->conn, $res);
+        // Rev. 87: Rev. 85 two-tier DIT — query roles + departments + the
+        // deprecated legacy ou=groups so the admin overview lists the 60 role
+        // groups and 6 department groups again.
         $gruppen = [];
-        for ($i = 0; $i < (int)($eintraege['count'] ?? 0); $i++) {
-            $gruppen[] = [
-                'cn'           => (string)($eintraege[$i]['cn'][0] ?? ''),
-                'beschreibung' => (string)($eintraege[$i]['description'][0] ?? ''),
-                'mitglieder'   => (int)($eintraege[$i]['uniquemember']['count'] ?? 0),
-            ];
+        $seen = [];
+        $anyOk = false;
+        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+            $res = @ldap_search(
+                $this->conn,
+                $ou . ',' . $this->baseDn,
+                '(objectClass=groupOfUniqueNames)',
+                ['cn', 'uniqueMember', 'description']
+            );
+            if ($res === false) {
+                continue;
+            }
+            $anyOk = true;
+            $eintraege = ldap_get_entries($this->conn, $res);
+            for ($i = 0; $i < (int)($eintraege['count'] ?? 0); $i++) {
+                $cn = (string)($eintraege[$i]['cn'][0] ?? '');
+                if ($cn === '' || isset($seen[$cn])) {
+                    continue;
+                }
+                $seen[$cn] = true;
+                $gruppen[] = [
+                    'cn'           => $cn,
+                    'beschreibung' => (string)($eintraege[$i]['description'][0] ?? ''),
+                    'mitglieder'   => (int)($eintraege[$i]['uniquemember']['count'] ?? 0),
+                ];
+            }
+        }
+        if (!$anyOk) {
+            return ['ok' => false, 'data' => [], 'error' => 'LDAP-Suche fehlgeschlagen.'];
         }
         return ['ok' => true, 'data' => $gruppen, 'error' => ''];
     }
@@ -347,6 +363,12 @@ final class LdapClient
     /**
      * Groups (cn) of a user via uniqueMember search.
      * (No memberof overlay needed – always works.)
+     *
+     * Rev. 87: the Rev. 85 two-tier DIT stores role groups under `ou=roles`
+     * and departments under `ou=departments` (`ou=groups` is the deprecated
+     * legacy alias). Searching only `ou=groups` returned no groups for the
+     * 253 Rev. 85 staff → zero roles after login. All three bases are queried
+     * (missing OUs in older DITs are skipped gracefully) and results deduped.
      * @return list<string>
      */
     public function gruppenVon(string $dn): array
@@ -355,21 +377,23 @@ final class LdapClient
             return [];
         }
         $dnEsc = $this->filterWert($dn);
-        $res = @ldap_search(
-            $this->conn,
-            'ou=groups,' . $this->baseDn,
-            '(uniqueMember=' . $dnEsc . ')',
-            ['cn']
-        );
-        if ($res === false) {
-            return [];
-        }
-        $eintraege = ldap_get_entries($this->conn, $res);
         $gruppen = [];
-        for ($i = 0; $i < (int)($eintraege['count'] ?? 0); $i++) {
-            $cn = (string)($eintraege[$i]['cn'][0] ?? '');
-            if ($cn !== '') {
-                $gruppen[] = $cn;
+        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+            $res = @ldap_search(
+                $this->conn,
+                $ou . ',' . $this->baseDn,
+                '(uniqueMember=' . $dnEsc . ')',
+                ['cn']
+            );
+            if ($res === false) {
+                continue;   // OU absent in this DIT → try the next base
+            }
+            $eintraege = ldap_get_entries($this->conn, $res);
+            for ($i = 0; $i < (int)($eintraege['count'] ?? 0); $i++) {
+                $cn = (string)($eintraege[$i]['cn'][0] ?? '');
+                if ($cn !== '' && !in_array($cn, $gruppen, true)) {
+                    $gruppen[] = $cn;
+                }
             }
         }
         return $gruppen;
@@ -467,6 +491,36 @@ final class LdapClient
                 'error' => $ok ? '' : 'Passwort-Änderung fehlgeschlagen: ' . ldap_error($this->conn)];
     }
 
+    /**
+     * Rev. 87: resolve a group cn to its DN across the Rev. 85 tiers
+     * (ou=roles → ou=departments → legacy ou=groups). Null when not found.
+     */
+    private function gruppeDn(string $gruppe): ?string
+    {
+        $esc = $this->filterWert($gruppe);
+        foreach (['ou=roles', 'ou=departments', 'ou=groups'] as $ou) {
+            $res = @ldap_search(
+                $this->conn,
+                $ou . ',' . $this->baseDn,
+                '(cn=' . $esc . ')',
+                ['dn'],
+                0,
+                1
+            );
+            if ($res === false) {
+                continue;
+            }
+            $eintraege = ldap_get_entries($this->conn, $res);
+            if ((int)($eintraege['count'] ?? 0) > 0) {
+                $dn = (string)($eintraege[0]['dn'] ?? '');
+                if ($dn !== '') {
+                    return $dn;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Add account membership to a group (uniqueMember). */
     public function zuGruppe(string $uid, string $gruppe): array
     {
@@ -474,7 +528,10 @@ final class LdapClient
         if (!$r['ok']) {
             return ['ok' => false, 'data' => false, 'error' => $r['error']];
         }
-        $dn = 'cn=' . $this->dnWert($gruppe) . ',ou=groups,' . $this->baseDn;
+        $dn = $this->gruppeDn($gruppe);
+        if ($dn === null) {
+            return ['ok' => false, 'data' => false, 'error' => 'Gruppe nicht gefunden: ' . $gruppe];
+        }
         $mitglied = 'uid=' . $this->dnWert($uid) . ',ou=people,' . $this->baseDn;
         $ok = @ldap_mod_add($this->conn, $dn, ['uniqueMember' => $mitglied]);
         return ['ok' => (bool)$ok, 'data' => (bool)$ok,
@@ -488,7 +545,10 @@ final class LdapClient
         if (!$r['ok']) {
             return ['ok' => false, 'data' => false, 'error' => $r['error']];
         }
-        $dn = 'cn=' . $this->dnWert($gruppe) . ',ou=groups,' . $this->baseDn;
+        $dn = $this->gruppeDn($gruppe);
+        if ($dn === null) {
+            return ['ok' => false, 'data' => false, 'error' => 'Gruppe nicht gefunden: ' . $gruppe];
+        }
         $mitglied = 'uid=' . $this->dnWert($uid) . ',ou=people,' . $this->baseDn;
         $ok = @ldap_mod_del($this->conn, $dn, ['uniqueMember' => $mitglied]);
         return ['ok' => (bool)$ok, 'data' => (bool)$ok,

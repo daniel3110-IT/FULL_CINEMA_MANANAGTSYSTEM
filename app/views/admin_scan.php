@@ -25,9 +25,9 @@ declare(strict_types=1);
 <?php if (is_array($erfolg)): ?>
     <div class="ch-alert ch-alert--success" role="status">
         <?= e(__t('Ticket gueltig - als abgeholt markiert.', 'Ticket valid - marked as collected.')) ?>
-        <br><?= e((string)($erfolg['Titel'] ?? '—')) ?>
-        · <?= e((string)($erfolg['BuchungsNummer'] ?? '')) ?>
-        · <?= e((string)($erfolg['Name'] ?? '')) ?>
+        <br><?= e((string)($erfolg['title'] ?? '—')) ?>
+        · <?= e((string)($erfolg['booking_number'] ?? '')) ?>
+        · <?= e((string)($erfolg['name'] ?? '')) ?>
     </div>
 <?php endif; ?>
 
@@ -68,13 +68,13 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($letzte as $z): ?>
                 <tr>
-                    <td><?= (int)$z['ID_Reservierung'] ?></td>
-                    <td><?= e((string)($z['BuchungsNummer'] ?? '')) ?></td>
-                    <td><?= e((string)$z['Status']) ?></td>
+                    <td><?= (int)$z['reservation_id'] ?></td>
+                    <td><?= e((string)($z['booking_number'] ?? '')) ?></td>
+                    <td><?= e((string)$z['status']) ?></td>
                     <td>
                         <details>
                             <summary><?= e(__t('anzeigen', 'show')) ?></summary>
-                            <code><?= e((string)$z['QrHash']) ?></code>
+                            <code><?= e((string)$z['qr_hash']) ?></code>
                         </details>
                     </td>
                 </tr>

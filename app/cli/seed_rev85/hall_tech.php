@@ -14,14 +14,14 @@ $halls = [
 if ($dry) { echo "[dry] would update halls 1-15 tech\\n"; return; }
 foreach ([1 => '2d,3d,dolby_atmos,dolby_vision', 2 => '2d', 3 => '2d', 4 => '2d', 5 => '2d', 6 => '2d',
           7 => '2d,3d,imax,dolby_atmos,4dx', 8 => '2d,dolby_atmos', 9 => '2d,dolby_atmos'] as $hid => $tf) {
-    pdo()->prepare('UPDATE `Saal` SET `TechFeatures` = ?, `DescriptionDe` = COALESCE(`DescriptionDe`, ?),
-        `DescriptionEn` = COALESCE(`DescriptionEn`, ?) WHERE `ID_Saal` = ?')
+    pdo()->prepare('UPDATE `halls` SET `tech_features` = ?, `description_de` = COALESCE(`description_de`, ?),
+        `description_en` = COALESCE(`description_en`, ?) WHERE `hall_id` = ?')
         ->execute([$tf, 'Saal ' . $hid, 'Hall ' . $hid, $hid]);
 }
 foreach ($halls as $hid => [$tf, $de, $en]) {
-    pdo()->prepare('INSERT IGNORE INTO `Saal` (`ID_Saal`,`Name`,`Typ`,`Formate`) VALUES (?, ?, ?, ?)')
+    pdo()->prepare('INSERT IGNORE INTO `halls` (`hall_id`,`name`,`type`,`formats`) VALUES (?, ?, ?, ?)')
         ->execute([$hid, 'Saal ' . $hid, ($hid === 15 ? 'club' : ($hid >= 11 ? 'lounge' : 'klein')), ($hid === 15 ? '2D+3D' : '2D')]);
-    pdo()->prepare('UPDATE `Saal` SET `TechFeatures` = ?, `DescriptionDe` = ?, `DescriptionEn` = ? WHERE `ID_Saal` = ?')
+    pdo()->prepare('UPDATE `halls` SET `tech_features` = ?, `description_de` = ?, `description_en` = ? WHERE `hall_id` = ?')
         ->execute([$tf, $de, $en, $hid]);
 }
 echo "[hall_tech] halls updated\\n";

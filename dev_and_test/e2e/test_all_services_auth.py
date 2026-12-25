@@ -15,7 +15,7 @@ Run from the repository root:
     .venv/bin/python -m pytest dev_and_test/e2e/test_all_services_auth.py -v
 
 ``test_credentials.md`` is parsed dynamically for the account matrix; the
-gitignored ``dev_and_test/docker_dev/.env`` supplies the real infrastructure
+gitignored ``dev_and_test/docker_containers/.env`` supplies the real infrastructure
 secrets (root DN + service binds + admin password), exactly as documented in
 the credentials file.  Because the dev stack exposes OpenLDAP only on the
 internal Compose network, the suite starts a tiny PHP TCP forwarder container
@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover - dependency guard
 # --------------------------------------------------------------------------- #
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 CRED_FILE = PROJECT_ROOT / "test_credentials.md"
-DEV_ENV_FILE = PROJECT_ROOT / "dev_and_test" / "docker_dev" / ".env"
+DEV_ENV_FILE = PROJECT_ROOT / "dev_and_test" / "docker_containers" / ".env"
 ARTIFACT_DIR = pathlib.Path(__file__).resolve().parent / "artifacts"
 
 WEB_BASE = os.getenv("CINEHAUS_WEB_URL", "http://localhost:8081")
@@ -252,7 +252,7 @@ def ensure_ldap_forwarder() -> bool:
         subprocess.run(
             [spawn, "--host", "docker", "run", "-d", "--rm",
              "--name", "cinehaus-ldap-fwd",
-             "--network", "cinehaus_integration",
+             "--network", "cinemagsys_integration",
              "-p", "127.0.0.1:3389:389",
              "-v", f"{proxy}:/proxy.php:ro",
              "--entrypoint", "php", "php:8.5-apache", "/proxy.php"],

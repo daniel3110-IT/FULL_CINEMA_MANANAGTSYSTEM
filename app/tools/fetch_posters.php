@@ -13,7 +13,7 @@
  *     1) TMDB videos (DE/EN) – only with API key
  *     2) YouTube-Suche (keyless): „<Titel> Trailer Deutsch“ / „<Titel> official trailer“
  *        – prefer hits from channels in YT_KANAL_PRIO, otherwise the first hit
- *          whose title contains "Trailer". Stored in Film.Trailer (DE) and
+ *          whose title contains "trailer_url". Stored in Film.Trailer (DE) and
  *          Film.TrailerEnUrl (EN); the film detail page embeds them via
  *          click-to-load (GDPR dual mode, see pages/film.php).
  *
@@ -135,7 +135,7 @@ function tmdb_daten(string $titel, string $apiKey): ?array
     $videos  = is_array($details['videos']['results'] ?? null) ? $details['videos']['results'] : [];
     $de = $en = null;
     foreach ($videos as $v) {
-        if (($v['site'] ?? '') !== 'YouTube' || ($v['type'] ?? '') !== 'Trailer') {
+        if (($v['site'] ?? '') !== 'YouTube' || ($v['type'] ?? '') !== 'trailer_url') {
             continue;
         }
         $spr = strtolower((string)($v['iso_639_1'] ?? ''));
@@ -304,7 +304,7 @@ function yt_suche(string $abfrage): array
 }
 
 /**
- * Pick the best trailer video: preferred channel → title contains "Trailer"
+ * Pick the best trailer video: preferred channel → title contains "trailer_url"
  * → erster Treffer. @return string|null YouTube-Video-ID.
  */
 function trailer_auswaehlen(array $videos): ?string
@@ -356,11 +356,11 @@ if ($umbenennen) {
     // (<slug>_original.<ext> or <slug>_placeholder.svg) and
     // Film.PosterUrl aktualisieren.
     require_once __DIR__ . '/../includes/poster.php';
-    $res = pdo()->query('SELECT ID_Film, Titel FROM Film ORDER BY ID_Film');
+    $res = pdo()->query('SELECT film_id, title FROM films ORDER BY film_id');
     $umbenannt = 0;
     while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
-        $id    = (int)$film['ID_Film'];
-        $titel = (string)$film['Titel'];
+        $id    = (int)$film['film_id'];
+        $titel = (string)$film['title'];
         $slug  = film_slug($titel);
         foreach (array_merge(POSTER_FORMATE, ['svg']) as $ext) {
             $alt = __DIR__ . '/../media/movies/poster/film_' . $id . '.' . $ext;
@@ -376,7 +376,7 @@ if ($umbenennen) {
                 $umbenannt++;
                 // let PosterUrl follow if it points to the old path.
                 $stmt = pdo()->prepare(
-                    'UPDATE Film SET PosterUrl = ? WHERE ID_Film = ? AND PosterUrl = ?'
+                    'UPDATE films SET poster_url = ? WHERE film_id = ? AND poster_url = ?'
                 );
                 $neuRel = 'media/movies/poster/' . $zielName;
                 $altRel = 'media/movies/poster/film_' . $id . '.' . $ext;
@@ -389,24 +389,24 @@ if ($umbenennen) {
 }
 
 if ($filmFilter !== null) {
-    $stmtF = pdo()->prepare('SELECT ID_Film, Titel, Genre FROM Film WHERE ID_Film = ? AND Aktiv = 1');
+    $stmtF = pdo()->prepare('SELECT film_id, title, genre FROM films WHERE film_id = ? AND is_active = 1');
     $stmtF->execute([$filmFilter]);
     $res = $stmtF;
 } elseif ($alle) {
-    $res = pdo()->query('SELECT ID_Film, Titel, Genre FROM Film WHERE Aktiv = 1 ORDER BY ID_Film');
+    $res = pdo()->query('SELECT film_id, title, genre FROM films WHERE is_active = 1 ORDER BY film_id');
 } else {
     $res = pdo()->query(
-        "SELECT ID_Film, Titel, Genre FROM Film WHERE Aktiv = 1 AND (PosterUrl IS NULL OR PosterUrl = '')
-         ORDER BY ID_Film"
+        "SELECT film_id, title, genre FROM films WHERE is_active = 1 AND (poster_url IS NULL OR poster_url = '')
+         ORDER BY film_id"
     );
 }
 
 $aktualisiert = 0;
 $gefunden    = 0;
 while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
-    $id    = (int)$film['ID_Film'];
-    $titel = (string)$film['Titel'];
-    $genre = (string)($film['Genre'] ?? '');
+    $id    = (int)$film['film_id'];
+    $titel = (string)$film['title'];
+    $genre = (string)($film['genre'] ?? '');
     printf("Film #%d „%s“ … ", $id, $titel);
     usleep(500000);
 
@@ -452,15 +452,15 @@ while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
 
     // Load existing trailer values; newly found overwrites, otherwise
     // the old value is kept (no deletion by empty fetch).
-    $altStmt = pdo()->prepare('SELECT Trailer, TrailerEnUrl FROM Film WHERE ID_Film = ?');
+    $altStmt = pdo()->prepare('SELECT trailer_url, trailer_en_url FROM films WHERE film_id = ?');
     $altStmt->execute([$id]);
-    $alt = ($altStmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: ['Trailer' => '', 'TrailerEnUrl' => ''];
+    $alt = ($altStmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: ['trailer_url' => '', 'trailer_en_url' => ''];
 
-    $neuDe = $trailerDe ?? (string)($alt['Trailer'] ?? '');
-    $neuEn = $trailerEn ?? (string)($alt['TrailerEnUrl'] ?? '');
+    $neuDe = $trailerDe ?? (string)($alt['trailer_url'] ?? '');
+    $neuEn = $trailerEn ?? (string)($alt['trailer_en_url'] ?? '');
 
     $stmt = pdo()->prepare(
-        'UPDATE Film SET PosterUrl = ?, Trailer = ?, TrailerEnUrl = ? WHERE ID_Film = ?'
+        'UPDATE films SET poster_url = ?, trailer_url = ?, trailer_en_url = ? WHERE film_id = ?'
     );
     $stmt->execute([$posterRel, $neuDe, $neuEn, $id]);
     $aktualisiert++;

@@ -46,9 +46,9 @@ try {
     if ($detailId !== false && $detailId !== null && $detailId > 0) {
         // ----- Detailansicht -----
         $stmt = pdo()->prepare(
-            'SELECT * FROM News
-             WHERE ID = ? AND Aktiv = 1
-               AND (GueltigBis IS NULL OR GueltigBis >= CURDATE())'
+            'SELECT * FROM news
+             WHERE id = ? AND is_active = 1
+               AND (valid_until IS NULL OR valid_until >= CURDATE())'
         );
         $stmt->execute([$detailId]);
         $eintrag = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -62,15 +62,15 @@ try {
         }
 
         $newsModus = 'detail';
-        $titel = news_feld($eintrag, 'Titel');
-        $text  = news_feld($eintrag, 'Text');
+        $titel = news_feld($eintrag, 'title');
+        $text  = news_feld($eintrag, 'text');
     } else {
         // ----- Liste -----
         $eintraege = pdo()->query(
-            'SELECT ID, Kategorie, TitelDE, TitelEN, TextDE, TextEN, PubliziertAm, GueltigBis
-             FROM News
-             WHERE Aktiv = 1 AND (GueltigBis IS NULL OR GueltigBis >= CURDATE())
-             ORDER BY PubliziertAm DESC
+            'SELECT id, category, title_de, title_en, text_de, text_en, published_at, valid_until
+             FROM news
+             WHERE is_active = 1 AND (valid_until IS NULL OR valid_until >= CURDATE())
+             ORDER BY published_at DESC
              LIMIT 50'
         )->fetchAll(PDO::FETCH_ASSOC);
     }

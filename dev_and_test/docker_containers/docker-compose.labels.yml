@@ -1,0 +1,63 @@
+# =============================================================================
+# CINEHAUS — Compose labels override for Cinema ContainerControl (Rev. 85)
+#
+# OPTIONAL metadata overlay — the dev stack itself does not need it. The
+# ContainerControl engine merges this file AFTER docker-compose.yml so that
+# containers carry `cinehaus.group` / `cinehaus.subgroup` labels. Containers
+# started with this overlay are auto-classified even when they are not (yet)
+# listed in dev_and_test/cinema_containercontrol/container_registry.json
+# (they still appear under "Unassigned / New" until adopted via
+#  `--sync-registry --write`).
+#
+# Only `labels:` blocks are added — no service definition is changed.
+# Manual usage:
+#   docker compose -f docker-compose.yml -f docker-compose.labels.yml up -d
+# =============================================================================
+x-cc-core-web: &cc-core-web
+  cinehaus.group: core
+  cinehaus.subgroup: web_app
+x-cc-core-db: &cc-core-db
+  cinehaus.group: core
+  cinehaus.subgroup: databases
+x-cc-core-identity: &cc-core-identity
+  cinehaus.group: core
+  cinehaus.subgroup: identity_sso
+x-cc-core-bus: &cc-core-bus
+  cinehaus.group: core
+  cinehaus.subgroup: caching_bus
+x-cc-mgmt-files: &cc-mgmt-files
+  cinehaus.group: management
+  cinehaus.subgroup: files_collab
+x-cc-mgmt-admin: &cc-mgmt-admin
+  cinehaus.group: management
+  cinehaus.subgroup: admin_uis
+x-cc-mgmt-mail: &cc-mgmt-mail
+  cinehaus.group: management
+  cinehaus.subgroup: mail_groupware
+x-cc-mgmt-erp: &cc-mgmt-erp
+  cinehaus.group: management
+  cinehaus.subgroup: erp_invoicing
+x-cc-sim-pos: &cc-sim-pos
+  cinehaus.group: simulation
+  cinehaus.subgroup: sim_pos
+
+services:
+  web: { labels: *cc-core-web }
+  db: { labels: *cc-core-db }
+  erp-db: { labels: *cc-core-db }
+  ldap: { labels: *cc-core-identity }
+  authentik-server: { labels: *cc-core-identity }
+  authentik-worker: { labels: *cc-core-identity }
+  authentik-db: { labels: *cc-core-identity }
+  authentik-redis: { labels: *cc-core-identity }
+  redis: { labels: *cc-core-bus }
+  mqtt: { labels: *cc-core-bus }
+  nextcloud: { labels: *cc-mgmt-files }
+  nextcloud-db: { labels: *cc-mgmt-files }
+  collabora: { labels: *cc-mgmt-files }
+  phpmyadmin: { labels: *cc-mgmt-admin }
+  lam: { labels: *cc-mgmt-admin }
+  stalwart-mail: { labels: *cc-mgmt-mail }
+  dolibarr: { labels: *cc-mgmt-erp }
+  invoice-ninja: { labels: *cc-mgmt-erp }
+  pos-simulator: { labels: *cc-sim-pos }

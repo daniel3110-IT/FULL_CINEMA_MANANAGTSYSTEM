@@ -12,47 +12,13 @@
 
 ## 1. Project & folder structure
 
-### 1.1 Directory tree (cleaned, without binary assets)
+### 1.1 Directory tree
 
-```text
-FULL_CINEMA_MANANAGTSYSTEM/
-├── AGENT.md                    operating cheat sheet for AI agents (commands, DoD)
-├── README.md                   entry point, feature history Rev. 11–39
-├── LICENSE                     MIT
-├── .editorconfig               UTF-8, LF, 4 spaces (2 for yml/json/md)
-├── phpcs.xml.dist              PSR-12, 120 characters
-├── ruff.toml                   Python lint (tools/, dev_and_test/tests/)
-├── .env.example                root secrets template (committed)
-├── Dockerfile                  prod image (php:8.5-apache)
-├── docker-compose.yml          prod stack (web :8090 + db)
-├── test_credentials.md         fictional demo/simulator data ONLY (committed)
-│
-├── app/                       ★ DocumentRoot of the web app
-│   ├── index.php               front controller (enum Seite, alias map, layout)
-│   ├── db.php                  PDO singleton, mysqli shim, e(), csrf_*, seite(), konfiguration(), icon()
-│   ├── config.php              .env loader + config array (secret-free)
-│   ├── receipt_preview.php     PDF viewer (mgmt, whitelist)
-│   ├── api/                    index.php (REST v1), ai.php (concierge), openapi.yaml, docs/
-│   ├── includes/               domain and infrastructure modules (see 1.2)
-│   ├── pages/                  one file per route (public + admin_*)
-│   ├── cli/                    seeds, cron jobs, ops (PHP_SAPI=cli only)
-│   ├── tools/                  generators & fetchers (posters, halls, icons, images)
-│   ├── sql/                    cinehausdb.sql (THE schema file) + SQL seeds + grants
-│   ├── knowledge/              Markdown knowledge base for RAG
-│   ├── assets/                 css/, js/, fonts/, img/ (icons, halls, poster, content …)
-│   └── backups/                runtime dumps (should be ignored, see finding S-3)
-│
-├── docker/
-│   ├── apache-vhost.conf       prod vhost
-│   ├── local-apache/           host LAMP vhost template (SetEnv per developer)
-│   └── dev/                    dev stack: docker-compose.yml, apache/, initdb/, ldap/, bin/ (Rev. 49: mailcow/ removed)
-│
-├── dev_and_test/simulations/                ephemeral mock containers (paypal, stripe, credit_card, mail, _common)
-├── tools/                      host tooling Python: control GUI, docker_proxy, stack_model/executor, code_audit
-├── dev_and_test/tests/                      smoke.sh, e2e_*.sh, api_smoke.php, test_stack_model.py, seeds/probes
-└── docs/                       00_future_project … 05_openapi, flach/, legacy/, blueprint/
-```
-
+`app/` (index.php, api/, pages/controllers/views, includes/, cli/, sql/, assets/, contracts/,
+knowledge/, tools/) - `database/seeds/dev_test/` - `scripts/` - `dev_and_test/` (docker_containers,
+simulations, services/sim_base, cinema_containercontrol, tools_dev, tests, e2e, credentials) -
+compose files + Dockerfile at root - `docs/`. Current tree with counts and measured facts:
+`SYSTEM_OVERVIEW_AND_SITEMAP.md` section 3 (repo root).
 ### 1.2 Responsibilities of the `app/` layers
 
 ```mermaid
@@ -104,7 +70,7 @@ flowchart TB
 | Indentation | 4 spaces (PHP, Python, shell, conf, ini); 2 spaces for YAML/JSON/Markdown; tabs only in the `Makefile` |
 | Line length | ≤ 120 characters (`phpcs.xml.dist`, `ruff.toml`) |
 | Dependencies | only PHP stdlib/extensions, Python stdlib + `customtkinter`, **no CDNs** |
-| Secrets | via env only (`.env`, `dev_and_test/docker_dev/.env`); never in code, SQL, LDIF, docs (exception: fictional values in `test_credentials.md`) |
+| Secrets | via env only (`.env`, `dev_and_test/docker_containers/.env`); never in code, SQL, LDIF, docs (exception: fictional values in `test_credentials.md`) |
 
 ### 2.2 Language of identifiers (historically grown)
 
@@ -165,7 +131,7 @@ target `py311` (ruff). **JavaScript** – no TypeScript; JSDoc header comment pe
 ```sql
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
-   WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Reservierung'
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'Reservierung'
      AND COLUMN_NAME = 'GesamtPreis') = 0,
   'ALTER TABLE `Reservierung` ADD COLUMN `GesamtPreis` decimal(8,2) NULL AFTER `Status`',
   'SELECT 1'));
@@ -314,85 +280,22 @@ Rule: **never** log passwords, tokens, API keys or complete personal payloads.
 
 ---
 
-## 4. Git & testing workflow
+## 4. Git & testing workflow (condensed)
 
-### 4.1 Branching (as-is)
-
-- There is **one** branch `master` plus remote `origin/master`; integration via
-  merge commits (`Merge remote-tracking branch 'origin/master'`).
-- No feature branches, no tags per revision, no branch protection visible.
-- **Recommendation (target):** trunk-based with short-lived branches
-
-```mermaid
-gitGraph
-    commit id: "rev39 baseline"
-    branch feat/rev40-chat-suggestions
-    checkout feat/rev40-chat-suggestions
-    commit id: "rev40(T-01): route chat_vorschlaege"
-    commit id: "rev40(T-02): smoke test"
-    checkout main
-    merge feat/rev40-chat-suggestions tag: "rev40"
-    branch fix/gitignore-inline-comments
-    commit id: "rev40(S-02): fix .gitignore"
-    checkout main
-    merge fix/gitignore-inline-comments
-```
-
-| Branch prefix | Purpose |
-|---|---|
-| `feat/revNN-<topic>` | new requirement from `docs/00_future_project/` |
-| `fix/<id>-<topic>` | bug fix (e.g. finding ID `S-2`, `F-02`) |
-| `chore/…`, `docs/…` | tooling, docs |
-
-### 4.2 Commit conventions
-
-- **Prescribed** (style guide §7): `rev39(<TASK-ID>): <imperative title>` – one commit per task.
-- **As-is:** the history does not follow it (`fixes`, `changes`, `redisinge docke systsm`).
-- **Recommendation:** Conventional Commits with the revision as scope, enforced via a `commit-msg` hook:
-
-```text
-feat(rev40): add chat_vorschlaege route to Seite enum
-fix(rev40/S-2): move inline comments out of .gitignore patterns
-docs(rev40): add SYSTEM_INFRASTRUCTURE.md
-```
-
-### 4.3 Linting & formatting (gates)
-
-| Language | Command | Configuration | Mandatory |
-|---|---|---|---|
-| PHP syntax | `find kino -name '*.php' -exec php -l {} \; \| grep -v 'No syntax errors'` | – | **yes** (AGENT.md DoD) |
-| PHP style | `phpcs --standard=phpcs.xml.dist app/` | PSR-12, 120 characters, without `PSR1.Files.SideEffects`; exclude `backups/`, `receipts/`, `assets/` | recommended |
-| Python | `ruff check tools tests` · `ruff format --check tools tests` · `python3 -m py_compile` | `ruff.toml` (E, F, W, I, B, UP, SIM; `py311`) | yes |
-| Shell | `bash -n <script>` (shellcheck recommended) | – | yes |
-| Compose | `docker compose config --quiet` | – | yes |
-| Project rules | `python3 dev_and_test/tools_dev/code_audit.py [--strict]` | `strict_types`, tabs, > 120, `mysql_*`, `eval`, interpolated `query()`, `@` suppression, TODO/FIXME, secret patterns, `:latest`, forbidden Docker access | **yes** (exit 0) |
-| Editor | `.editorconfig` | – | automatic |
-
-### 4.4 Test strategy
-
-```mermaid
-flowchart LR
-    U["Unit<br/>dev_and_test/tests/test_stack_model.py<br/>(python -m unittest)"] --> I["Integration / probes<br/>api_smoke.php, db_probe.py,<br/>db_diag.py, ldap_probe.php"]
-    I --> S["Smoke (HTTP)<br/>dev_and_test/tests/smoke.sh – routes, 403/404,<br/>assets, seed verification"]
-    S --> E["E2E gates<br/>e2e_core_only.sh (S0), e2e_rbac.sh,<br/>e2e_rev16.sh, e2e_rev23.sh, e2e_rev32.sh"]
-```
-
-| Test | Checks | Invocation | Baseline |
-|---|---|---|---|
-| `dev_and_test/tests/smoke.sh [BASE]` | status + marker of all routes, 403 for admin without login, 404, chat JSON, API without token 401/503, static assets, seed count (if `mariadb` client) | `bash dev_and_test/tests/smoke.sh http://localhost:8081` | **47/49** (2 known data deviations, do not "fix away") |
-| `dev_and_test/tests/e2e_core_only.sh` | web+db only: no 5xx, no PHP error markers in HTML, **no** chat widget | `bash dev_and_test/tests/e2e_core_only.sh` | green |
-| `dev_and_test/tests/e2e_rbac.sh` + `rbac_matrix.csv` | role × page matrix | `bash dev_and_test/tests/e2e_rbac.sh` | green |
-| `dev_and_test/tests/e2e_rev16.sh`, `e2e_rev23.sh`, `e2e_rev32.sh` | login + admin pages, System→General (AI toggle, RSS CRUD), Rev. 32 features | `bash dev_and_test/tests/e2e_rev23.sh` | green |
-| `dev_and_test/tests/api_smoke.php` | single REST endpoint with token | `php dev_and_test/tests/api_smoke.php "film&id=11"` | – |
-| `dev_and_test/tests/test_stack_model.py` | Control Center logic (defaults, locked core services, dependency chains, presets, budget) | `python3 -m unittest tests.test_stack_model -v` | green |
-| Seed helpers | `seed_testaccounts.py`, `seed_simulatedata.py` | – | – |
-
-**Gaps (finding):** no PHP unit tests (no PHPUnit, since "no Composer"), no coverage
-measurement, no CI, no JS tests, no browser automation; tests check HTML via `grep` for markers.
-**Recommendation:** PHPUnit as PHAR (without Composer project dependency) for
-`includes/` (prices, discounts, number ranges, `integrations.php`, `secrets.php`) and a
-CI pipeline that runs the gates from 4.3 + `e2e_core_only.sh` against the dev stack.
-
+- **Git:** all repository/GitHub actions are **manual by the user**; agents never run
+  `git add/commit/push/pull/merge/branch/reset/checkout/stash` or `gh` (project AGENT.md 11c).
+  Read-only `git status` is the sole permitted exception.
+- **Commit conventions:** see `blueprints/cicd/commit-conventions.md`; English only; one slice per commit.
+- **Gates before every commit:** `bash dev_and_test/tests/quality_gate.sh` (php -l sweep, bash -n,
+  py_compile, code_audit, phpstan L5) - `python3 dev_and_test/tools_dev/code_audit.py` (exit 0) -
+  `python3 dev_and_test/tools_dev/php_lint_fallback.py`.
+- **Tests:** `python3 -m unittest discover -s dev_and_test/tests -p 'test_*.py'` (530 green);
+  `bash dev_and_test/tests/smoke.sh http://localhost:8081` (47/49 baseline - 2 seat-data
+  deviations are client decisions); `e2e_*.sh`; `verify_rev*.sh`; pytest suite in `dev_and_test/e2e/`.
+- **Definition of Done:** see AGENT.md section 8 (syntax gates, code_audit rc 0, relevant suite
+  green, no secret outside `.env`, scope-limited diff).
+- **Known pitfalls:** `$panelAktiv` must be set before admin-shell includes; never fix the
+  2 smoke deviations without a client decision; never rename routes without alias + index update.
 ### 4.5 Definition of Done (binding, from AGENT.md §8 + style guide §7)
 
 1. `php -l` clean on all changed files (`bash -n` / `py_compile` for shell/Python).

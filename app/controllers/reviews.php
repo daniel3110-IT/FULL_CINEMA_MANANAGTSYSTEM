@@ -11,13 +11,13 @@
 $ergebnisse = [];
 try {
     $ergebnisse = pdo()->query(
-        "SELECT id, name, mail, text, Bewertung, Status FROM gaestebuch
-          WHERE Status = 'approved' ORDER BY id DESC LIMIT 200"
+        "SELECT id, name, mail, text, rating, status FROM reviews
+          WHERE status = 'approved' ORDER BY id DESC LIMIT 200"
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable) {
     // Sehr alte DB ohne Status-Spalte → alte Abfrage (ohne Moderation).
     $ergebnisse = pdo()->query(
-        'SELECT id, name, mail, text FROM gaestebuch ORDER BY id DESC LIMIT 200'
+        'SELECT id, name, mail, text FROM reviews ORDER BY id DESC LIMIT 200'
     )->fetchAll(PDO::FETCH_ASSOC);
 }
 

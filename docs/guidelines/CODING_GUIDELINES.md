@@ -16,7 +16,7 @@
 | PHP header | `<?php` + `declare(strict_types=1);` |
 | Language | code, comments, commits, docs = **English**; new user-facing labels English |
 | Frozen exceptions | DB column/table names (German), existing German function names, quoted UI labels |
-| Secrets | env only (`.env`, `dev_and_test/docker_dev/.env`); never in code, SQL, LDIF, docs or tests |
+| Secrets | env only (`.env`, `dev_and_test/docker_containers/.env`); never in code, SQL, LDIF, docs or tests |
 | Dependencies | none beyond PHP stdlib/extensions, Python stdlib + `customtkinter`; no CDN, no bundler |
 | Dead code | delete it — no commented-out blocks, no "reserved for later" |
 | Copy-paste | a second usage → extract a helper in `includes/` (once), not a third copy |

@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $weiter(false, 'Ungültiger Kollektions-Typ.', $id);
         }
         $stmt = pdo()->prepare(
-            'SELECT COUNT(*) FROM FilmKollektion WHERE Name = ? AND ID_Kollektion <> ?'
+            'SELECT COUNT(*) FROM film_collections WHERE name = ? AND collection_id <> ?'
         );
         $stmt->execute([$name, $id]);
         if ((int)$stmt->fetchColumn() > 0) {
@@ -49,8 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($aktion === 'koll_speichern' && $id > 0) {
             pdo()->prepare(
-                'UPDATE FilmKollektion SET Name = ?, NameEn = ?, Beschreibung = ?,
-                        BeschreibungEn = ?, Typ = ?, Aktiv = ? WHERE ID_Kollektion = ?'
+                'UPDATE film_collections SET name = ?, name_en = ?, description = ?,
+                        description_en = ?, type = ?, is_active = ? WHERE collection_id = ?'
             )->execute([
                 $name, $nameEn !== '' ? $nameEn : null,
                 $besch !== '' ? $besch : null, $beschEn !== '' ? $beschEn : null,
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $weiter(true, 'Kollektion gespeichert.', $id);
         }
         pdo()->prepare(
-            'INSERT INTO FilmKollektion (Name, NameEn, Beschreibung, BeschreibungEn, Typ, Aktiv)
+            'INSERT INTO film_collections (name, name_en, description, description_en, type, is_active)
              VALUES (?, ?, ?, ?, ?, ?)'
         )->execute([
             $name, $nameEn !== '' ? $nameEn : null,
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'koll_aktiv') {
         $id = (int)($_POST['id_kollektion'] ?? 0);
         pdo()->prepare(
-            'UPDATE FilmKollektion SET Aktiv = 1 - Aktiv WHERE ID_Kollektion = ?'
+            'UPDATE film_collections SET is_active = 1 - is_active WHERE collection_id = ?'
         )->execute([$id]);
         audit('kollektion_status', 'FilmKollektion#' . $id);
         $weiter(true, 'Status umgeschaltet.');
@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'koll_loeschen') {
         $id = (int)($_POST['id_kollektion'] ?? 0);
-        pdo()->prepare('DELETE FROM FilmKollektion WHERE ID_Kollektion = ?')->execute([$id]);
+        pdo()->prepare('DELETE FROM film_collections WHERE collection_id = ?')->execute([$id]);
         audit('kollektion_geloescht', 'FilmKollektion#' . $id);
         $weiter(true, 'Kollektion gelöscht.');
     }
@@ -93,15 +93,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $filmId = (int)($_POST['film'] ?? 0);
         $sort = (int)($_POST['sortierung'] ?? 0);
         $notiz = mb_substr(trim((string)($_POST['notiz'] ?? '')), 0, 200);
-        $stmt = pdo()->prepare('SELECT COUNT(*) FROM Film WHERE ID_Film = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM films WHERE film_id = ?');
         $stmt->execute([$filmId]);
         if ($id < 1 || (int)$stmt->fetchColumn() < 1) {
             $weiter(false, 'Film oder Kollektion ungültig.', $id);
         }
         pdo()->prepare(
-            'INSERT INTO KollektionFilm (ID_Kollektion, ID_Film, Sortierung, Notiz)
+            'INSERT INTO collection_films (collection_id, film_id, sort_order, note)
              VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE Sortierung = VALUES(Sortierung), Notiz = VALUES(Notiz)'
+             ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order), note = VALUES(note)'
         )->execute([$id, $filmId, $sort, $notiz !== '' ? $notiz : null]);
         audit('kollektion_film', 'FilmKollektion#' . $id, 'Film #' . $filmId);
         $weiter(true, 'Film verknüpft.', $id);
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)($_POST['id_kollektion'] ?? 0);
         $filmId = (int)($_POST['film'] ?? 0);
         pdo()->prepare(
-            'DELETE FROM KollektionFilm WHERE ID_Kollektion = ? AND ID_Film = ?'
+            'DELETE FROM collection_films WHERE collection_id = ? AND film_id = ?'
         )->execute([$id, $filmId]);
         audit('kollektion_film_entfernt', 'FilmKollektion#' . $id, 'Film #' . $filmId);
         $weiter(true, 'Verknüpfung entfernt.', $id);
@@ -121,28 +121,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // --- GET data -----------------------------------------------------------------
 $bearbeitenId = (int)($_GET['bearbeiten'] ?? 0);
 $kollektionen = pdo()->query(
-    'SELECT k.ID_Kollektion, k.Name, k.Typ, k.Aktiv,
-            (SELECT COUNT(*) FROM KollektionFilm kf
-              WHERE kf.ID_Kollektion = k.ID_Kollektion) AS Filmanzahl
-       FROM FilmKollektion k ORDER BY k.ID_Kollektion'
+    'SELECT k.collection_id, k.name, k.type, k.is_active,
+            (SELECT COUNT(*) FROM collection_films kf
+              WHERE kf.collection_id = k.collection_id) AS Filmanzahl
+       FROM film_collections k ORDER BY k.collection_id'
 )->fetchAll(PDO::FETCH_ASSOC);
 $bearbeiten = null;
 $bearbeitenFilme = [];
 if ($bearbeitenId > 0) {
-    $stmt = pdo()->prepare('SELECT * FROM FilmKollektion WHERE ID_Kollektion = ?');
+    $stmt = pdo()->prepare('SELECT * FROM film_collections WHERE collection_id = ?');
     $stmt->execute([$bearbeitenId]);
     $bearbeiten = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($bearbeiten !== null) {
         $stmt = pdo()->prepare(
-            'SELECT kf.ID_Film, kf.Sortierung, kf.Notiz, f.Titel, f.Genre
-               FROM KollektionFilm kf JOIN Film f ON f.ID_Film = kf.ID_Film
-              WHERE kf.ID_Kollektion = ? ORDER BY kf.Sortierung, f.Titel'
+            'SELECT kf.film_id, kf.sort_order, kf.note, f.title, f.genre
+               FROM collection_films kf JOIN films f ON f.film_id = kf.film_id
+              WHERE kf.collection_id = ? ORDER BY kf.sort_order, f.title'
         );
         $stmt->execute([$bearbeitenId]);
         $bearbeitenFilme = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
-$alleFilme = pdo()->query('SELECT ID_Film, Titel FROM Film ORDER BY Titel')
+$alleFilme = pdo()->query('SELECT film_id, title FROM films ORDER BY title')
     ->fetchAll(PDO::FETCH_ASSOC);
 
 $renderView = true;

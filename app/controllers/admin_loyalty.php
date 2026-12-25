@@ -55,8 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $fehler[] = 'EUR value per 100 points is out of range (0-1000).';
             } else {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`, `Beschreibung`) VALUES (?, ?, ?)
-                     ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+                    'INSERT INTO `configurations` (`key_name`, `value`, `description`) VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
                 );
                 $stmt->execute([
                     'loyalty_points_per_euro', (string)$proEuro,
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'loyalty_euro_per_100_points', number_format($euroPer100, 2, '.', ''),
                     'Rev. 53: EUR value per 100 loyalty points on redemption',
                 ]);
-                audit('loyalty_config', 'Konfiguration', 'rates updated');
+                audit('loyalty_config', 'configurations', 'rates updated');
                 $okMeldung = 'Loyalty rates saved.';
             }
         }
@@ -76,9 +76,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $benutzerListe = pdo()->query(
-    'SELECT ID_Benutzer, Email, Name, KundenNummer, Rolle, TreuePunkteGuthaben
-       FROM Benutzer
-      ORDER BY TreuePunkteGuthaben DESC, ID_Benutzer
+    'SELECT member_id, email, name, customer_number, role, loyalty_points_balance
+       FROM members
+      ORDER BY loyalty_points_balance DESC, member_id
       LIMIT 100'
 )->fetchAll(PDO::FETCH_ASSOC);
 

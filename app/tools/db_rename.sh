@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ============================================================================
-# CINEHAUS – Datenbank-Umbenennung: `kino` → `cinodamenDB` (Rev. 8)
+# CINEHAUS – Datenbank-Umbenennung: `kino` → `cinemagsys` (Rev. 8)
 #
 # Aufruf AUF DEM DB-SERVER als root (unix_socket, ohne Passwort):
 #   sudo bash app/tools/db_rename.sh [alterName] [neuerName]
-# Defaults: alt = kino, neu = cinodamenDB  (Umbenennung + Aktualisierung)
+# Defaults: alt = kino, neu = cinemagsys  (Umbenennung + Aktualisierung)
 #
 # Sonderfall – Namen BEHALTEN, nur vor Ort aktualisieren (in place):
 #   sudo bash app/tools/db_rename.sh kino kino
@@ -17,13 +17,13 @@
 #   4. App-Rechte (cinehaus_app) auf die neue DB umhängen
 #   5. Verifikation (Tabellen, Filme/Sitze/Snacks)
 #
-# Danach in app/config.php prüfen (steht bereits auf 'cinodamenDB' bzw.
+# Danach in app/config.php prüfen (steht bereits auf 'cinemagsys' bzw.
 # Env KINO_DB_NAME) und die APP normal weiterlaufen lassen.
 # ============================================================================
 set -euo pipefail
 
 ALT="${1:-kino}"
-NEU="${2:-cinodamenDB}"
+NEU="${2:-cinemagsys}"
 SKRIPT_VERZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # → app/
 GESAMT_SQL="$SKRIPT_VERZ/sql/cinehausdb.sql"
 
@@ -54,12 +54,12 @@ else
     echo "   OK: '$ALT' vorhanden, '$NEU' frei."
 fi
 
-# cinehausdb.sql ist fest auf 'cinodamenDB' vorkonfiguriert. Fuer jedes andere
+# cinehausdb.sql ist fest auf 'cinemagsys' vorkonfiguriert. Fuer jedes andere
 # Ziel (z. B. Bestandsfall 'kino' oder ein eigener Name) wird zur Laufzeit
 # eine temporäre Kopie mit dem Zielnamen erzeugt (Backticks + Quotes).
 TMP_SQL="$(mktemp /tmp/gesamt_aktualisiert.XXXXXX.sql)"
 trap 'rm -f "$TMP_SQL"' EXIT
-sed "s/\`cinodamenDB\`/\`$NEU\`/g; s/'cinodamenDB'/'$NEU'/g" "$GESAMT_SQL" > "$TMP_SQL"
+sed "s/\`cinemagsys\`/\`$NEU\`/g; s/'cinemagsys'/'$NEU'/g" "$GESAMT_SQL" > "$TMP_SQL"
 
 if [ "$ALT" = "$NEU" ]; then
     echo "== 2+3) '$ALT' vor Ort aktualisieren (cinehausdb.sql, idempotent)"
@@ -96,11 +96,11 @@ echo "== 5) Verifikation"
 TABLEN=$(mariadb -u root -N -B "$NEU" -e 'SHOW TABLES;' | wc -l)
 mariadb -u root -N -B "$NEU" -e "
     SELECT CONCAT('   Tabellen:      ', $TABLEN);
-    SELECT CONCAT('   Filme:         ', COUNT(*)) FROM Film;
-    SELECT CONCAT('   Sitze:         ', COUNT(*)) FROM Platz;
-    SELECT CONCAT('   Snacks:        ', COUNT(*)) FROM Snack;
-    SELECT CONCAT('   Specials/Deals:', COUNT(*)) FROM Special;
-    SELECT CONCAT('   Testbenutzer:  ', COUNT(*)) FROM Benutzer WHERE ID_Benutzer BETWEEN 101 AND 105;"
+    SELECT CONCAT('   Filme:         ', COUNT(*)) FROM films;
+    SELECT CONCAT('   Sitze:         ', COUNT(*)) FROM seats;
+    SELECT CONCAT('   Snacks:        ', COUNT(*)) FROM snacks;
+    SELECT CONCAT('   Specials/Deals:', COUNT(*)) FROM specials;
+    SELECT CONCAT('   Testbenutzer:  ', COUNT(*)) FROM members WHERE member_id BETWEEN 101 AND 105;"
 
 echo
 echo "FERTIG. App-Verbindung testen:"

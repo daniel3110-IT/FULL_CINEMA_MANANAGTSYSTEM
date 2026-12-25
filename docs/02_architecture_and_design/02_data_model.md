@@ -1,4 +1,4 @@
-# 02 — Data model (MariaDB `cinodamenDB`)
+# 02 — Data model (MariaDB `cinemagsys`)
 
 > Rev. 11.3 · State December 2026 · Schema source: `app/sql/cinehausdb.sql` (idempotent).
 > All tables: InnoDB, utf8mb4/utf8mb4_unicode_ci, real foreign keys.
@@ -18,247 +18,31 @@
 > `IDX_Film_serie`, `IDX_Film_jahr`, `IDX_Gaestebuch_Film`.
 > Feature documentation: [`09_archive_feature.md`](09_archive_feature.md).
 
-## 1. Entity relationships
+## 1. Entity relationships (condensed overview — 89 tables, 2026-12-24)
 
-```mermaid
-erDiagram
-    Film ||--o{ Auffuehrung : "runs as"
-    FilmReihe ||--o{ Film : "series_id"
-    Saal ||--o{ Auffuehrung : "takes place in"
-    Special ||--o{ Auffuehrung : "assigned to"
-    Saal ||--o{ Platz : "has"
-    Sitzklasse ||--o{ Platz : "categorizes"
-    Auffuehrung ||--o{ Res_beinh_Platz : "occupied seats"
-    Benutzer ||--o{ Reservierung : "books"
-    Auffuehrung ||--o{ Reservierung : "draws on"
-    Reservierung ||--o{ Res_beinh_Platz : "comprises"
-    Reservierung ||--o{ Res_position : "comprises"
-    Snack ||--o{ Res_position : "booked as"
-    Benutzer ||--o{ Gutschein : "owns"
-    Reservierung ||--o| Gutschein : "redeemed with"
-    Benutzer ||--o{ AenderungsLog : "caused"
-    Benutzer ||--o{ ChatNachricht : "conducts (account binding)"
-    WikiArtikel ||--o{ KiChunk : "splits into"
-    Webhook ||--o{ WebhookLog : "delivers to"
+Single idempotent schema `app/sql/cinehausdb.sql` (guarded blocks; root import only; app user
+DML-only). Full DDL: the schema file + `docs/01_project_topics/03_Database_and_DataModels/`.
 
-    Film {
-        bigint ID_Film PK
-        varchar Titel
-        varchar Genre
-        int FSK
-        varchar Laenge
-        double Preis "standard ticket"
-        double LogenPreis
-        tinyint Aktiv "soft delete (Rev. 4)"
-        text Beschreibung
-        enum_Format "2D | 3D (Rev. 8)"
-        enum_Sprache "DE | OV (Rev. 8)"
-        date Premiere "official start (Rev. 8)"
-        varchar Trailer "YouTube URL DE (Rev. 8/phase 3)"
-        varchar TrailerEnUrl "YouTube URL EN (Rev. 11.2/A4)"
-        varchar PosterUrl "real poster e.g. TMDB (Rev. 11.2/A4); empty = generator SVG"
-        tinyint is_classic "archive classic flag (Rev. 44/45)"
-        bigint series_id "FK → FilmReihe.ID_Reihe (Rev. 44/45)"
-        int series_order "position within series (Rev. 44/45)"
-        smallint Erscheinungsjahr "release year for archive filter (Rev. 44/45)"
-        varchar Regisseur "director metadata (Rev. 44/45)"
-    }
-    Saal {
-        bigint ID_Saal PK
-        varchar Name "color names Rev. 11.1/A3: Rot/Blau/Grün/Gelb/Orange/Türkis/Violett/Gold/Platin (9 halls)"
-        enum_Typ "gross | klein | imax | lounge (Rev. 11.1/A3)"
-        enum_Formate "2D | 2D+3D (Rev. 20/A3: Rot + IMAX-Violett 3D-capable)"
-    }
-    Sitzklasse {
-        tinyint ID_Klasse PK
-        varchar Name "Standard/Komfort/Loge/Lounge (Lounge = Rev. 11.1/A3, €25.00)"
-        decimal Preis
-        char Farbe
-    }
-    Platz {
-        int Reihe PK
-        int Spalte PK
-        bigint ID_Saal FK_PK
-        tinyint ID_Klasse FK
-        enum_Sitztyp "normal | paar (Rev. 6)"
-        tinyint PaarGruppe "1-3 per hall"
-    }
-    Special {
-        bigint ID PK
-        varchar Name
-        text Beschreibung
-        enum_Kategorie "special | deal (Rev. 8)"
-        tinyint Aktiv
-    }
-    Auffuehrung {
-        bigint ID_Auffuehrung PK
-        date Datum
-        time Uhrzeit
-        bigint ID_Saal FK
-        bigint ID_Film FK
-        bigint ID_Special FK "nullable (Rev. 8)"
-    }
-    Benutzer {
-        bigint ID_Benutzer PK
-        varchar Email UK "login name"
-        varchar Name
-        varchar PassHash "argon2id"
-        enum_Rolle "kunde | mgmt"
-        tinyint Aktiv
-        datetime CreatedAt
-    }
-    Reservierung {
-        bigint ID_Reservierung PK
-        bigint ID_Auffuehrung FK
-        bigint ID_Benutzer FK "nullable"
-        varchar Name
-        varchar Mail
-        int Anzahl
-        enum_Status "reserviert | abgeholt | storniert"
-        decimal GesamtPreis "after voucher (Rev. 8)"
-        bigint ID_Gutschein FK "nullable (Rev. 8)"
-        datetime GeaendertAm "webhook sync + revenue (Rev. 9)"
-    }
-    Res_beinh_Platz {
-        bigint ID_Reservierung PK_FK
-        bigint ID_Auffuehrung FK
-        int Reihe PK
-        int Spalte PK
-    }
-    Res_position {
-        bigint ID PK
-        bigint ID_Reservierung FK "ON DELETE CASCADE"
-        bigint ID_Snack FK
-        int Anzahl
-        decimal Einzelpreis "price snapshot"
-    }
-    Snack {
-        bigint ID PK
-        enum_Kategorie "getraenk|snack|essen|special|suesse|eis|menue"
-        varchar Name
-        varchar Beschreibung
-        varchar Groesse "portion label"
-        int VolumenMl "drinks"
-        int GewichtG "snacks/sweets/ice cream"
-        decimal Preis
-        varchar Allergene
-        tinyint Aktiv "soft delete (phase 4)"
-        tinyint Kombifaehig "selectable in combo builder (Rev. 11.1/A2)"
-    }
-    Gutschein {
-        bigint ID PK
-        bigint ID_Benutzer FK "nullable (admin code)"
-        varchar Code UK "cryptographic, CH-XXXXX-XXXXX"
-        enum_Typ "betrag | prozent"
-        decimal Wert
-        enum_Status "offen | eingeloest | gesperrt (Rev. 8)"
-        datetime EingeloestAm
-        bigint ID_Reservierung FK "ON DELETE SET NULL"
-        datetime ErstelltAm
-    }
-    Konfiguration {
-        varchar Schluessel PK "e.g. paar_zuschlag, ki_*, api_token_env, kombi_rabatt_prozent/ab (Rev. 11.1/A2)"
-        text Wert "TEXT since Rev. 9 (long ki_system_prompts)"
-        varchar Beschreibung
-    }
-    WikiArtikel {
-        bigint ID_Wiki PK
-        varchar Titel
-        mediumtext Inhalt "verified content (Rev. 9)"
-        varchar Kategorie
-        tinyint Aktiv
-        datetime Erstellt
-        datetime Aktualisiert
-    }
-    KiChunk {
-        bigint ID_Chunk PK
-        bigint ID_Wiki FK "ON DELETE CASCADE"
-        int Seq
-        mediumtext Text
-        longblob Embedding "float32 little-endian"
-        varchar Modell "embedding model (reindex on change)"
-    }
-    ChatNachricht {
-        bigint ID_Chat PK
-        char Session_ID "IDX (Session_ID, Erstellt)"
-        bigint ID_Benutzer FK "nullable, NULL = guest (Rev. 9)"
-        enum_Rolle "system | user | assistant"
-        text Inhalt
-        datetime Erstellt
-    }
-    KiLog {
-        bigint ID_KiLog PK
-        datetime Zeit
-        enum_Zweck "chat | embed | playground"
-        varchar Modell
-        int Tokens_in
-        int Tokens_out
-        int Dauer_ms
-        varchar Fehler "nullable"
-    }
-    Webhook {
-        bigint ID PK
-        varchar URL
-        enum_Event "reservierung_geaendert"
-        tinyint Aktiv
-        datetime Erstellt
-    }
-    WebhookLog {
-        bigint ID PK
-        datetime Zeit
-        bigint ID_Webhook "nullable"
-        bigint ID_Reservierung "nullable"
-        tinyint Erfolg
-        varchar Info
-    }
-    ApiZugriff {
-        bigint ID PK
-        datetime Zeit
-        varchar IP
-        varchar Endpunkt
-        tinyint Erfolg
-    }
-    KontaktAnfrage {
-        bigint ID PK
-        datetime Zeit
-        char Session_ID "spam limit per session"
-        varchar Name
-        varchar Email
-        text Nachricht
-        enum_Status "neu | bearbeitet (Rev. 10)"
-    }
-    gaestebuch {
-        bigint id PK
-        varchar name
-        varchar mail
-        text text
-        bigint ID_Film FK "nullable (Rev. 44/45)"
-        bigint ID_Benutzer FK "nullable (Rev. 44/45)"
-        tinyint Bewertung "1..5 (Rev. 44/45)"
-        datetime Erstellt "Rev. 44/45"
-    }
-    FilmReihe {
-        bigint ID_Reihe PK
-        varchar Name UK "UNIQUE UQ_FilmReihe_Name"
-        text Beschreibung
-    }
-    LoginVersuch {
-        bigint ID PK
-        varchar Email
-        varchar IP
-        tinyint Erfolg
-        datetime Zeit
-    }
-    AenderungsLog {
-        bigint ID PK
-        datetime Zeit
-        bigint ID_Benutzer FK "ON DELETE SET NULL"
-        varchar Aktion
-        varchar Objekt
-        text Detail
-    }
-```
+| Cluster | Core tables | Links |
+|---|---|---|
+| Catalog | `Film`, `FilmReihe`, `FilmKollektion`/`KollektionFilm`, `CastCrew` (+`FilmCastCrew`, `SpecialCastCrew`), `ImdbRecord`, `ShowtimeEdition` | `Film 1-n Auffuehrung`, `Film n-n Kollektion` |
+| Screening | `Auffuehrung` (ID_Film, ID_Saal), `Special` | drives `Reservierung` |
+| Venue | `Saal` (hall-tech cols), `SaalSensor`, `KDM`, `Sitzklasse` | `Saal 1-n Platz` |
+| Seating | `Platz` (row/number/class/wheelchair), `Sitzsperre` (5-min holds) | `Reservierung n-n Platz` via `Res_beinh_Platz` + `Res_position` |
+| Booking | `Reservierung` (status, `QrHash`), `Zahlung`, `Rechnung`, `Gutschein` | `Reservierung 1-n Zahlung/Res_position` |
+| Members | `Benutzer` (role, AccountMode, RecordMode), `MitgliedAbo`, `MitgliedPraeferenz`, `Merkliste`, `Sitzpraeferenz`, `FilmJournal` | `Benutzer 1-n ...` |
+| Loyalty | `TreuePunkte`, `TreueStufe`, `TreuePraemie`, `MitgliedPraemie`, `Preisregel` | pricing via `dynamischen_preis_berechnen()`, grants via `punkte_gutschrift()` |
+| POS | `KassenSession`, `KassenTransaktion`, `KassenZahlung`, `UStSatz` | transaction -> payment; receipts PDF |
+| Groups | `GruppenBuchung`, `GruppenTeilnehmer`, `GruppenSitz`, `Organization` | group -> seats + split-pay ledger |
+| Staff/RBAC | `Mitarbeiter`, `PersonalRolle`, `RolleRecht`, `MitarbeiterRolle`, `Department`, `DepartmentRecht` (Rev. 85 union) | permission union at login |
+| Gastronomy/Bar | `Snack`, `MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation`, `BarDrink`, `BarPreorder`, `TipPool`, `OpsZone`, `Holiday` | menu plans per day; preorders to tables |
+| Ops/Integration | `Konfiguration`, `AenderungsLog`, `MailOutbox`, `Webhook*`, `ApiZugriff`, `ApiIdempotenz`, `KiLog`, `KiChunk`, `WikiArtikel`, `News`, `ExternerLink`, `BetriebsUebergabe`, `Schicht` | cross-cutting ledgers |
+| Rev. 85 hub/modules | `ServiceIntegrationInstance`, `ServiceEndpoint`, `ServiceSyncLog`, `FanShopItem/Order/OrderItem`, `DocumentTemplate` | 6 seeded local instances |
+| Content/Shop | `gaestebuch`, `KontaktAnfrage`, `ChatNachricht`, `FanShop*` | public interactions |
 
+Referential integrity: FKs declared on hot paths; the DML-only app user (`cinehaus_app`) never
+executes DDL. Table list by data lifecycle: `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`
+section 2.1. Deeper detail: `docs/01_project_topics/03_Database_and_DataModels/`.
 ## 2. Important constraints & invariants
 
 | Constraint | Table | Effect |

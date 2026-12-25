@@ -180,17 +180,17 @@ class ComposeDirResolutionTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_current_layout_dev_and_test_docker_dev(self) -> None:
+    def test_current_layout_dev_and_test_docker_containers(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            (repo / "dev_and_test" / "docker_dev").mkdir(parents=True)
+            (repo / "dev_and_test" / "docker_containers").mkdir(parents=True)
             module_dir = repo / "dev_and_test" / "tools_dev"
             module_dir.mkdir(parents=True)
             self.assertEqual(
                 resolve_compose_dir(compose_dir_candidates(module_dir)),
-                repo / "dev_and_test" / "docker_dev")
+                repo / "dev_and_test" / "docker_containers")
 
-    def test_legacy_layout_tools_next_to_docker_dev(self) -> None:
+    def test_legacy_layout_tools_next_to_docker_containers(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             (repo / "docker" / "dev").mkdir(parents=True)
@@ -201,7 +201,7 @@ class ComposeDirResolutionTest(unittest.TestCase):
                 repo / "docker" / "dev")
 
     def test_compat_symlink_at_repo_root_is_used(self) -> None:
-        """dev_and_test/docker_dev gone, <repo>/docker/dev (symlink) present."""
+        """dev_and_test/docker_containers gone, <repo>/docker/dev (symlink) present."""
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             (repo / "docker" / "dev").mkdir(parents=True)
@@ -213,7 +213,7 @@ class ComposeDirResolutionTest(unittest.TestCase):
 
     def test_missing_compose_dir_falls_back_to_primary_candidate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            primary = Path(tmp) / "docker_dev"
+            primary = Path(tmp) / "docker_containers"
             self.assertEqual(resolve_compose_dir([primary, Path(tmp) / "absent"]),
                              primary, "error text must name the expected dir")
 
@@ -226,7 +226,7 @@ class ComposeDirResolutionTest(unittest.TestCase):
     def test_env_override_wins_over_layout_search(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            (repo / "dev_and_test" / "docker_dev").mkdir(parents=True)
+            (repo / "dev_and_test" / "docker_containers").mkdir(parents=True)
             module_dir = repo / "dev_and_test" / "tools_dev"
             module_dir.mkdir(parents=True)
             custom = repo / "elsewhere"

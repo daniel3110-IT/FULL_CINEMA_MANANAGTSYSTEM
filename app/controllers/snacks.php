@@ -1,26 +1,20 @@
 <?php
 
 /**
- * Controller: snacks (G8-02 Phase 3) – Logik/State; Ausgabe: app/views/snacks.php.
- * Public menu "Snacks & Drinks" (Rev. 8, Phase 2.4).
+ * Controller: snacks (Rev. 88) – public "Snacks & Drinks" page.
  *
- * - Display by category (order from snack_kategorien()).
- * - Size/volume/weight via snack_groessen_text() – no hardcoded
- *   prices in the frontend, everything comes from the Snack table.
- * - Allergens optional (column may be NULL → "–").
+ * Unified gastronomy catalog: Dolibarr REST (cached) first, the legacy Snack
+ * table as graceful fallback. The former "current week" empty-state blocker
+ * is removed — the full catalog always renders when data exists.
  */
 
-require_once __DIR__ . '/../includes/snacks.php';
+declare(strict_types=1);
 
-$gruppiert  = snacks_aktive_gruppieren();
-$kategorien = snack_kategorien();
-$irgendwas  = false;
-foreach ($kategorien as $schluessel => $label) {
-    if (!empty($gruppiert[$schluessel])) {
-        $irgendwas = true;
-        break;
-    }
-}
+require_once __DIR__ . '/../includes/gastro_catalog.php';
 
-// G8-02 Phase 3: render the view only when the controller did not abort early.
+$gastroKatalog   = gastro_catalog_load('snacks');
+$gastroPills     = gastro_scope_pills('snacks');
+$snackThekeOffen = konfiguration('gastro_snacks_counter_open', '1') === '1';
+
+// Rev. 88: render the view only when the controller did not abort early.
 $renderView = true;

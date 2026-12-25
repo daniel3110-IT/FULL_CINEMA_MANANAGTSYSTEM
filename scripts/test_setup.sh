@@ -8,7 +8,7 @@ set -euo pipefail
 #   --clean      (default) schema + initial website admin only (NO demo data)
 #   --with-demo  + full Dev/Test demo dataset (php app/cli/seed_all.php)
 #
-# Stack: docker-compose.dev.yml  (web :8081  +  db, project cinehaus-quickdev)
+# Stack: docker-compose.dev.yml  (web :8081  +  db, project cinemagsys-quickdev)
 # Env:   repo-root .env (gitignored) - KINO_DB_PASS + KINO_DB_ROOT_PASS required.
 #        --clean also uses KINO_ADMIN_LOGIN (default: admin) and
 #        KINO_ADMIN_PASSWORD (default: Admin#2026! - change after first login).
@@ -63,7 +63,7 @@ done
 
 if [[ "$MODE" == "--clean" ]]; then
     echo "[setup] clean mode: dropping database + install_clean.php (schema, demo rows skipped, admin only)"
-    dc exec -T db mariadb -uroot -p"$KINO_DB_ROOT_PASS" -e 'DROP DATABASE IF EXISTS `cinodamenDB`;'
+    dc exec -T db mariadb -uroot -p"$KINO_DB_ROOT_PASS" -e 'DROP DATABASE IF EXISTS `cinemagsys`;'
     ADMIN_LOGIN="${KINO_ADMIN_LOGIN:-admin}"
     ADMIN_PASS="${KINO_ADMIN_PASSWORD:-Admin#2026!}"
     dc exec -T \

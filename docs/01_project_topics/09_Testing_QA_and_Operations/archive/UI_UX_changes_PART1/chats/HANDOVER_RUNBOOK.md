@@ -17,7 +17,7 @@
 ## 2. Static gates — already run (Python)
 
 ```bash
-cd /home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem
+cd $PROJECT_ROOT
 python3 dev_and_test/tools_dev/code_audit.py          # expect: clean, exit 0
 python3 -m unittest discover -s dev_and_test/tests    # expect: 115 tests OK
 ```

@@ -16,10 +16,14 @@ dev_and_test/
 ├── tests/                 smoke.sh, e2e_*.sh, api_smoke.php, Python tests/seeders, rbac_matrix.csv
 ├── simulations/           4 Python mock servers (paypal, stripe, credit_card, mail) + simctl.sh
 │                          + pos_terminal_state.json (POS card-terminal simulation, Rev. 60A/60C)
-├── docker_dev/            dev Docker stack (compose project `cinehaus-dev`, 9 services, profiles,
-│                          bin/preflight.sh · ldap-render.sh · nc-provision.sh … · LDIF templates)
-└── tools_dev/             Control Center GUI, docker_proxy.py, stack_model/executor, code_audit.py,
-                           seed_infra.sh, install_lamp_ubuntu.sh, dashboard prototype, TOOLS_GUIDE.md
+│                          + services/pos_payment_simulator (Rev. 61, :9090)
+├── services/sim_base/     shared base image for the 33-container simulator fleet (Rev. 71/85)
+├── docker_containers/            dev Docker stack (compose project `cinehaus-dev`, 20 services + profiles,
+│                          docker-compose.apps.yml (5 containers), docker-compose.sim.yml (33 sims),
+│                          label overlays, bin/preflight.sh · ldap-render.sh · nc-provision.sh … · LDIF templates)
+├── cinema_containercontrol/  standalone ContainerControl GUI (Rev. 85, registry v2 = 63 targets)
+└── tools_dev/             legacy Control Center shim, docker_proxy.py, stack_model/executor, code_audit.py,
+                           seed_infra.sh, install_lamp_ubuntu.sh, TOOLS_GUIDE.md
 ```
 
 ### Canonical paths only (Rev. 46)
@@ -34,12 +38,12 @@ compatibility symlinks (`tests`, `simulations`, `tools`, `docker/dev`) were
 | `dev_and_test/tests` | `smoke.sh`, `e2e_*`, `api_smoke.php`, Python tests/seeders, `rbac_matrix.csv` |
 | `dev_and_test/simulations` | 4 Python mock servers + `simctl.sh` + `pos_terminal_state.json` (POS card-terminal simulation) |
 | `dev_and_test/tools_dev` | Control Center GUI, `docker_proxy.py`, stack model/executor, `code_audit.py`, `seed_infra.sh` |
-| `dev_and_test/docker_dev` | dev Docker stack (compose project `cinehaus-dev`) |
+| `dev_and_test/docker_containers` | dev Docker stack (compose project `cinehaus-dev`) |
 
-**Why the depth stays 2:** `docker_dev/bin/*.sh` compute the repo root as
+**Why the depth stays 2:** `docker_containers/bin/*.sh` compute the repo root as
 `$DEV_DIR/../..`, and `app/includes/integrations.php` reads
-`../../dev_and_test/docker_dev/integrations.json` (legacy `docker/dev` path kept
-only as a fallback candidate) — `dev_and_test/docker_dev` lives at depth 2, so
+`../../dev_and_test/docker_containers/integrations.json` (legacy `docker/dev` path kept
+only as a fallback candidate) — `dev_and_test/docker_containers` lives at depth 2, so
 both resolve to the repo root without any symlink.
 
 ## Workflows
@@ -47,8 +51,8 @@ both resolve to the repo root without any symlink.
 ### Start the dev stack (Docker required)
 
 ```bash
-bash dev_and_test/docker_dev/bin/preflight.sh        # .env + integrations.json + LDIF render + ports
-cd dev_and_test/docker_dev && docker compose up -d --build
+bash dev_and_test/docker_containers/bin/preflight.sh        # .env + integrations.json + LDIF render + ports
+cd dev_and_test/docker_containers && docker compose up -d --build
 # web http://localhost:8081 · phpMyAdmin 8082 (profile tools) · Nextcloud 8080 (profile nextcloud)
 # ldap/lam (profile identity, lam :8085) · collabora (profile office) · coturn (profile talk)
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py   # optional Control Center
@@ -56,9 +60,9 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py   # optional Control Cent
 
 ### LDAP SSO bridge (Rev. 72)
 
-- Enable: `"sso": true` in `dev_and_test/docker_dev/integrations.json`
+- Enable: `"sso": true` in `dev_and_test/docker_containers/integrations.json`
   (the Control Center panel "SSO & Externe Services" toggles this flag) **and**
-  set `CINEHAUS_SSO_SECRET` (≥ 16 chars) in `dev_and_test/docker_dev/.env`;
+  set `CINEHAUS_SSO_SECRET` (≥ 16 chars) in `dev_and_test/docker_containers/.env`;
   optional `CINEHAUS_SSO_HANDOFF_URL` (Nextcloud consumer URL) and
   `CINEHAUS_SSO_TTL` (30–600 s, default 120).
 - Endpoints: `index.php?seite=sso&aktion=status|token|weiter|einloesen|logout`
@@ -69,11 +73,11 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py   # optional Control Cent
 Central Open-Source SSO IdP (OIDC) — server + worker + dedicated PostgreSQL + Redis.
 
 ```bash
-bash dev_and_test/docker_dev/bin/authentik-provision.sh   # generates secrets + starts sso + ldap
+bash dev_and_test/docker_containers/bin/authentik-provision.sh   # generates secrets + starts sso + ldap
 # Authentik UI/API: http://localhost:9000   (admin e-mail: AUTHENTIK_BOOTSTRAP_EMAIL)
 ```
 
-- **Zero-touch provisioning:** blueprints in `dev_and_test/docker_dev/authentik/blueprints/`
+- **Zero-touch provisioning:** blueprints in `dev_and_test/docker_containers/authentik/blueprints/`
   are mounted at `/blueprints:ro` and auto-applied (LDAP user source + OIDC providers for
   CINEHAUS and Nextcloud).
 - **CINEHAUS login:** enable in `Admin-Interface → SSO / Authentik` (`sso.manage`, mgmt-only);
@@ -95,7 +99,7 @@ bash dev_and_test/bin/demo.sh reset --yes            # WIPE dev DB (DROP+CREATE)
 ```
 
 **PROD guard:** `demo.sh` only addresses the container `cinehaus-db` and aborts
-unless its compose project label is `cinehaus-dev` and its DB is `cinodamenDB`.
+unless its compose project label is `cinehaus-dev` and its DB is `cinemagsys`.
 The production stack (`cinehaus-prod`, port 8090) is never touched.
 
 ### Tests & gates (from the repo root)
@@ -113,12 +117,22 @@ python3 -m unittest discover -s dev_and_test/tests -p 'test_*.py'
 ```bash
 bash dev_and_test/simulations/simctl.sh start --alle   # paypal:8181 stripe:8182 credit_card:8183 mail:8184 (SMTP 2525)
 bash dev_and_test/simulations/simctl.sh status | logs <svc> | stop --alle | clean
+
+# Simulator fleet (33 stdlib sims, profile sim; ports 127.0.0.1:9001–9033)
+docker compose -f dev_and_test/docker_containers/docker-compose.sim.yml --profile sim up -d
+# Standalone ContainerControl GUI (63 targets, registry v2; Rev. 86 native Rust GUI)
+cd dev_and_test/cinema_containercontrol && cargo run --release
+# legacy Python GUI removed (Rev. 87) — Rust binary via tools_dev/cinehaus_control_gui.py
 ```
+
+**Resolved (2026-12-25, Deepdrift report 04, B-01):** the `pos-simulator` service in
+`docker_containers/docker-compose.yml` now builds from `../simulations/services/pos_payment_simulator`
+(the former stale `../services/pos_payment_simulator` context is gone).
 
 ## Rules
 
 - Never copy credentials into this directory — secrets live in `.env` files only
-  (`dev_and_test/docker_dev/.env`, root `.env`).
+  (`dev_and_test/docker_containers/.env`, root `.env`).
 - Test/demo data (fixed ID bands, fictional) may be regenerated at any time from
   `app/sql/cinehausdb.sql` + `app/cli/seed_*.php`.
 - Fixtures/mocks found during future scans belong here, not in `app/`.

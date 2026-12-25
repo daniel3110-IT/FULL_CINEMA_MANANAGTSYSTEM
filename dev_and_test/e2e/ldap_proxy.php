@@ -4,7 +4,7 @@
  *
  * The dev Docker stack only exposes OpenLDAP (ldap:389) on the internal
  * Compose network, so the host / sandbox cannot reach it directly.  This
- * script is run inside a small helper container (network `cinehaus_integration`,
+ * script is run inside a small helper container (network `cinemagsys_integration`,
  * image php:8.5-apache, port published 127.0.0.1:3389 -> 389) and forwards raw
  * TCP bytes to the `ldap` service so `ldap3` can bind from the test runner.
  */

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if ROOT.name == "dev_and_test":
     ROOT = ROOT.parent
 TOOLS = ROOT / "dev_and_test" / "tools_dev"
-DOCKER = ROOT / "dev_and_test" / "docker_dev"
+DOCKER = ROOT / "dev_and_test" / "docker_containers"
 
 
 class Rev71GuiTabsTest(unittest.TestCase):
@@ -35,6 +35,7 @@ class Rev71GuiTabsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.gui = (TOOLS / "cinehaus_control_gui.py").read_text(encoding="utf-8")
+        cls.cc = ROOT / "dev_and_test" / "cinema_containercontrol"
         cls.tab_files = {n: TOOLS / "gui_tabs" / f"{n}.py"
                          for n in ("scenarios", "seeds", "logs", "quicklaunch")}
 
@@ -45,14 +46,23 @@ class Rev71GuiTabsTest(unittest.TestCase):
             compile(source, str(path), "exec")   # syntax gate
 
     def test_control_center_wires_tab_windows(self) -> None:
-        for method in ("open_scenarios", "open_seeds", "open_logs_tab",
-                       "open_quicklaunch"):
-            self.assertIn(f"def {method}(self)", self.gui)
+        # Rev. 85: moved to dev_and_test/cinema_containercontrol/; Rev. 86: Rust GUI.
+        # Rev. 87: legacy Python removed — checks the Rust UI modules.
+        self.assertIn("cinema_containercontrol", self.gui)
+        app_src = (self.cc / "src" / "app.rs").read_text(encoding="utf-8")
+        for dialog in ("scenarios_open", "seeds_open", "quicklaunch_open"):
+            self.assertIn(dialog, app_src)
+        terminal = (self.cc / "src" / "ui" / "terminal.rs").read_text(encoding="utf-8")
+        self.assertIn("fn draw_logs_tab", terminal)      # inline logs drawer
 
     def test_grouped_categories_include_sim_groups(self) -> None:
+        # Rev. 85: grouping lives in container_registry.json (v2 subgroups)
+        registry = json.loads(
+            (self.cc / "container_registry.json").read_text(encoding="utf-8"))
+        subgroups = {sg for g in registry["groups"] for sg, _t in g["subgroups"]}
         for group in ("sim_hardware", "sim_pos", "sim_gate", "sim_chaos",
-                      "sim_foyer", "sim_data", "erp"):
-            self.assertIn(f'"{group}"', self.gui)
+                      "sim_foyer", "sim_data", "erp_invoicing"):
+            self.assertIn(group, subgroups)
 
     def test_scenarios_cover_required_groups(self) -> None:
         source = self.tab_files["scenarios"].read_text(encoding="utf-8")

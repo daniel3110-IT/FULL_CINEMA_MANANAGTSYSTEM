@@ -6,7 +6,7 @@
  * enter tokens without having secrets in plaintext in the DB.
  *
  * Cryptography: AES-256-CBC via openssl, key from the env variable
- * KINO_SECRET_KEY (dev_and_test/docker_dev/.env bzw. Projekt-.env – niemals committen).
+ * KINO_SECRET_KEY (dev_and_test/docker_containers/.env bzw. Projekt-.env – niemals committen).
  * If KINO_SECRET_KEY or the openssl extension is missing, emergency mode stores
  * base64-encoded ('plain:' prefix) and a server warning is
  * logged – the app still works (no crash, no fatal error).
@@ -50,7 +50,7 @@ function secret_verschluesseln(string $klar): string
     // Notbetrieb: kein openssl/KINO_SECRET_KEY → base64 statt Crypto.
     error_log('[secrets] KINO_SECRET_KEY/openssl fehlt – API-Key wird NUR '
         . 'base64-kodiert gespeichert. Für echtes Verschlüsseln KINO_SECRET_KEY '
-        . 'in dev_and_test/docker_dev/.env setzen.');
+        . 'in dev_and_test/docker_containers/.env setzen.');
     return 'plain:' . base64_encode($klar);
 }
 

@@ -17,10 +17,10 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DEV_DIR="$REPO_ROOT/dev_and_test/docker_dev"
+DEV_DIR="$REPO_ROOT/dev_and_test/docker_containers"
 ENV_FILE="$DEV_DIR/.env"
-DB_CT="cinehaus-db"
-WEB_CT="cinehaus-web"
+DB_CT="cinemagsys-db"
+WEB_CT="cinemagsys-web"
 DEV_PROJECT="cinehaus-dev"
 
 YES=0
@@ -39,7 +39,7 @@ info() { printf '[rev83-setup] %s\n' "$*"; }
 fail() { printf '[rev83-setup] FEHLER: %s\n' "$*" >&2; exit 1; }
 wert() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true; }
 
-[ -f "$ENV_FILE" ] || fail "$ENV_FILE fehlt (cp dev_and_test/docker_dev/.env.example dev_and_test/docker_dev/.env)"
+[ -f "$ENV_FILE" ] || fail "$ENV_FILE fehlt (cp dev_and_test/docker_containers/.env.example dev_and_test/docker_containers/.env)"
 command -v docker >/dev/null 2>&1 || fail "docker CLI nicht gefunden (Dev-Stack erforderlich)."
 
 ROOT_PASS="$(wert MARIADB_ROOT_PASS)"
@@ -61,7 +61,7 @@ elif [ "$YES" -eq 1 ]; then
     sleep 5
     guard_project
 else
-    info "1/6 PLAN: docker compose up -d db (in dev_and_test/docker_dev)"
+    info "1/6 PLAN: docker compose up -d db (in dev_and_test/docker_containers)"
 fi
 
 if [ "$YES" -eq 1 ]; then

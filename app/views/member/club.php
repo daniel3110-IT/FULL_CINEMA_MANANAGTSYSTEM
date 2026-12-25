@@ -39,19 +39,19 @@ declare(strict_types=1);
         <?php foreach ($loyalty['praemien'] as $p) : ?>
             <tr>
                 <td>
-                    <?= e((string)$p['Name']) ?>
-                    <?php if (!empty($p['Beschreibung'])) : ?>
-                        <br><span class="ch-text-muted"><?= e((string)$p['Beschreibung']) ?></span>
+                    <?= e((string)$p['name']) ?>
+                    <?php if (!empty($p['description'])) : ?>
+                        <br><span class="ch-text-muted"><?= e((string)$p['description']) ?></span>
                     <?php endif; ?>
                 </td>
-                <td><?= (int)$p['PunkteKosten'] ?></td>
+                <td><?= (int)$p['points_cost'] ?></td>
                 <td>
                     <form method="post" action="<?= e(seite('member')) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="aktion" value="praemie">
-                        <input type="hidden" name="id_praemie" value="<?= (int)$p['ID_Praemie'] ?>">
+                        <input type="hidden" name="id_praemie" value="<?= (int)$p['reward_id'] ?>">
                         <button class="ch-btn" type="submit"
-                            <?= (int)$loyalty['punkte'] < (int)$p['PunkteKosten'] ? 'disabled' : '' ?>>
+                            <?= (int)$loyalty['punkte'] < (int)$p['points_cost'] ? 'disabled' : '' ?>>
                             Einlösen
                         </button>
                     </form>
@@ -72,11 +72,11 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($loyalty['vouchers'] as $v) : ?>
                 <tr>
-                    <td><code><?= e((string)$v['Code']) ?></code></td>
-                    <td><?= e((string)$v['Name']) ?></td>
-                    <td><span class="ch-badge"><?= e((string)$v['Status']) ?></span></td>
-                    <td><?= !empty($v['GueltigBis'])
-                        ? e(date('d.m.Y', strtotime((string)$v['GueltigBis']))) : '–' ?></td>
+                    <td><code><?= e((string)$v['code']) ?></code></td>
+                    <td><?= e((string)$v['name']) ?></td>
+                    <td><span class="ch-badge"><?= e((string)$v['status']) ?></span></td>
+                    <td><?= !empty($v['valid_until'])
+                        ? e(date('d.m.Y', strtotime((string)$v['valid_until']))) : '–' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -94,10 +94,10 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($loyalty['historie'] as $h) : ?>
                 <tr>
-                    <td><?= e(date('d.m.Y', strtotime((string)$h['Erstellt']))) ?></td>
-                    <td><?= e((string)$h['Quelle']) ?></td>
-                    <td><?= (int)$h['Punkte'] ?></td>
-                    <td><?= e((string)($h['Notiz'] ?? '')) ?></td>
+                    <td><?= e(date('d.m.Y', strtotime((string)$h['created_at']))) ?></td>
+                    <td><?= e((string)$h['source']) ?></td>
+                    <td><?= (int)$h['points'] ?></td>
+                    <td><?= e((string)($h['note'] ?? '')) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

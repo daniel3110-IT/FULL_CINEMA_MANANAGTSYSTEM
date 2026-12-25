@@ -18,41 +18,41 @@ declare(strict_types=1);
 <section class="ch-hero" aria-label="Filmhighlight">
     <div class="ch-hero__poster">
         <?php if ($poster !== null) : ?>
-            <img src="<?= e($poster) ?>" alt="Poster: <?= e((string)$f['Titel']) ?>" width="400" height="600"
+            <img src="<?= e($poster) ?>" alt="Poster: <?= e((string)$f['title']) ?>" width="400" height="600"
                  referrerpolicy="no-referrer">
         <?php else : ?>
-            <div class="ch-poster-ersatz" role="img" aria-label="Poster: <?= e((string)$f['Titel']) ?>">
-                <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$f['Titel'], 0, 1))) ?></span>
+            <div class="ch-poster-ersatz" role="img" aria-label="Poster: <?= e((string)$f['title']) ?>">
+                <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$f['title'], 0, 1))) ?></span>
             </div>
         <?php endif; ?>
     </div>
     <div class="ch-hero__info">
         <p class="ch-hero__kicker">
-            <?php if ($f['Premiere'] !== null && new DateTimeImmutable((string)$f['Premiere']) > $heute) : ?>
-                Premiere am <?= e(date('d.m.Y', strtotime((string)$f['Premiere']))) ?> – Vorab-Vorstellungen laufen
+            <?php if ($f['premiere_date'] !== null && new DateTimeImmutable((string)$f['premiere_date']) > $heute) : ?>
+                Premiere am <?= e(date('d.m.Y', strtotime((string)$f['premiere_date']))) ?> – Vorab-Vorstellungen laufen
             <?php else : ?>
                 Highlight – jetzt in unseren Sälen
             <?php endif; ?>
         </p>
-        <h1 class="ch-hero__titel"><?= e((string)$f['Titel']) ?></h1>
+        <h1 class="ch-hero__titel"><?= e((string)$f['title']) ?></h1>
         <p class="ch-mb">
-            <?php foreach (explode(',', (string)$f['Genre']) as $genreTag) : ?>
+            <?php foreach (explode(',', (string)$f['genre']) as $genreTag) : ?>
                 <span class="ch-badge"><?= e(trim($genreTag)) ?></span>
             <?php endforeach; ?>
-            <span class="ch-badge"><?= e($f['Format']) ?></span>
-            <span class="ch-badge"><?= e($f['Sprache']) ?></span>
+            <span class="ch-badge"><?= e($f['format']) ?></span>
+            <span class="ch-badge"><?= e($f['language']) ?></span>
         </p>
-        <?php if (($f['Beschreibung'] ?? '') !== '') : ?>
-            <p class="ch-hero__text"><?= e((string)$f['Beschreibung']) ?></p>
+        <?php if (($f['description'] ?? '') !== '') : ?>
+            <p class="ch-hero__text"><?= e((string)$f['description']) ?></p>
         <?php endif; ?>
-        <?php if ((int)$f['FSK'] >= 12) : ?>
+        <?php if ((int)$f['age_rating'] >= 12) : ?>
             <p class="ch-filmdetail__warnung">
-                <?= icon('warning') ?> Freigegeben ab <?= (int)$f['FSK'] ?> Jahren
+                <?= icon('warning') ?> Freigegeben ab <?= (int)$f['age_rating'] ?> Jahren
             </p>
         <?php endif; ?>
         <p>
             <a class="ch-btn ch-btn--primary"
-               href="<?= e(seite('screening', ['film' => (int)$f['ID_Film']])) ?>">
+               href="<?= e(seite('screening', ['film' => (int)$f['film_id']])) ?>">
                 <?= icon('ticket') ?> Zu den Vorstellungen
             </a>
         </p>
@@ -69,18 +69,18 @@ declare(strict_types=1);
             $f = $eintrag['film'];
             $poster = poster_pfad($f); ?>
             <a class="ch-gallery__item" role="listitem"
-               href="<?= e(seite('film', ['film' => (int)$f['ID_Film']])) ?>">
+               href="<?= e(seite('film', ['film' => (int)$f['film_id']])) ?>">
                 <?php if ($poster !== null) : ?>
                     <img src="<?= e($poster) ?>" alt="" width="400" height="600" loading="lazy"
                          referrerpolicy="no-referrer">
                 <?php else : ?>
                     <span class="ch-poster-ersatz ch-poster-ersatz--klein" aria-hidden="true">
-                        <span><?= e(mb_strtoupper(mb_substr((string)$f['Titel'], 0, 1))) ?></span>
+                        <span><?= e(mb_strtoupper(mb_substr((string)$f['title'], 0, 1))) ?></span>
                     </span>
                 <?php endif; ?>
-                <span class="ch-gallery__titel"><?= e((string)$f['Titel']) ?></span>
+                <span class="ch-gallery__titel"><?= e((string)$f['title']) ?></span>
                 <span class="ch-gallery__meta">
-                    <?= e($f['Format']) ?> · <?= e($f['Sprache']) ?> ·
+                    <?= e($f['format']) ?> · <?= e($f['language']) ?> ·
                     <?= count($eintrag['slots']) ?> Vorstellung<?= count($eintrag['slots']) === 1 ? '' : 'en' ?>
                 </span>
             </a>
@@ -101,15 +101,15 @@ declare(strict_types=1);
         <div class="ch-grid ch-grid--filme">
             <?php foreach ($specials as $s) : ?>
                 <article class="ch-card ch-card--film">
-                    <h3 class="ch-card__title"><?= icon('star') ?> <?= e($s['Name']) ?></h3>
-                    <?php if ($s['Beschreibung'] !== null) : ?>
-                        <p class="ch-text-muted"><?= e($s['Beschreibung']) ?></p>
+                    <h3 class="ch-card__title"><?= icon('star') ?> <?= e($s['name']) ?></h3>
+                    <?php if ($s['description'] !== null) : ?>
+                        <p class="ch-text-muted"><?= e($s['description']) ?></p>
                     <?php endif; ?>
                     <p class="ch-mb">
                         <span class="ch-badge"><?= (int)$s['Vorstellungen'] ?> Vorstellung<?= $s['Vorstellungen'] === 1 ? '' : 'en' ?></span>
                     </p>
                     <a class="ch-btn ch-btn--small"
-                       href="<?= e(seite('program', ['special' => $s['ID']])) ?>">Programm filtern</a>
+                       href="<?= e(seite('program', ['special' => $s['id']])) ?>">Programm filtern</a>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -131,10 +131,10 @@ declare(strict_types=1);
             $f = $eintrag['film']; ?>
             <div class="ch-card ch-mb">
                 <h3 class="ch-subsubtitle">
-                    <?= e((string)$f['Titel']) ?> – Premiere am
-                    <?= e(date('d.m.Y', strtotime((string)$f['Premiere']))) ?>
+                    <?= e((string)$f['title']) ?> – Premiere am
+                    <?= e(date('d.m.Y', strtotime((string)$f['premiere_date']))) ?>
                     <?php // Rev. 64: 2027 release highlight badge (S16) ?>
-                    <?php if ((int)date('Y', strtotime((string)$f['Premiere'])) >= 2027) : ?>
+                    <?php if ((int)date('Y', strtotime((string)$f['premiere_date'])) >= 2027) : ?>
                         <span class="ch-badge">Coming 2027</span>
                     <?php endif; ?>
                 </h3>
@@ -145,17 +145,17 @@ declare(strict_types=1);
                     <div class="ch-slot-list">
                         <?php foreach ($eintrag['slots'] as $slot) : ?>
                             <a class="ch-slot"
-                               href="<?= e(seite('seats', ['screening' => (int)$slot['ID_Auffuehrung']])) ?>">
-                                <?= e(date('d.m.', strtotime((string)$slot['Datum']))) ?>
-                                · <?= e(substr((string)$slot['Uhrzeit'], 0, 5)) ?>
+                               href="<?= e(seite('seats', ['screening' => (int)$slot['screening_id']])) ?>">
+                                <?= e(date('d.m.', strtotime((string)$slot['date']))) ?>
+                                · <?= e(substr((string)$slot['screening_time'], 0, 5)) ?>
                                 · <?= e($slot['SaalName'] ?? '?') ?>
-                                · <?= e($f['Format']) ?> · <?= e($f['Sprache']) ?>
+                                · <?= e($f['format']) ?> · <?= e($f['language']) ?>
                             </a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
                 <p>
-                    <a href="<?= e(seite('film', ['film' => (int)$f['ID_Film']])) ?>">
+                    <a href="<?= e(seite('film', ['film' => (int)$f['film_id']])) ?>">
                         Filmdetails
                     </a>
                 </p>

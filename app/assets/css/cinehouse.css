@@ -156,3 +156,162 @@
 
 .mgmt-chat__msg--user { align-self: flex-end; background: rgba(255, 42, 95, 0.12); }
 .mgmt-chat__msg--ai { align-self: flex-start; background-color: var(--ch-color-surface-2); }
+
+/* --- Rev. 88: gastronomy catalog (split hero, toolbar, accordion) ---------- */
+.ch-hero--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ch-space-4);
+  align-items: center;
+}
+
+.ch-hero__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ch-space-2);
+  text-align: right;
+}
+
+.ch-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--ch-color-muted);
+}
+
+.ch-breadcrumb a { color: inherit; }
+
+.ch-gastro-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+}
+
+.ch-gastro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+}
+
+.ch-gastro-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  align-items: center;
+}
+
+.ch-gastro-search { min-width: 11rem; }
+.ch-gastro-sort { min-width: 10rem; }
+.ch-gastro-total { margin: 0; }
+
+.ch-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2);
+}
+
+.ch-acc {
+  border: 1px solid var(--ch-lux-hairline);
+  border-radius: var(--ch-radius-md);
+  background-color: var(--ch-color-surface);
+  overflow: hidden;
+}
+
+.ch-acc__head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--ch-space-3);
+  padding: var(--ch-space-3) var(--ch-space-4);
+  background: transparent;
+  border: 0;
+  color: var(--ch-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ch-acc__head:hover,
+.ch-acc__head:focus-visible { background-color: var(--ch-color-surface-2); }
+
+.ch-acc__title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.ch-acc__count {
+  color: var(--ch-color-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.ch-acc__chevron {
+  color: var(--ch-color-accent-gold);
+  transition: transform 0.2s ease;
+}
+
+.ch-acc.is-open .ch-acc__chevron { transform: rotate(180deg); }
+
+.ch-acc__body {
+  padding: var(--ch-space-3) var(--ch-space-4) var(--ch-space-4);
+  border-top: 1px solid var(--ch-color-line);
+}
+
+.ch-gastro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.ch-gastro-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ch-space-3);
+}
+
+.ch-gastro-item__main { min-width: 0; }
+.ch-gastro-item__name { margin: 0 0 0.25rem; font-size: 1rem; }
+.ch-gastro-item__desc { margin: 0 0 0.35rem; }
+
+.ch-gastro-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.ch-gastro-item__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ch-space-1);
+  flex-shrink: 0;
+}
+
+.ch-gastro-price {
+  color: var(--ch-color-accent-gold);
+  white-space: nowrap;
+}
+
+.ch-gastro-combi {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 720px) {
+  .ch-hero--split { grid-template-columns: 1fr; }
+  .ch-hero__status { align-items: flex-start; text-align: left; }
+  .ch-gastro-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-acc__chevron { transition: none; }
+}
+
+/* --- Rev. 88: footer active state (gastronomy links, header parity) -------- */
+.ch-footer a.is-active {
+  color: var(--ch-color-accent-gold);
+  font-weight: 600;
+}

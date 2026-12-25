@@ -2,7 +2,7 @@
 -- CINEHAUS – Rev. 46 (M-6): SEED 08 – MEDIA POSTERS + TEST FILMS + MASTER ADMIN
 -- Idempotent: explicit IDs + INSERT IGNORE (rerun = 0 duplicates, 0 errors).
 -- Ranges: films 100–108 (reserved, free after 93) · screenings 200–217
---         (fresh block after 1–27 / 100–120) · Master Admin via unique Email.
+--         (fresh block after 1–27 / 100–120) · Master Admin via unique email.
 -- Import after 07_archive_seed_transactions.sql:
 --   sudo mariadb -u root < database/seeds/dev_test/sql/08_seed_media_and_test.sql
 -- Posters (9 original, fictional key-art, WebP 800x1200, <=300 KB) live in
@@ -10,12 +10,12 @@
 -- dev_and_test/tools_dev/generate_test_posters.py (deterministic, tier-1).
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
--- 1) 9 fictional test films (IDs 100–108) – all currently running (Aktiv=1) --
--- Premiere is relative to import date so the demo stays "fresh" on any install.
-INSERT IGNORE INTO `Film`
- (`ID_Film`,`Titel`,`Genre`,`FSK`,`Laenge`,`LogenPreis`,`Preis`,`Aktiv`,`Beschreibung`,`Format`,`Sprache`,`Premiere`,`PosterUrl`,`TitelEn`,`BeschreibungEn`,`is_classic`,`series_id`,`series_order`,`Erscheinungsjahr`,`Regisseur`) VALUES
+-- 1) 9 fictional test films (IDs 100–108) – all currently running (is_active=1) --
+-- premiere_date is relative to import date so the demo stays "fresh" on any install.
+INSERT IGNORE INTO `films`
+ (`film_id`,`title`,`genre`,`age_rating`,`duration`,`loge_price`,`price`,`is_active`,`description`,`format`,`language`,`premiere_date`,`poster_url`,`title_en`,`description_en`,`is_classic`,`series_id`,`series_order`,`release_year`,`director`) VALUES
  (100,'Neon Horizon','Sci-Fi, Cyberpunk',16,'142 Minuten',15,11,1,'In einer Mega-City aus Licht und Regen jagt eine Kurierin einen verschwundenen Datensatz – und entdeckt, dass hinter der Neon-Fassade eine zweite Stadt liegt.','2D','OV',DATE_ADD(CURDATE(), INTERVAL -6 DAY),'media/movies/posters/poster_100_neon_horizon.webp','Neon Horizon','In a megacity of light and rain, a courier hunts a missing data file – and discovers a second city behind the neon facade.',0,NULL,NULL,2026,'Mara Chen'),
  (101,'The Whispering Pines','Mystery, Thriller',16,'118 Minuten',14,10,1,'Ein Förster holt einen alten Fluch zurück ans Tageslicht, als im Wald verschwundene Wanderer wieder auftauchen – und niemand sich erinnern will.','2D','DE',DATE_ADD(CURDATE(), INTERVAL -5 DAY),'media/movies/posters/poster_101_whispering_pines.webp','The Whispering Pines','A forester uncovers an old curse when lost hikers reappear in the woods – and nobody wants to remember.',0,NULL,NULL,2026,'Jonas Lindqvist'),
  (102,'The Clockwork Alchemist','Fantasy, Adventure',12,'129 Minuten',15,11,1,'Eine junge Erfinderin erweckt die mechanische Werkstatt ihres Großvaters zum Leben – und muss die tickende Maschine vor dem Zahnrad-Kollektiv retten.','2D','DE',DATE_ADD(CURDATE(), INTERVAL -4 DAY),'media/movies/posters/poster_102_clockwork_alchemist.webp','The Clockwork Alchemist','A young inventor awakens her grandfather''s mechanical workshop – and must save the ticking machine from the gear guild.',0,NULL,NULL,2026,'Elena Brückner'),
@@ -28,7 +28,7 @@ INSERT IGNORE INTO `Film`
 
 -- 2) Bookable screenings for the 9 test films (IDs 200–217, >= 2 per film) ----
 -- Different halls (1–9, colour-named) and times (matinee / evening / late).
-INSERT IGNORE INTO `Auffuehrung` (`ID_Auffuehrung`,`Datum`,`Uhrzeit`,`ID_Saal`,`ID_Film`,`ID_Special`) VALUES
+INSERT IGNORE INTO `screenings` (`screening_id`,`date`,`screening_time`,`hall_id`,`film_id`,`special_id`) VALUES
  (200, DATE_ADD(CURDATE(), INTERVAL 1 DAY),  '18:00:00', 1, 100, NULL),
  (201, DATE_ADD(CURDATE(), INTERVAL 3 DAY),  '21:30:00', 6, 100, NULL),
  (202, DATE_ADD(CURDATE(), INTERVAL 1 DAY),  '20:00:00', 2, 101, NULL),
@@ -50,19 +50,19 @@ INSERT IGNORE INTO `Auffuehrung` (`ID_Auffuehrung`,`Datum`,`Uhrzeit`,`ID_Saal`,`
 
 -- 3) Master Admin account (FR-6) ----------------------------------------------
 -- Documented fictional TEST password: Admin!Test2026  (see test_credentials.md)
--- PassHash is argon2id generated with PHP defaults:
+-- password_hash is argon2id generated with PHP defaults:
 --   php -r 'echo password_hash("Admin!Test2026", PASSWORD_ARGON2ID);'
 -- Reproduce with python (argon2-cffi, t=4, m=65536, p=2) — never plaintext.
--- Idempotent via UNIQUE KEY UQ_Benutzer_Email (rerun = ignored).
-INSERT IGNORE INTO `Benutzer` (`Email`,`Name`,`PassHash`,`Rolle`,`Aktiv`) VALUES
+-- Idempotent via UNIQUE KEY uq_member_email (rerun = ignored).
+INSERT IGNORE INTO `members` (`email`,`name`,`password_hash`,`role`,`is_active`) VALUES
  ('admin@ki-cinehaus.local','CINEHAUS Admin','$argon2id$v=19$m=65536,t=4,p=2$ohc6+zo2wDw+xOqDmF2l3w$EVkrlJoASAolSD9CUmFJ9hPL0FY38xUpoMiSxuIbFyE','mgmt',1);
 
 -- 4) Verification SELECTs (expected: 9 / 18 / 1) -------------------------------
 SELECT COUNT(*) AS film_100_108
-  FROM `Film` WHERE `ID_Film` BETWEEN 100 AND 108;            -- expect 9
+  FROM `films` WHERE `film_id` BETWEEN 100 AND 108;            -- expect 9
 SELECT COUNT(*) AS screenings_200_217
-  FROM `Auffuehrung` WHERE `ID_Auffuehrung` BETWEEN 200 AND 217;  -- expect 18
+  FROM `screenings` WHERE `screening_id` BETWEEN 200 AND 217;  -- expect 18
 SELECT COUNT(*) AS master_admin
-  FROM `Benutzer`
- WHERE `Email` = 'admin@ki-cinehaus.local' AND `Rolle` = 'mgmt' AND `Aktiv` = 1; -- expect 1
+  FROM `members`
+ WHERE `email` = 'admin@ki-cinehaus.local' AND `role` = 'mgmt' AND `is_active` = 1; -- expect 1
 SELECT '08_seed_media_and_test OK' AS ergebnis;

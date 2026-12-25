@@ -8,8 +8,8 @@ probes, common failures and recovery steps, backup/rollback principles, and moni
 
 ## 1. Dev/Test Stack Runbook
 ```bash
-bash dev_and_test/docker_dev/bin/preflight.sh                 # env + integrations.json + LDIF
-cd dev_and_test/docker_dev && docker compose up -d --build    # core stack
+bash dev_and_test/docker_containers/bin/preflight.sh                 # env + integrations.json + LDIF
+cd dev_and_test/docker_containers && docker compose up -d --build    # core stack
 docker compose --profile sim up -d pos-simulator              # POS simulator (Rev. 61)
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py        # Control Center (3 groups)
 ```
@@ -32,7 +32,7 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py        # Control Center (
 | `admin_pos` shows "Terminal offline" | simulator container down / flag off | start `pos-simulator`; check `POS_SIM_BASE_URL` + `pos_sim` flag; fallback works offline |
 | Karte always declined | simulator preset `declined` | `POST /api/v1/simulator/config {"preset":"auto"}` or Admin POS preset |
 | Seat locked unexpectedly | stale `Sitzsperre` row | wait 5 min (TTL) or `SELECT/DELETE FROM Sitzsperre WHERE ID_Auffuehrung=…` |
-| LDAP container unhealthy | half-initialised volume | `bash dev_and_test/docker_dev/bin/ldap-reset.sh --yes` |
+| LDAP container unhealthy | half-initialised volume | `bash dev_and_test/docker_containers/bin/ldap-reset.sh --yes` |
 | Login fails after LDAP change | stale generated LDIF | `ldap-render.sh` then recreate volume |
 | Schema import error | manual edit | re-run `cinehausdb.sql` (idempotent); check `information_schema` guards |
 

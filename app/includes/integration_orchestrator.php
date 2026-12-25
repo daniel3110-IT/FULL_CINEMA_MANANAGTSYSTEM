@@ -26,7 +26,7 @@ const ORCH_SERVICE_FLAG = [
 function orchestrator_instances(?string $serviceType = null, bool $activeOnly = true): array
 {
     try {
-        $sql = 'SELECT * FROM ServiceIntegrationInstance WHERE 1=1';
+        $sql = 'SELECT * FROM service_instances WHERE 1=1';
         $args = [];
         if ($activeOnly) {
             $sql .= ' AND IsActive = 1';
@@ -35,7 +35,7 @@ function orchestrator_instances(?string $serviceType = null, bool $activeOnly = 
             $sql .= ' AND ServiceType = ?';
             $args[] = $serviceType;
         }
-        $sql .= ' ORDER BY ID_Instance';
+        $sql .= ' ORDER BY instance_id';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($args);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
@@ -48,7 +48,7 @@ function orchestrator_instances(?string $serviceType = null, bool $activeOnly = 
 function orchestrator_endpoints(int $instanceId): array
 {
     try {
-        $stmt = pdo()->prepare('SELECT * FROM ServiceEndpoint WHERE ID_Instance = ? AND IsActive = 1');
+        $stmt = pdo()->prepare('SELECT * FROM service_endpoints WHERE instance_id = ? AND is_active = 1');
         $stmt->execute([$instanceId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     } catch (Throwable) {
@@ -61,7 +61,7 @@ function orchestrator_log(int $instanceId, string $direction, string $status, st
 {
     try {
         pdo()->prepare(
-            'INSERT INTO ServiceSyncLog (ID_Instance, Direction, Status, Detail) VALUES (?, ?, ?, ?)'
+            'INSERT INTO service_sync_logs (instance_id, direction, status, detail) VALUES (?, ?, ?, ?)'
         )->execute([$instanceId, $direction, $status, mb_substr($detail, 0, 500)]);
     } catch (Throwable) {
         // logging must never break the caller
@@ -98,7 +98,7 @@ function orchestrator_sync(string $serviceType, string $direction = 'push'): arr
     $results = [];
     foreach (orchestrator_instances($serviceType) as $inst) {
         $res = $fn($inst, $direction);
-        orchestrator_log((int)$inst['ID_Instance'], $direction,
+        orchestrator_log((int)$inst['instance_id'], $direction,
             ($res['ok'] ?? false) ? 'ok' : 'error', (string)($res['error'] ?? ''));
         $results[] = $res;
     }

@@ -13,9 +13,9 @@ require_once __DIR__ . '/../includes/seating_legend.php';
 ?>
 <h1 class="ch-title">Sitzplätze wählen</h1>
 <p class="ch-text-muted ch-mb">
-    <?= e($vorstellung['Titel'] ?? 'Film') ?> —
-    <?= e(date('d.m.Y', strtotime((string)$vorstellung['Datum']))) ?>,
-    <?= e(substr((string)$vorstellung['Uhrzeit'], 0, 5)) ?> Uhr,
+    <?= e($vorstellung['title'] ?? 'films') ?> —
+    <?= e(date('d.m.Y', strtotime((string)$vorstellung['date']))) ?>,
+    <?= e(substr((string)$vorstellung['screening_time'], 0, 5)) ?> Uhr,
     Saal <?= isset($vorstellung['SaalName']) ? saal_farbchip((string)$vorstellung['SaalName']) : '?' ?>
     <?php if (($vorstellung['SaalTyp'] ?? '') === 'imax') : ?>
         <span class="ch-badge">IMAX · 2D/3D</span>
@@ -160,12 +160,12 @@ require_once __DIR__ . '/../includes/seating_legend.php';
             <div class="ch-field">
                 <label class="ch-label" for="b-name">Name:</label>
                 <input class="ch-input" type="text" id="b-name" name="name" maxlength="150"
-                       value="<?= e($b['Name'] ?? '') ?>" required>
+                       value="<?= e($b['name'] ?? '') ?>" required>
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="b-mail">E-Mail:</label>
                 <input class="ch-input" type="email" id="b-mail" name="mail" maxlength="100"
-                       value="<?= e($b['Email'] ?? '') ?>" required>
+                       value="<?= e($b['email'] ?? '') ?>" required>
             </div>
             <div class="ch-field ch-field--submit">
                 <button class="ch-btn ch-btn--primary" type="submit"><?= icon('check') ?>Buchen</button>
@@ -185,20 +185,20 @@ require_once __DIR__ . '/../includes/seating_legend.php';
                 } ?>
                 <h3 class="ch-text-muted"><?= e($katLabel) ?></h3>
                 <?php foreach ($snackGruppiert[$katSchluessel] as $snack) : ?>
-                    <?php $kombifaehig = (int)($snack['Kombifaehig'] ?? 1) === 1; ?>
+                    <?php $kombifaehig = (int)($snack['combinable'] ?? 1) === 1; ?>
                     <div class="ch-kombi-zeile">
                         <span class="ch-kombi-name">
-                            <?= e($snack['Name']) ?>
+                            <?= e($snack['name']) ?>
                             <small class="ch-text-muted">(<?= e(snack_groessen_text($snack)) ?>)</small>
                             <?php if (!$kombifaehig) : ?>
                                 <small class="ch-text-muted">– nicht kombifähig (nur einzeln)</small>
                             <?php endif; ?>
                         </span>
-                        <span class="ch-kombi-preis"><?= number_format((float)$snack['Preis'], 2, ',', '.') ?>&nbsp;&euro;</span>
+                        <span class="ch-kombi-preis"><?= number_format((float)$snack['price'], 2, ',', '.') ?>&nbsp;&euro;</span>
                         <select class="ch-input ch-kombi-menge"
-                                name="snack[<?= (int)$snack['ID'] ?>]"
-                                data-preis="<?= e(number_format((float)$snack['Preis'], 2, '.', '')) ?>"
-                                aria-label="Menge: <?= e($snack['Name']) ?>"
+                                name="snack[<?= (int)$snack['id'] ?>]"
+                                data-preis="<?= e(number_format((float)$snack['price'], 2, '.', '')) ?>"
+                                aria-label="Menge: <?= e($snack['name']) ?>"
                                 <?= $kombifaehig ? '' : 'disabled' ?>>
                             <?php for ($i = 0; $i <= SNACK_MAX_MENGE; $i++) : ?>
                                 <option value="<?= $i ?>"><?= $i ?></option>

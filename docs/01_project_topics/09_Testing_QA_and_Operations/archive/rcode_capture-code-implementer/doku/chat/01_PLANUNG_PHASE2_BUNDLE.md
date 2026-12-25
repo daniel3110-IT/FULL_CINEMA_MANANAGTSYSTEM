@@ -23,7 +23,7 @@
 
 ## 0. Pfad-Konventionen
 
-- **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+- **ROOT** = `$PROJECT_ROOT/`
 - Code-Pfade relativ zu ROOT (z. B. `kino/pages/login.php`), Doku-Pfade relativ zu ROOT (`docs/...`).
 - Planungsordner: `docs/00_future_project/rcode_capture-code-implementer/analyse_implementierung/`
 - Quell-Audit: `docs/00_future_project/rcode_capture-code-implementer/audit_Planung_dodu/`
@@ -167,7 +167,7 @@ Status: `- [ ]` offen · `- [~]` bestätigt (Doku) · `- [x]` erledigt · `- [!]
 > **Zweck:** Ziel-Architektur, Ordner-Layout, Modul-/Contract-Spezifikation, RBAC-Matrix, KI-Architektur, Datenbank-Migrationen und UI/UX-Design-Spezifikation für die Umsetzung (Phase 2, ACT).
 > **Quellen:** `01_audit_und_fehleranalyse.md`, `audit_Planung_dodu/01…08`, `docs/02_architecture_and_design/{01,02,04,05,06,07}*`, `docs/02_architecture_and_design/design_analysis.md`, `docs/guidelines/GUIDELINES.md`, `_project_projekt_manahmet tempalet/{AGENTS.md, workflows/02-architecture-incremental.md, blueprints/*, finops/*}`.
 > **Erstellt:** 15.12.2026 · **Status:** Plan (Zielbild) — Änderungen am Ist erst in `03_step_by_step_implementierung.md`.
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 
 ## 1. Leitprinzipien (verbindlich)
 
@@ -429,7 +429,7 @@ Ablage: `docs/02_architecture_and_design/adr/` (neu) — je 1 Seite (Kontext · 
 
 > **Zweck:** Ausführbare, atomare Checkliste für Phase 2 (ACT). Jeder Step: exakte Dateipfade, Aktion/Regel, Verifikation.
 > **Legende:** `- [ ]` offen · `- [~]` in Arbeit · `- [x]` erledigt · `- [!]` blockiert (Grund notieren)
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 > **Erstellt:** 15.12.2026
 >
 > **Ausführungsregeln (AGENTS.md §1/§2/§4):**
@@ -938,7 +938,7 @@ Ablage: `docs/02_architecture_and_design/adr/` (neu) — je 1 Seite (Kontext · 
 
 > **Zweck:** Konkrete, ausführbare Doku-Änderungen im globalen Doku-Baum `KI_CINEHAUS/docs/`, verknüpft mit den Findings aus `01_audit_und_fehleranalyse.md` und den Steps aus `03_step_by_step_implementierung.md`.
 > **Prinzip (gilt):** `docs/README.md` = einzige Einstiegs-/Indexseite; **eine Quelle je Thema**; Kennzahlen datiert; keine erfundenen Zahlen; jede Änderung erst nach Verifikation (G1).
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 > **Erstellt:** 15.12.2026 · **Status:** Plan.
 > **Vorsicht:** Zeilennummern beziehen sich auf den gelesenen Stand 15.12.2026 — vor Ersetzvorgang die aktuelle Zielzeile lesen (exakter `old_text`-Treffer).
 

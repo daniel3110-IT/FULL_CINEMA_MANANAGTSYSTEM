@@ -4,7 +4,7 @@
 
 ## Executive Summary
 CINEHAUS is offered as a multi-tenant SaaS for cinema operators. The technical foundation is a
-single database (`cinodamenDB`) with a tenant table (`Mandant`) and tenant-scoped presentation
+single database (`cinemagsys`) with a tenant table (`Mandant`) and tenant-scoped presentation
 (`tenant_css_overrides`, `Mandant.TokenOverrides` JSON). This document describes the commercial
 layers, the tenant lifecycle and how the architecture supports them.
 

@@ -67,7 +67,7 @@ Website:
 - Login `david.krause` (admins group) → JIT `AuthQuelle='ldap'`, role `mgmt`;
   `lena.bergmann` → `mitarbeiter`.
 Nextcloud:
-- `bash dev_and_test/docker_dev/bin/nc-provision.sh`; `occ ldap:test-config s01`;
+- `bash dev_and_test/docker_containers/bin/nc-provision.sh`; `occ ldap:test-config s01`;
   LDAP login; admin mirror + groupfolders.
 Rev. 49: Mailcow (externe IdP-/Mailbox-Anbindung) wurde komplett entfernt.
 

@@ -4,7 +4,7 @@
  * CLI: Synthetische Testdaten (Rev. 39, AUDIT §7 / TD-02…TD-15).
  *
  *   php app/cli/seed_synthetic.php [--faktor=1] [--nur=modul,…] [--ohne=…]
- *        [--seed=20261214] [--dry-run] [--ldif=dev_and_test/docker_dev/ldap/generated/30_synthetic.ldif]
+ *        [--seed=20261214] [--dry-run] [--ldif=dev_and_test/docker_containers/ldap/generated/30_synthetic.ldif]
  *
  * Volume: --faktor=1 → +40 records per module/person type (minimum requirement).
  *          --faktor bis 62 → Stress (+ bis 2 480 je Modul).
@@ -119,39 +119,39 @@ function cleanup_band(PDO $pdo): void
 {
     $lo = BAND_START;
     $hi = BAND_END;
-    $pdo->exec("DELETE FROM Res_position WHERE ID_Reservierung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Res_beinh_Platz WHERE ID_Reservierung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Zahlung WHERE ID_Zahlung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Rechnung WHERE ID_Rechnung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Reservierung WHERE ID_Reservierung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Auffuehrung WHERE ID_Auffuehrung BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Gutschein WHERE ID BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Film WHERE ID_Film BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM MitarbeiterRolle WHERE ID_Benutzer BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Mitarbeiter WHERE ID_Benutzer BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM MitgliedAbo WHERE ID_Benutzer BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Snack WHERE ID BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM Special WHERE ID BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM News WHERE ID BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM gaestebuch WHERE id BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM WikiArtikel WHERE ID_Wiki BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM AenderungsLog WHERE Detail = 'synthetic'");
-    $pdo->exec("DELETE FROM LoginVersuch WHERE IP = '10.99.0.1'");
+    $pdo->exec("DELETE FROM reservation_items WHERE reservation_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM reservation_seats WHERE reservation_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM payments WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM invoices WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM reservations WHERE reservation_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM screenings WHERE screening_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM vouchers WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM films WHERE film_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM member_roles WHERE member_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM employees WHERE member_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM subscriptions WHERE member_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM members WHERE member_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM snacks WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM specials WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM news WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM reviews WHERE id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM wiki_articles WHERE wiki_id BETWEEN $lo AND $hi");
+    $pdo->exec("DELETE FROM audit_log WHERE detail = 'synthetic'");
+    $pdo->exec("DELETE FROM login_attempts WHERE ip_address = '10.99.0.1'");
 }
 
 /** Hallen + Sitzklassen-Preise einmalig laden. */
 function saal_daten(PDO $pdo): array
 {
-    $saele = $pdo->query('SELECT ID_Saal, Name FROM Saal ORDER BY ID_Saal')
+    $saele = $pdo->query('SELECT hall_id, name FROM halls ORDER BY hall_id')
                  ->fetchAll(PDO::FETCH_ASSOC);
     $preise = [];
     try {
         foreach (
-            $pdo->query('SELECT ID_Klasse, Preis FROM Sitzklasse')
+            $pdo->query('SELECT seat_class_id, price FROM seat_classes')
                      ->fetchAll(PDO::FETCH_ASSOC) as $z
         ) {
-            $preise[(int)$z['ID_Klasse']] = (float)$z['Preis'];
+            $preise[(int)$z['seat_class_id']] = (float)$z['price'];
         }
     } catch (Throwable) {
         // Sitzklasse fehlt in sehr alten DBs → Film-Preise als Fallback.
@@ -163,12 +163,12 @@ function saal_daten(PDO $pdo): array
 function freie_sitze(PDO $pdo, int $auffuehrungId, int $saalId, int $anzahl, int $limit = 40): array
 {
     $stmt = $pdo->prepare(
-        'SELECT p.Reihe, p.Spalte FROM Platz p
-         WHERE p.ID_Saal = ?
-           AND NOT EXISTS (SELECT 1 FROM Res_beinh_Platz b
-                           WHERE b.ID_Auffuehrung = ? AND b.Reihe = p.Reihe
-                             AND b.Spalte = p.Spalte)
-         ORDER BY p.Reihe, p.Spalte LIMIT ' . max(1, $limit)
+        'SELECT p.seat_row, p.seat_column FROM seats p
+         WHERE p.hall_id = ?
+           AND NOT EXISTS (SELECT 1 FROM reservation_seats b
+                           WHERE b.screening_id = ? AND b.seat_row = p.seat_row
+                             AND b.seat_column = p.seat_column)
+         ORDER BY p.seat_row, p.seat_column LIMIT ' . max(1, $limit)
     );
     $stmt->execute([$saalId, $auffuehrungId]);
     return array_slice($stmt->fetchAll(PDO::FETCH_ASSOC), 0, $anzahl);
@@ -191,8 +191,8 @@ function gen_kunden(PDO $pdo, int $n, int $start, string $hash): int
     }
     return insert_rows(
         $pdo,
-        'Benutzer',
-        ['ID_Benutzer', 'Email', 'Name', 'PassHash', 'Rolle', 'Aktiv'],
+        'members',
+        ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active'],
         $rows
     );
 }
@@ -221,17 +221,17 @@ function gen_mitglieder(PDO $pdo, int $n, int $start, string $hash): int
     }
     $a = insert_rows(
         $pdo,
-        'Benutzer',
-        ['ID_Benutzer', 'Email', 'Name', 'PassHash', 'Rolle', 'Aktiv',
-        'Mitgliedschaft',
-        'MitgliedSeit',
-        'MitgliedBis'],
+        'members',
+        ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active',
+        'membership_type',
+        'member_since',
+        'member_until'],
         $rows
     );
     insert_rows(
         $pdo,
-        'MitgliedAbo',
-        ['ID_Abo', 'ID_Benutzer', 'Typ', 'Status', 'StartDatum', 'GueltigBis', 'Preis'],
+        'subscriptions',
+        ['id', 'member_id', 'type', 'status', 'start_date', 'valid_until', 'price'],
         $abos
     );
     return $a;
@@ -256,17 +256,17 @@ function gen_admins(PDO $pdo, int $n, int $start, string $hash): int
     }
     $a = insert_rows(
         $pdo,
-        'Benutzer',
-        ['ID_Benutzer', 'Email', 'Name', 'PassHash', 'Rolle', 'Aktiv'],
+        'members',
+        ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active'],
         $rows
     );
     insert_rows(
         $pdo,
-        'Mitarbeiter',
-        ['ID_Mitarbeiter', 'ID_Benutzer', 'PersonalNummer', 'Rolle', 'Abteilung', 'ID_ErstelltVon'],
+        'employees',
+        ['id', 'member_id', 'employee_number', 'role', 'department', 'created_by_member_id'],
         $ma
     );
-    insert_rows($pdo, 'MitarbeiterRolle', ['ID_Benutzer', 'ID_Rolle', 'Quelle'], $rollen);
+    insert_rows($pdo, 'member_roles', ['member_id', 'role_id', 'source'], $rollen);
     return $a;
 }
 
@@ -301,17 +301,17 @@ function gen_rollen_personal(PDO $pdo, int $n, int $startBasis, string $hash): i
     // Remove duplicates (same ID/role) – INSERT IGNORE catches them.
     $a = insert_rows(
         $pdo,
-        'Benutzer',
-        ['ID_Benutzer', 'Email', 'Name', 'PassHash', 'Rolle', 'Aktiv'],
+        'members',
+        ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active'],
         $rows
     );
     insert_rows(
         $pdo,
-        'Mitarbeiter',
-        ['ID_Mitarbeiter', 'ID_Benutzer', 'PersonalNummer', 'Rolle', 'Abteilung', 'ID_ErstelltVon'],
+        'employees',
+        ['id', 'member_id', 'employee_number', 'role', 'department', 'created_by_member_id'],
         $ma
     );
-    insert_rows($pdo, 'MitarbeiterRolle', ['ID_Benutzer', 'ID_Rolle', 'Quelle'], $rollen);
+    insert_rows($pdo, 'member_roles', ['member_id', 'role_id', 'source'], $rollen);
     return $a;
 }
 
@@ -324,7 +324,7 @@ function gen_filme(PDO $pdo, int $n, int $start): array
         $id = $start + $i;
         $ids[] = $id;
         $titel = trim(pick(['Nacht', 'Sommer', 'Stadt', 'Sturm', 'Licht', 'Reise',
-                            'Traum', 'Kino', 'Herz', 'Zeit']) . ' '
+                            'Traum', 'Kino', 'Herz', 'created_at']) . ' '
                       . pick(['in Frankfurt', 'der Sterne', 'am Main', 'aus Gold',
                               'ohne Ende', 'im Nebel', 'der Wahrheit']));
         if ($i % 15 === 0) {
@@ -342,12 +342,12 @@ function gen_filme(PDO $pdo, int $n, int $start): array
     }
     insert_rows(
         $pdo,
-        'Film',
-        ['ID_Film', 'Titel', 'Genre', 'FSK', 'Laenge', 'LogenPreis', 'Preis',
-         'Aktiv', 'Beschreibung', 'Format', 'Sprache', 'Premiere',
-        'Trailer',
-        'TrailerEnUrl',
-        'PosterUrl'],
+        'films',
+        ['film_id', 'title', 'genre', 'age_rating', 'duration', 'loge_price', 'price',
+         'is_active', 'description', 'format', 'language', 'premiere_date',
+        'trailer_url',
+        'trailer_en_url',
+        'poster_url'],
         $rows
     );
     return $ids;
@@ -365,13 +365,13 @@ function gen_auffuehrungen(PDO $pdo, int $n, int $start, array $filmIds, array $
         $tag = 1 + ($i % 14);
         $stunde = 14 + ($i % 6);                 // 14:00–19:00
         $datum = date('Y-m-d', strtotime('+' . $tag . ' days', (int)strtotime('2026-12-14')));
-        $rows[] = [$id, $datum, sprintf('%02d:00:00', $stunde), (int)$saal['ID_Saal'], $film, null];
-        $liste[] = ['id' => $id, 'saal' => (int)$saal['ID_Saal'], 'film' => $film];
+        $rows[] = [$id, $datum, sprintf('%02d:00:00', $stunde), (int)$saal['hall_id'], $film, null];
+        $liste[] = ['id' => $id, 'saal' => (int)$saal['hall_id'], 'film' => $film];
     }
     insert_rows(
         $pdo,
-        'Auffuehrung',
-        ['ID_Auffuehrung', 'Datum', 'Uhrzeit', 'ID_Saal', 'ID_Film', 'ID_Special'],
+        'screenings',
+        ['screening_id', 'date', 'screening_time', 'hall_id', 'film_id', 'special_id'],
         $rows
     );
     return $liste;
@@ -383,7 +383,7 @@ function gen_buchungen(PDO $pdo, int $n, int $start, array $auffuehrungen, array
     $resRows = [];
     $platzRows = [];
     $posRows = [];
-    $snackIds = $pdo->query('SELECT ID FROM Snack WHERE Aktiv = 1 LIMIT 12')
+    $snackIds = $pdo->query('SELECT id FROM snacks WHERE is_active = 1 LIMIT 12')
                      ->fetchAll(PDO::FETCH_COLUMN) ?: [];
     $anzahlGesamt = 0;
     foreach ($auffuehrungen as $idx => $auf) {
@@ -403,7 +403,7 @@ function gen_buchungen(PDO $pdo, int $n, int $start, array $auffuehrungen, array
                       $istGast ? 'gast' . $idx . '@example.org' : null,
                       count($sitze), $idx % 17 === 0 ? 'storniert' : 'reserviert', $preis, null];
         foreach ($sitze as $s) {
-            $platzRows[] = [$resId, $auf['id'], (int)$s['Reihe'], (int)$s['Spalte']];
+            $platzRows[] = [$resId, $auf['id'], (int)$s['seat_row'], (int)$s['seat_column']];
         }
         if ($snackIds !== [] && $idx % 3 === 0) {
             $snackId = (int)$snackIds[$idx % count($snackIds)];
@@ -413,23 +413,23 @@ function gen_buchungen(PDO $pdo, int $n, int $start, array $auffuehrungen, array
     }
     $a = insert_rows(
         $pdo,
-        'Reservierung',
-        ['ID_Reservierung', 'ID_Auffuehrung', 'ID_Benutzer', 'Name', 'Mail', 'Anzahl',
-        'Status',
-        'GesamtPreis',
-        'ID_Gutschein'],
+        'reservations',
+        ['reservation_id', 'screening_id', 'member_id', 'name', 'mail', 'quantity',
+        'status',
+        'total_price',
+        'voucher_id'],
         $resRows
     );
     insert_rows(
         $pdo,
-        'Res_beinh_Platz',
-        ['ID_Reservierung', 'ID_Auffuehrung', 'Reihe', 'Spalte'],
+        'reservation_seats',
+        ['reservation_id', 'screening_id', 'seat_row', 'seat_column'],
         $platzRows
     );
     insert_rows(
         $pdo,
-        'Res_position',
-        ['ID_Reservierung', 'ID_Snack', 'Anzahl', 'Einzelpreis'],
+        'reservation_items',
+        ['reservation_id', 'snack_id', 'quantity', 'unit_price'],
         $posRows
     );
     return $a;
@@ -456,8 +456,8 @@ function gen_gutscheine(PDO $pdo, int $n, int $start, array $kundenIds): int
     }
     return insert_rows(
         $pdo,
-        'Gutschein',
-        ['ID', 'ID_Benutzer', 'Code', 'Typ', 'Wert', 'Status', 'EingeloestAm'],
+        'vouchers',
+        ['id', 'member_id', 'code', 'type', 'value', 'status', 'redeemed_at'],
         $rows
     );
 }
@@ -487,19 +487,19 @@ function gen_zahlungen_rechnungen(PDO $pdo, int $n, int $start, array $resIds): 
     }
     $a = insert_rows(
         $pdo,
-        'Zahlung',
-        ['ID_Zahlung', 'ID_Reservierung', 'Anbieter', 'Modus', 'Betrag', 'Status'],
+        'payments',
+        ['id', 'reservation_id', 'provider', 'mode', 'amount', 'status'],
         $zahlungen
     );
     insert_rows(
         $pdo,
-        'Rechnung',
-        ['ID_Rechnung', 'RechnungsNummer', 'ID_Reservierung', 'KundenNummer', 'Typ',
-        'BetragNetto',
-        'BetragUst',
-        'BetragBrutto',
-        'Datum',
-        'Status'],
+        'invoices',
+        ['id', 'invoice_number', 'reservation_id', 'customer_number', 'type',
+        'net_amount',
+        'tax_amount',
+        'gross_amount',
+        'date',
+        'status'],
         $rechnungen
     );
     return $a;
@@ -528,7 +528,7 @@ function gen_katalog(PDO $pdo, int $n, int $start): int
     $news = [];
     for ($i = 0; $i < $n; $i++) {
         $id = $start + $i;
-        $news[] = [$id, pick(['Programm', 'Haus', 'Special', 'Premiere']),
+        $news[] = [$id, pick(['Programm', 'Haus', 'specials', 'premiere_date']),
                    'Synthetic News ' . $id, 'Fiktiver Nachrichtentext (seed_synthetic).',
                    $i % 4 === 0 ? null : 'Synthetic news ' . $id,
                    $i % 4 === 0 ? null : 'Fictional news text (seed_synthetic).',
@@ -544,23 +544,23 @@ function gen_katalog(PDO $pdo, int $n, int $start): int
     }
     $a = insert_rows(
         $pdo,
-        'Snack',
-        ['ID', 'Kategorie', 'Name', 'Beschreibung', 'Preis', 'Allergene'],
+        'snacks',
+        ['id', 'category', 'name', 'description', 'price', 'allergens'],
         $snacks
     );
     insert_rows(
         $pdo,
-        'Special',
-        ['ID', 'Name', 'Beschreibung', 'Kategorie', 'ID_Film', 'Aktiv'],
+        'specials',
+        ['id', 'name', 'description', 'category', 'film_id', 'is_active'],
         $specials
     );
     insert_rows(
         $pdo,
-        'News',
-        ['ID', 'Kategorie', 'TitelDE', 'TextDE', 'TitelEN', 'TextEN',
-        'PubliziertAm',
-        'GueltigBis',
-        'Aktiv'],
+        'news',
+        ['id', 'category', 'title_de', 'text_de', 'title_en', 'text_en',
+        'published_at',
+        'valid_until',
+        'is_active'],
         $news
     );
     return $a;
@@ -577,7 +577,7 @@ function gen_gaestebuch(PDO $pdo, int $n, int $start): int
                    $i % 4 === 0 ? XSS_PAYLOADS[$i % count(XSS_PAYLOADS)]
                                 : 'Synthetischer Gästebucheintrag ' . $id . ' – gerne wieder!'];
     }
-    return insert_rows($pdo, 'gaestebuch', ['id', 'name', 'mail', 'text'], $rows);
+    return insert_rows($pdo, 'reviews', ['id', 'name', 'mail', 'text'], $rows);
 }
 
 /** Wissensbasis – Modul 19. */
@@ -595,8 +595,8 @@ function gen_wiki(PDO $pdo, int $n, int $start): int
     }
     return insert_rows(
         $pdo,
-        'WikiArtikel',
-        ['ID_Wiki', 'Titel', 'Inhalt', 'Kategorie'],
+        'wiki_articles',
+        ['wiki_id', 'title', 'content', 'category'],
         $rows
     );
 }
@@ -610,8 +610,8 @@ function gen_audit_login(PDO $pdo, int $n): int
     }
     $a = insert_rows(
         $pdo,
-        'AenderungsLog',
-        ['ID_Benutzer', 'Aktion', 'Objekt', 'Detail'],
+        'audit_log',
+        ['member_id', 'action', 'object', 'detail'],
         $rows
     );
     $login = [];
@@ -619,7 +619,7 @@ function gen_audit_login(PDO $pdo, int $n): int
         // Some deliberately OLDER than 15 minutes → no lockout (negative test).
         $login[] = ['synthetic.' . $i . '@example.org', '10.99.0.1', 0];
     }
-    insert_rows($pdo, 'LoginVersuch', ['Email', 'IP', 'Erfolg'], $login);
+    insert_rows($pdo, 'login_attempts', ['email', 'ip_address', 'success'], $login);
     return $a;
 }
 
@@ -632,13 +632,13 @@ function write_ldif(string $pfad, PDO $pdo): void
         '',
     ];
     $stmt = $pdo->query(
-        "SELECT Name, Email FROM Benutzer
-         WHERE ID_Benutzer BETWEEN " . (BAND_START + 2 * SLOT) . ' AND ' . BAND_END . "
-           AND Rolle IN ('mgmt','mitarbeiter')
-         ORDER BY ID_Benutzer"
+        "SELECT name, email FROM members
+         WHERE member_id BETWEEN " . (BAND_START + 2 * SLOT) . ' AND ' . BAND_END . "
+           AND role IN ('mgmt','mitarbeiter')
+         ORDER BY member_id"
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $b) {
-        $name = trim((string)$b['Name']) ?: 'synthetic';
+        $name = trim((string)$b['name']) ?: 'synthetic';
         $uid = strtolower(preg_replace('/[^a-z0-9.]+/i', '.', $name) ?? 'synthetic');
         $uid = 'syn.' . trim($uid, '.');
         $teile = explode(' ', $name, 2);
@@ -649,7 +649,7 @@ function write_ldif(string $pfad, PDO $pdo): void
         $zeilen[] = 'cn: ' . $name;
         $zeilen[] = 'sn: ' . ($teile[1] ?? $name);
         $zeilen[] = 'givenName: ' . $teile[0];
-        $zeilen[] = 'mail: ' . ((string)($b['Email'] ?? '') ?: ($uid . '@cinehaus.local'));
+        $zeilen[] = 'mail: ' . ((string)($b['email'] ?? '') ?: ($uid . '@cinehaus.local'));
         $zeilen[] = 'userPassword: {{ LDAP_TEST_USER_PASS }}';
         $zeilen[] = '';
     }
@@ -671,7 +671,7 @@ $aktiv = static fn(string $m): bool =>
 
 $moduleListe = [
     'kunden', 'mitglieder', 'admins', 'rollen', 'filme', 'vorstellung',
-    'buchungen', 'gutscheine', 'zahlungen', 'katalog', 'gaestebuch',
+    'buchungen', 'gutscheine', 'zahlungen', 'katalog', 'reviews',
     'wissen', 'audit',
 ];
 
@@ -732,7 +732,7 @@ try {
         printf("%-12s %6d rows  %6.2fs\n", 'filme', count($filmIds), microtime(true) - $t);
     } else {
         $filmIds = array_map('intval', $pdo->query(
-            'SELECT ID_Film FROM Film WHERE Aktiv = 1 ORDER BY ID_Film LIMIT ' . $n
+            'SELECT film_id FROM films WHERE is_active = 1 ORDER BY film_id LIMIT ' . $n
         )->fetchAll(PDO::FETCH_COLUMN));
     }
 
@@ -743,9 +743,9 @@ try {
         printf("%-12s %6d rows  %6.2fs\n", 'vorstellung', count($auffuehrungen), microtime(true) - $t);
     }
 
-    $q = $pdo->query('SELECT ID_Benutzer FROM Benutzer
-        WHERE Rolle = \'kunde\' AND ID_Benutzer BETWEEN ' . BAND_START . ' AND ' . BAND_END
-        . ' ORDER BY ID_Benutzer LIMIT 500');
+    $q = $pdo->query('SELECT member_id FROM members
+        WHERE role = \'kunde\' AND member_id BETWEEN ' . BAND_START . ' AND ' . BAND_END
+        . ' ORDER BY member_id LIMIT 500');
     $kundenIds = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
 
     if ($aktiv('buchungen') && $auffuehrungen !== []) {
@@ -760,7 +760,7 @@ try {
     }
 
     $resIds = array_map('intval', $pdo->query(
-        'SELECT ID_Reservierung FROM Reservierung WHERE ID_Reservierung BETWEEN '
+        'SELECT reservation_id FROM reservations WHERE reservation_id BETWEEN '
         . BAND_START . ' AND ' . BAND_END
     )->fetchAll(PDO::FETCH_COLUMN));
     if ($aktiv('zahlungen')) {
@@ -770,8 +770,8 @@ try {
     if ($aktiv('katalog')) {
         $run('katalog', static fn(PDO $p) => gen_katalog($p, $n, BAND_START));
     }
-    if ($aktiv('gaestebuch')) {
-        $run('gaestebuch', static fn(PDO $p) => gen_gaestebuch($p, $n, BAND_START));
+    if ($aktiv('reviews')) {
+        $run('reviews', static fn(PDO $p) => gen_gaestebuch($p, $n, BAND_START));
     }
     if ($aktiv('wissen')) {
         $run('wissen', static fn(PDO $p) => gen_wiki($p, $n, BAND_START));

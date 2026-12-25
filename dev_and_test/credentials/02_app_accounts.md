@@ -1,16 +1,24 @@
 # 02 · Website Accounts (fictional test data)
 
-> Extracted from `test_credentials.md` §0.3/0.4, §1, §8, §8.1 (Rev. 60C).
-> Password policy (Rev. 30.3): one password per account class —
-> customers/members `Kunde#2026x` · staff `Personal#26` · admin demo `Admin#2026!`.
+> Extracted from `test_credentials.md` §0.3/0.4, §1, §8, §8.1 (Rev. 60C; Rev. 87 cleanup).
+> Password policy: customers/members `Kunde#2026x` · LDAP staff `Staff#2026x` /
+> `Admin#2026!` (see `01_ldap_accounts.md`). Rev. 87: all staff/employee logins
+> live in LDAP only — no local DB staff seeds remain.
 > Storage: argon2id hashes in the database — never plain text.
 
-## Application admin (break-glass)
+## Staff & admin accounts — LDAP only (Rev. 87)
 
-| Channel | Login | Password | Role |
+All staff, employees and admins authenticate via OpenLDAP (synced with the
+Authentik IdP) — there are **no local DB staff website seeds** anymore:
+
+| Channel | Login (`uid`) | Password | Role |
 |---|---|---|---|
-| Website | `admin@cinehaus.local` | `Admin#2026!` | `mgmt` (global admin, `AuthQuelle='lokal'`) |
-| OpenLDAP | `uid=admin,ou=people,dc=cinehaus,dc=local` | `Admin#2026!` | group `admins` |
+| OpenLDAP (web login) | `super_admin` | `Admin#2026!` | `mgmt` (group `admins`) |
+| OpenLDAP (web login) | `qa01` · `qa02` | `Staff#2026x` | `mitarbeiter` (role groups) |
+| OpenLDAP (web login) | `emp001` … `emp250` | `Staff#2026x` | `mitarbeiter` |
+
+Details, groups and DN layout: [`01_ldap_accounts.md`](01_ldap_accounts.md).
+The former `admin@cinehaus.local` local admin seed was removed in Rev. 87.
 
 ## Website-Admin account (cinewebadmin, Rev. 83 — fictional demo value)
 
@@ -21,20 +29,6 @@
 Provision/rotate: `php app/cli/ensure_webadmin.php --login=cinewebadmin --password='<min 10 chars>'`
 (real value: `KINO_WEBADMIN_PASSWORD` in `.env` only).
 
-## Staff website logins (seed accounts)
-
-| Login (`flastname`) | Password | Roles | Note |
-|---|---|---|---|
-| `kasse` | `Personal#26` | `box_office` (ID 3) | Demo cashier — `admin_reservations` 200 · `admin_snacks` 403; **`admin_pos` 200 (pos.use, Rev. 60A)** |
-| `einlass` | `Personal#26` | `admission` (ID 4) | username-only login demo (no email) |
-| `service` | `Personal#26` | `concessions_bar` (ID 5) | `admin_snacks` 200 · `admin_reservations` 403 |
-| `buchhaltung` | `Personal#26` | `accounting` (ID 8) | `admin_receipts` 200 · `admin_news` 403 |
-| `lbergmann` | `Personal#26` | `box_office` | LDAP-linked staff (see 01_ldap_accounts.md) |
-| `trauber` | `Personal#26` | `projectionists` | LDAP-linked staff |
-| `esommer` | `Personal#26` | `marketing_events` | LDAP-linked staff |
-| `dkrause` | `Personal#26` | 1 + 6 (`theater_management`, `program_planning`) | `admin_news` 200 · `admin_statistics` 200 |
-| `admin@cinehaus.local` | `Admin#2026!` | global admin (`mgmt`) | everything 200 (e.g. `admin_system`, `admin_containers`) |
-
 ## Customer & member demos (excerpt)
 
 | Account | Login | Password | Role |
@@ -44,8 +38,6 @@ Provision/rotate: `php app/cli/ensure_webadmin.php --login=cinewebadmin --passwo
 | Test customers 8 | `test1@example.org` … `test8@example.org` | `Kunde#2026x` | `kunde` |
 | Member demos 2 | `mitglied@example.org` · `mitglied.monat@example.org` | `Kunde#2026x` | `kunde` + membership |
 | Member bulk 20 | `mitglied01@example.org` … `mitglied20@example.org` | `Kunde#2026x` | `kunde` + membership |
-
-Second admin (seed_bulk): `admin.haupt@cinehaus.local` / `AdminHaupt#2026!` (ID 160, `mgmt`).
 
 ## Archive & catalog accounts (Rev. 44, IDs 501–506)
 
@@ -74,8 +66,22 @@ password `Synthetic#2026!` (fictional).
 `app/cli/seed_mgmt.php <email> <password>` — min. 10 characters (Rev. 30.3 policy);
 values are deliberately NOT listed here (local notes / `.env`).
 
-## Rev. 85 — Zero local staff credentials
+## Rev. 87 — LDAP-only staff + unified credential login
+
 - Staff authenticate ONLY via LDAP (`PassHash = !ldap`, `AuthQuelle = ldap`).
-- LDAP staff DB band 80000-80252 (super_admin, qa01, qa02, emp001-250) via `php app/cli/seed_rev85.php`. 
-- Local customer accounts keep argon2id (`Kunde#2026x`). `cinewebadmin` break-glass retained (ADR-Rev83-02). 
-- Local staff logins (kasse/einlass/service/buchhaltung) are superseded — use LDAP uids above. 
+- LDAP staff DB band 80000-80252 (super_admin, qa01, qa02, emp001-250) via
+  `php app/cli/seed_rev85.php`.
+- Local customer accounts keep argon2id (`Kunde#2026x`). `cinewebadmin`
+  break-glass retained (ADR-Rev83-02).
+- Removed for good: the local DB staff seeds `kasse`, `einlass`, `service`,
+  `buchhaltung`, `lbergmann`, `trauber`, `esommer`, `dkrause` and the local
+  admin seed `admin@cinehaus.local` (seeders `seed_personal.php` /
+  `seed_bulk.php` + this doc).
+- The login page shows ONLY the single credential form
+  ("E-Mail oder Benutzername" + "Passwort") — the frontend
+  "Mit CINEHAUS SSO (Authentik) anmelden" button and the former Rev. 86 dev
+  auto-login fallback were removed. The backend auto-detects the account type:
+  LDAP-first (staff/admin), then the local Benutzer table (customers/members).
+- Interactive login test matrix (all accounts): log in via
+  `POST index.php?seite=login` (CSRF token from the form). Note the lockout:
+  5 failures per email or 20 per IP in 15 minutes block further attempts.

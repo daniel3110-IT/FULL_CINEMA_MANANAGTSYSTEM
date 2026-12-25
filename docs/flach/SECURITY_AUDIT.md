@@ -13,7 +13,7 @@ Scope: CINEHAUS web app (PHP 8.3, MariaDB), REST API v1/v2, local dev stacks
 3. API keys are stored as **env-var names** in the DB config (e.g.
    `ki_api_key_env`), values never in the database (existing policy, Rev. 19/29).
 4. `test_credentials.md` contains fictional demo data only.
-5. Docker dev secrets live in `dev_and_test/docker_dev/.env` (compose `env_file`, gitignored).
+5. Docker dev secrets live in `dev_and_test/docker_containers/.env` (compose `env_file`, gitignored).
 
 ## 2. OWASP Top 10 checklist
 
@@ -37,7 +37,7 @@ Scope: CINEHAUS web app (PHP 8.3, MariaDB), REST API v1/v2, local dev stacks
 | S1 | High | API v1 accepts `?token=` (tokens land in access logs/proxies) | Header-only in v2 (`X-API-Token`); strip `token` from v1 logs | v2 delivered |
 | S2 | Medium | Dev stacks could be exposed to LAN via 0.0.0.0 publish | Compose publishes on `8081/8082/8080` localhost-only by default on Ubuntu; firewall check documented | Done |
 | S3 | Medium | Nextcloud (and other optional integrations) increase dev attack surface | Profiles (`tools`, `nextcloud`) keep them OFF unless started explicitly | Done (Rev. 49: Mailcow entfernt) |
-| S4 | Low | phpMyAdmin default credentials risk | Credentials via `dev_and_test/docker_dev/.env`; never commit | Done |
+| S4 | Low | phpMyAdmin default credentials risk | Credentials via `dev_and_test/docker_containers/.env`; never commit | Done |
 | S5 | Low | `host.docker.internal` exposes host ports to containers | Only LLM ports 1234/11434 needed; LM Studio "serve on local network" must stay OFF | Documented |
 
 ## 4. Container security (dev stack)

@@ -6,7 +6,7 @@
 
 ## 1. Repository & stack
 
-- PHP 8.5 + Apache mod_php + MariaDB 11.4 (`cinodamenDB`), **no framework/Composer/npm/CDN/build step**.
+- PHP 8.5 + Apache mod_php + MariaDB 11.4 (`cinemagsys`), **no framework/Composer/npm/CDN/build step**.
 - `app/` monolith: front controller enum router + legacy alias map; **74 route cases**;
   MVC split (`pages → controllers → views`), legacy one-file pages remain (H-1 migration open).
 - `app/api/`: v1 (X-API-Token, 23 endpoints, 300 req/min, token lockout) + **v2** (session member API,
@@ -16,7 +16,7 @@
   `sso_bridge` (Rev. 72, HMAC handoff token), `sso_client` (Rev. 82 Authentik OIDC, PKCE),
   `integrations` (flag file → env → OFF), `erp_client`, `seats_lock`, `pricing_rules`, `loyalty`,
   `qr_ticket`, `webhooks`, i18n `__t(DE,EN)`, `assets.php` (filemtime CSS chain).
-- `dev_and_test/`: `docker_dev/` (compose ~20 services + profiles `tools/identity/nextcloud/office/
+- `dev_and_test/`: `docker_containers/` (compose ~20 services + profiles `tools/identity/nextcloud/office/
   mail/sim/sso/sim-bus/erp` + `docker-compose.sim.yml` 33 sims), `tools_dev/` (Control Center GUI +
   `gui_tabs/`, `stack_model/executor/registry`, `docker_proxy` read-only :9736, Rev. 64 backup suite),
   `tests/` (quality_gate, smoke, e2e_rbac, static unittest suites), `bin/demo.sh`.

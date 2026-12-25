@@ -12,13 +12,13 @@ design system. Tooling (Docker dev stack, Control GUI, tests, simulators) is iso
 | Layer | Choice | Notes |
 |---|---|---|
 | Language | PHP 8.5, `declare(strict_types=1)` | no Composer, no framework |
-| Database | MariaDB 11.4 | DB `cinodamenDB`; native PDO (`app/db.php`) |
+| Database | MariaDB 11.4 | DB `cinemagsys`; native PDO (`app/db.php`) |
 | Web server | Apache 2.4 + `mod_php` | `app/.htaccess` static cache policy |
 | Routing | front controller + backed enum `Seite` | `route_guard()` fail-closed |
 | Frontend | CSS tokens (`tokens.css`), `ch-*` components | no CDN, self-hosted fonts |
 | JS | ES modules (`seats.js`, `cinehaus.js`, `chat.js`) | no bundler |
 | Docs | Markdown + Mermaid | this 9-folder hub |
-| Dev/Test | Docker Compose (`dev_and_test/docker_dev`), stdlib Python tools | no AI containers |
+| Dev/Test | Docker Compose (`dev_and_test/docker_containers`), stdlib Python tools | no AI containers |
 | POS simulator | `services/pos_payment_simulator/` (Python 3.12 stdlib) | profile `sim`, :9090 |
 
 ## 2. ADR Index

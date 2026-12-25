@@ -14,8 +14,8 @@
     <ul class="ch-list ch-list--links">
         <?php foreach ($ergebnisse as $row) : ?>
         <li>
-            <a href="<?= e(seite('screening', ['film' => (int)$row['ID_Film']])) ?>">
-                <?= e($row['Titel']) ?>
+            <a href="<?= e(seite('screening', ['film' => (int)$row['film_id']])) ?>">
+                <?= e($row['title']) ?>
             </a>
         </li>
         <?php endforeach; ?>

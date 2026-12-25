@@ -99,7 +99,7 @@ Zahlungs-/Beleg-Pipeline, Mitgliedschaft, Archiv — ist implementiert.
 | Schicht | Technologie | Hinweis |
 |---|---|---|
 | Backend | PHP 8.5 (Apache `mod_php`) | kein Framework, kein Composer |
-| DB | MariaDB 11.4 (`cinodamenDB`) | App-User DML-only; Schema-Import nur root |
+| DB | MariaDB 11.4 (`cinemagsys`) | App-User DML-only; Schema-Import nur root |
 | Frontend | Server-rendered PHP + Vanilla JS/CSS | `ch-*` Design-System, keine CDN |
 | KI | OpenAI-kompatible HTTP-Endpunkte | Admin-konfiguriert (DB-first, Env-Fallback) |
 | Tooling | Python 3.11+ stdlib + customtkinter | Control Center, Docker-Proxy, Stack-Modell |
@@ -233,7 +233,7 @@ Alle Dokumente in `docs/01_project_topics/` (Stand 17.12.2026, Rev. 49):
 | LDAP | `svc_mailcow` + `LDAP_MAILCOW_BIND_PASS` aus Templates; LDIF neu gerendert |
 | Dev-Config | `.env/.env.example` (`MAILCOW_*` weg), `integrations*.json`, `seed_infra.sh`, Kommentare |
 | Doku | ADR-001 ACCEPTED; Requirements/README/ROADMAP/flach/guidelines/finops/current_state nachgeführt |
-| Gelöscht | `dev_and_test/docker_dev/mailcow/` (README, LDAP.md, Override-Template) |
+| Gelöscht | `dev_and_test/docker_containers/mailcow/` (README, LDAP.md, Override-Template) |
 | Unverändert | `MailOutbox`/`mail.php`/SMTP-Simulation; zentrale Produktlogik |
 
 ### 6.3 Konsistenzprüfung (Ergebnis)
@@ -416,7 +416,7 @@ Kontext:
     (WP-5.0/5.1) bleiben als spätere Themen offen.
 - Mailcow ist NICHT mehr Teil des Systems: keine mailcow-Zeile im Control Center,
   keine MAILCOW_*-Env-Keys, kein svc_mailcow-LDAP-Konto, kein
-  dev_and_test/docker_dev/mailcow/. MailOutbox/SMTP bleibt unverändert.
+  dev_and_test/docker_containers/mailcow/. MailOutbox/SMTP bleibt unverändert.
 - Offene Lokale: 35 Punkte Delta-Bericht (viele in Rev. 46 adressiert), offene
   Host-Gates (smoke, e2e, restore, PHPStan), offener LDAP-Live-Audit,
   English-Mandate (git-gated), CI-Erstlauf.
@@ -430,7 +430,7 @@ Aufgaben:
 4. Nenne konkrete, priorisierte Maßnahmen (kein Code) für die nächsten 3 Schritte.
 ```
 
-**Zugriff auf den Repo-Pfad:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem`
+**Zugriff auf den Repo-Pfad:** `$PROJECT_ROOT`
 
 ---
 
@@ -452,7 +452,7 @@ Verweise: `docs/04_status_and_history/current_state.md` (Abschnitte 3z / 3z.1 / 
 | Pfad | Zweck |
 |---|---|
 | `kino/` | Anwendung (pages/ controllers/ views/ includes/ api/ cli/ sql/ assets/) |
-| `dev_and_test/` | alle Dev-/Test-Assets (docker_dev/, tests/, simulations/, tools_dev/, bin/) |
+| `dev_and_test/` | alle Dev-/Test-Assets (docker_containers/, tests/, simulations/, tools_dev/, bin/) |
 | `docs/01_project_topics/` | Anforderungen, Backlog, dieser Report |
 | `docs/02_architecture_and_design/` | Architektur, ADRs, Integration-Decoupling, Control-Center-Protokoll |
 | `docs/04_status_and_history/` | current_state, Historie, Aufwandsschätzung |

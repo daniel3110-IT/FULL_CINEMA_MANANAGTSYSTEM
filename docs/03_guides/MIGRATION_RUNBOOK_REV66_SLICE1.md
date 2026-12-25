@@ -1,7 +1,7 @@
 # Migration Runbook — Rev. 66 / Slice 1 + Slice 5 (Schema Sync + IMAX Format)
 
 > **Status (dev):** Both migrations were applied and verified successfully on the
-dev database (`cinodamenDB`) (62 + 8 statements, 0 errors; all
+dev database (`cinemagsys`) (62 + 8 statements, 0 errors; all
 tables/columns present; the `Film.Format` enum includes the IMAX variants).
 
 ## Slice 5 — IMAX format migration
@@ -17,17 +17,17 @@ File: `app/sql/12_slice05_imax_format.sql`
 Apply as below (same command, different file).
 
 **Goal:** Fixes the four reported PDO fatal errors on partially migrated
-`cinodamenDB` databases (dev/test). The migration is **idempotent** —
+`cinemagsys` databases (dev/test). The migration is **idempotent** —
 re-running it is harmless.
 
 ## Affected failure cases
 
 | Error | Location | Cause |
 |---|---|---|
-| `SQLSTATE[42S02] Table 'cinodamenDB.GruppenBuchung' doesn't exist` | `controllers/member.php:181` (My CineClub → group cinema) | Rev. 63 tables missing |
+| `SQLSTATE[42S02] Table 'cinemagsys.GruppenBuchung' doesn't exist` | `controllers/member.php:181` (My CineClub → group cinema) | Rev. 63 tables missing |
 | `SQLSTATE[42S22] Unknown column 'Land' in 'SELECT'` | `controllers/member.php:192` (My CineClub → profile) | user columns missing |
-| `SQLSTATE[42S02] Table 'cinodamenDB.ExternerLink' doesn't exist` | `controllers/admin_external_links.php:77` | Rev. 60B table missing |
-| `SQLSTATE[42S02] Table 'cinodamenDB.KassenSession' doesn't exist` | `includes/pos_session.php:14` (POS system) | Rev. 60A tables missing |
+| `SQLSTATE[42S02] Table 'cinemagsys.ExternerLink' doesn't exist` | `controllers/admin_external_links.php:77` | Rev. 60B table missing |
+| `SQLSTATE[42S02] Table 'cinemagsys.KassenSession' doesn't exist` | `includes/pos_session.php:14` (POS system) | Rev. 60A tables missing |
 
 ## Migration
 
@@ -52,7 +52,7 @@ Content (all statements guarded / `IF NOT EXISTS` / `INSERT IGNORE`):
 
 ```bash
 # Option A — container (recommended, dev stack cinehaus-dev):
-cd dev_and_test/docker_dev
+cd dev_and_test/docker_containers
 docker exec -i cinehaus-db mariadb -u root -p"$MARIADB_ROOT_PASS" < ../../app/sql/11_slice01_schema_sync.sql
 
 # Option B — host client (DB port is bound only on 127.0.0.1:3306):
@@ -62,9 +62,9 @@ mariadb -u root -p -h 127.0.0.1 < app/sql/11_slice01_schema_sync.sql
 ## Verification
 
 ```sql
-USE cinodamenDB;
+USE cinemagsys;
 SELECT TABLE_NAME FROM information_schema.TABLES
- WHERE TABLE_SCHEMA = 'cinodamenDB'
+ WHERE TABLE_SCHEMA = 'cinemagsys'
    AND TABLE_NAME IN ('KassenSession','KassenTransaktion','KassenZahlung',
                       'ExternerLink','GruppenBuchung','GruppenTeilnehmer',
                       'GruppenSitz','FilmKollektion','KollektionFilm');

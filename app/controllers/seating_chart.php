@@ -9,13 +9,13 @@
  * (Grün/Gelb/Orange/Türkis) and 2 luxury lounges (Gold/Platin).
  */
 
-$saele = pdo()->query('SELECT ID_Saal, Name, Typ, Formate FROM Saal ORDER BY ID_Saal')->fetchAll(PDO::FETCH_ASSOC);
+$saele = pdo()->query('SELECT hall_id, name, type, formats FROM halls ORDER BY hall_id')->fetchAll(PDO::FETCH_ASSOC);
 
 // Rev. 66 (Slice 5): centralized seating legend — seat categories (Sitzklasse)
 // and couple surcharge; rendered ONCE for all halls in the view.
 require_once __DIR__ . '/../includes/seating_legend.php';
 $sitzklassen = pdo()->query(
-    'SELECT Name, Farbe FROM Sitzklasse ORDER BY Preis ASC'
+    'SELECT name, color_hex FROM seat_classes ORDER BY price ASC'
 )->fetchAll(PDO::FETCH_ASSOC);
 $paarZuschlag = (float)konfiguration('paar_zuschlag', '0');
 
@@ -26,6 +26,7 @@ function saal_typ_label(string $typ): string
         'gross'  => 'großer Saal',
         'imax'   => 'IMAX-Saal',
         'lounge' => 'Luxus-Lounge',
+        'club'   => 'Member Club',
         default  => 'kleiner Saal',
     };
 }

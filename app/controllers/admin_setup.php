@@ -24,18 +24,18 @@ $setupConn = [
 try {
     pdo()->query('SELECT 1');
     $setupConn['db'] = true;
-    $setupConn['film_count'] = (int)pdo()->query('SELECT COUNT(*) FROM Film')->fetchColumn();
-    $setupConn['user_count'] = (int)pdo()->query('SELECT COUNT(*) FROM Benutzer')->fetchColumn();
+    $setupConn['film_count'] = (int)pdo()->query('SELECT COUNT(*) FROM films')->fetchColumn();
+    $setupConn['user_count'] = (int)pdo()->query('SELECT COUNT(*) FROM members')->fetchColumn();
     try {
-        pdo()->query('SELECT 1 FROM Schicht LIMIT 1');
+        pdo()->query('SELECT 1 FROM shifts LIMIT 1');
         $setupConn['shifts_table'] = true;
     } catch (Throwable) {
         $setupConn['shifts_table'] = false;
     }
     $kennung = function_exists('webadmin_kennung') ? webadmin_kennung() : 'cinewebadmin';
     $stmt = pdo()->prepare(
-        "SELECT COUNT(*) FROM Benutzer
-          WHERE AuthQuelle = 'lokal' AND (LOWER(Name) = LOWER(?) OR LOWER(Email) = LOWER(?))"
+        "SELECT COUNT(*) FROM members
+          WHERE auth_source = 'lokal' AND (LOWER(name) = LOWER(?) OR LOWER(email) = LOWER(?))"
     );
     $stmt->execute([$kennung, $kennung]);
     $setupConn['webadmin'] = ((int)$stmt->fetchColumn()) > 0;

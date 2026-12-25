@@ -26,8 +26,8 @@ $ergebnisse = $voAntwort['ok'] && is_array($voAntwort['data']) ? $voAntwort['dat
 
 $filmAntwort = catalog_film((int)$filmId);
 $filmZeile = $filmAntwort['ok'] && is_array($filmAntwort['data']) ? $filmAntwort['data'] : null;
-$filmtitel = $filmZeile['Titel'] ?? 'Unbekannter Film';
-$filmAktiv = (int)($filmZeile['Aktiv'] ?? 1);
+$filmtitel = $filmZeile['title'] ?? 'Unbekannter Film';
+$filmAktiv = (int)($filmZeile['is_active'] ?? 1);
 
 // Rev. 4: soft-deleted films are no longer publicly selectable.
 if ($filmZeile === null || $filmAktiv === 0) {

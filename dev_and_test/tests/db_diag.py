@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 CINEHAUS – DB-Diagnose (Rev. 8): verbindet sich GENAU so, wie es db.php tut
-(host, user, pass, database=cinodamenDB) und meldet den konkreten Fehler
+(host, user, pass, database=cinemagsys) und meldet den konkreten Fehler
 (1044 = keine Rechte auf die DB, 1049 = DB existiert nicht, sonst...).
 Zusätzlich: sichtbare Datenbanken, Tabellenzahlen, Apache-Error-Log-Suche.
 
@@ -17,7 +17,7 @@ USER = os.environ.get("KINO_DB_USER", "cinehaus_app")
 PW = os.environ.get("KINO_DB_PASS", "")
 if not PW:
     sys.exit("KINO_DB_PASS nicht gesetzt – DB-Zugangsdaten siehe test_credentials.md")
-DB = "cinodamenDB"
+DB = "cinemagsys"
 
 print(f"== 1) Verbindung wie db.php (mit database={DB}) ==")
 try:
@@ -25,10 +25,10 @@ try:
                            database=DB, charset="utf8mb4", connect_timeout=5)
     print("   VERBUNDEN auf", DB)
     cur = conn.cursor()
-    for tabelle in ("Film", "Saal", "Sitzklasse", "Special", "Benutzer", "Auffuehrung",
-                    "Platz", "Reservierung", "Res_beinh_Platz", "Gutschein", "Snack",
-                    "Res_position", "Konfiguration", "gaestebuch", "LoginVersuch",
-                    "AenderungsLog"):
+    for tabelle in ("films", "halls", "seat_classes", "specials", "members", "screenings",
+                    "seats", "reservations", "reservation_seats", "vouchers", "snacks",
+                    "reservation_items", "configurations", "reviews", "login_attempts",
+                    "audit_log"):
         try:
             cur.execute(f"SELECT COUNT(*) FROM `{tabelle}`")
             print(f"   {tabelle:<18} {cur.fetchone()[0]} Zeilen")

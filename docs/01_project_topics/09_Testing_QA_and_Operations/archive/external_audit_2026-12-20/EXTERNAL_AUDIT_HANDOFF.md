@@ -34,7 +34,7 @@
 ## 4. Reproduce the gates (Docker dev stack)
 
 ```bash
-cd dev_and_test/docker_dev && docker compose up -d --build
+cd dev_and_test/docker_containers && docker compose up -d --build
 bash dev_and_test/tests/smoke.sh http://localhost:8081
 python3 dev_and_test/tools_dev/code_audit.py
 bash dev_and_test/tests/e2e_admin_shell.sh

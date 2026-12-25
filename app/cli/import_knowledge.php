@@ -55,16 +55,16 @@ foreach ($dateien as $datei) {
     $titel = mb_substr($titel, 0, 200);
     $kategorie = mb_substr(basename($datei, '.md'), 0, 60);
 
-    $pruef = pdo()->prepare('SELECT ID_Wiki FROM WikiArtikel WHERE Titel = ?');
+    $pruef = pdo()->prepare('SELECT wiki_id FROM wiki_articles WHERE title = ?');
     $pruef->execute([$titel]);
     $vorhanden = ($pruef->fetch(PDO::FETCH_ASSOC) ?: null);
     if ($vorhanden !== null) {
-        $stmt = pdo()->prepare('UPDATE WikiArtikel SET Inhalt = ?, Kategorie = ? WHERE ID_Wiki = ?');
-        $idBestehend = (int)$vorhanden['ID_Wiki'];
+        $stmt = pdo()->prepare('UPDATE wiki_articles SET content = ?, category = ? WHERE wiki_id = ?');
+        $idBestehend = (int)$vorhanden['wiki_id'];
         $stmt->execute([$inhalt, $kategorie, $idBestehend]);
         $anzahlAktualisiert++;
     } else {
-        $stmt = pdo()->prepare('INSERT INTO WikiArtikel (Titel, Inhalt, Kategorie, Aktiv) VALUES (?, ?, ?, 1)');
+        $stmt = pdo()->prepare('INSERT INTO wiki_articles (title, content, category, is_active) VALUES (?, ?, ?, 1)');
         $stmt->execute([$titel, $inhalt, $kategorie]);
         $anzahlNeu++;
     }

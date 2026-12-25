@@ -69,7 +69,7 @@
 - **Fix:** replace `gutscheine` with `vouchers` in the available-endpoints list.
 
 ### N-02 — Nextcloud DB access denied / `health: starting` stall
-- **File:** `dev_and_test/docker_dev/bin/nc-provision.sh`
+- **File:** `dev_and_test/docker_containers/bin/nc-provision.sh`
 - **Root cause:** credentials are generated and written to `.env` by `nc-provision.sh`,
   but the `nextcloud` container auto-installs on boot; if the DB credentials are not
   settled before that `occ maintenance:install` runs, `nextcloud_app` gets
@@ -134,9 +134,9 @@
 
 | ID | File(s) | Change |
 |---|---|---|
-| DV-4 | `docker/local-apache/cinehaus.local.conf` | `KINO_DB_NAME=cinodamenDB`, `_SASS` paths, PHP 8.5 header |
-| DV-5 | `dev_and_test/docker_dev/docker-compose.yml` | pin Nextcloud image tag |
-| DV-9 | `.env.example`, `dev_and_test/docker_dev/.env.example` | clean placeholders + comments |
+| DV-4 | `docker/local-apache/cinehaus.local.conf` | `KINO_DB_NAME=cinemagsys`, `_SASS` paths, PHP 8.5 header |
+| DV-5 | `dev_and_test/docker_containers/docker-compose.yml` | pin Nextcloud image tag |
+| DV-9 | `.env.example`, `dev_and_test/docker_containers/.env.example` | clean placeholders + comments |
 | DV-11 | `kino/cli/backup.php` | backups outside the webroot |
 | QE | `dev_and_test/tools_dev/code_audit.py` | widen PHP scope to all MVC files, remove post-MVC stubs, add P2 regression rules |
 

@@ -229,14 +229,14 @@ _SLUG_ERSETZE = {
 
 def film_slug(titel: str) -> str:
     """Mirror of PHP film_slug() (app/includes/poster.php): transliterate,
-    replace non-alphanumerics with '_', trim, cap at 60 chars ('Film' fallback)."""
+    replace non-alphanumerics with '_', trim, cap at 60 chars ('films' fallback)."""
     s = titel
     for src, dst in _SLUG_ERSETZE.items():
         s = s.replace(src, dst)
     s = re.sub(r"[^A-Za-z0-9]+", "_", s)
     s = s.strip("_")
     if s == "":
-        s = "Film"
+        s = "films"
     return s[:60]
 
 

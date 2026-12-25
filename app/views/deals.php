@@ -19,17 +19,17 @@ require_once __DIR__ . '/../includes/media_paths.php';
     <div class="ch-grid ch-grid--filme">
         <?php foreach ($deals as $d) : ?>
         <article class="ch-card ch-card--film">
-            <h2 class="ch-card__title"><?= icon('ticket') ?> <?= e($d['Name']) ?></h2>
+            <h2 class="ch-card__title"><?= icon('ticket') ?> <?= e($d['name']) ?></h2>
             <?php // Rev. 25: Saison-/Zielgruppen-Badge ?>
-            <p class="ch-mb"><?= saison_badge($d['Saison'] ?? null, $d['Zielgruppe'] ?? 'alle') ?></p>
-            <?php if ($d['Beschreibung'] !== null) : ?>
-                <p class="ch-text-muted"><?= e($d['Beschreibung']) ?></p>
+            <p class="ch-mb"><?= saison_badge($d['season'] ?? null, $d['target_group'] ?? 'alle') ?></p>
+            <?php if ($d['description'] !== null) : ?>
+                <p class="ch-text-muted"><?= e($d['description']) ?></p>
             <?php endif; ?>
             <p class="ch-mb">
                 <span class="ch-badge"><?= (int)$d['Vorstellungen'] ?> Vorstellung<?= $d['Vorstellungen'] === 1 ? '' : 'en' ?></span>
             </p>
             <a class="ch-btn ch-btn--primary"
-               href="<?= e(seite('program', ['special' => $d['ID']])) ?>">
+               href="<?= e(seite('program', ['special' => $d['id']])) ?>">
                 Deals im Programm anzeigen
             </a>
         </article>
@@ -99,7 +99,7 @@ require_once __DIR__ . '/../includes/media_paths.php';
     <div class="ch-alert ch-alert--info" role="status">
         <strong>Hinweis:</strong> Das CINEHAUS-Mitgliederprogramm ist ein Angebot für unsere Gäste.
         <strong>Der Beitritt ist freiwillig — kein Zwang.</strong>
-        Da Sie als <?= $user !== null && $user['Rolle'] === 'mgmt' ? 'Administrator' : 'Mitarbeiter' ?>
+        Da Sie als <?= $user !== null && $user['role'] === 'mgmt' ? 'Administrator' : 'employees' ?>
         angemeldet sind, sehen Sie diese Informationen nur zur Übersicht.
         Registrierungen und Angebote werden über das Kundenkonto verwaltet.
     </div>

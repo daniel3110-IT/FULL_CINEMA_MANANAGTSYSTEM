@@ -75,8 +75,8 @@
 
 | ID | Doc location | Claim | Reality | Fix |
 |---|---|---|---|---|
-| D-01 | `INSTALLATION_DOCKER_DEV.md` §0/§2 | PHP 8.3, `initdb/20_nextcloud_db.sql` | PHP 8.5; `20_nextcloud_db.sh` | update text |
-| D-02 | `INSTALLATION_DOCKER_DEV.md` §6 | `mariadb -u root -p cinehausdb` | DB is `cinodamenDB` | update command |
+| D-01 | `INSTALLATION_DOCKER_CONTAINERS.md` §0/§2 | PHP 8.3, `initdb/20_nextcloud_db.sql` | PHP 8.5; `20_nextcloud_db.sh` | update text |
+| D-02 | `INSTALLATION_DOCKER_CONTAINERS.md` §6 | `mariadb -u root -p cinehausdb` | DB is `cinemagsys` | update command |
 | D-03 | `TESTING_AND_QA.md` §4 | `php ../../../kino/cli/seed_all.php` | path wrong (3× `..` from `docker/dev`) | `docker exec cinehaus-web php cli/seed_all.php` |
 | D-04 | `REQUIREMENTS_AND_ARCHITECTURE.md` §2 | web = PHP 8.3; coturn "commented" | PHP 8.5; coturn is a real service (profile `talk`) | update |
 | D-05 | `README.md` / `AGENT.md` | `docs/archive/`, `docs/openapi/` | `docs/legacy/`, `docs/05_openapi/` | unify names |
@@ -84,7 +84,7 @@
 | D-07 | `cinehausdb.sql` header | "PHP >= 8.6, MariaDB 12.x" | compose: MariaDB 11.4, PHP 8.5 | fix header |
 | D-08 | `seed_all.php` docblock | mentions `00_setup_db_und_benutzer.sql`, `01_seed_konten.sql` | deprecated/deleted (Rev. 30) | remove reference |
 | D-09 | `docs/flach/` | "flat" Rev.-32 suite | duplicates topics in `02_`/`03_` | merge plan in PM plan WP-DOC |
-| D-10 | `INSTALLATION_DOCKER_DEV.md` §1 | `docker compose up -d --build` → "web + db only" | correct, but misses `cp .env.example .env` validation and `seed_all` | add preflight checklist |
+| D-10 | `INSTALLATION_DOCKER_CONTAINERS.md` §1 | `docker compose up -d --build` → "web + db only" | correct, but misses `cp .env.example .env` validation and `seed_all` | add preflight checklist |
 
 ### 2.3 Code style guides — **ABSENCE REPORT (not created, by instruction)**
 
@@ -996,8 +996,8 @@ Hard rules: **(a)** payments/invoices are written **directly** (status distribut
 
 | ID | Status | Fix |
 |---|---|---|
-| D-01 | ✅ | `INSTALLATION_DOCKER_DEV.md` §0/§2 → PHP 8.5, `20_nextcloud_db.sh` |
-| D-02 | ✅ | §6 → `docker exec -it cinehaus-db mariadb -u root -p cinodamenDB` |
+| D-01 | ✅ | `INSTALLATION_DOCKER_CONTAINERS.md` §0/§2 → PHP 8.5, `20_nextcloud_db.sh` |
+| D-02 | ✅ | §6 → `docker exec -it cinehaus-db mariadb -u root -p cinemagsys` |
 | D-03 | ✅ | `TESTING_AND_QA.md` §4 → `docker exec cinehaus-web php cli/seed_all.php` |
 | D-04 | ✅ | `REQUIREMENTS_AND_ARCHITECTURE.md` §2 → PHP 8.5, coturn/collabora services, `ou=services` |
 | D-05 | ✅ | `AGENT.md` → `docs/legacy/`; `docs/README.md` index updated (Rev. 39) |
@@ -1005,7 +1005,7 @@ Hard rules: **(a)** payments/invoices are written **directly** (status distribut
 | D-07 | ✅ | `cinehausdb.sql` header → PHP 8.5 / MariaDB 11.4 |
 | D-08 | ✅ | `seed_all.php` docblock: deprecated SQL references removed |
 | D-09 | 📝 planned | `flach/` remains the Rev. 32 reference; merge scheduled (WP-DOC) |
-| D-10 | ✅ | `INSTALLATION_DOCKER_DEV.md` §1 preflight + seed checklist |
+| D-10 | ✅ | `INSTALLATION_DOCKER_CONTAINERS.md` §1 preflight + seed checklist |
 
 ### 10.3 What could not be verified here (manual gates)
 

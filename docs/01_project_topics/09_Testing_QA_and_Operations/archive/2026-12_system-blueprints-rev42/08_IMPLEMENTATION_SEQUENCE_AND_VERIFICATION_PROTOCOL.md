@@ -31,7 +31,7 @@ fix: <finding-id> <short description>
 
 | Phase | File | Must pass before next | Why blocking |
 |---|---|---|---|
-| **M1** | `01_FIX_DOCKER_DEV_STACK_EXECUTION.md` | Smoke test + seed_all | No DB = nothing works |
+| **M1** | `01_FIX_DOCKER_CONTAINERS_STACK_EXECUTION.md` | Smoke test + seed_all | No DB = nothing works |
 | **M2** | `02_EXECUTION_PLAN_INFRASTRUCTURE_PROD_HOST.md` | DB connects on prod compose | Prod parity |
 | **M3** | `03_EXECUTION_PLAN_BACKEND_CORE_ROUTING.md` | All 17 admin routes return 200 | Fatal TypeError blocks all admin |
 | **M4** | `04_EXECUTION_PLAN_API_CONTRACTS.md` | OpenAPI sync clean | API consumers depend on it |

@@ -13,39 +13,16 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/sso_bridge.php';   // Rev. 72 (Slice 3): LDAP SSO handoff
 require_once __DIR__ . '/../includes/ldap_config.php';   // Rev. 81: ldap_ist_aktiv() (auto or manual)
-require_once __DIR__ . '/../includes/sso_config.php';    // Rev. 82: Authentik SSO config
-require_once __DIR__ . '/../includes/sso_client.php';    // Rev. 82: Authentik OIDC client
 require_once __DIR__ . '/../includes/app_mode.php';      // Rev. 83: app-mode (allowlist, login domains, kiosk)
-
-// Rev. 82: Authentik SSO login start (GET only). Triggers on an explicit
-// ?sso=1 request or, when auto-redirect is on, for a plain login visit.
-// ?local=1 always keeps the local/LDAP login form reachable (fallback).
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && authentik_ist_aktiv()) {
-    $ssoK = authentik_konfig();
-    // Rev. 83: the cinewebadmin entry (?webadmin=1) always stays on the local form.
-    $willSso = isset($_GET['sso'])
-        || (!empty($ssoK['auto_redirect']) && !isset($_GET['local']) && !isset($_GET['webadmin']));
-    if ($willSso) {
-        $client   = new AuthentikSsoClient($ssoK);
-        $state    = bin2hex(random_bytes(16));
-        $verifier = AuthentikSsoClient::pkce_verifier();
-        $challenge = AuthentikSsoClient::pkce_challenge($verifier);
-        $authUrl  = $client->authorizeUrl($state, $challenge);
-        if ($authUrl['ok']) {
-            session_start_secure();
-            $_SESSION['sso_state']    = $state;
-            $_SESSION['sso_verifier'] = $verifier;
-            umleitung((string)$authUrl['data']);
-        }
-    }
-}
 
 $fehler = null;
 
-// Rev. 45 (G4-03): Login-Tabs „Kunde" / „Mitarbeiter/Admin" (ohne JS, per ?rolle=…).
-// Die Anmeldung selbst bleibt EIN Formular/Handler (LDAP-first, generische Fehler).
-// Rev. 83: third tab — Website-Admin (cinewebadmin, local only); internal modes
-// (admin/pos/control) default to the staff tab, public mode to the customer tab.
+// Rev. 89: two account-type buttons decide the auth path — NO cross-check:
+//   "Mitglied (lokal)"     → local customer DB only (LDAP never queried → fast)
+//   "Mitarbeiter (LDAP)"   → LDAP first; local STAFF fallback (cinewebadmin)
+//   "?webadmin=1"          → dedicated local cinewebadmin entry (ADR-Rev83-02)
+// Generic errors stay (no user enumeration); the chosen tab is kept on the
+// re-rendered form. Mode defaults: admin/pos/control → mitarbeiter, public → kunde.
 $rohTab = (string)($_GET['rolle'] ?? $_POST['rolle'] ?? '');
 $loginTab = $rohTab === 'mitarbeiter' ? 'mitarbeiter' : ($rohTab === 'webadmin' ? 'webadmin' : 'kunde');
 if (isset($_GET['webadmin'])) {
@@ -75,11 +52,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (login_gesperrt($email)) {
         $fehler = 'zu viele Fehlversuche';   // wird unten generisch verschleiert
     } else {
-        // Rev. 39 (§6.4/T-503): LDAP first – but only when the flag is ON and the
-        // identifier exists there. null = "not responsible" → local path.
+        // Rev. 89: only the "Mitarbeiter (LDAP)" button talks to LDAP.
+        // Mitglied/Website-Admin tabs are local-only → no LDAP roundtrip, no
+        // cross-check (fast + deterministic). LDAP-first within the staff tab:
+        // identifiers unknown to LDAP fall through to the LOCAL STAFF path
+        // below (e.g. cinewebadmin); customers are never accepted there.
         $ldapZustaendig = false;
-        // Rev. 83: LDAP/SSO identities are internal-only — never in public mode.
-        if ($pass !== '' && ldap_ist_aktiv() && $modus !== 'public') {
+        if ($pass !== '' && ldap_ist_aktiv() && $loginTab === 'mitarbeiter') {
             require_once __DIR__ . '/../includes/auth_ldap.php';
             $ldapRes = ldap_anmeldung($email, $pass);
             if ($ldapRes !== null) {
@@ -90,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($modus === 'pos') {
                         $_SESSION['kiosk'] = 1;   // Rev. 83: POS container sessions are kiosk sessions
                     }
-                    audit('login', $email, 'LDAP, Rolle: ' . $ldapRes['rolle']);
+                    audit('login', $email, 'LDAP, role: ' . $ldapRes['rolle']);
                     // Rev. 72 (Slice 3): SSO handoff — an LDAP login also signs the
                     // user into Nextcloud (signed one-time token) when the bridge is
                     // active AND a Nextcloud handoff consumer is configured.
@@ -101,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                     umleitung(redirect_nach_login() ?? ($redirectZiel !== ''
-                        ? $redirectZiel : seite('home')));
+                        ? $redirectZiel : seite(modus_start_route($modus))));
                 }
                 // Definitive LDAP-Ablehnung: KEIN lokaler Fallback (F-19/R-03).
                 login_versuch_registrieren($email, false);
@@ -111,27 +90,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$ldapZustaendig) {
             // Rev. 52 (B-16): deterministische Trefferauswahl – exakte
-            // Email match wins, then the smallest ID_Benutzer.
+            // email match wins, then the smallest member_id.
             $stmt = pdo()->prepare(
-                'SELECT ID_Benutzer, PassHash, Rolle, Aktiv FROM Benutzer
-                  WHERE Email = ? OR Name = ?
-                  ORDER BY (Email = ?) DESC, ID_Benutzer
+                'SELECT member_id, password_hash, role, is_active FROM members
+                  WHERE email = ? OR name = ?
+                  ORDER BY (email = ?) DESC, member_id
                   LIMIT 1'
             );
             $stmt->execute([$email, $email, $email]);
             $b = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
 
-            if ($b !== null && $b['Aktiv'] == 1 && password_verify($pass, $b['PassHash'])
-                && login_domaene_ok((string)$b['Rolle'], $modus)) {
+            // Rev. 89: account type must match the chosen tab —
+            // "Mitglied" accepts ONLY local customer accounts (kunde);
+            // "Mitarbeiter"/"Website-Admin" accept ONLY staff (never kunde).
+            $tabTypOk = $b !== null
+                && (($loginTab === 'kunde') === ((string)$b['role'] === 'kunde'));
+            if ($b !== null && $b['is_active'] == 1 && password_verify($pass, $b['password_hash'])
+                && $tabTypOk
+                && login_domaene_ok((string)$b['role'], $modus)) {
                 login_versuch_registrieren($email, true);
-                benutzer_eingeloggt((int)$b['ID_Benutzer'], (string)$b['Rolle']);
+                benutzer_eingeloggt((int)$b['member_id'], (string)$b['role']);
                 if ($modus === 'pos') {
                     $_SESSION['kiosk'] = 1;   // Rev. 83: POS container sessions are kiosk sessions
                 }
-                audit('login', $email, 'Rolle: ' . $b['Rolle']);
+                audit('login', $email, 'Rolle: ' . $b['role']);
                 // Server-side remembered target (e.g. seat plan with screening)
                 umleitung(redirect_nach_login() ?? ($redirectZiel !== ''
-                    ? $redirectZiel : seite('home')));
+                    ? $redirectZiel : seite(modus_start_route($modus))));
             }
             // Fehler absichtlich generisch halten (kein User-Enumeration).
             login_versuch_registrieren($email, false);

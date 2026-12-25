@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if ROOT.name == "dev_and_test":
     ROOT = ROOT.parent
 KINO = ROOT / "app"
-DEV = ROOT / "dev_and_test" / "docker_dev"
+DEV = ROOT / "dev_and_test" / "docker_containers"
 
 
 def read_app(rel: str) -> str:
@@ -92,7 +92,7 @@ class Rev82LoginFlowTest(unittest.TestCase):
         self.assertIn("hash_equals", self.callback)
         self.assertIn("exchangeCode", self.callback)
         self.assertIn("benutzer_eingeloggt", self.callback)
-        self.assertIn("AuthQuelle", self.callback)
+        self.assertIn("auth_source", self.callback)
         self.assertIn("mapRole", self.callback)
 
     def test_routes_registered(self) -> None:

@@ -34,6 +34,8 @@ function css_kette(): array
         'seating_chart.css',
         'luxury.css',
         'cinehouse.css',
+        // Rev. 89: Management Center / CinemaControlSystem Center top bars + hub.
+        'management_center.css',
     ];
 }
 

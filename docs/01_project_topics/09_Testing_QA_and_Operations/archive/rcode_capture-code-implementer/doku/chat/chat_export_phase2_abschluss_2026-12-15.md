@@ -2,7 +2,7 @@
 
 > **Zweck:** Nachvollziehbarer Export der Chat-Session zur externen Auditierung/Prüfung der Durchführungsphasen
 > (Phase 2 Abschluss: PDO-Migration, DoD Phase 3, Verifikation, Cleanup, Doku-Abschluss).
-> **Projekt:** KI_CINEHAUS · **Projekt-Root:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **Projekt:** KI_CINEHAUS · **Projekt-Root:** `$PROJECT_ROOT/`
 > **Datum:** 15.12.2026 · **Modus:** Act (Fortsetzung aus vorheriger Session) · **Scope:** G3-01 (PDO), G3-15 (DoD Phase 3), Verifikation, Cleanup, Doku
 > **Ergebnis:** Checkliste **98/98 `[x]`**, Gates G1–G10 vollständig, keine offenen `[~]`/`[!]`/`[ ]`.
 > **Ablage:** `docs/00_future_project/rcode_capture-code-implementer/doku/chat/chat_export_phase2_abschluss_2026-12-15.md`

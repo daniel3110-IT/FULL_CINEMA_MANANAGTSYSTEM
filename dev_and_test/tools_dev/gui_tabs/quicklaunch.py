@@ -26,7 +26,8 @@ UI_TARGETS: list[tuple[str, str]] = [
 
 # Simulator web UIs (port map matches stack_registry.json / docker-compose.sim.yml).
 SIM_UI_PORTS: dict[str, int] = {
-    "sim-cinema-control": 9000, "sim-screen-masking": 9001, "sim-3d-cinema-rig": 9002,
+    # Rev. 85: sim-cinema-control moved to 9033 (:9000 = authentik-server)
+    "sim-cinema-control": 9033, "sim-screen-masking": 9001, "sim-3d-cinema-rig": 9002,
     "sim-vip-seating": 9003, "sim-projector-thermals": 9004, "sim-saal-cctv": 9005,
     "sim-tse-printer": 9006, "sim-pos-hardware": 9007, "sim-customer-display": 9008,
     "sim-tip-jar": 9009, "sim-cash-recycler": 9010, "sim-nfc-tap": 9011,

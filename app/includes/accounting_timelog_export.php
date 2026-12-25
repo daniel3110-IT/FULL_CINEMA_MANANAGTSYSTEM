@@ -28,29 +28,29 @@ function accounting_timelog_export_rows(array $entries, array $holidays = []): a
     // Rev. 84 (S5c, D6): only prod-mode entries leave the system by default.
     $entries = array_values(array_filter(
         $entries,
-        static fn(array $ze): bool => (string)($ze['RecordMode'] ?? 'prod') === 'prod'
+        static fn(array $ze): bool => (string)($ze['record_mode'] ?? 'prod') === 'prod'
     ));
     return array_map(static function (array $ze) use ($holidays): array {
-        $start = strtotime((string)$ze['GestartetAm']) ?: 0;
-        $end   = !empty($ze['BeendetAm']) ? (strtotime((string)$ze['BeendetAm']) ?: 0) : time();
+        $start = strtotime((string)$ze['started_at']) ?: 0;
+        $end   = !empty($ze['ended_at']) ? (strtotime((string)$ze['ended_at']) ?: 0) : time();
         $split = $start > 0
             ? payroll_surcharge_split($start, max($start, $end), $holidays)
             : ['night' => 0, 'weekend' => 0, 'holiday' => 0];
-        $costCenter = (string)($ze['CostCenter'] ?? '');
+        $costCenter = (string)($ze['cost_center'] ?? '');
         return [
-            'Personalnummer'    => (string)($ze['PersonalNummer'] ?? ''),
-            'Name'              => (string)($ze['BenutzerName'] ?? ''),
-            'Datum'             => substr((string)$ze['GestartetAm'], 0, 10),
-            'Beginn'            => substr((string)$ze['GestartetAm'], 11, 5),
-            'Ende'              => !empty($ze['BeendetAm']) ? substr((string)$ze['BeendetAm'], 11, 5) : '',
-            'PauseMinuten'      => (int)round(((int)($ze['PauseSekunden'] ?? 0)) / 60),
+            'Personalnummer'    => (string)($ze['employee_number'] ?? ''),
+            'name'              => (string)($ze['BenutzerName'] ?? ''),
+            'date'             => substr((string)$ze['started_at'], 0, 10),
+            'start_time'            => substr((string)$ze['started_at'], 11, 5),
+            'end_time'              => !empty($ze['ended_at']) ? substr((string)$ze['ended_at'], 11, 5) : '',
+            'PauseMinuten'      => (int)round(((int)($ze['break_seconds'] ?? 0)) / 60),
             'Stunden'           => time_tracking_net_hours($ze),
             'NachtMinuten'      => (int)round(((int)$split['night']) / 60),
             'WochenendeMinuten' => (int)round(((int)$split['weekend']) / 60),
             'FeiertagMinuten'   => (int)round(((int)$split['holiday']) / 60),
             'Kostenstelle'      => $costCenter !== '' ? $costCenter : 'kino',
-            'Projekt'           => (string)($ze['Projekt'] ?? ''),
-            'Quelle'            => (string)($ze['Quelle'] ?? 'lokal'),
+            'project'           => (string)($ze['project'] ?? ''),
+            'source'            => (string)($ze['source'] ?? 'lokal'),
         ];
     }, $entries);
 }
@@ -65,9 +65,9 @@ function accounting_timelog_export(string $format, array $entries): void
         header('Content-Disposition: attachment; filename="zeiterfassung_' . date('Ymd_His') . '.csv"');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
-        fputcsv($out, ['Personalnummer', 'Name', 'Datum', 'Beginn', 'Ende',
+        fputcsv($out, ['Personalnummer', 'name', 'date', 'start_time', 'end_time',
             'PauseMinuten', 'Stunden', 'NachtMinuten', 'WochenendeMinuten',
-            'FeiertagMinuten', 'Kostenstelle', 'Projekt', 'Quelle'], ';', '"', '\\');
+            'FeiertagMinuten', 'Kostenstelle', 'project', 'source'], ';', '"', '\\');
         foreach ($rows as $z) {
             $z['Stunden'] = number_format((float)$z['Stunden'], 2, ',', '');
             fputcsv($out, array_values($z), ';', '"', '\\');
@@ -88,7 +88,7 @@ function accounting_timelog_export(string $format, array $entries): void
     $xmlEsc = static fn(string $v): string => htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     header('Content-Type: application/xml; charset=utf-8');
     header('Content-Disposition: attachment; filename="datev_zeiterfassung_' . date('Ymd_His') . '.xml"');
-    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<?xml version="1.0" encoding="UTF-8"?'' . "\n";
     echo '<DATEVExport version="1.0" typ="Zeiterfassung">' . "\n";
     echo '  <Mandant>' . $xmlEsc((string)konfiguration('firma_name', 'CINEHAUS')) . '</Mandant>' . "\n";
     echo '  <Erstellt>' . date('c') . '</Erstellt>' . "\n";
@@ -105,4 +105,4 @@ function accounting_timelog_export(string $format, array $entries): void
     }
     echo '  </ZeitEintraege>' . "\n";
     echo '</DATEVExport>' . "\n";
-}
+}'

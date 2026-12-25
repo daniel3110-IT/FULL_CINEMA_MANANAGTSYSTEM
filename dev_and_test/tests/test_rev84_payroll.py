@@ -20,13 +20,13 @@ class PayrollSchemaTest(unittest.TestCase):
         self.assertIn("CREATE TABLE IF NOT EXISTS `TipPool`", self.sql)
         start = self.sql.index("CREATE TABLE IF NOT EXISTS `TipPool`")
         block = self.sql[start:start + 900]
-        self.assertIn("RecordMode", block)
+        self.assertIn("record_mode", block)
         self.assertIn("enum('prod','dev','sim')", block)
 
     def test_guarded_alters(self) -> None:
-        self.assertIn("COLUMN_NAME = 'CostCenter'", self.sql)
+        self.assertIn("COLUMN_NAME = 'cost_center'", self.sql)
         self.assertIn("''kino'',''gastronomie'',''bar''", self.sql)
-        self.assertIn("COLUMN_NAME = 'Zone'", self.sql)
+        self.assertIn("COLUMN_NAME = 'zone'", self.sql)
         self.assertIn("ALTER TABLE `Schicht` ADD COLUMN `Zone`", self.sql)
 
     def test_surcharge_config_keys(self) -> None:
@@ -106,7 +106,7 @@ class PayrollExportsTest(unittest.TestCase):
         self.assertIn("payroll_surcharge_split($start, max($start, $ende), $feiertage)", cli)
         self.assertIn("NachtStunden;WochenendeStunden;FeiertagStunden;", cli)
         self.assertIn("KostenstelleKino;KostenstelleGastronomie;KostenstelleBar;Monat", cli)
-        self.assertIn("z.CostCenter", cli)
+        self.assertIn("z.cost_center", cli)
 
     def test_line_cap(self) -> None:
         count = len(_read("includes/payroll_rules.php").splitlines())

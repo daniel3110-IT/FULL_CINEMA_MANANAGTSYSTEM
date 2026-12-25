@@ -63,7 +63,7 @@ function ldap_authentifizieren(string $kennung, string $passwort): ?array
 }
 
 /**
- * Role key → PersonalRolle.ID_Rolle (existing only).
+ * Role key → PersonalRolle.role_id (existing only).
  * @param list<string> $gruppen
  * @return list<int>
  */
@@ -71,7 +71,7 @@ function ldap_rollen_ids(array $gruppen): array
 {
     $ids = [];
     try {
-        $stmt = pdo()->prepare('SELECT ID_Rolle FROM PersonalRolle WHERE Schluessel = ?');
+        $stmt = pdo()->prepare('SELECT role_id FROM roles WHERE key_name = ?');
         foreach (array_unique($gruppen) as $schluessel) {
             $stmt->execute([$schluessel]);
             $id = $stmt->fetchColumn();
@@ -100,7 +100,10 @@ function ldap_benutzer_provisionieren(array $profil, array $gruppen): ?array
     }
     $name = trim((string)($profil['cn'] ?? '')) ?: $uid;
     $mail = trim((string)($profil['mail'] ?? '')) ?: null;
-    $istAdmin = in_array('admins', $gruppen, true);
+    // Rev. 87: Rev. 85 DIT — the super_admin person is a member of every
+    // ou=roles group incl. the `super_admin` role group; accept both markers.
+    $istAdmin = in_array('admins', $gruppen, true)
+        || in_array('super_admin', $gruppen, true);
     $rolle = $istAdmin ? 'mgmt' : 'mitarbeiter';
 
     try {
@@ -110,51 +113,51 @@ function ldap_benutzer_provisionieren(array $profil, array $gruppen): ?array
         // take over a locally registered customer account, keep its PassHash
         // and simultaneously raise it to mgmt/mitarbeiter.
         $suche = pdo()->prepare(
-            "SELECT ID_Benutzer, Name, Email, PassHash, Rolle, AuthQuelle, LdapUid
-               FROM Benutzer
-              WHERE LdapUid = ?
-                 OR (AuthQuelle = 'ldap' AND Email IS NOT NULL AND Email = ?)
-              ORDER BY (LdapUid = ?) DESC, ID_Benutzer
+            "SELECT member_id, name, email, password_hash, role, auth_source, ldap_uid
+               FROM members
+              WHERE ldap_uid = ?
+                 OR (auth_source = 'ldap' AND email IS NOT NULL AND email = ?)
+              ORDER BY (ldap_uid = ?) DESC, member_id
               LIMIT 1"
         );
         $suche->execute([$uid, $mail, $uid]);
         $treffer = $suche->fetch(PDO::FETCH_ASSOC);
         $istLdapKonto = is_array($treffer) && (
-            (string)($treffer['LdapUid'] ?? '') === $uid
-            || (string)($treffer['AuthQuelle'] ?? '') === 'ldap'
+            (string)($treffer['ldap_uid'] ?? '') === $uid
+            || (string)($treffer['auth_source'] ?? '') === 'ldap'
         );
 
         if ($istLdapKonto) {
-            $benutzerId = (int)$treffer['ID_Benutzer'];
+            $benutzerId = (int)$treffer['member_id'];
             // Break-glass: an existing local hash is preserved – but
             // only within a real LDAP account (AuthQuelle='ldap').
-            $hatLokalPw = str_starts_with((string)($treffer['PassHash'] ?? ''), '$');
-            $passHash   = $hatLokalPw ? (string)$treffer['PassHash'] : '!ldap';
+            $hatLokalPw = str_starts_with((string)($treffer['password_hash'] ?? ''), '$');
+            $passHash   = $hatLokalPw ? (string)$treffer['password_hash'] : '!ldap';
             $authQuelle = $hatLokalPw ? 'lokal' : 'ldap';
             // Keep the existing display name/email, fill only missing values.
-            $zielName = trim((string)($treffer['Name'] ?? '')) ?: $name;
-            $zielMail = trim((string)($treffer['Email'] ?? '')) ?: $mail;
+            $zielName = trim((string)($treffer['name'] ?? '')) ?: $name;
+            $zielMail = trim((string)($treffer['email'] ?? '')) ?: $mail;
             pdo()->prepare(
-                'UPDATE Benutzer SET Name = ?, Email = ?, Rolle = ?, Aktiv = 1,
-                 AuthQuelle = ?, PassHash = ?, LdapUid = ? WHERE ID_Benutzer = ?'
+                'UPDATE members SET name = ?, email = ?, role = ?, is_active = 1,
+                 auth_source = ?, password_hash = ?, ldap_uid = ? WHERE member_id = ?'
             )->execute([$zielName, $zielMail, $rolle, $authQuelle, $passHash, $uid, $benutzerId]);
         } else {
             // No LDAP account present: create new. If the email collides with
             // a local customer account (UQ_Benutzer_Email), the INSERT
             // deliberately fails (1062 → catch below) instead of taking over the account.
             pdo()->prepare(
-                'INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv, LdapUid, AuthQuelle)
+                'INSERT INTO members (email, name, password_hash, role, is_active, ldap_uid, auth_source)
                  VALUES (?, ?, ?, ?, 1, ?, ?)'
             )->execute([$mail, $name, '!ldap', $rolle, $uid, 'ldap']);
             $benutzerId = (int)pdo()->lastInsertId();
         }
 
         // Roles: LDAP wins only for Quelle='ldap' (R-04, no split-brain).
-        pdo()->prepare("DELETE FROM MitarbeiterRolle WHERE ID_Benutzer = ? AND Quelle = 'ldap'")
+        pdo()->prepare("DELETE FROM member_roles WHERE member_id = ? AND source = 'ldap'")
              ->execute([$benutzerId]);
         $ids = $istAdmin ? [] : ldap_rollen_ids($gruppen);
         $einfuegen = pdo()->prepare(
-            "INSERT IGNORE INTO MitarbeiterRolle (ID_Benutzer, ID_Rolle, Quelle)
+            "INSERT IGNORE INTO member_roles (member_id, role_id, source)
              VALUES (?, ?, 'ldap')"
         );
         foreach ($ids as $rollenId) {

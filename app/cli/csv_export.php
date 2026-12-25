@@ -28,12 +28,12 @@ switch ($typ) {
         $von  = (string)($argv[2] ?? date('Y-m-d', strtotime('-30 day')));
         $bis  = (string)($argv[3] ?? date('Y-m-d'));
         $stmt = pdo()->prepare(
-            "SELECT DATE(r.GeaendertAm) AS Tag, COUNT(*) AS Buchungen,
-                    COALESCE(SUM(r.GesamtPreis), 0) AS Umsatz,
-                    COALESCE(SUM(r.Status = 'storniert'), 0) AS Stornos
-             FROM Reservierung r
-             WHERE r.GeaendertAm BETWEEN ? AND ?
-             GROUP BY DATE(r.GeaendertAm) ORDER BY Tag"
+            "SELECT DATE(r.updated_at) AS Tag, COUNT(*) AS Buchungen,
+                    COALESCE(SUM(r.total_price), 0) AS Umsatz,
+                    COALESCE(SUM(r.status = 'storniert'), 0) AS Stornos
+             FROM reservations r
+             WHERE r.updated_at BETWEEN ? AND ?
+             GROUP BY DATE(r.updated_at) ORDER BY Tag"
         );
         $stmt->execute([$von, $bis]);
         fputcsv(STDOUT, ['Tag', 'Buchungen', 'Umsatz', 'Stornos'], ';');
@@ -44,10 +44,12 @@ switch ($typ) {
 
     case 'lager':
         $rest = pdo()->query(
-            'SELECT ID, Kategorie, Name, Groesse, VolumenMl, GewichtG, Preis, Aktiv
-             FROM Snack ORDER BY Kategorie, Name'
+            'SELECT id, category, name, size_label, volume_ml, weight_grams, price, is_active
+             FROM snacks ORDER BY category, name'
         );
-        fputcsv(STDOUT, ['ID', 'Kategorie', 'Name', 'Groesse', 'VolumenMl', 'GewichtG', 'Preis', 'Aktiv'], ';');
+        fputcsv(STDOUT, [
+            'id', 'category', 'name', 'size_label', 'volume_ml', 'weight_grams', 'price', 'is_active',
+        ], ';');
         while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
             fputcsv(STDOUT, $zeile, ';');
         }
@@ -55,9 +57,9 @@ switch ($typ) {
 
     case 'benutzer':
         $rest = pdo()->query(
-            'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, CreatedAt FROM Benutzer ORDER BY ID_Benutzer'
+            'SELECT member_id, email, name, role, is_active, created_at FROM members ORDER BY member_id'
         );
-        fputcsv(STDOUT, ['ID_Benutzer', 'Email', 'Name', 'Rolle', 'Aktiv', 'CreatedAt'], ';');
+        fputcsv(STDOUT, ['member_id', 'email', 'name', 'role', 'is_active', 'created_at'], ';');
         while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {
             fputcsv(STDOUT, $zeile, ';');
         }

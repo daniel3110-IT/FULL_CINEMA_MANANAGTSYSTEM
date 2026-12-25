@@ -94,15 +94,15 @@ if ($ccAktion === 'emergency') {
         if ($idAuff > 0 && $minuten > 0) {
             try {
                 $stmt = pdo()->prepare(
-                    'UPDATE Auffuehrung SET Beginn = DATE_ADD(Beginn, INTERVAL ? MINUTE)
-                      WHERE ID_Auffuehrung = ?'
+                    'UPDATE screenings SET start_time = DATE_ADD(start_time, INTERVAL ? MINUTE)
+                      WHERE screening_id = ?'
                 );
                 $stmt->execute([$minuten, $idAuff]);
             } catch (Throwable) {
                 cc_api_fehler(500, 'db', 'delay_start failed');
             }
         }
-        audit('delay_start', 'Auffuehrung', 'id=' . $idAuff . ' min=' . $minuten);
+        audit('delay_start', 'screenings', 'id=' . $idAuff . ' min=' . $minuten);
         cc_api_json(['ok' => true, 'data' => ['minutes' => $minuten], 'error' => '']);
     }
     if ($typ === 'block_seat' || $typ === 'unblock_seat') {
@@ -118,7 +118,7 @@ if ($ccAktion === 'emergency') {
             sitz_entsperren($idAuff, $sitze);
             $res = ['unblocked' => $sitze];
         }
-        audit($typ, 'Auffuehrung', 'id=' . $idAuff . ' seats=' . implode(',', $sitze));
+        audit($typ, 'screenings', 'id=' . $idAuff . ' seats=' . implode(',', $sitze));
         cc_api_json(['ok' => true, 'data' => $res, 'error' => '']);
     }
     if ($typ === 'pa_announce') {
@@ -134,7 +134,7 @@ if ($ccAktion === 'emergency') {
             default          => 'recliner_reset',
         };
         $res = hw_send($idSaal, 'vip', $command);
-        audit($typ, 'Saal', 'hall=' . $idSaal);
+        audit($typ, 'halls', 'hall=' . $idSaal);
         cc_api_json($res, $res['ok'] ? 200 : 422);
     }
     cc_api_fehler(422, 'unknown_type', 'unknown emergency type');
@@ -168,14 +168,14 @@ if ($ccAktion === 'override') {
     }
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO SaalSensor (ID_Saal, Temperatur, Co2, Zeit)
+            'INSERT INTO hall_sensors (hall_id, temperature, co2, created_at)
              VALUES (?, ?, ?, NOW())'
         );
         $stmt->execute([$idSaal, $temp, $co2]);
     } catch (Throwable) {
         cc_api_fehler(500, 'db', 'override insert failed');
     }
-    audit('override', 'SaalSensor', 'hall=' . $idSaal . ' temp=' . (string)$temp
+    audit('override', 'hall_sensors', 'hall=' . $idSaal . ' temp=' . (string)$temp
         . ' co2=' . (string)$co2);
     cc_api_json(['ok' => true, 'data' => ['temperature' => $temp, 'co2' => $co2], 'error' => '']);
 }
@@ -189,14 +189,14 @@ if ($ccAktion === 'handover_note') {
     }
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO BetriebsUebergabe (ID_Benutzer, Inhalt, Schicht)
+            'INSERT INTO shift_handovers (member_id, content, shifts)
              VALUES (?, ?, ?)'
         );
         $stmt->execute([(int)benutzer_id(), $inhalt, $schicht]);
     } catch (Throwable) {
         cc_api_fehler(500, 'db', 'handover insert failed');
     }
-    audit('handover_note', 'BetriebsUebergabe', substr($inhalt, 0, 80));
+    audit('handover_note', 'shift_handovers', substr($inhalt, 0, 80));
     cc_api_json(['ok' => true, 'data' => ['saved' => true], 'error' => '']);
 }
 

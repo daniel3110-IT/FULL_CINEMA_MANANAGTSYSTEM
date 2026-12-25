@@ -57,17 +57,17 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($barAdminDrinks as $drink) : ?>
                 <tr>
-                    <td><?= (int)$drink['ID_BarDrink'] ?></td>
-                    <td><?= e((string)$drink['Category']) ?></td>
-                    <td><?= e((string)$drink['Name']) ?></td>
-                    <td><?= $drink['Abv'] !== null ? e((string)$drink['Abv']) : '—' ?></td>
-                    <td><?= e(number_format((float)$drink['Price'], 2, ',', '.')) ?> €</td>
-                    <td><span class="ch-badge"><?= (int)$drink['Active'] === 1 ? 'aktiv' : 'inaktiv' ?></span></td>
+                    <td><?= (int)$drink['id'] ?></td>
+                    <td><?= e((string)$drink['category']) ?></td>
+                    <td><?= e((string)$drink['name']) ?></td>
+                    <td><?= $drink['abv'] !== null ? e((string)$drink['abv']) : '—' ?></td>
+                    <td><?= e(number_format((float)$drink['price'], 2, ',', '.')) ?> €</td>
+                    <td><span class="ch-badge"><?= (int)$drink['is_active'] === 1 ? 'aktiv' : 'inaktiv' ?></span></td>
                     <td>
                         <form method="post" action="<?= e(seite('admin_bar')) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="getraenk_status">
-                            <input type="hidden" name="ID_BarDrink" value="<?= (int)$drink['ID_BarDrink'] ?>">
+                            <input type="hidden" name="id" value="<?= (int)$drink['id'] ?>">
                             <button class="ch-btn" type="submit"><?= e(__t('Umschalten', 'Toggle')) ?></button>
                         </form>
                     </td>
@@ -95,20 +95,20 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($barAdminPreorders as $pre) : ?>
                     <tr>
-                        <td><?= (int)$pre['ID_BarPreorder'] ?></td>
-                        <td><?= e((string)$pre['GuestName']) ?>
-                            <small class="ch-text-muted">(<?= e((string)$pre['GuestEmail']) ?>)</small></td>
-                        <td><?= e((string)($pre['Datum'] ?? '—')) ?>
-                            <?= e(substr((string)($pre['Uhrzeit'] ?? ''), 0, 5)) ?></td>
-                        <td><?= e((string)$pre['PickupSlot']) ?></td>
-                        <td><?= e(number_format((float)$pre['Total'], 2, ',', '.')) ?> €</td>
-                        <td><?= e((string)$pre['Status']) ?>
-                            <span class="ch-badge"><?= e((string)$pre['RecordMode']) ?></span></td>
+                        <td><?= (int)$pre['id'] ?></td>
+                        <td><?= e((string)$pre['guest_name']) ?>
+                            <small class="ch-text-muted">(<?= e((string)$pre['guest_email']) ?>)</small></td>
+                        <td><?= e((string)($pre['date'] ?? '—')) ?>
+                            <?= e(substr((string)($pre['screening_time'] ?? ''), 0, 5)) ?></td>
+                        <td><?= e((string)$pre['pickup_slot']) ?></td>
+                        <td><?= e(number_format((float)$pre['total'], 2, ',', '.')) ?> €</td>
+                        <td><?= e((string)$pre['status']) ?>
+                            <span class="ch-badge"><?= e((string)$pre['record_mode']) ?></span></td>
                         <td>
                             <form method="post" action="<?= e(seite('admin_bar')) ?>" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="vorbestellung_status">
-                                <input type="hidden" name="ID_BarPreorder" value="<?= (int)$pre['ID_BarPreorder'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$pre['id'] ?>">
                                 <button class="ch-btn" type="submit" name="status" value="prepared">
                                     <?= e(__t('Vorbereitet', 'Prepared')) ?>
                                 </button>

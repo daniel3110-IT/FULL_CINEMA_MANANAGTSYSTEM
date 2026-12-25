@@ -42,7 +42,7 @@ function pdo(): PDO
 
 /**
  * HTML escaping for ALL dynamic output (XSS protection).
- * Verwendung: echo e($row['Titel']);
+ * Verwendung: echo e($row['title']);
  */
 function e(?string $value): string
 {
@@ -90,9 +90,9 @@ function konfiguration(string $schluessel, string $default = '0'): string
     if ($cache === null) {
         $cache = [];
         try {
-            $abfrage = pdo()->query('SELECT Schlüssel, Wert FROM Konfiguration');
+            $abfrage = pdo()->query('SELECT key_name, value FROM configurations');
             foreach ($abfrage->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-                $cache[(string)$zeile['Schlüssel']] = (string)$zeile['Wert'];
+                $cache[(string)$zeile['key_name']] = (string)$zeile['value'];
             }
         } catch (PDOException) {
             // Table not created yet (fresh instance) → use defaults.

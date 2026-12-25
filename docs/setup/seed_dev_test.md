@@ -84,7 +84,7 @@ bash scripts/test_reset.sh --with-demo    # wipe + fresh seed (destructive)
   (`app/cli/seed_all.php`), the SQL-only seed files (`sql/`), the machine-readable
   `seed_manifest.json` and the SQL runner `run_dev_test_seeds.sh`.
 
-### 3b. Full dev stack (`dev_and_test/docker_dev/`)
+### 3b. Full dev stack (`dev_and_test/docker_containers/`)
 
 ```bash
 bash dev_and_test/bin/demo.sh status      # inspect demo-data state

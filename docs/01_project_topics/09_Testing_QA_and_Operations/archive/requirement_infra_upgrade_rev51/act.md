@@ -14,11 +14,11 @@ updated: 2026-12-18
 
 | File | Change type | Note |
 |---|---|---|
-| `dev_and_test/docker_dev/docker-compose.yml` | modified | NC 30-apache, -coturn, +redis, +env hardening, +hook mount, Stalwart ports |
+| `dev_and_test/docker_containers/docker-compose.yml` | modified | NC 30-apache, -coturn, +redis, +env hardening, +hook mount, Stalwart ports |
 | `docker-compose.yml` | modified | Stalwart ports > 8000 + comments |
-| `dev_and_test/docker_dev/.env` | modified | `TURN_SECRET` removed |
+| `dev_and_test/docker_containers/.env` | modified | `TURN_SECRET` removed |
 | `dev_and_test/tools_dev/stack_registry.json` | modified | -coturn, +redis, stalwart endpoint updated |
-| `dev_and_test/docker_dev/nextcloud/nextcloud-before-start.sh` | added | idempotent zero-touch hook |
+| `dev_and_test/docker_containers/nextcloud/nextcloud-before-start.sh` | added | idempotent zero-touch hook |
 | `docs/.../requirement_infra_upgrade_rev51/*` | added | requirement/plan/act/report |
 | `docs/04_status_and_history/effort_estimate_ai_vs_developers.md` | modified | chapter 13 (Rev. 51) |
 | `docs/01_project_topics/README.md` | modified | open topics status |

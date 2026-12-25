@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fehler[] = __t('Bitte eine gültige http(s)-URL als Webhook-Ziel angeben.', 'Please enter a valid http(s) URL as webhook target.');
         } else {
             $event = 'reservierung_geaendert';
-            $stmt = pdo()->prepare('INSERT INTO Webhook (URL, Event) VALUES (?, ?)');
+            $stmt = pdo()->prepare('INSERT INTO webhooks (url, event) VALUES (?, ?)');
             $stmt->execute([$url, $event]);
             audit('webhook_hinzugefuegt', '#' . (int)pdo()->lastInsertId(), $url);
             umleitung(seite('admin_api') . '&webhook=1');   // PRG
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'webhook_umschalten') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = pdo()->prepare('UPDATE Webhook SET Aktiv = 1 - Aktiv WHERE ID = ?');
+        $stmt = pdo()->prepare('UPDATE webhooks SET is_active = 1 - is_active WHERE id = ?');
         $stmt->execute([$id]);
         audit('webhook_umschalten', '#' . $id, '');
         umleitung(seite('admin_api') . '&webhook=1');
@@ -58,44 +58,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'webhook_loeschen') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = pdo()->prepare('DELETE FROM Webhook WHERE ID = ?');
+        $stmt = pdo()->prepare('DELETE FROM webhooks WHERE id = ?');
         $stmt->execute([$id]);
         audit('webhook_geloescht', '#' . $id, '');
         umleitung(seite('admin_api') . '&webhook=1');
     }
 
     if ($aktion === 'test_senden') {
-        $rest = pdo()->query('SELECT ID, URL FROM Webhook WHERE Aktiv = 1')->fetchAll(PDO::FETCH_ASSOC);
+        $rest = pdo()->query('SELECT id, url FROM webhooks WHERE is_active = 1')->fetchAll(PDO::FETCH_ASSOC);
         if ($rest === []) {
             $fehler[] = __t('Kein aktives Webhook-Ziel – bitte zuerst ein Ziel anlegen.', 'No active webhook target – please create a target first.');
         } else {
             $payload = ['reservation' => [
-                'ID_Reservierung' => 0, 'Test' => true, 'Status' => 'reserviert',
+                'reservation_id' => 0, 'Test' => true, 'status' => 'reserviert',
                 'Hinweis' => 'Test-Payload aus Admin-Interface → API & Sync',
             ]];
             foreach ($rest as $w) {
-                $ergebnis = webhook_senden((string)$w['URL'], 'reservierung_geaendert', $payload);
-                webhook_log((int)$w['ID'], null, $ergebnis['ok'], $ergebnis['info']);
+                $ergebnis = webhook_senden((string)$w['url'], 'reservierung_geaendert', $payload);
+                webhook_log((int)$w['id'], null, $ergebnis['ok'], $ergebnis['info']);
                 if ($ergebnis['ok']) {
-                    $erfolg[] = 'Ziel #' . (int)$w['ID'] . ': ' . $ergebnis['info'];
+                    $erfolg[] = 'Ziel #' . (int)$w['id'] . ': ' . $ergebnis['info'];
                 } else {
-                    $fehler[] = 'Ziel #' . (int)$w['ID'] . ': ' . $ergebnis['info'];
+                    $fehler[] = 'Ziel #' . (int)$w['id'] . ': ' . $ergebnis['info'];
                 }
             }
-            audit('webhook_test_gesendet', 'Webhook', count($rest) . ' Ziel(e)');
+            audit('webhook_test_gesendet', 'webhooks', count($rest) . ' Ziel(e)');
         }
     }
 }
 
 $webhooks = pdo()->query(
-    'SELECT w.ID, w.URL, w.Event, w.Aktiv, w.Erstellt,
-            (SELECT COUNT(*) FROM WebhookLog l WHERE l.ID_Webhook = w.ID AND l.Erfolg = 1) AS ok_laeufe,
-            (SELECT COUNT(*) FROM WebhookLog l WHERE l.ID_Webhook = w.ID AND l.Erfolg = 0) AS fehler_laeufe
-     FROM Webhook w ORDER BY w.ID'
+    'SELECT w.id, w.url, w.event, w.is_active, w.created_at,
+            (SELECT COUNT(*) FROM webhook_logs l WHERE l.webhook_id = w.id AND l.success = 1) AS ok_laeufe,
+            (SELECT COUNT(*) FROM webhook_logs l WHERE l.webhook_id = w.id AND l.success = 0) AS fehler_laeufe
+     FROM webhooks w ORDER BY w.id'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $apiLetzteZugriffe = pdo()->query(
-    'SELECT Zeit, IP, Endpunkt, Erfolg FROM ApiZugriff ORDER BY ID DESC LIMIT 15'
+    'SELECT created_at, ip_address, endpoint, success FROM api_access_logs ORDER BY id DESC LIMIT 15'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: display flag from the query string (view reads no request data).

@@ -36,7 +36,7 @@ function archiv_filter(): array
     }
     $reihe = filter_var($_GET['reihe'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $jahr  = filter_var($_GET['jahr'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1900, 'max_range' => 2100]]);
-    // Rev. 46 (M-5): cast/crew personality filter (FilmCastCrew.ID_Person).
+    // Rev. 46 (M-5): cast/crew personality filter (FilmCastCrew.person_id).
     $person = filter_var($_GET['person'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     return [
         'suche'  => $suche,
@@ -53,11 +53,11 @@ function archiv_reihen(): array
 {
     try {
         return pdo()->query(
-            'SELECT fr.ID_Reihe, fr.Name, COUNT(f.ID_Film) AS teile
-               FROM FilmReihe fr
-               JOIN Film f ON f.series_id = fr.ID_Reihe AND f.Aktiv = 0
-              GROUP BY fr.ID_Reihe, fr.Name
-              ORDER BY fr.Name'
+            'SELECT fr.id, fr.name, COUNT(f.film_id) AS teile
+               FROM film_series fr
+               JOIN films f ON f.series_id = fr.id AND f.is_active = 0
+              GROUP BY fr.id, fr.name
+              ORDER BY fr.name'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable) {
         return [];
@@ -71,20 +71,20 @@ function archiv_reihen(): array
  */
 function archiv_filme(array $f): array
 {
-    $where  = ['f.Aktiv = 0'];
+    $where  = ['f.is_active = 0'];
     $params = [];
 
     if (($f['suche'] ?? '') !== '') {
         // G3-08: explicit escape char `!` (independent of sql_mode
         // NO_BACKSLASH_ESCAPES); `!`, `%` and `_` in the input are escaped.
         $term = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string)$f['suche']) . '%';
-        $where[] = "(f.Titel LIKE ? ESCAPE '!' OR f.TitelEn LIKE ? ESCAPE '!' OR fr.Name LIKE ? ESCAPE '!')";
+        $where[] = "(f.title LIKE ? ESCAPE '!' OR f.title_en LIKE ? ESCAPE '!' OR fr.name LIKE ? ESCAPE '!')";
         $params[] = $term;
         $params[] = $term;
         $params[] = $term;
     }
     if (($f['genre'] ?? '') !== '') {
-        $where[]  = "f.Genre LIKE ? ESCAPE '!'";
+        $where[]  = "f.genre LIKE ? ESCAPE '!'";
         $params[] = '%' . $f['genre'] . '%';
     }
     if (($f['typ'] ?? 'alle') === 'classic') {
@@ -99,27 +99,27 @@ function archiv_filme(array $f): array
         $params[] = (int)$f['reihe'];
     }
     if (($f['jahr'] ?? 0) > 0) {
-        $where[]  = 'f.Erscheinungsjahr = ?';
+        $where[]  = 'f.release_year = ?';
         $params[] = (int)$f['jahr'];
     }
     // Rev. 46 (M-5): personality filter — films with this cast/crew member.
     if (($f['person'] ?? 0) > 0) {
-        $where[]  = 'EXISTS (SELECT 1 FROM FilmCastCrew fc
-                              WHERE fc.ID_Film = f.ID_Film AND fc.ID_Person = ?)';
+        $where[]  = 'EXISTS (SELECT 1 FROM film_cast_crew fc
+                              WHERE fc.film_id = f.film_id AND fc.person_id = ?)';
         $params[] = (int)$f['person'];
     }
 
     $order = (($f['reihe'] ?? 0) > 0)
-        ? 'f.series_order ASC, f.Titel ASC'
-        : 'f.Premiere DESC, f.Titel ASC';
+        ? 'f.series_order ASC, f.title ASC'
+        : 'f.premiere_date DESC, f.title ASC';
 
-    $sql = 'SELECT f.ID_Film, f.Titel, f.TitelEn, f.Genre, f.FSK, f.Laenge,
-                   f.Preis, f.LogenPreis, f.Beschreibung, f.Format, f.Sprache,
-                   f.Premiere, f.PosterUrl, f.is_classic, f.series_id,
-                   f.series_order, f.Erscheinungsjahr, f.Regisseur,
-                   fr.Name AS series_name
-              FROM Film f
-              LEFT JOIN FilmReihe fr ON fr.ID_Reihe = f.series_id
+    $sql = 'SELECT f.film_id, f.title, f.title_en, f.genre, f.age_rating, f.duration,
+                   f.price, f.loge_price, f.description, f.format, f.language,
+                   f.premiere_date, f.poster_url, f.is_classic, f.series_id,
+                   f.series_order, f.release_year, f.director,
+                   fr.name AS series_name
+              FROM films f
+              LEFT JOIN film_series fr ON fr.id = f.series_id
              WHERE ' . implode(' AND ', $where) . '
              ORDER BY ' . $order;
 

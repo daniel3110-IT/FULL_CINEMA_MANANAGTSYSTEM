@@ -30,29 +30,29 @@ function gastro_menu_items(?string $category = null): array
     $sprache = i18n_sprache() === 'en' ? 'en' : 'de';
     $gruppen = [];
     try {
-        $sql = 'SELECT ID_MenuItem, Category, Name, NameEn, Description, DescriptionEn,
-                       Dietary, Allergens, Price, InSeat, SortOrder
-                  FROM MenuItem WHERE Active = 1';
+        $sql = 'SELECT id, category, name, name_en, description, description_en,
+                       dietary, allergens, price, in_seat, sort_order
+                  FROM menu_items WHERE is_active = 1';
         $params = [];
         if ($category !== null && $category !== '') {
             $sql .= ' AND Category = ?';
             $params[] = $category;
         }
-        $sql .= ' ORDER BY Category, SortOrder, ID_MenuItem';
+        $sql .= ' ORDER BY category, sort_order, id';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-            $nameEn = trim((string)($zeile['NameEn'] ?? ''));
-            $descEn = trim((string)($zeile['DescriptionEn'] ?? ''));
-            $gruppen[(string)$zeile['Category']][] = [
-                'id'          => (int)$zeile['ID_MenuItem'],
-                'category'    => (string)$zeile['Category'],
-                'name'        => $sprache === 'en' && $nameEn !== '' ? $nameEn : (string)$zeile['Name'],
-                'description' => $sprache === 'en' && $descEn !== '' ? $descEn : (string)($zeile['Description'] ?? ''),
-                'dietary'     => json_decode((string)($zeile['Dietary'] ?? '[]'), true) ?: [],
-                'allergens'   => (string)($zeile['Allergens'] ?? ''),
-                'price'       => (float)$zeile['Price'],
-                'in_seat'     => (int)$zeile['InSeat'] === 1,
+            $nameEn = trim((string)($zeile['name_en'] ?? ''));
+            $descEn = trim((string)($zeile['description_en'] ?? ''));
+            $gruppen[(string)$zeile['category']][] = [
+                'id'          => (int)$zeile['id'],
+                'category'    => (string)$zeile['category'],
+                'name'        => $sprache === 'en' && $nameEn !== '' ? $nameEn : (string)$zeile['name'],
+                'description' => $sprache === 'en' && $descEn !== '' ? $descEn : (string)($zeile['description'] ?? ''),
+                'dietary'     => json_decode((string)($zeile['dietary'] ?? '[]'), true) ?: [],
+                'allergens'   => (string)($zeile['allergens'] ?? ''),
+                'price'       => (float)$zeile['price'],
+                'in_seat'     => (int)$zeile['in_seat'] === 1,
             ];
         }
     } catch (Throwable) {
@@ -67,29 +67,29 @@ function gastro_menu_plans(?string $kind = null): array
     $sprache = i18n_sprache() === 'en' ? 'en' : 'de';
     $plaene = [];
     try {
-        $sql = 'SELECT ID_MenuPlan, Kind, Title, TitleEn, Description, DescriptionEn,
-                       FilmId, ValidFrom, ValidTo, Courses, Price
-                  FROM MenuPlan WHERE Active = 1';
+        $sql = 'SELECT id, kind, title, title_en, description, description_en,
+                       film_id, valid_from, valid_to, courses, price
+                  FROM menu_plans WHERE is_active = 1';
         $params = [];
         if ($kind !== null && $kind !== '') {
             $sql .= ' AND Kind = ?';
             $params[] = $kind;
         }
-        $sql .= ' ORDER BY Kind, ID_MenuPlan';
+        $sql .= ' ORDER BY kind, id';
         $stmt = pdo()->prepare($sql);
         $stmt->execute($params);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $zeile) {
-            $titelEn = trim((string)($zeile['TitleEn'] ?? ''));
-            $descEn  = trim((string)($zeile['DescriptionEn'] ?? ''));
+            $titelEn = trim((string)($zeile['title_en'] ?? ''));
+            $descEn  = trim((string)($zeile['description_en'] ?? ''));
             $plaene[] = [
-                'id'          => (int)$zeile['ID_MenuPlan'],
-                'kind'        => (string)$zeile['Kind'],
-                'title'       => $sprache === 'en' && $titelEn !== '' ? $titelEn : (string)$zeile['Title'],
-                'description' => $sprache === 'en' && $descEn !== '' ? $descEn : (string)($zeile['Description'] ?? ''),
-                'courses'     => (int)$zeile['Courses'],
-                'price'       => (float)$zeile['Price'],
-                'valid_from'  => (string)($zeile['ValidFrom'] ?? ''),
-                'valid_to'    => (string)($zeile['ValidTo'] ?? ''),
+                'id'          => (int)$zeile['id'],
+                'kind'        => (string)$zeile['kind'],
+                'title'       => $sprache === 'en' && $titelEn !== '' ? $titelEn : (string)$zeile['title'],
+                'description' => $sprache === 'en' && $descEn !== '' ? $descEn : (string)($zeile['description'] ?? ''),
+                'courses'     => (int)$zeile['courses'],
+                'price'       => (float)$zeile['price'],
+                'valid_from'  => (string)($zeile['valid_from'] ?? ''),
+                'valid_to'    => (string)($zeile['valid_to'] ?? ''),
             ];
         }
     } catch (Throwable) {
@@ -119,7 +119,7 @@ function gastro_lounge_upgrade(): float
 function gastro_inservice_hall_allowed(int $hallId): bool
 {
     try {
-        $stmt = pdo()->prepare('SELECT Typ FROM Saal WHERE ID_Saal = ?');
+        $stmt = pdo()->prepare('SELECT type FROM halls WHERE hall_id = ?');
         $stmt->execute([$hallId]);
         $typ = (string)($stmt->fetchColumn() ?: '');
         return in_array($typ, ['lounge', 'club'], true);
@@ -143,13 +143,13 @@ function gastro_screenings(int $limit = 12): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.Name AS Saal, s.Typ AS SaalTyp,
-                    f.Titel
-               FROM Auffuehrung a
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-              WHERE a.Datum >= CURDATE()
-              ORDER BY a.Datum, a.Uhrzeit LIMIT ?'
+            'SELECT a.screening_id, a.date, a.screening_time, s.name AS halls, s.type AS SaalTyp,
+                    f.title
+               FROM screenings a
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
+               LEFT JOIN films f ON f.film_id = a.film_id
+              WHERE a.date >= CURDATE()
+              ORDER BY a.date, a.screening_time LIMIT ?'
         );
         $stmt->bindValue(1, max(1, $limit), PDO::PARAM_INT);
         $stmt->execute();
@@ -167,7 +167,7 @@ function gastro_screenings(int $limit = 12): array
  */
 function gastro_reservation_slots(array $screening, int $runtimeMin = 120): array
 {
-    $start = strtotime((string)($screening['Datum'] ?? '') . ' ' . (string)($screening['Uhrzeit'] ?? ''));
+    $start = strtotime((string)($screening['date'] ?? '') . ' ' . (string)($screening['screening_time'] ?? ''));
     if ($start === false || $start <= time()) {
         return [];
     }
@@ -197,7 +197,7 @@ function gastro_time_slots_for(int $auffuehrungId): array
         return [];
     }
     try {
-        $stmt = pdo()->prepare('SELECT ID_Auffuehrung, Datum, Uhrzeit FROM Auffuehrung WHERE ID_Auffuehrung = ?');
+        $stmt = pdo()->prepare('SELECT screening_id, date, screening_time FROM screenings WHERE screening_id = ?');
         $stmt->execute([$auffuehrungId]);
         $zeile = $stmt->fetch(PDO::FETCH_ASSOC);
         return is_array($zeile) ? gastro_reservation_slots($zeile) : [];
@@ -249,13 +249,13 @@ function gastro_reservation_create(array $data): array
     $modus = function_exists('record_mode') ? record_mode() : 'prod';
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO TableReservation
-                (ID_Benutzer, GuestName, GuestEmail, GuestPhone, PartySize, Area,
-                 SlotStart, SlotEnd, ID_Auffuehrung, Kind, Note, RecordMode)
+            'INSERT INTO table_reservations
+                (member_id, guest_name, guest_email, guest_phone, party_size, area,
+                 slot_start, slot_end, screening_id, kind, note, record_mode)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
-            isset($_SESSION['benutzer']['ID_Benutzer']) ? (int)$_SESSION['benutzer']['ID_Benutzer'] : null,
+            isset($_SESSION['benutzer']['member_id']) ? (int)$_SESSION['benutzer']['member_id'] : null,
             $name,
             $email,
             $phone !== '' ? mb_substr($phone, 0, 40) : null,

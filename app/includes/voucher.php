@@ -56,8 +56,8 @@ function gutschein_finden(string $code): ?array
         return null;
     }
     $stmt = pdo()->prepare(
-        'SELECT ID, ID_Benutzer, Code, Typ, Wert, Status, EingeloestAm, ID_Reservierung
-         FROM Gutschein WHERE Code = ?'
+        'SELECT id, member_id, code, type, value, status, redeemed_at, reservation_id
+         FROM vouchers WHERE code = ?'
     );
     $stmt->execute([$code]);
     $row = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
@@ -67,7 +67,7 @@ function gutschein_finden(string $code): ?array
 /** Is the voucher redeemable for a new booking? */
 function gutschein_ist_einloesbar(?array $gutschein): bool
 {
-    return $gutschein !== null && (string)$gutschein['Status'] === 'offen';
+    return $gutschein !== null && (string)$gutschein['status'] === 'offen';
 }
 
 /**
@@ -78,8 +78,8 @@ function gutschein_ist_einloesbar(?array $gutschein): bool
  */
 function gutschein_rabatt(array $gutschein, float $summe): float
 {
-    $wert = (float)$gutschein['Wert'];
-    $rabatt = (string)$gutschein['Typ'] === 'prozent'
+    $wert = (float)$gutschein['value'];
+    $rabatt = (string)$gutschein['type'] === 'prozent'
         ? $summe * $wert / 100.0
         : $wert;
     $rabatt = min($rabatt, max(0.0, $summe));
@@ -118,7 +118,7 @@ function gutschein_kaufen(int $benutzerId, string $typ, float $wert): array
     }
 
     $stmt = pdo()->prepare(
-        'INSERT INTO Gutschein (ID_Benutzer, Code, Typ, Wert, Status) VALUES (?, ?, ?, ?, ' . "'offen'" . ')'
+        'INSERT INTO vouchers (member_id, code, type, value, status) VALUES (?, ?, ?, ?, ' . "'offen'" . ')'
     );
     $stmt->execute([$benutzerId, $code, $typ, $wert]);
 
@@ -126,7 +126,7 @@ function gutschein_kaufen(int $benutzerId, string $typ, float $wert): array
         audit('gutschein_kaufen', 'Gutschein#' . (string)(int)pdo()->lastInsertId(), $typ . ' ' . number_format($wert, 2));
     }
 
-    return ['ID' => (int)pdo()->lastInsertId(), 'Code' => $code, 'Typ' => $typ, 'Wert' => $wert];
+    return ['id' => (int)pdo()->lastInsertId(), 'code' => $code, 'type' => $typ, 'value' => $wert];
 }
 
 /**
@@ -139,9 +139,9 @@ function gutschein_kaufen(int $benutzerId, string $typ, float $wert): array
 function gutschein_einloesen(int $gutscheinId, int $reservierungId): void
 {
     $stmt = pdo()->prepare(
-        "UPDATE Gutschein
-         SET Status = 'eingeloest', EingeloestAm = NOW(), ID_Reservierung = ?
-         WHERE ID = ? AND Status = 'offen'"
+        "UPDATE vouchers
+         SET status = 'eingeloest', redeemed_at = NOW(), reservation_id = ?
+         WHERE id = ? AND status = 'offen'"
     );
     $stmt->execute([$reservierungId, $gutscheinId]);
     if ($stmt->rowCount() !== 1) {

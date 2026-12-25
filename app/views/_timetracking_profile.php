@@ -16,7 +16,7 @@ $ztFmt = static fn(?string $v): string => !empty($v)
     <summary class="ch-card__title">
         <?= e(__t('Zeiterfassung', 'Time tracking')) ?> — <?= e($ztName) ?>
         <?php if ($ztOffen !== null) : ?>
-            · <em><?= e(__t('läuft seit', 'running since')) ?> <?= e($ztFmt((string)$ztOffen['GestartetAm'])) ?></em>
+            · <em><?= e(__t('läuft seit', 'running since')) ?> <?= e($ztFmt((string)$ztOffen['started_at'])) ?></em>
         <?php endif; ?>
         · <?= number_format((float)$ztWochenStunden, 2, ',', '.') ?> h <?= e(__t('diese Woche', 'this week')) ?>
     </summary>
@@ -42,13 +42,13 @@ $ztFmt = static fn(?string $v): string => !empty($v)
                 <tbody>
                 <?php foreach ($ztEintraege as $ze) : ?>
                     <tr>
-                        <td><?= e($ztFmt((string)$ze['GestartetAm'])) ?></td>
-                        <td><?= !empty($ze['BeendetAm'])
-                            ? e($ztFmt((string)$ze['BeendetAm']))
+                        <td><?= e($ztFmt((string)$ze['started_at'])) ?></td>
+                        <td><?= !empty($ze['ended_at'])
+                            ? e($ztFmt((string)$ze['ended_at']))
                             : '<em>' . e(__t('läuft', 'running')) . '</em>' ?></td>
-                        <td><?= number_format(((int)($ze['PauseSekunden'] ?? 0)) / 60, 0, ',', '.') ?> min</td>
+                        <td><?= number_format(((int)($ze['break_seconds'] ?? 0)) / 60, 0, ',', '.') ?> min</td>
                         <td><strong><?= number_format(time_tracking_net_hours($ze), 2, ',', '.') ?> h</strong></td>
-                        <td><?= e((string)($ze['Projekt'] ?? '–')) ?></td>
+                        <td><?= e((string)($ze['project'] ?? '–')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

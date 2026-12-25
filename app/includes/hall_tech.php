@@ -22,7 +22,7 @@ function edition_tech_candidates(string $tech): array
 function edition_required_tech(string $editionKey): ?string
 {
     try {
-        $stmt = pdo()->prepare('SELECT RequiresHallTech FROM ShowtimeEdition WHERE EditionKey = ? LIMIT 1');
+        $stmt = pdo()->prepare('SELECT requires_hall_tech FROM showtime_editions WHERE edition_key = ? LIMIT 1');
         $stmt->execute([$editionKey]);
         $val = $stmt->fetchColumn();
         return ($val === false || $val === null || $val === '') ? null : (string)$val;
@@ -36,7 +36,7 @@ function hall_supports_tech(int $hallId, string $techKey): bool
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT COUNT(*) FROM Saal WHERE ID_Saal = ? AND FIND_IN_SET(?, TechFeatures) > 0'
+            'SELECT COUNT(*) FROM halls WHERE hall_id = ? AND FIND_IN_SET(?, tech_features) > 0'
         );
         $stmt->execute([$hallId, $techKey]);
         return (int)$stmt->fetchColumn() > 0;

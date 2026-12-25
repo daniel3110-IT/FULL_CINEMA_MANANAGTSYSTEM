@@ -60,16 +60,16 @@ function seed_massive_customers(PDO $pdo, int $target, bool $dryRun): int
     // Deterministic tier distribution: bronze 55 % / silver 25 % / gold 15 % / platinum 5 %.
     $max = SEED_MASSIVE_CUSTOMERS_BASE + $target - 1;
     try {
-        $pdo->exec("UPDATE Benutzer SET LoyaltyTier = 'bronze'
-                     WHERE ID_Benutzer BETWEEN 50000 AND $max AND MOD(ID_Benutzer - 50000, 20) < 11");
-        $pdo->exec("UPDATE Benutzer SET LoyaltyTier = 'silver'
-                     WHERE ID_Benutzer BETWEEN 50000 AND $max AND MOD(ID_Benutzer - 50000, 20) BETWEEN 11 AND 15");
-        $pdo->exec("UPDATE Benutzer SET LoyaltyTier = 'gold'
-                     WHERE ID_Benutzer BETWEEN 50000 AND $max AND MOD(ID_Benutzer - 50000, 20) BETWEEN 16 AND 18");
-        $pdo->exec("UPDATE Benutzer SET LoyaltyTier = 'platinum'
-                     WHERE ID_Benutzer BETWEEN 50000 AND $max AND MOD(ID_Benutzer - 50000, 20) = 19");
-        $pdo->exec("UPDATE Benutzer SET TreuePunkteGuthaben = MOD(ID_Benutzer, 50) * 100
-                     WHERE ID_Benutzer BETWEEN 50000 AND $max");
+        $pdo->exec("UPDATE members SET loyalty_tier = 'bronze'
+                     WHERE member_id BETWEEN 50000 AND $max AND MOD(member_id - 50000, 20) < 11");
+        $pdo->exec("UPDATE members SET loyalty_tier = 'silver'
+                     WHERE member_id BETWEEN 50000 AND $max AND MOD(member_id - 50000, 20) BETWEEN 11 AND 15");
+        $pdo->exec("UPDATE members SET loyalty_tier = 'gold'
+                     WHERE member_id BETWEEN 50000 AND $max AND MOD(member_id - 50000, 20) BETWEEN 16 AND 18");
+        $pdo->exec("UPDATE members SET loyalty_tier = 'platinum'
+                     WHERE member_id BETWEEN 50000 AND $max AND MOD(member_id - 50000, 20) = 19");
+        $pdo->exec("UPDATE members SET loyalty_points_balance = MOD(member_id, 50) * 100
+                     WHERE member_id BETWEEN 50000 AND $max");
     } catch (Throwable) {
         echo "[seed_massive] customers: extended columns missing — tier update skipped\n";
     }
@@ -84,7 +84,7 @@ function seed_massive_customers(PDO $pdo, int $target, bool $dryRun): int
  */
 function seed_massive_flush(PDO $pdo, array $placeholders, array $params): int
 {
-    $sql = 'INSERT IGNORE INTO Benutzer (ID_Benutzer, Email, Name, PassHash, Rolle, Aktiv)'
+    $sql = 'INSERT IGNORE INTO members (member_id, email, name, password_hash, role, is_active)'
         . ' VALUES ' . implode(',', $placeholders);
     $pdo->prepare($sql)->execute($params);
     return count($placeholders);

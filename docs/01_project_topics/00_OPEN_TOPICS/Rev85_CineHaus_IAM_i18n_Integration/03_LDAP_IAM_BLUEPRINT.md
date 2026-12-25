@@ -37,7 +37,7 @@ Effective membership of a person = direct role groups ∪ all parent department 
 - Webapp: JIT-provisioned on first LDAP login (Benutzer band 80000-80249, PassHash='!ldap', AuthQuelle='ldap').
 
 ## 3. Deterministic 250-employee multi-role seed algorithm
-Generator: app/cli/seed_ldap_staff.php (NEW, <550 ln) + dev_and_test/docker_dev/ldap/templates/20_staff.ldif.tpl.
+Generator: app/cli/seed_ldap_staff.php (NEW, <550 ln) + dev_and_test/docker_containers/ldap/templates/20_staff.ldif.tpl.
 1. mt_srand(85) fixed seed. Name pools: 40 givenNames x 40 surnames (DE-realistic, fictional).
 2. For n=1..250: uid=emp{pad3(n)}; pick givenName/sn via PRNG; mail/employeeID deterministic.
 3. Role count k = 2 + (n mod 3) -> {2,3,4}. Primary dept = departments[n mod 6].

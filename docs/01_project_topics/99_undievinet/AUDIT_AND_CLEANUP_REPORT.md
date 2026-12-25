@@ -36,8 +36,8 @@ no PHP logic was modified; semantic diffs of Dockerfile, Apache vhost and
 | `stalwart_service.py` (root) | **deleted** | Only used by the deleted legacy GUI (grep-verified) |
 | `DOCUMENTATION.md`, `LDAP_AUTH_FIX.md`, `MASTER_PROJECT_PLAN.md`, `PLAN.md`, `PROJEKT_ROADMAP.md` | **deleted** | Superseded; content lives in `docs/` |
 | `dev_and_test/dev_and_test/` (stray nested dir) | **deleted** | Accidental duplicate |
-| `dev_and_test/docker_dev/.env.bak` | **deleted** | Secret-bearing backup |
-| `dev_and_test/docker_dev/ldap/acl/olcAccess-backup-*.ldif` | **deleted** | Backup artifact (also gitignored now) |
+| `dev_and_test/docker_containers/.env.bak` | **deleted** | Secret-bearing backup |
+| `dev_and_test/docker_containers/ldap/acl/olcAccess-backup-*.ldif` | **deleted** | Backup artifact (also gitignored now) |
 | `dev_and_test/tools_dev/fetch_archive_posters_unmatched.log` | **deleted** | Log artifact |
 | `kino/receipts/*.pdf` (5 runtime receipts) | **deleted** | Runtime artifacts (dir is gitignored) |
 | *(new)* `database/` + `database/seeds/dev_test/` | created | See §5 |
@@ -52,7 +52,7 @@ no PHP logic was modified; semantic diffs of Dockerfile, Apache vhost and
   left untouched as historical/template copies).
 - Follow-up fixes (path-segment forms): `docker/apache-vhost.conf` DocumentRoot,
   `Dockerfile` chown lines, `docker/local-apache/cinehaus.local.conf`,
-  `dev_and_test/docker_dev/apache/Dockerfile` comment, Python `ROOT / "kino"` joins
+  `dev_and_test/docker_containers/apache/Dockerfile` comment, Python `ROOT / "kino"` joins
   (13 test/tool files), `php_lint_fallback.py` default target, `find kino` in
   `quality_gate.sh`, `php_lint_fallback.py kino` in 3 verify scripts,
   outdated `localhost:8081/kino` BASE_URL defaults (→ `:8081`), and one
@@ -71,7 +71,7 @@ Remaining root files verified alive: `AGENTS.md`, `AGENT.md`, `LICENSE`,
 
 `.gitignore` rewritten in English with current paths: removed dead Rev. 32/46
 entries (`docker/dev/...`, `tools/...`, `simulations/...`), kept all secret rules,
-added `database/seeds/dev_test/.env*` and `dev_and_test/docker_dev/ldap/acl/olcAccess-backup-*.ldif`.
+added `database/seeds/dev_test/.env*` and `dev_and_test/docker_containers/ldap/acl/olcAccess-backup-*.ldif`.
 
 ---
 
@@ -198,7 +198,7 @@ bash dev_and_test/tests/quality_gate.sh
 | 4 | `dev_and_test/credentials/credentials.json` contains **fictional** dev-test credentials and is committed by convention (explicit note inside the file); confirm this policy before making the repo public | medium |
 | 5 | `config/.gitkeep` — empty placeholder dir at root; either document its purpose or remove in a follow-up | low |
 | 6 | Optional: CI job that boots `docker-compose.dev.yml` and runs `smoke.sh` (future Testcontainers hardening) | medium |
-| 7 | German comments in `dev_and_test/docker_dev/docker-compose.yml` / `dev_and_test/credentials/*.md` — only partly touched via bulk path sed | low |
+| 7 | German comments in `dev_and_test/docker_containers/docker-compose.yml` / `dev_and_test/credentials/*.md` — only partly touched via bulk path sed | low |
 
 ---
 
@@ -231,7 +231,7 @@ Final gates after all fixes: leftover `kino/` matches in the functional tree = *
 ## 11. Continuation pass — remaining open topics closed
 
 **Late-found functional references fixed (same rename sweep):**
-- `dev_and_test/docker_dev/docker-compose.yml` — web volume mount
+- `dev_and_test/docker_containers/docker-compose.yml` — web volume mount
   `../../kino:/var/www/html` → `../../app:/var/www/html` (the colon delimiter
   bypassed the first `kino/` grep — caught by a delimiter-agnostic sweep)
 - `dev_and_test/tools_dev/fetch_archive_posters.py` — single-quoted path join
@@ -243,7 +243,7 @@ Final gates after all fixes: leftover `kino/` matches in the functional tree = *
 - Test comments `<repo>/kino` → `<repo>/app`
 
 **English standardisation extended:**
-- `dev_and_test/docker_dev/docker-compose.yml` — ~95 German comment lines
+- `dev_and_test/docker_containers/docker-compose.yml` — ~95 German comment lines
   translated (header block + all service comments; directives untouched, YAML re-validated)
 
 **Open topics resolved:**

@@ -25,31 +25,31 @@ function dynamischen_preis_berechnen(float $basisPreis, int $auffuehrungId, int 
 
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Film, a.ID_Saal, a.Uhrzeit FROM Auffuehrung a WHERE a.ID_Auffuehrung = ?'
+            'SELECT a.film_id, a.hall_id, a.screening_time FROM screenings a WHERE a.screening_id = ?'
         );
         $stmt->execute([$auffuehrungId]);
         $scr = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!is_array($scr)) {
             return $basisPreis;
         }
-        $uhrzeitVal = (string)($scr['Uhrzeit'] ?? $uhrzeit);
+        $uhrzeitVal = (string)($scr['screening_time'] ?? $uhrzeit);
 
         $rulesStmt = pdo()->prepare(
-            'SELECT Multiplikator, RabattBetrag
-               FROM Preisregel
-              WHERE Aktiv = 1
-                AND (ID_Film IS NULL OR ID_Film = ?)
-                AND (ID_Saal IS NULL OR ID_Saal = ?)
-                AND (Wochentag IS NULL OR Wochentag = ?)
-                AND (UhrzeitVon IS NULL OR ? >= UhrzeitVon)
-                AND (UhrzeitBis IS NULL OR ? <= UhrzeitBis)
-              ORDER BY ((ID_Film IS NOT NULL) + (ID_Saal IS NOT NULL)
-                        + (Wochentag IS NOT NULL) + (UhrzeitVon IS NOT NULL)) DESC,
-                       ID_Regel ASC'
+            'SELECT multiplier, discount_amount
+               FROM pricing_rules
+              WHERE is_active = 1
+                AND (film_id IS NULL OR film_id = ?)
+                AND (hall_id IS NULL OR hall_id = ?)
+                AND (weekday IS NULL OR weekday = ?)
+                AND (time_from IS NULL OR ? >= time_from)
+                AND (time_to IS NULL OR ? <= time_to)
+              ORDER BY ((film_id IS NOT NULL) + (hall_id IS NOT NULL)
+                        + (weekday IS NOT NULL) + (time_from IS NOT NULL)) DESC,
+                       id ASC'
         );
         $rulesStmt->execute([
-            (int)($scr['ID_Film'] ?? 0),
-            (int)($scr['ID_Saal'] ?? 0),
+            (int)($scr['film_id'] ?? 0),
+            (int)($scr['hall_id'] ?? 0),
             (string)$wt,
             $uhrzeitVal,
             $uhrzeitVal,
@@ -57,8 +57,8 @@ function dynamischen_preis_berechnen(float $basisPreis, int $auffuehrungId, int 
 
         $preis = $basisPreis;
         while ($rule = $rulesStmt->fetch(PDO::FETCH_ASSOC)) {
-            $mult = (float)$rule['Multiplikator'];
-            $rabatt = $rule['RabattBetrag'] !== null ? (float)$rule['RabattBetrag'] : 0.0;
+            $mult = (float)$rule['multiplier'];
+            $rabatt = $rule['discount_amount'] !== null ? (float)$rule['discount_amount'] : 0.0;
             $preis = $preis * $mult - $rabatt;
         }
         return round(max(0.0, $preis), 2);
@@ -73,11 +73,11 @@ function preisregeln_laden(): array
 {
     try {
         return pdo()->query(
-            'SELECT pr.*, f.Titel AS FilmTitel, s.Name AS SaalName
-               FROM Preisregel pr
-               LEFT JOIN Film f ON f.ID_Film = pr.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = pr.ID_Saal
-              ORDER BY pr.Aktiv DESC, pr.Name'
+            'SELECT pr.*, f.title AS FilmTitel, s.name AS SaalName
+               FROM pricing_rules pr
+               LEFT JOIN films f ON f.film_id = pr.film_id
+               LEFT JOIN halls s ON s.hall_id = pr.hall_id
+              ORDER BY pr.is_active DESC, pr.name'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
         return [];
@@ -88,25 +88,26 @@ function preisregeln_laden(): array
 function preisregel_erstellen(array $data): int
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO Preisregel
-           (Name, ID_Film, ID_Saal, Wochentag, UhrzeitVon, UhrzeitBis, Multiplikator, RabattBetrag, Aktiv)
+        'INSERT INTO pricing_rules
+           (name, film_id, hall_id, weekday, time_from, time_to, multiplier, discount_amount, is_active)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
-    $filmId = !empty($data['ID_Film']) ? (int)$data['ID_Film'] : null;
-    $saalId = !empty($data['ID_Saal']) ? (int)$data['ID_Saal'] : null;
-    $wochentag = !empty($data['Wochentag']) ? (string)$data['Wochentag'] : null;
-    $uhrzeitVon = !empty($data['UhrzeitVon']) ? (string)$data['UhrzeitVon'] : null;
-    $uhrzeitBis = !empty($data['UhrzeitBis']) ? (string)$data['UhrzeitBis'] : null;
-    $mult = (float)($data['Multiplikator'] ?? 1.00);
-    $rabatt = (isset($data['RabattBetrag']) && $data['RabattBetrag'] !== '') ? (float)$data['RabattBetrag'] : null;
-    $aktiv = !empty($data['Aktiv']) ? 1 : 0;
+    $filmId = !empty($data['film_id']) ? (int)$data['film_id'] : null;
+    $saalId = !empty($data['hall_id']) ? (int)$data['hall_id'] : null;
+    $wochentag = !empty($data['weekday']) ? (string)$data['weekday'] : null;
+    $uhrzeitVon = !empty($data['time_from']) ? (string)$data['time_from'] : null;
+    $uhrzeitBis = !empty($data['time_to']) ? (string)$data['time_to'] : null;
+    $mult = (float)($data['multiplier'] ?? 1.00);
+    $rabatt = (isset($data['discount_amount']) && $data['discount_amount'] !== '')
+        ? (float)$data['discount_amount'] : null;
+    $aktiv = !empty($data['is_active']) ? 1 : 0;
 
     $stmt->execute([
-        (string)$data['Name'], $filmId, $saalId, $wochentag,
+        (string)$data['name'], $filmId, $saalId, $wochentag,
         $uhrzeitVon, $uhrzeitBis, $mult, $rabatt, $aktiv,
     ]);
     $id = (int)pdo()->lastInsertId();
-    audit('pricing_rule_create', 'Preisregel#' . $id, (string)$data['Name']);
+    audit('pricing_rule_create', 'Preisregel#' . $id, (string)$data['name']);
     return $id;
 }
 
@@ -114,33 +115,34 @@ function preisregel_erstellen(array $data): int
 function preisregel_aktualisieren(int $id, array $data): void
 {
     $stmt = pdo()->prepare(
-        'UPDATE Preisregel
-            SET Name = ?, ID_Film = ?, ID_Saal = ?, Wochentag = ?,
-                UhrzeitVon = ?, UhrzeitBis = ?, Multiplikator = ?, RabattBetrag = ?, Aktiv = ?
-          WHERE ID_Regel = ?'
+        'UPDATE pricing_rules
+            SET name = ?, film_id = ?, hall_id = ?, weekday = ?,
+                time_from = ?, time_to = ?, multiplier = ?, discount_amount = ?, is_active = ?
+          WHERE id = ?'
     );
-    $filmId = !empty($data['ID_Film']) ? (int)$data['ID_Film'] : null;
-    $saalId = !empty($data['ID_Saal']) ? (int)$data['ID_Saal'] : null;
-    $wochentag = !empty($data['Wochentag']) ? (string)$data['Wochentag'] : null;
-    $uhrzeitVon = !empty($data['UhrzeitVon']) ? (string)$data['UhrzeitVon'] : null;
-    $uhrzeitBis = !empty($data['UhrzeitBis']) ? (string)$data['UhrzeitBis'] : null;
-    $mult = (float)($data['Multiplikator'] ?? 1.00);
-    $rabatt = (isset($data['RabattBetrag']) && $data['RabattBetrag'] !== '') ? (float)$data['RabattBetrag'] : null;
-    $aktiv = !empty($data['Aktiv']) ? 1 : 0;
+    $filmId = !empty($data['film_id']) ? (int)$data['film_id'] : null;
+    $saalId = !empty($data['hall_id']) ? (int)$data['hall_id'] : null;
+    $wochentag = !empty($data['weekday']) ? (string)$data['weekday'] : null;
+    $uhrzeitVon = !empty($data['time_from']) ? (string)$data['time_from'] : null;
+    $uhrzeitBis = !empty($data['time_to']) ? (string)$data['time_to'] : null;
+    $mult = (float)($data['multiplier'] ?? 1.00);
+    $rabatt = (isset($data['discount_amount']) && $data['discount_amount'] !== '')
+        ? (float)$data['discount_amount'] : null;
+    $aktiv = !empty($data['is_active']) ? 1 : 0;
 
     $stmt->execute([
-        (string)$data['Name'], $filmId, $saalId, $wochentag,
+        (string)$data['name'], $filmId, $saalId, $wochentag,
         $uhrzeitVon, $uhrzeitBis, $mult, $rabatt, $aktiv, $id,
     ]);
-    audit('pricing_rule_update', 'Preisregel#' . $id, (string)$data['Name']);
+    audit('pricing_rule_update', 'Preisregel#' . $id, (string)$data['name']);
 }
 
 /** Delete a pricing rule. */
 function preisregel_loeschen(int $id): void
 {
-    $stmt = pdo()->prepare('SELECT Name FROM Preisregel WHERE ID_Regel = ?');
+    $stmt = pdo()->prepare('SELECT name FROM pricing_rules WHERE id = ?');
     $stmt->execute([$id]);
-    $name = (string)($stmt->fetch(PDO::FETCH_ASSOC)['Name'] ?? '');
-    pdo()->prepare('DELETE FROM Preisregel WHERE ID_Regel = ?')->execute([$id]);
+    $name = (string)($stmt->fetch(PDO::FETCH_ASSOC)['name'] ?? '');
+    pdo()->prepare('DELETE FROM pricing_rules WHERE id = ?')->execute([$id]);
     audit('pricing_rule_delete', 'Preisregel#' . $id, $name);
 }

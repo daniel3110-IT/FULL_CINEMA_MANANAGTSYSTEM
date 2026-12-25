@@ -53,13 +53,13 @@ pruefe "Gutscheine"               "$BASE/index.php?seite=vouchers"       200 "Gu
 pruefe "Snacks & Getränke"        "$BASE/index.php?seite=snacks"           200 "Snacks"
 pruefe "Kombi-Builder"            "$BASE/index.php?seite=combo"            200 "Kombi-Builder"
 pruefe "Filmdetails (Film 10)"    "$BASE/index.php?seite=film&film=10"     200 "Avatar"
-pruefe "Saalplan"                 "$BASE/index.php?seite=seating_chart"         200 "Saal"
+pruefe "Saalplan"                 "$BASE/index.php?seite=seating_chart"         200 "halls"
 pruefe "Login"                    "$BASE/index.php?seite=login"            200 "Anmelden"
 pruefe "Registrieren"             "$BASE/index.php?seite=register"     200 "Registrier"
 pruefe "Rezensionen lesen"        "$BASE/index.php?seite=reviews"  200 "Rezension"
 pruefe "Impressum"                "$BASE/index.php?seite=imprint"        200 "Impressum"
 pruefe "Datenschutz"              "$BASE/index.php?seite=privacy"      200 "Datenschutz"
-pruefe "Barrierefreiheit"         "$BASE/index.php?seite=accessibility" 200 "Barrierefreiheit"
+pruefe "accessibility"         "$BASE/index.php?seite=accessibility" 200 "accessibility"
 # Rev. 48.2: single language toggle (DE<->EN)
 pruefe "Sprachumschalter (DE/EN vorhanden)" "$BASE/index.php?seite=home" 200 "ch-lang-toggle"
 # Rev. 48 (M1): Fotogalerie + legacy alias + admin guard
@@ -145,7 +145,7 @@ if command -v mariadb >/dev/null 2>&1 && [ -n "${KINO_DB_PASS:-}" ]; then
         local wert err
         err="$(mktemp)"
         wert=$(mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" \
-               cinodamenDB -N -B -e "$sql" 2>"$err")
+               cinemagsys -N -B -e "$sql" 2>"$err")
         if [ -s "$err" ] && [ -z "$wert" ] && [ "${DB_FEHLER_GEMELDET:-0}" = "0" ]; then
             printf 'HINWEIS  DB nicht erreichbar (%s:%s): %s\n' "$DB_HOST" "$DB_PORT" \
                    "$(head -1 "$err")"
@@ -163,42 +163,42 @@ if command -v mariadb >/dev/null 2>&1 && [ -n "${KINO_DB_PASS:-}" ]; then
     }
 
     erwarte "Seed: 5 Testbenutzer (101–105)" \
-        "SELECT IF(COUNT(*) = 5, 'JA', 'NEIN') FROM Benutzer WHERE ID_Benutzer BETWEEN 101 AND 105"
+        "SELECT IF(COUNT(*) = 5, 'JA', 'NEIN') FROM members WHERE member_id BETWEEN 101 AND 105"
     erwarte "Seed: simulierte Buchungen (9001–9099)" \
-        "SELECT IF(COUNT(*) >= 6, 'JA', 'NEIN') FROM Reservierung WHERE ID_Reservierung BETWEEN 9001 AND 9099"
+        "SELECT IF(COUNT(*) >= 6, 'JA', 'NEIN') FROM reservations WHERE reservation_id BETWEEN 9001 AND 9099"
     erwarte "Seed: 3 Test-Gutscheine (8001–8003)" \
-        "SELECT IF(COUNT(*) = 3, 'JA', 'NEIN') FROM Gutschein WHERE ID BETWEEN 8001 AND 8003"
+        "SELECT IF(COUNT(*) = 3, 'JA', 'NEIN') FROM vouchers WHERE ID BETWEEN 8001 AND 8003"
     erwarte "Seed: offener Gutschein CH-TEST03-OFFEN" \
-        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM Gutschein WHERE Code = 'CH-TEST03-OFFEN' AND Status = 'offen'"
+        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM vouchers WHERE code = 'CH-TEST03-OFFEN' AND status = 'offen'"
     erwarte "Seed: Snacks-Sortiment (>= 50)" \
-        "SELECT IF(COUNT(*) >= 50, 'JA', 'NEIN') FROM Snack"
+        "SELECT IF(COUNT(*) >= 50, 'JA', 'NEIN') FROM snacks"
     erwarte "Seed: Specials/Deals (>= 6)" \
-        "SELECT IF(COUNT(*) >= 6, 'JA', 'NEIN') FROM Special"
+        "SELECT IF(COUNT(*) >= 6, 'JA', 'NEIN') FROM specials"
     erwarte "Seed: Filme (>= 10)" \
-        "SELECT IF(COUNT(*) >= 10, 'JA', 'NEIN') FROM Film"
+        "SELECT IF(COUNT(*) >= 10, 'JA', 'NEIN') FROM films"
     erwarte "Seed: Gästebuch-Rezensionen (>= 3)" \
-        "SELECT IF(COUNT(*) >= 3, 'JA', 'NEIN') FROM gaestebuch WHERE id BETWEEN 7001 AND 7099"
+        "SELECT IF(COUNT(*) >= 3, 'JA', 'NEIN') FROM reviews WHERE id BETWEEN 7001 AND 7099"
     # Rev. 45: 9 Säle – 80/80/80/30/30/30/30/25/25 (config_check.php Erwartung).
     erwarte "Kapazität: Großer Saal 1 = 80 Sitze" \
-        "SELECT IF(COUNT(*) = 80, 'JA', 'NEIN') FROM Platz WHERE ID_Saal = 1"
+        "SELECT IF(COUNT(*) = 80, 'JA', 'NEIN') FROM seats WHERE hall_id = 1"
     erwarte "Kapazität: Kleiner Saal 3 = 30 Sitze" \
-        "SELECT IF(COUNT(*) = 30, 'JA', 'NEIN') FROM Platz WHERE ID_Saal = 3"
+        "SELECT IF(COUNT(*) = 30, 'JA', 'NEIN') FROM seats WHERE hall_id = 3"
     # Rev. 45: Paar-Gruppen à 2 Sitze – Säle 1/2/7: 4 Gruppen, Säle 3/4/5/6: 1 Gruppe (16 Gruppen = 32 Sitze).
     erwarte "Pärchensitze: 16 Paar-Gruppen à 2 = 32 Sitze" \
-        "SELECT IF(COUNT(*) = 16 AND MIN(n) = 2 AND MAX(n) = 2, 'JA', 'NEIN') FROM (SELECT ID_Saal, PaarGruppe, COUNT(*) AS n FROM Platz WHERE Sitztyp = 'paar' GROUP BY ID_Saal, PaarGruppe) t"
+        "SELECT IF(COUNT(*) = 16 AND MIN(n) = 2 AND MAX(n) = 2, 'JA', 'NEIN') FROM (SELECT hall_id, pair_group, COUNT(*) AS n FROM seats WHERE seat_type = 'paar' GROUP BY hall_id, pair_group) t"
     erwarte "Pärchenzuschlag in Konfiguration" \
-        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM Konfiguration WHERE Schlüssel = 'paar_zuschlag'"
+        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM configurations WHERE key_name = 'paar_zuschlag'"
     # Rev. 9/10: Wissensbasis + KI-/API-Defaults + Sync-Tabellen
     erwarte "Seed: Wissensartikel (>= 4)" \
-        "SELECT IF(COUNT(*) >= 4, 'JA', 'NEIN') FROM WikiArtikel"
+        "SELECT IF(COUNT(*) >= 4, 'JA', 'NEIN') FROM wiki_articles"
     erwarte "Konfiguration: ki_aktiv-Default vorhanden" \
-        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM Konfiguration WHERE Schlüssel = 'ki_aktiv'"
+        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM configurations WHERE key_name = 'ki_aktiv'"
     erwarte "Konfiguration: api_token_env-Default vorhanden" \
-        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM Konfiguration WHERE Schlüssel = 'api_token_env'"
+        "SELECT IF(COUNT(*) = 1, 'JA', 'NEIN') FROM configurations WHERE key_name = 'api_token_env'"
     erwarte "Tabelle KiLog existiert (Migration)" \
-        "SELECT IF(COUNT(*) > 0, 'JA', 'NEIN') FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'KiLog'"
+        "SELECT IF(COUNT(*) > 0, 'JA', 'NEIN') FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'ai_logs'"
     erwarte "Tabelle Webhook existiert (Migration)" \
-        "SELECT IF(COUNT(*) > 0, 'JA', 'NEIN') FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'Webhook'"
+        "SELECT IF(COUNT(*) > 0, 'JA', 'NEIN') FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'webhooks'"
 else
     if command -v mariadb >/dev/null 2>&1; then
         echo "ÜBERSPRUNGEN (KINO_DB_PASS nicht gesetzt – DB-Checks übersprungen;"

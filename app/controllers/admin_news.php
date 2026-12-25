@@ -49,17 +49,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $bisWert = $gueltigBis !== '' ? $gueltigBis : null;
             if ($id > 0) {
                 $stmt = pdo()->prepare(
-                    'UPDATE News SET Kategorie = ?, TitelDE = ?, TextDE = ?, TitelEN = ?,
-                            TextEN = ?, PubliziertAm = ?, GueltigBis = ?, Aktiv = ?
-                     WHERE ID = ?'
+                    'UPDATE news SET category = ?, title_de = ?, text_de = ?, title_en = ?,
+                            text_en = ?, published_at = ?, valid_until = ?, is_active = ?
+                     WHERE id = ?'
                 );
                 $stmt->execute([$kategorie, $titelDe, $textDe, $titelEn, $textEn, $pubWert, $bisWert, $aktiv, $id]);
                 audit('news_geaendert', $titelDe, '#' . $id);
                 $erfolg[] = __t('News aktualisiert.', 'News updated.');
             } else {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO News (Kategorie, TitelDE, TextDE, TitelEN, TextEN,
-                                       PubliziertAm, GueltigBis, Aktiv)
+                    'INSERT INTO news (category, title_de, text_de, title_en, text_en,
+                                       published_at, valid_until, is_active)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([$kategorie, $titelDe, $textDe, $titelEn, $textEn, $pubWert, $bisWert, $aktiv]);
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'toggle') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = pdo()->prepare('UPDATE News SET Aktiv = 1 - Aktiv WHERE ID = ?');
+        $stmt = pdo()->prepare('UPDATE news SET is_active = 1 - is_active WHERE id = ?');
         $stmt->execute([$id]);
         audit('news_aktiv_geaendert', '#' . $id);
         $erfolg[] = __t('Status geändert.', 'Status changed.');
@@ -83,25 +83,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($aktion === 'loeschen') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = pdo()->prepare('SELECT TitelDE FROM News WHERE ID = ?');
+        $stmt = pdo()->prepare('SELECT title_de FROM news WHERE id = ?');
         $stmt->execute([$id]);
         $zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
         if ($zeile !== null) {
-            $stmt = pdo()->prepare('DELETE FROM News WHERE ID = ?');
+            $stmt = pdo()->prepare('DELETE FROM news WHERE id = ?');
             $stmt->execute([$id]);
-            audit('news_geloescht', (string)$zeile['TitelDE'], '#' . $id);
+            audit('news_geloescht', (string)$zeile['title_de'], '#' . $id);
             $erfolg[] = __t('News gelöscht.', 'News deleted.');
         }
     }
 }
 $eintraege = pdo()->query(
-    'SELECT ID, Kategorie, TitelDE, TitelEN, PubliziertAm, GueltigBis, Aktiv
-     FROM News ORDER BY PubliziertAm DESC LIMIT 100'
+    'SELECT id, category, title_de, title_en, published_at, valid_until, is_active
+     FROM news ORDER BY published_at DESC LIMIT 100'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $bearbeiten = null;
 if (isset($_GET['edit'])) {
-    $stmt = pdo()->prepare('SELECT * FROM News WHERE ID = ?');
+    $stmt = pdo()->prepare('SELECT * FROM news WHERE id = ?');
     $stmt->execute([(int)$_GET['edit']]);
     $bearbeiten = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null) ?: null;
 }
@@ -109,12 +109,12 @@ if (isset($_GET['edit'])) {
 /** Public status of an entry (CMS logic: active + not expired). */
 function news_status(array $n): array
 {
-    if ((int)$n['Aktiv'] !== 1) {
+    if ((int)$n['is_active'] !== 1) {
         return ['inaktiv', 'storniert'];
     }
     if (
-        ($n['GueltigBis'] ?? null) !== null
-        && strtotime((string)$n['GueltigBis']) < strtotime(date('Y-m-d'))
+        ($n['valid_until'] ?? null) !== null
+        && strtotime((string)$n['valid_until']) < strtotime(date('Y-m-d'))
     ) {
         return ['abgelaufen', 'storniert'];
     }

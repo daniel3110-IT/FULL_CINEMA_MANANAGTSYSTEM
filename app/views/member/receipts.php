@@ -27,19 +27,19 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($meineBelege as $re) : ?>
                 <tr>
-                    <td><code><?= e((string)$re['RechnungsNummer']) ?></code></td>
-                    <td><?= e(date('d.m.Y', strtotime((string)$re['Datum']))) ?></td>
-                    <td><?= e((string)($re['BuchungsNummer'] ?? '–')) ?></td>
-                    <td><?= number_format((float)$re['BetragBrutto'], 2, ',', '.') ?> €</td>
-                    <td><span class="ch-badge"><?= e((string)$re['Status']) ?></span></td>
+                    <td><code><?= e((string)$re['invoice_number']) ?></code></td>
+                    <td><?= e(date('d.m.Y', strtotime((string)$re['date']))) ?></td>
+                    <td><?= e((string)($re['booking_number'] ?? '–')) ?></td>
+                    <td><?= number_format((float)$re['gross_amount'], 2, ',', '.') ?> €</td>
+                    <td><span class="ch-badge"><?= e((string)$re['status']) ?></span></td>
                     <td class="ch-table__aktionen">
-                        <?php if (!empty($re['PdfPfad'])) : ?>
+                        <?php if (!empty($re['pdf_path'])) : ?>
                             <a class="ch-btn ch-btn--small ch-btn--primary" target="_blank" rel="noopener"
-                               href="../receipt_preview.php?id=<?= (int)$re['ID_Rechnung'] ?>">
+                               href="../receipt_preview.php?id=<?= (int)$re['id'] ?>">
                                 <?= e(__t('PDF ansehen', 'View PDF')) ?>
                             </a>
                             <a class="ch-btn ch-btn--small"
-                               href="../receipt_preview.php?id=<?= (int)$re['ID_Rechnung'] ?>&dl=1">
+                               href="../receipt_preview.php?id=<?= (int)$re['id'] ?>&dl=1">
                                 <?= e(__t('Download', 'Download')) ?>
                             </a>
                         <?php else : ?>

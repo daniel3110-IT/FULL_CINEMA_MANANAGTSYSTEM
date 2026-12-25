@@ -24,11 +24,11 @@ function booking_vorstellung(int $auffuehrungId): array
     }
     return catalog_direkt(static function () use ($auffuehrungId): ?array {
         $stmt = pdo()->prepare(
-            'SELECT a.Datum, a.Uhrzeit, a.ID_Special, s.ID_Saal, s.Name AS SaalName, s.Typ AS SaalTyp, f.Titel
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             WHERE a.ID_Auffuehrung = ?'
+            'SELECT a.date, a.screening_time, a.special_id, s.hall_id, s.name AS SaalName, s.type AS SaalTyp, f.title
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             WHERE a.screening_id = ?'
         );
         $stmt->execute([$auffuehrungId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -43,11 +43,11 @@ function booking_film_vorstellungen(int $filmId): array
     }
     return catalog_direkt(static function () use ($filmId): array {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.ID_Saal, s.Name AS SaalName
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             WHERE a.ID_Film = ?
-             ORDER BY a.Datum, a.Uhrzeit'
+            'SELECT a.screening_id, a.date, a.screening_time, s.hall_id, s.name AS SaalName
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             WHERE a.film_id = ?
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute([$filmId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -62,7 +62,7 @@ function booking_belegte_sitze(int $auffuehrungId): array
     }
     return catalog_direkt(static function () use ($auffuehrungId): array {
         $stmt = pdo()->prepare(
-            'SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Auffuehrung = ?'
+            'SELECT seat_row, seat_column FROM reservation_seats WHERE screening_id = ?'
         );
         $stmt->execute([$auffuehrungId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

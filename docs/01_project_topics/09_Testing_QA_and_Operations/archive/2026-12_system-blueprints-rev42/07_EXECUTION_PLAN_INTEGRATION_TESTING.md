@@ -116,13 +116,13 @@ jobs:
         image: mariadb:11
         env:
           MARIADB_ROOT_PASSWORD: test
-          MARIADB_DATABASE: cinodamenDB
+          MARIADB_DATABASE: cinemagsys
           MARIADB_USER: cinehaus_app
           MARIADB_PASSWORD: test
     steps:
       - uses: actions/checkout@v4
       - name: Import schema
-        run: mariadb -h 127.0.0.1 -u root -ptest cinodamenDB < kino/sql/cinehausdb.sql
+        run: mariadb -h 127.0.0.1 -u root -ptest cinemagsys < kino/sql/cinehausdb.sql
       - name: Run smoke tests
         run: bash tests/smoke.sh http://localhost
 ```

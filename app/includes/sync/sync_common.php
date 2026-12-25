@@ -15,7 +15,7 @@ function sync_endpoint_url(int $instanceId, string $endpointKey = 'api'): string
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT BaseUrl FROM ServiceEndpoint WHERE ID_Instance = ? AND EndpointKey = ? AND IsActive = 1 LIMIT 1'
+            'SELECT base_url FROM service_endpoints WHERE instance_id = ? AND endpoint_key = ? AND is_active = 1 LIMIT 1'
         );
         $stmt->execute([$instanceId, $endpointKey]);
         $url = $stmt->fetchColumn();

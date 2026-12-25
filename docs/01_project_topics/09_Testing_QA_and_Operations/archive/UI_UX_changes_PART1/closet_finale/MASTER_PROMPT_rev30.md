@@ -17,12 +17,12 @@ This prompt governs a strict two-stage autonomous pipeline across two specialize
 
 ## 1. Workspace & Reference Paths
 Both models must inspect and operate strictly within these local paths:
-- **Redesign Target & Output Folder:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX`
-- **Mandatory Requirement Specification (`requirement_rev30`):** Search and load `*requirement_rev30*` (`.md`, `.txt`, `.json`, `.pdf`, or matching file/folder) inside `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem` and `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs` before planning or coding.
-- **Project-Specific Templates:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/00_PROJECT_TEMPLATES`
-- **Global Workspace Templates:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/00_PROJECT_TEMPLATES`
-- **Project Documentation Root:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs`
-- **Full Project Codebase & Database:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem` (specifically all source code, assets, tests, and DB layers belonging to `01_project_topics`)
+- **Redesign Target & Output Folder:** `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX`
+- **Mandatory Requirement Specification (`requirement_rev30`):** Search and load `*requirement_rev30*` (`.md`, `.txt`, `.json`, `.pdf`, or matching file/folder) inside `$PROJECT_ROOT` and `$PROJECT_ROOT/docs` before planning or coding.
+- **Project-Specific Templates:** `$PROJECT_ROOT/docs/00_PROJECT_TEMPLATES`
+- **Global Workspace Templates:** `$WORKSPACE/00_PROJECT_TEMPLATES`
+- **Project Documentation Root:** `$PROJECT_ROOT/docs`
+- **Full Project Codebase & Database:** `$PROJECT_ROOT` (specifically all source code, assets, tests, and DB layers belonging to `01_project_topics`)
 
 ---
 
@@ -44,7 +44,7 @@ When running in **PLAN Mode**, perform an exhaustive, zero-assumption technical 
    - List every exact file path to create, modify, or refactor in `01_project_topics` to implement both the new UI/UX and every `requirement_rev30` item.
    - Detail exact prop mappings, event handlers, API calls, schema migrations, and DB read/write bindings so zero existing functionality is lost and all `requirement_rev30` rules are satisfied.
 6. **Documentation Synchronization Plan:**
-   - List every Markdown file in `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs` (including `AGENT.md` / `AGENTS.md`, `README.md`, architecture docs, DB schemas, changelogs) and specify exact sections to add or update for the redesign and `requirement_rev30`.
+   - List every Markdown file in `$PROJECT_ROOT/docs` (including `AGENT.md` / `AGENTS.md`, `README.md`, architecture docs, DB schemas, changelogs) and specify exact sections to add or update for the redesign and `requirement_rev30`.
 7. **QA & UI Verification Test Matrix:**
    - Define exact test commands, headless browser / DOM / functional checks, and verification criteria to confirm that every single UI element, DB interaction, and `requirement_rev30` item works after implementation.
 
@@ -57,7 +57,7 @@ When running in **ACT Mode**, execute **all** of the following steps in **one co
 
 ### Step 1: Create UI/UX Mockups & Design Specification (incl. `requirement_rev30`)
 - Ensure `requirement_rev30` has been fully read and mapped.
-- Using strictly locally available tools and packages (no unverified external CDN/npm additions), create interactive, runnable UI/UX mockups inside `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX` covering all screens and workflows from `requirement_rev30`.
+- Using strictly locally available tools and packages (no unverified external CDN/npm additions), create interactive, runnable UI/UX mockups inside `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX` covering all screens and workflows from `requirement_rev30`.
 - Create `UI_UX_SPECIFICATION.md` inside `Redesign_UI_UX` following the exact template formatting from `00_PROJECT_TEMPLATES`, explicitly tracing every component and workflow back to `requirement_rev30`.
 
 ### Step 2: Full Codebase & Database (`DB`) Implementation
@@ -66,7 +66,7 @@ When running in **ACT Mode**, execute **all** of the following steps in **one co
 - Preserve 100% of existing business logic and data integrity. Apply any required `requirement_rev30` DB schema/query adaptations cleanly and safely.
 
 ### Step 3: Update & Expand All Documentation (`docs/`, `AGENT.md`, etc.)
-- Audit all files in `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs`.
+- Audit all files in `$PROJECT_ROOT/docs`.
 - Update and expand all relevant documentation to reflect the new UI/UX design system, component architecture, user flows, DB interactions, and `requirement_rev30` implementation, strictly adhering to `00_PROJECT_TEMPLATES`.
 - Specifically update and extend `AGENT.md` / `AGENTS.md` (with new UI/UX rules, `requirement_rev30` constraints, directory structure, component guidelines, and DB conventions), `README.md`, architecture docs, and changelogs.
 
@@ -80,7 +80,7 @@ When running in **ACT Mode**, execute **all** of the following steps in **one co
 
 ### Step 5: Generate Detailed Final Markdown Audit Report (`FINAL_AUDIT_REPORT.md`)
 - Create a comprehensive, structured audit report saved at:
-  `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX/FINAL_AUDIT_REPORT.md`
+  `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX/FINAL_AUDIT_REPORT.md`
 - Format the report strictly according to `00_PROJECT_TEMPLATES` and include:
   1. **Executive Summary & Completion Status** (Overall pass/fail status across all tasks and `requirement_rev30`).
   2. **Requirement-by-Requirement Verification Checklist** (Explicit traceability matrix verifying every single requirement from `requirement_rev30` (`REQ-30-01` .. `REQ-30-N`) and the UI/UX plan).

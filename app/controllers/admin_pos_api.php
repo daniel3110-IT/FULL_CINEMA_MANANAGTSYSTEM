@@ -108,10 +108,10 @@ if ($api === 'preis') {
         }
         foreach ($snackInfo['positionen'] as $spos) {
             $snackLines[] = [
-                'id' => (int)$spos['ID'],
-                'name' => (string)$spos['Name'],
-                'menge' => (int)$spos['Anzahl'],
-                'einzelpreis' => (float)$spos['Einzelpreis'],
+                'id' => (int)$spos['id'],
+                'name' => (string)$spos['name'],
+                'menge' => (int)$spos['quantity'],
+                'einzelpreis' => (float)$spos['unit_price'],
                 'summe' => (float)$spos['Summe'],
             ];
         }

@@ -22,7 +22,7 @@ Runner behaviour (`dev_and_test/tests/verify_rev59_61.sh`):
 | GUI model | `python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check` | exit 0, `pos-simulation` line shows `bar=ok · karte=ok` |
 | quality gate | `bash dev_and_test/tests/quality_gate.sh` (if present) | green |
 | schema | `sudo -n mariadb -u root < app/sql/cinehausdb.sql` | idempotent, 0 errors |
-| container | `cd dev_and_test/docker_dev && docker compose --profile sim up -d --build pos-simulator` | healthy |
+| container | `cd dev_and_test/docker_containers && docker compose --profile sim up -d --build pos-simulator` | healthy |
 | container | `curl -fsS http://127.0.0.1:9090/health` | `{"status":"healthy",...}` |
 | container | POST `card/authorize` (1299 cents) | contains `"status": "approved"` |
 | container | POST `cash/settle` (due 1299, tendered 2000) | contains `"change_cents": 701` |
@@ -56,7 +56,7 @@ Exit code 0 = all green; 1 = at least one FAIL (result list names the failing ch
 | `services/pos_payment_simulator/server.py` L1–246 | Python syntax inspected; handler + main closed |
 | `dev_and_test/tools_dev/stack_registry.json` | JSON structure + commas valid incl. `pos-simulator` |
 | `dev_and_test/credentials/credentials.json` | valid incl. per-type `outcomes` block |
-| `dev_and_test/docker_dev/integrations.example.json` | valid incl. `"pos_sim": true` |
+| `dev_and_test/docker_containers/integrations.example.json` | valid incl. `"pos_sim": true` |
 
 ## 5. Known non-execution warnings
 

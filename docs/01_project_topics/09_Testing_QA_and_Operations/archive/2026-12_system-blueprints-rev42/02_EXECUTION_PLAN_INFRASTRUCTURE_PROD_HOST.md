@@ -14,7 +14,7 @@ db:
   image: mariadb:11
   environment:
     MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?bitte KINO_DB_ROOT_PASS setzen}
-    MARIADB_DATABASE: cinodamenDB
+    MARIADB_DATABASE: cinemagsys
 ```
 
 **Add two lines under `MARIADB_DATABASE`:**
@@ -27,7 +27,7 @@ db:
 
 **Existing volume handling:** If the volume already exists and the user was never created, run:
 ```bash
-docker exec cinehaus-db mariadb -u root -p<ROOT_PASS> -e "CREATE USER IF NOT EXISTS 'cinehaus_app'@'%' IDENTIFIED BY '<PASS>'; GRANT ALL ON cinodamenDB.* TO 'cinehaus_app'@'%'; FLUSH PRIVILEGES;"
+docker exec cinehaus-db mariadb -u root -p<ROOT_PASS> -e "CREATE USER IF NOT EXISTS 'cinehaus_app'@'%' IDENTIFIED BY '<PASS>'; GRANT ALL ON cinemagsys.* TO 'cinehaus_app'@'%'; FLUSH PRIVILEGES;"
 ```
 Or use the `db-sync-credentials.sh` script from file 01.
 
@@ -74,7 +74,7 @@ RUN mkdir -p /var/www/html/kino/receipts /var/www/html/kino/backups \
 
 **Target:** New cron job or systemd timer on the host:
 ```bash
-docker exec cinehaus-db mariadb-dump -u root -p<ROOT_PASS> cinodamenDB | gzip > /backup/cinehaus_$(date +%Y%m%d_%H%M%S).sql.gz
+docker exec cinehaus-db mariadb-dump -u root -p<ROOT_PASS> cinemagsys | gzip > /backup/cinehaus_$(date +%Y%m%d_%H%M%S).sql.gz
 ```
 
 Keep last 7 daily backups + 4 weekly. Rotation via `find /backup -mtime +30 -delete`.

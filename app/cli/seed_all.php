@@ -85,6 +85,7 @@ $scripte = [
     'seed_bulk.php',        // Rev. 31: Admin Haupt + 6 named staff + 20 members (bis 2050)
                             //          + ~440 bulk records (bookings 9500–9799, …)
     'seed_demo_data.php',   // 150 dashboard records
+    'seed_gastro_demo.php', // Rev. 88: 174 gastronomy demo records (band 7601–7666)
     'seed_news.php',        // demo news 6001–6007
     'seed_films.php',       // catalog expansion
     'seed_movies_2026.php', // Rev. 63: 22 now-showing/upcoming movies + showtimes

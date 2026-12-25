@@ -76,8 +76,13 @@ $gastroUpgrade    = gastro_lounge_upgrade();
 $gastroScreenings = gastro_screenings(12);
 $gastroGewaehlt   = (int)($_GET['vorstellung'] ?? 0);
 if ($gastroGewaehlt < 1 && $gastroScreenings !== []) {
-    $gastroGewaehlt = (int)$gastroScreenings[0]['ID_Auffuehrung'];
+    $gastroGewaehlt = (int)$gastroScreenings[0]['screening_id'];
 }
 $gastroSlots = gastro_time_slots_for($gastroGewaehlt);
+
+// Rev. 88: unified catalog — Dolibarr REST (cached) first, legacy DB fallback.
+require_once __DIR__ . '/../includes/gastro_catalog.php';
+$gastroKatalog = gastro_catalog_load('restaurant');
+$gastroPills   = gastro_scope_pills('restaurant');
 
 $renderView = true;

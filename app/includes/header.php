@@ -6,7 +6,7 @@
  *  - D1: login status bar is dropped; account chip (avatar + name) with dropdown
  *        in the nav (My account / Admin interface / Log out).
  *  - D2: Nav-Cluster: Home, Programm flach; „Angebote“ (Specials, Deals,
- *        Vouchers, snacks) and "Info" (seat plan, reviews, imprint)
+ *        Vouchers, snacks) and "info" (seat plan, reviews, imprint)
  *        als nativen <details>-Dropdowns (funktionieren ohne JS).
  *  - D3/V1: Admin-Nav in 5 Gruppen (Programmierung, Vertrieb, Katalog, Haus,
  *        System) als aufklappbare Gruppen statt 11 flacher Links.
@@ -14,6 +14,8 @@
 
 require_once __DIR__ . '/media_paths.php';
 require_once __DIR__ . '/assets.php';   // Rev. 81: css_links() — filemtime-versioned layer
+require_once __DIR__ . '/sso_bridge.php';   // Rev. 89: cross-container SSO hand-off URLs
+require_once __DIR__ . '/service_urls.php'; // Rev. 90: env-portable service base URLs
 
 $angemeldet = benutzer();
 
@@ -32,6 +34,53 @@ if (((string)($aktiv ?? '')) === 'cinema_control') {
     <link rel="stylesheet" href="assets/css/cinema_control.css?v=<?= $ccCssVer ?>">
 </head>
 <body class="ch-cc-body">
+<?php
+    // Rev. 89: CinemaControlSystem Center top bar — design-system parity with the
+    // Cinema Website / Management Center: logo top-left; DE/EN language switch,
+    // login status and "Back to Management Center" top-right.
+    $ccSprache = i18n_sprache() === 'de' ? 'en' : 'de';
+    $ccName = '';
+    if ($angemeldet !== null) {
+        $ccName = trim((string)($angemeldet['name'] ?? '')) !== ''
+            ? (string)$angemeldet['name']
+            : (string)($angemeldet['email'] ?? 'Konto');
+    }
+    // Rev. 89: signed SSO hand-off to the Management Center for LDAP accounts
+    // (falls back to the plain URL when the bridge is off / local accounts).
+    $ccHandoff = $angemeldet !== null
+        && strtolower((string)($angemeldet['auth_source'] ?? '')) === 'ldap';
+    $ccMcUrl = $ccHandoff
+        ? sso_container_url(service_url('management_center') . '/',
+            (int)($angemeldet['member_id'] ?? 0), (string)($angemeldet['email'] ?? ''))
+        : service_url('management_center') . '/';
+    ?>
+<header class="ch-cc-topbar">
+    <a href="<?= e(seite('cinema_control')) ?>" class="ch-cc-topbar__brand ch-brand"
+       aria-label="CinemaControlSystem Center">
+        <?= icon('cinehouse') ?>
+        <span class="ch-wordmark">CineHouse</span>
+        <span class="ch-badge">CinemaControlSystem Center</span>
+    </a>
+    <div class="ch-cc-topbar__tools">
+        <a class="ch-btn ch-btn--small ch-lang-toggle" hreflang="<?= e($ccSprache) ?>"
+           href="<?= e(i18n_sprachlink($ccSprache, 'cinema_control')) ?>">
+            <?= i18n_flagge($ccSprache) ?> <?= e($ccSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
+        </a>
+        <?php if ($ccName !== '') : ?>
+            <span class="ch-konto-chip ch-konto-chip--static">
+                <span class="ch-konto-chip__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($ccName, 0, 1))) ?></span>
+                <span class="ch-konto-chip__name"><?= e($ccName) ?></span>
+            </span>
+        <?php else : ?>
+            <a class="ch-btn ch-btn--small" href="<?= e(seite('login')) ?>">
+                <?= icon('lock') ?> <?= __t('Anmelden', 'Log in') ?>
+            </a>
+        <?php endif; ?>
+        <a class="ch-btn ch-btn--small ch-btn--primary" href="<?= e($ccMcUrl) ?>">
+            ← <?= __t('Zurück zum Management Center', 'Back to Management Center') ?>
+        </a>
+    </div>
+</header>
 <main class="ch-cc-main" id="inhalt">
 <?php
     return;
@@ -81,6 +130,68 @@ if ($posSeite) {
 <body>
 <?php require __DIR__ . '/env_banner.php'; // Rev. 84 (S5b): dev/sim banner ?>
 <a class="ch-skip" href="#inhalt">Zum Inhalt springen</a>
+<?php
+// Rev. 89: the Management Center (:8098, CINEHAUS_APP_MODE=admin) renders its own
+// slim top bar: logo top-left; DE/EN language switch, user/login status and the
+// "Back to Cinema Website" button top-right. The public navigation is not part of
+// the admin route scope (app_mode.php allowlist).
+$istMgmtCenter = function_exists('app_modus') && app_modus() === 'admin';
+$mcSprache = i18n_sprache() === 'de' ? 'en' : 'de';
+$mcZielRoute = (string)($aktiv ?? '');
+if ($mcZielRoute === '') {
+    $mcZielRoute = function_exists('modus_start_route') ? modus_start_route() : 'home';
+}
+$mcName = '';
+if ($angemeldet !== null) {
+    $mcName = trim((string)($angemeldet['name'] ?? '')) !== ''
+        ? (string)$angemeldet['name']
+        : (string)($angemeldet['email'] ?? 'Konto');
+}
+// Rev. 89: signed SSO hand-off back to the Cinema Website for LDAP accounts.
+$mcHandoff = $angemeldet !== null
+    && strtolower((string)($angemeldet['auth_source'] ?? '')) === 'ldap';
+$mcWebsiteUrl = $mcHandoff
+    ? sso_container_url(service_url('cinema_website') . '/',
+        (int)($angemeldet['member_id'] ?? 0), (string)($angemeldet['email'] ?? ''))
+    : service_url('cinema_website') . '/';
+?>
+<?php if ($istMgmtCenter) : ?>
+<header class="ch-header ch-header--mgmtcenter">
+    <div class="ch-header__logo">
+        <a href="<?= e(seite($mcZielRoute)) ?>" class="ch-brand" aria-label="Management Center">
+            <?= icon('cinehouse') ?>
+            <span class="ch-wordmark">CineHouse</span>
+            <span class="ch-badge"><?= e(__t('Management Center', 'Management Center')) ?></span>
+        </a>
+    </div>
+    <div class="ch-header__tools">
+        <a class="ch-btn ch-btn--small ch-lang-toggle" hreflang="<?= e($mcSprache) ?>"
+           href="<?= e(i18n_sprachlink($mcSprache, $mcZielRoute)) ?>">
+            <?= i18n_flagge($mcSprache) ?> <?= e($mcSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
+        </a>
+        <?php if ($mcName !== '') : ?>
+            <span class="ch-konto-chip ch-konto-chip--static">
+                <span class="ch-konto-chip__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($mcName, 0, 1))) ?></span>
+                <span class="ch-konto-chip__name"><?= e($mcName) ?></span>
+            </span>
+        <?php else : ?>
+            <a class="ch-btn ch-btn--small" href="<?= e(seite('login')) ?>">
+                <?= icon('lock') ?> <?= __t('Anmelden', 'Log in') ?>
+            </a>
+        <?php endif; ?>
+        <?php // Rev. 89: quick window-switch Management Center ↔ Nextcloud (LDAP staff, new window). ?>
+        <?php if ($mcHandoff) : ?>
+            <a class="ch-btn ch-btn--small" target="_blank" rel="noopener noreferrer"
+               href="<?= e(rtrim((string)konfiguration('nextcloud_url', service_url('nextcloud')), '/')) ?>/">
+                <?= icon('key') ?> Nextcloud
+            </a>
+        <?php endif; ?>
+        <a class="ch-btn ch-btn--small ch-btn--primary" href="<?= e($mcWebsiteUrl) ?>">
+            ← <?= __t('Zurück zur Cinema Website', 'Back to Cinema Website') ?>
+        </a>
+    </div>
+</header>
+<?php else : ?>
 <header class="ch-header">
     <div class="ch-header__logo">
         <?php // Rev. 84 (D1): CineHouse brand mark — house roof + film perforations + play. ?>
@@ -117,11 +228,12 @@ if ($posSeite) {
                 'specials'   => [__t('Specials', 'Specials'), 'star'],
                 'deals'      => [__t('Deals', 'Deals'), 'ticket'],
                 'vouchers' => [__t('Gutscheine', 'Vouchers'), 'gift'],
-                // Rev. 84 (S2): public gastronomy & restaurant entry.
-                'gastronomie' => [__t('Gastronomie', 'Gastronomy'), 'drink'],
-                // Rev. 84 (S3): public bar & lounge entry.
+            ];
+            // Rev. 88: top-level "Gastronomie" dropdown (restaurant, bar, snacks).
+            $gastroNav = [
+                'gastronomie' => [__t('Restaurant', 'Restaurant'), 'drink'],
                 'bar' => [__t('Bar & Lounge', 'Bar & Lounge'), 'cocktail'],
-                'snacks'     => [__t('Snacks & Getränke', 'Snacks & Drinks'), 'popcorn'],
+                'snacks' => [__t('Snacks & Getränke', 'Snacks & Drinks'), 'popcorn'],
             ];
             $infoNav = [
                 'seating_chart'        => [__t('Saalplan', 'Seating chart'), 'seat'],
@@ -162,7 +274,29 @@ if ($posSeite) {
             </li>
 
             <?php
-            // "Info" dropdown as native <details> – works without JS too.
+            // Rev. 88: "Gastronomie" dropdown (Restaurant / Bar & Lounge /
+            // Snacks & Getränke) — opens + highlights when a sub-page is active.
+            $gastroAktiv = in_array((string)($aktiv ?? ''), array_keys($gastroNav), true);
+            ?>
+            <li class="ch-nav__dropdown">
+                <details class="ch-nav__details" <?= $gastroAktiv ? 'open' : '' ?>>
+                    <summary class="ch-nav__link<?= $gastroAktiv ? ' is-active' : '' ?>">
+                        <?= icon('drink') ?><?= __t('Gastronomie', 'Gastronomy') ?>
+                    </summary>
+                    <ul class="ch-nav__sub">
+                        <?php foreach ($gastroNav as $ziel => [$label, $iconName]) : ?>
+                            <li>
+                                <a class="ch-nav__link<?= (($aktiv ?? '') === $ziel) ? ' is-active' : '' ?>"
+                                   href="<?= e(seite($ziel)) ?>"
+                                   <?= ($aktiv ?? '') === $ziel ? 'aria-current="page"' : '' ?>><?= icon($iconName) ?><?= e($label) ?></a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+            </li>
+
+            <?php
+            // "info" dropdown as native <details> – works without JS too.
             $infoAktiv = ($aktiv ?? null) !== null && array_key_exists((string)$aktiv, $infoNav);
             ?>
             <li class="ch-nav__dropdown">
@@ -188,12 +322,28 @@ if ($posSeite) {
             <?php else : ?>
                 <?php
                 // Rev. 11.3 (D1): account chip replaces the separate login status bar.
-                $kontoName = trim((string)($angemeldet['Name'] ?? '')) !== ''
-                    ? (string)$angemeldet['Name']
-                    : (string)($angemeldet['Email'] ?? 'Konto');
+                $kontoName = trim((string)($angemeldet['name'] ?? '')) !== ''
+                    ? (string)$angemeldet['name']
+                    : (string)($angemeldet['email'] ?? 'Konto');
                 $kontoInit = mb_strtoupper(mb_substr($kontoName, 0, 1));
                 $kontoAktiv = in_array((string)($aktiv ?? ''), ['account', 'member', 'admin_films'], true);
+                // Rev. 89: signed SSO hand-off to the Management Center (LDAP accounts)
+                // so the login on the Cinema Website carries over without a second prompt.
+                $mcButtonUrl = strtolower((string)($angemeldet['auth_source'] ?? '')) === 'ldap'
+                    ? sso_container_url(service_url('management_center') . '/',
+                        (int)($angemeldet['member_id'] ?? 0), (string)($angemeldet['email'] ?? ''))
+                    : service_url('management_center') . '/';
                 ?>
+                <?php // Rev. 89: single "Management Center" button replaces the former
+                      // Admin-Interface / Management-Interface dropdown items (staff only). ?>
+                <?php if (ist_personal()) : ?>
+                <li class="ch-nav__mgmtcenter">
+                    <a class="ch-btn ch-btn--primary ch-btn--small" href="<?= e($mcButtonUrl) ?>"
+                       target="_blank" rel="noopener noreferrer">
+                        <?= icon('menu') ?> <?= __t('Management Center', 'Management Center') ?>
+                    </a>
+                </li>
+                <?php endif; ?>
                 <li class="ch-nav__konto">
                     <details class="ch-nav__details ch-konto-chip-details" <?= $kontoAktiv ? 'open' : '' ?>>
                         <summary class="ch-konto-chip" aria-label="Konto: <?= e($kontoName) ?>">
@@ -201,7 +351,10 @@ if ($posSeite) {
                             <span class="ch-konto-chip__name"><?= e($kontoName) ?></span>
                         </summary>
                         <ul class="ch-nav__sub">
+                            <?php // Rev. 89: staff use the Management Center button; "Mein Konto" stays customer-only. ?>
+                            <?php if (!ist_personal()) : ?>
                             <li><a class="ch-nav__link" href="<?= e(seite('account')) ?>"><?= icon('user') ?><?= __t('Mein Konto', 'My account') ?></a></li>
+                            <?php endif; ?>
                             <?php // Rev. 80: "Mein CineClub" visible ONLY for active members ?>
                             <?php // (strict gate in controllers/member.php: requireCineClub) ?>
                             <?php if (hat_aktive_mitgliedschaft(benutzer_id())) : ?>
@@ -211,15 +364,9 @@ if ($posSeite) {
                                 </a>
                             </li>
                             <?php endif; ?>
-                            <?php if (hat_rolle('mgmt')) : ?>
-                                <li><a class="ch-nav__link" href="<?= e(seite('admin_panel')) ?>"><?= icon('menu') ?><?= __t('Admin-Interface', 'Admin Interface') ?></a></li>
-                            <?php endif; ?>
-                            <?php // Rev. 30: management interface for ALL staff (admins + employees) ?>
-                            <?php if (ist_personal()) : ?>
-                                <li><a class="ch-nav__link" href="<?= e(seite('management')) ?>">
-                                    <?= icon('menu') ?><?= __t('Management-Interface', 'Management Interface') ?>
-                                </a></li>
-                            <?php endif; ?>
+                            <?php // Rev. 89: the former Admin-Interface / Management-Interface
+                                  // dropdown entries moved to the top-level "Management Center"
+                                  // button above (opens the Management Center :8098 in a new tab). ?>
                             <li>
                                 <form class="ch-nav__form" method="post" action="<?= e(seite('logout')) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -252,6 +399,7 @@ if ($posSeite) {
     </nav>
 <?php endif; ?>
 </header>
+<?php endif; // Rev. 89: end of Management Center top bar vs. public header ?>
 <?php
 // Rev. 48.4 (master prompt §2.1): full-width + full-viewport panel shell routes.
 // Rev. 57: EVERY admin_* route and the management interface fill the full

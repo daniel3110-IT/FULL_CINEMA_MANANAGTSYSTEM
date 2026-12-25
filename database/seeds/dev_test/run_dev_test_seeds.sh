@@ -9,7 +9,7 @@ set -euo pipefail
 # are already imported (base schema + static demo catalogue).
 #
 # Env: KINO_DB_HOST (default 127.0.0.1), KINO_DB_PORT (default 3306),
-#      KINO_DB_NAME (default cinodamenDB), privileged credentials via
+#      KINO_DB_NAME (default cinemagsys), privileged credentials via
 #      MARIADB_ROOT_PASS or KINO_DB_ROOT_PASS, KINO_DB_ROOT_USER (default root).
 # Requires the mariadb (or mysql) CLI on PATH.
 # =============================================================================
@@ -19,7 +19,7 @@ SQL_DIR="$PROJECT_ROOT/database/seeds/dev_test/sql"
 
 DB_HOST="${KINO_DB_HOST:-127.0.0.1}"
 DB_PORT="${KINO_DB_PORT:-3306}"
-DB_NAME="${KINO_DB_NAME:-cinodamenDB}"
+DB_NAME="${KINO_DB_NAME:-cinemagsys}"
 DB_USER="${KINO_DB_ROOT_USER:-root}"
 DB_PASS="${MARIADB_ROOT_PASS:-${KINO_DB_ROOT_PASS:-}}"
 

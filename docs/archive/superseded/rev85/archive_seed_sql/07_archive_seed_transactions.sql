@@ -8,7 +8,7 @@
 -- Import after 04 (screenings) and 05 (users).
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- 0) FK-safe cleanup of our own range (children first) ----------------------
 DELETE FROM `Zahlung`         WHERE `ID_Reservierung` BETWEEN 30000 AND 30274;

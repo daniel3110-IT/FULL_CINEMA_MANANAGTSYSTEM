@@ -14,11 +14,11 @@
 --   sudo mariadb -u root < app/sql/13_pos_zreport_columns.sql
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'KassenSession'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'KassenSession'
       AND COLUMN_NAME = 'IstBestand') = 0,
   'ALTER TABLE `KassenSession` ADD COLUMN `IstBestand` DECIMAL(10,2) NULL AFTER `Startbestand`',
   'SELECT 1'));
@@ -26,7 +26,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = 'cinodamenDB' AND TABLE_NAME = 'KassenSession'
+    WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'KassenSession'
       AND COLUMN_NAME = 'Differenz') = 0,
   'ALTER TABLE `KassenSession` ADD COLUMN `Differenz` DECIMAL(10,2) NULL AFTER `IstBestand`',
   'SELECT 1'));

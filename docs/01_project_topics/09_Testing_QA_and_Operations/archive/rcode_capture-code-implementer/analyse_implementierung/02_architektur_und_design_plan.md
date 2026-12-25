@@ -3,7 +3,7 @@
 > **Zweck:** Ziel-Architektur, Ordner-Layout, Modul-/Contract-Spezifikation, RBAC-Matrix, KI-Architektur, Datenbank-Migrationen und UI/UX-Design-Spezifikation für die Umsetzung (Phase 2, ACT).
 > **Quellen:** `01_audit_und_fehleranalyse.md`, `audit_Planung_dodu/01…08`, `docs/02_architecture_and_design/{01,02,04,05,06,07}*`, `docs/02_architecture_and_design/design_analysis.md`, `docs/guidelines/GUIDELINES.md`, `_project_projekt_manahmet tempalet/{AGENTS.md, workflows/02-architecture-incremental.md, blueprints/*, finops/*}`.
 > **Erstellt:** 15.12.2026 · **Status:** Plan (Zielbild) — Änderungen am Ist erst in `03_step_by_step_implementierung.md`.
-> **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+> **ROOT** = `$PROJECT_ROOT/`
 
 ## 1. Leitprinzipien (verbindlich)
 

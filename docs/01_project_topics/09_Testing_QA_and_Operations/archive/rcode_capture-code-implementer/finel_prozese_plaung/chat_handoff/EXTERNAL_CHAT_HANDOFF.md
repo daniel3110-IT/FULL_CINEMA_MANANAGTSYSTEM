@@ -12,7 +12,7 @@
 
 | Item | Value |
 |---|---|
-| Workspace | `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/` |
+| Workspace | `$PROJECT_ROOT/` |
 | Repo state | **Rev. 45** (docs index dated 15.12.2026); branch `master`, HEAD `32c9623` |
 | Uncommitted work | ⚠️ **large docs reorganisation in working tree** (`git status`: M AGENT.md, M LDAP_AUTH_FIX.md, M docs/00_future_project/README.md, many `D` under `docs/00_future_project/` = moved to `docs/01_project_requirements/`). **Never revert / never commit blind.** |
 | Measured size | 760 files / 76 840 lines (excl. caches) — see `inventory_2026-12-16.md` |
@@ -35,7 +35,7 @@
 | 00 | `00_phase_bootstrap_and_inventory.md` | **DONE** (16.12.2026) | plan files + README + handoff + inventory + PDF extract + git baseline |
 | 01 | `01_phase_system_audit.md` | **DONE** (16.12.2026) | `SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md` created; drift F-01..F-03 fixed; `code_audit.py` exit 0 |
 | 02 | `02_phase_finops_calibration.md` | **DONE** (16.12.2026) | FINOPS report created; ledger reconciled (P1 actuals $73.91 · P2 cap $15 proposed); effort ch. 12; `code_audit.py` exit 0 |
-| 03 | `03_phase_dev_test_consolidation.md` | **DONE** (16.12.2026) | `dev_and_test/` created (tests, simulations, docker_dev, tools_dev, bin/demo.sh); compat symlinks at old paths; smoke 33/33 both paths; code_audit exit 0. Docker-host gates pending (no docker/php CLI here) |
+| 03 | `03_phase_dev_test_consolidation.md` | **DONE** (16.12.2026) | `dev_and_test/` created (tests, simulations, docker_containers, tools_dev, bin/demo.sh); compat symlinks at old paths; smoke 33/33 both paths; code_audit exit 0. Docker-host gates pending (no docker/php CLI here) |
 | 04 | `04_phase_github_template_export.md` | **DONE** (16.12.2026) | canonical v1.1.0 suite README rewritten; export `KI_PROJECT_TEMPLATES/` (100 files, TREES_EQUAL); tempalet copy → pointer README; secret scan clean |
 | 05 | `05_phase_mvp_and_roadmap.md` | **DONE** (16.12.2026) | M1–M5 requirement stubs in `docs/00_future_project/`; ledger §6b roadmap budget; M0 gates confirmed (Docker-host gates pending) |
 
@@ -96,8 +96,8 @@ root: docker-compose.yml (cinehaus-prod, :8090) · Dockerfile (php:8.5-apache + 
   (newer on every differing file: FE/BE/api blueprints + 3 extra finops files). Export `KI_PROJECT_TEMPLATES/`
   created (100 files incl. `.gitignore`, TREES_EQUAL); tempalet copy README → pointer (roles untouched).
 - **F-08 (Phase 03, check) — RESOLVED 16.12.2026** `tools/.docker_proxy_token` and `kino/backups/` WERE in `.gitignore`
-  (old paths) — new physical paths added (`.gitignore` Rev. 46: dev_and_test/docker_dev/.env(.example),
-  tools_dev/.docker_proxy_token, docker_dev/integrations.json, ldap/generated/, simulations/_data_store/) → `git check-ignore` verified.
+  (old paths) — new physical paths added (`.gitignore` Rev. 46: dev_and_test/docker_containers/.env(.example),
+  tools_dev/.docker_proxy_token, docker_containers/integrations.json, ldap/generated/, simulations/_data_store/) → `git check-ignore` verified.
   `Films` root entry not yet identified (low priority, check on next session).
 - **F-09 (Phase 03/04) — FOUND + FIXED 16.12.2026** `.gitignore` Rev. 45 line 13: **`test_credentials.md` is gitignored**
   (nc-provision.sh writes generated credentials into it; earlier revisions committed a fictional-only version).
@@ -119,13 +119,13 @@ Client order: "Remove all resource limits ... no longer needed. cleanup".
 
 | Change | File(s) |
 |---|---|
-| Removed **11 `deploy.resources.limits` blocks** (2 prod: web/db · 9 dev: web, db, phpmyadmin, ldap, lam, nextcloud-db, nextcloud, collabora, coturn) | `docker-compose.yml`, `dev_and_test/docker_dev/docker-compose.yml` |
+| Removed **11 `deploy.resources.limits` blocks** (2 prod: web/db · 9 dev: web, db, phpmyadmin, ldap, lam, nextcloud-db, nextcloud, collabora, coturn) | `docker-compose.yml`, `dev_and_test/docker_containers/docker-compose.yml` |
 | Comments updated (Rev. 47 markers, header budget paragraph rewritten, per-service cap comments removed, nextcloud-db note) | both compose files |
 | Hardware section rewritten (planning estimates only; "no per-container limits") + Rev. 47 changelog entry | `README.md` |
 | §1.6 / §2.1 table ("Limits" = –) / §4 note | `docs/03_guides/SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md` |
 | Infra-Ledger §4 rows → "keine (Rev. 47 entfernt)", worst-case sum retired | `docs/finops/ledger.md` |
 | Dev-stack table + hardware paragraph | `docs/guidelines/SYSTEM_INFRASTRUCTURE.md` |
-| Hardware sections updated | `docs/flach/INSTALLATION_DOCKER_DEV.md`, `docs/flach/AI_INTEGRATION_GUIDE.md` |
+| Hardware sections updated | `docs/flach/INSTALLATION_DOCKER_CONTAINERS.md`, `docs/flach/AI_INTEGRATION_GUIDE.md` |
 | Index wording ("Hardware") | `docs/README.md` |
 | GUI labels: "RAM cap" → "RAM est."; help text "Σ RAM estimates … stack_registry.json" (budget guard kept — registry-based, NOT compose-based) | `dev_and_test/tools_dev/cinehaus_control_gui.py` |
 | Lesson L-9 note "(KI_CINEHAUS removed its own limits in Rev. 47)" + export sync | `docs/_project-templates/blueprints/reference/lessons-from-cinehaus.md`, `../00_PROJECT_TEMPLATES/…` |

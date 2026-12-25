@@ -27,30 +27,30 @@
     <div class="ch-grid ch-grid--filme">
         <?php foreach ($filmeRes as $film) : ?>
         <article class="ch-card ch-card--film">
-            <h2 class="ch-card__title"><?= e($film['Titel']) ?></h2>
+            <h2 class="ch-card__title"><?= e($film['title']) ?></h2>
             <p class="ch-text-muted">
-                <?= e($film['Genre']) ?> · FSK ab <?= (int)$film['FSK'] ?>
-                · Ticket ab <?= number_format((float)$film['Preis'], 2, ',', '.') ?>&nbsp;&euro;
+                <?= e($film['genre']) ?> · FSK ab <?= (int)$film['age_rating'] ?>
+                · Ticket ab <?= number_format((float)$film['price'], 2, ',', '.') ?>&nbsp;&euro;
             </p>
             <p class="ch-mb">
-                <span class="ch-badge"><?= e($film['Format']) ?></span>
-                <span class="ch-badge"><?= e($film['Sprache']) ?></span>
-                <?php if ($film['Premiere'] !== null && strtotime((string)$film['Premiere']) > time()) : ?>
-                    <span class="ch-badge ch-badge--ok">Premiere <?= e(date('d.m.Y', strtotime((string)$film['Premiere']))) ?></span>
+                <span class="ch-badge"><?= e($film['format']) ?></span>
+                <span class="ch-badge"><?= e($film['language']) ?></span>
+                <?php if ($film['premiere_date'] !== null && strtotime((string)$film['premiere_date']) > time()) : ?>
+                    <span class="ch-badge ch-badge--ok">Premiere <?= e(date('d.m.Y', strtotime((string)$film['premiere_date']))) ?></span>
                 <?php endif; ?>
             </p>
 
-            <?php $slots = $slotsByFilm[(int)$film['ID_Film']] ?? []; ?>
+            <?php $slots = $slotsByFilm[(int)$film['film_id']] ?? []; ?>
             <?php if ($slots === []) : ?>
                 <p class="ch-text-muted">Keine Vorstellungen mehr im Programm.</p>
             <?php else : ?>
                 <div class="ch-slot-list">
                     <?php foreach ($slots as $slot) : ?>
                         <a class="ch-slot"
-                           href="<?= e(seite('seats', ['screening' => (int)$slot['ID_Auffuehrung'], 'modus' => 'combo'])) ?>"
+                           href="<?= e(seite('seats', ['screening' => (int)$slot['screening_id'], 'modus' => 'combo'])) ?>"
                            title="Direkt zur Sitzwahl im Kombi-Builder">
-                            <?= e(date('d.m.', strtotime((string)$slot['Datum']))) ?>
-                            · <?= e(substr((string)$slot['Uhrzeit'], 0, 5)) ?>
+                            <?= e(date('d.m.', strtotime((string)$slot['date']))) ?>
+                            · <?= e(substr((string)$slot['screening_time'], 0, 5)) ?>
                             · <?= isset($slot['SaalName']) ? saal_farbchip((string)$slot['SaalName']) : '?' ?>
                             <?php if (($slot['SaalTyp'] ?? '') === 'imax') : ?>
                                 <span class="ch-badge">IMAX</span>

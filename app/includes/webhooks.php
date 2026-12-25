@@ -34,7 +34,7 @@ function webhook_signieren(string $body): string
 }
 
 /**
- * Rev. P2 (S-08): eingehende Webhook-Signatur pruefen (konstantzeitlich).
+ * Rev. P2 (S-08): eingehende webhooks-Signatur pruefen (konstantzeitlich).
  * Receivers compare the header X-Cinehaus-Signatur with this function.
  * Without a configured secret, false is deliberately returned (fail-closed).
  */
@@ -49,7 +49,7 @@ function webhook_pruefen(string $body, string $signatur): bool
 }
 
 /**
- * Send a signed JSON payload to a webhook URL.
+ * Send a signed JSON payload to a webhook url.
  * @return array{ok:bool,status:int,info:string}
  */
 function webhook_senden(string $url, string $event, array $daten): array
@@ -58,10 +58,10 @@ function webhook_senden(string $url, string $event, array $daten): array
         return ['ok' => false, 'status' => 0, 'info' => 'PHP-Curl-Erweiterung fehlt.'];
     }
     if (!filter_var($url, FILTER_VALIDATE_URL)) {
-        return ['ok' => false, 'status' => 0, 'info' => 'Ungültige Webhook-URL.'];
+        return ['ok' => false, 'status' => 0, 'info' => 'Ungültige webhooks-url.'];
     }
-    $body = json_encode($daten + ['event' => $event, 'Zeit' => date('c')], JSON_UNESCAPED_UNICODE);
-    $header = ['Content-Type: application/json', 'X-Cinehaus-Event: ' . $event];
+    $body = json_encode($daten + ['event' => $event, 'created_at' => date('c')], JSON_UNESCAPED_UNICODE);
+    $header = ['Content-Type: application/json', 'X-Cinehaus-event: ' . $event];
     $signatur = webhook_signieren((string)$body);
     if ($signatur !== '') {
         $header[] = 'X-Cinehaus-Signatur: ' . $signatur;
@@ -81,7 +81,7 @@ function webhook_senden(string $url, string $event, array $daten): array
     $fehler = curl_error($ch);
     // Rev. P2 (Q-3): curl_close() entfernt (PHP 8.5 deprecated, seit 8.0 wirkungslos).
     if ($roh === false) {
-        error_log('Webhook-Verbindungsfehler (' . $url . '): ' . $fehler);
+        error_log('webhooks-Verbindungsfehler (' . $url . '): ' . $fehler);
         return ['ok' => false, 'status' => $status, 'info' => 'Verbindungsfehler: ' . $fehler];
     }
     return [
@@ -91,19 +91,19 @@ function webhook_senden(string $url, string $event, array $daten): array
     ];
 }
 
-/** Zustellung im WebhookLog festhalten (darf nie brechen). */
+/** Zustellung im webhook_logs festhalten (darf nie brechen). */
 function webhook_log(?int $idWebhook, ?int $idReservierung, bool $ok, string $info): void
 {
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO WebhookLog (ID_Webhook, ID_Reservierung, Erfolg, Info) VALUES (?, ?, ?, ?)'
+            'INSERT INTO webhook_logs (webhook_id, reservation_id, success, info) VALUES (?, ?, ?, ?)'
         );
         $nullWebhook = $idWebhook;
         $nullRes     = $idReservierung;
         $okInt = (int)$ok;
         $stmt->execute([$nullWebhook, $nullRes, $okInt, $info]);
     } catch (PDOException) {
-        error_log('WebhookLog-Eintrag fehlgeschlagen: ' . $info);
+        error_log('webhook_logs-Eintrag fehlgeschlagen: ' . $info);
     }
 }
 
@@ -123,7 +123,7 @@ function webhook_einreihen(int $idWebhook, string $event, array $daten, int $ver
 {
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO WebhookQueue (ID_Webhook, Event, Payload, Versuche, NaechsterVersuch)
+            'INSERT INTO webhook_queue (webhook_id, event, payload, attempts, next_attempt_at)
              VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))'
         );
         $stmt->execute([
@@ -134,7 +134,7 @@ function webhook_einreihen(int $idWebhook, string $event, array $daten, int $ver
             webhook_backoff_minuten($versuche),
         ]);
     } catch (PDOException) {
-        error_log('WebhookQueue-Eintrag fehlgeschlagen: ' . $event);
+        error_log('webhook_queue-Eintrag fehlgeschlagen: ' . $event);
     }
 }
 
@@ -160,7 +160,7 @@ function webhook_zustellen(
 
 /**
  * Broadcast an event to every active webhook target (Rev. 46: film_geaendert
- * and other change hooks). Failed deliveries land in WebhookQueue.
+ * and other change hooks). Failed deliveries land in webhook_queue.
  * @param array<string,mixed> $daten
  * @return int number of successful deliveries
  */
@@ -168,12 +168,12 @@ function webhook_ereignis(string $event, array $daten): int
 {
     $ok = 0;
     try {
-        $ziele = pdo()->query('SELECT ID, URL FROM Webhook WHERE Aktiv = 1')->fetchAll(PDO::FETCH_ASSOC);
+        $ziele = pdo()->query('SELECT id, url FROM webhooks WHERE is_active = 1')->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
         return 0;
     }
     foreach ($ziele as $w) {
-        $r = webhook_zustellen((int)$w['ID'], (string)$w['URL'], $event, $daten);
+        $r = webhook_zustellen((int)$w['id'], (string)$w['url'], $event, $daten);
         if ($r['ok']) {
             $ok++;
         }
@@ -191,11 +191,11 @@ function webhook_queue_abarbeiten(int $maxVersuche = 5): array
     $fehlgeschlagen = 0;
     try {
         $stmt = pdo()->prepare(
-            'SELECT q.ID, q.ID_Webhook, q.Event, q.Payload, q.Versuche, w.URL
-               FROM WebhookQueue q
-               JOIN Webhook w ON w.ID = q.ID_Webhook AND w.Aktiv = 1
-              WHERE q.NaechsterVersuch <= NOW() AND q.Versuche < ?
-              ORDER BY q.NaechsterVersuch
+            'SELECT q.id, q.webhook_id, q.event, q.payload, q.attempts, w.url
+               FROM webhook_queue q
+               JOIN webhooks w ON w.id = q.webhook_id AND w.is_active = 1
+              WHERE q.next_attempt_at <= NOW() AND q.attempts < ?
+              ORDER BY q.next_attempt_at
               LIMIT 50'
         );
         $stmt->execute([$maxVersuche]);
@@ -204,27 +204,27 @@ function webhook_queue_abarbeiten(int $maxVersuche = 5): array
         return ['ok' => 0, 'failed' => 0];
     }
     foreach ($faellig as $q) {
-        $daten = json_decode((string)$q['Payload'], true);
+        $daten = json_decode((string)$q['payload'], true);
         $daten = is_array($daten) ? $daten : [];
-        $ergebnis = webhook_senden((string)$q['URL'], (string)$q['Event'], $daten);
+        $ergebnis = webhook_senden((string)$q['url'], (string)$q['event'], $daten);
         webhook_log(
-            (int)$q['ID_Webhook'],
+            (int)$q['webhook_id'],
             null,
             $ergebnis['ok'],
-            $ergebnis['info'] . ' [Retry ' . $q['Event'] . ']'
+            $ergebnis['info'] . ' [Retry ' . $q['event'] . ']'
         );
         if ($ergebnis['ok']) {
-            pdo()->prepare('DELETE FROM WebhookQueue WHERE ID = ?')->execute([(int)$q['ID']]);
+            pdo()->prepare('DELETE FROM webhook_queue WHERE id = ?')->execute([(int)$q['id']]);
             $ok++;
         } else {
-            $versuche = (int)$q['Versuche'] + 1;
+            $versuche = (int)$q['attempts'] + 1;
             if ($versuche >= $maxVersuche) {
-                pdo()->prepare('DELETE FROM WebhookQueue WHERE ID = ?')->execute([(int)$q['ID']]);
+                pdo()->prepare('DELETE FROM webhook_queue WHERE id = ?')->execute([(int)$q['id']]);
             } else {
                 pdo()->prepare(
-                    'UPDATE WebhookQueue SET Versuche = ?, NaechsterVersuch = DATE_ADD(NOW(), INTERVAL ? MINUTE)
-                      WHERE ID = ?'
-                )->execute([$versuche, webhook_backoff_minuten($versuche), (int)$q['ID']]);
+                    'UPDATE webhook_queue SET attempts = ?, next_attempt_at = DATE_ADD(NOW(), INTERVAL ? MINUTE)
+                      WHERE id = ?'
+                )->execute([$versuche, webhook_backoff_minuten($versuche), (int)$q['id']]);
             }
             $fehlgeschlagen++;
         }

@@ -16,9 +16,9 @@ function pos_tarife(): array
 {
     return [
         'erwachsen'  => ['label' => 'Erwachsen', 'faktor' => 1.00],
-        'kind'       => ['label' => 'Kind',      'faktor' => 0.70],
+        'kind'       => ['label' => 'kind',      'faktor' => 0.70],
         'ermaessigt' => ['label' => 'Ermäßigt',  'faktor' => 0.79],
-        'gutschein'  => ['label' => 'Gutschein', 'faktor' => 0.00],
+        'gutschein'  => ['label' => 'vouchers', 'faktor' => 0.00],
     ];
 }
 

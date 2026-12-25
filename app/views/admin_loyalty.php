@@ -61,10 +61,10 @@ declare(strict_types=1);
                 <select class="ch-select" id="lo-user" name="benutzer_id" required>
                     <option value="">— <?= e(__t('wählen', 'choose')) ?> —</option>
                     <?php foreach ($benutzerListe as $b): ?>
-                        <option value="<?= (int)$b['ID_Benutzer'] ?>">
-                            #<?= (int)$b['ID_Benutzer'] ?> ·
-                            <?= e((string)($b['Email'] ?? $b['Name'] ?? 'Benutzer')) ?>
-                            (<?= (int)$b['TreuePunkteGuthaben'] ?> <?= e(__t('Punkte', 'points')) ?>)
+                        <option value="<?= (int)$b['member_id'] ?>">
+                            #<?= (int)$b['member_id'] ?> ·
+                            <?= e((string)($b['email'] ?? $b['name'] ?? 'members')) ?>
+                            (<?= (int)$b['loyalty_points_balance'] ?> <?= e(__t('Punkte', 'points')) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -103,18 +103,18 @@ declare(strict_types=1);
         <tbody>
         <?php foreach ($benutzerListe as $b): ?>
             <tr>
-                <td><?= (int)$b['ID_Benutzer'] ?></td>
-                <td><?= e((string)($b['Email'] ?? $b['Name'] ?? '—')) ?></td>
-                <td><?= e((string)$b['Rolle']) ?></td>
-                <td><?= (int)$b['TreuePunkteGuthaben'] ?></td>
+                <td><?= (int)$b['member_id'] ?></td>
+                <td><?= e((string)($b['email'] ?? $b['name'] ?? '—')) ?></td>
+                <td><?= e((string)$b['role']) ?></td>
+                <td><?= (int)$b['loyalty_points_balance'] ?></td>
                 <td>
                     <?= e(number_format(
-                        loyalty_punkte_wert_in_euro((int)$b['TreuePunkteGuthaben']), 2, ',', '.'
+                        loyalty_punkte_wert_in_euro((int)$b['loyalty_points_balance']), 2, ',', '.'
                     )) ?> €
                 </td>
                 <td>
                     <a class="ch-btn ch-btn--small"
-                       href="<?= e(seite('admin_loyalty', ['benutzer' => (int)$b['ID_Benutzer']])) ?>">
+                       href="<?= e(seite('admin_loyalty', ['benutzer' => (int)$b['member_id']])) ?>">
                         <?= e(__t('Anzeigen', 'Show')) ?>
                     </a>
                 </td>
@@ -146,11 +146,11 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($historie as $h): ?>
                 <tr>
-                    <td><?= e((string)$h['Erstellt']) ?></td>
-                    <td><?= (int)$h['Punkte'] ?></td>
-                    <td><?= e((string)$h['Quelle']) ?></td>
-                    <td><?= $h['ID_Reservierung'] !== null ? '#' . (int)$h['ID_Reservierung'] : '—' ?></td>
-                    <td><?= e((string)($h['Notiz'] ?? '')) ?></td>
+                    <td><?= e((string)$h['created_at']) ?></td>
+                    <td><?= (int)$h['points'] ?></td>
+                    <td><?= e((string)$h['source']) ?></td>
+                    <td><?= $h['reservation_id'] !== null ? '#' . (int)$h['reservation_id'] : '—' ?></td>
+                    <td><?= e((string)($h['note'] ?? '')) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

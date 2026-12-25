@@ -23,7 +23,7 @@ capabilities:
   scripting: [python, bash]
   local_ai: [lmstudio]
   automation: []
-  desktop_client: []
+  desktop_client: [customtkinter, rust-egui]   # Rev. 85 ADR-Rev85-01 (legacy CTk GUI, archived) + Rev. 86 ADR-Rev86-01 (native Rust eframe/egui GUI, Dev/Test only)
 
 # local_endpoints — Dev/Test loopback only (bind 127.0.0.1, never 0.0.0.0).
 local_endpoints:
@@ -41,8 +41,8 @@ setup:
   require_dry_run: true
   auto_check_prerequisites: true
   scripts:
-    check_prerequisites: "dev_and_test/docker_dev/bin/preflight.sh"
-    import_schema: "dev_and_test/docker_dev/bin/db-ensure-schema.sh"
+    check_prerequisites: "dev_and_test/docker_containers/bin/preflight.sh"
+    import_schema: "dev_and_test/docker_containers/bin/db-ensure-schema.sh"
     run_local: "dev_and_test/tests/quality_gate.sh"
   adapters_dir: "dev_and_test/tools_dev/"
 

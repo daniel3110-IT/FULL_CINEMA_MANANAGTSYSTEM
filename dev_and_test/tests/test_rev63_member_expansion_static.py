@@ -143,9 +143,9 @@ class Rev63ApiV2Test(unittest.TestCase):
 
 
 class Rev63SchemaAndSeedsTest(unittest.TestCase):
-    TABLES = ("MitgliedPraeferenz", "TreueStufe", "TreuePraemie", "MitgliedPraemie",
-              "Merkliste", "Sitzpraeferenz", "FilmJournal", "GruppenBuchung",
-              "GruppenTeilnehmer", "GruppenSitz", "FilmKollektion", "KollektionFilm")
+    TABLES = ("member_preferences", "loyalty_tiers", "loyalty_rewards", "member_rewards",
+              "watchlist", "seat_preferences", "film_journal", "group_bookings",
+              "group_participants", "group_seats", "film_collections", "collection_films")
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -159,13 +159,13 @@ class Rev63SchemaAndSeedsTest(unittest.TestCase):
                           f"missing table {table}")
 
     def test_rev63_columns_and_keys(self) -> None:
-        for col in ("Land", "BevorzugterSaal", "FavoritenGenres", "SprachPraeferenz",
-                    "Barrierefreiheit", "NewsletterOptIn", "PushOptIn",
-                    "MitgliederID", "QrMitgliederCode"):
+        for col in ("country", "preferred_hall_id", "favorite_genres", "language_preference",
+                    "accessibility", "newsletter_opt_in", "push_opt_in",
+                    "membership_id", "qr_membership_code"):
             self.assertIn(f"ADD COLUMN IF NOT EXISTS `{col}`", self.sql,
                           f"missing column {col}")
         # Rev. 65 (OT-001): LoyaltyTier uses the portable information_schema guard
-        self.assertIn("COLUMN_NAME = 'LoyaltyTier'", self.sql)
+        self.assertIn("COLUMN_NAME = 'loyalty_tier'", self.sql)
         self.assertIn("ADD COLUMN `LoyaltyTier`", self.sql)
         self.assertIn("UQ_Benutzer_MitgliederID", self.sql)
         self.assertIn("loyalty_tier_rabatt_aktiv", self.sql)
@@ -290,7 +290,7 @@ class Rev63SqlGuardTest(unittest.TestCase):
         # Rev. 65 (OT-001): LoyaltyTier moved to the portable information_schema
         # guard → 9 remaining ADD COLUMN IF NOT EXISTS lines + 1 guarded block.
         self.assertGreaterEqual(self.block.count("ADD COLUMN IF NOT EXISTS"), 9)
-        self.assertIn("COLUMN_NAME = 'LoyaltyTier'", self.block)
+        self.assertIn("COLUMN_NAME = 'loyalty_tier'", self.block)
         for table in Rev63SchemaAndSeedsTest.TABLES:
             start = self.block.index(f"CREATE TABLE IF NOT EXISTS `{table}`")
             chunk = self.block[start:start + 1200]

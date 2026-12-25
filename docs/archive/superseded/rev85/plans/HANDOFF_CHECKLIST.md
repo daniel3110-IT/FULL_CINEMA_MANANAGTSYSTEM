@@ -31,7 +31,7 @@
 - Stats: `app/controllers/admin_statistics.php` · `app/views/admin_statistics.php`
 - Accounting: `app/controllers/admin_accounting.php` · `app/views/admin_accounting.php` · `app/includes/accounting_overview.php`
 - CSS: `app/assets/css/tokens.css` · `pos.css` · `pos_workspace.css` · `layout.css` · `components.css`
-- Docker dev: `dev_and_test/docker_dev/` · Control GUI: `dev_and_test/tools_dev/cinehaus_control_gui.py`
+- Docker dev: `dev_and_test/docker_containers/` · Control GUI: `dev_and_test/tools_dev/cinehaus_control_gui.py`
 - Schema: `app/sql/cinehausdb.sql` · Integrations: `app/includes/integrations.php`
 
 ---
@@ -63,7 +63,7 @@
 - Schema (single guarded file): `app/sql/cinehausdb.sql` · halls: `app/tools/generate_halls.php`
 - Time: `app/includes/time_tracking.php` · exports: `accounting_timelog_export.php`, `cli/payroll_export.php`
 - AI: `app/includes/ai.php`, `llm_bridge.php`, `rag.php` · NC: `nextcloud_client.php` (`ocs()`)
-- Flags: `app/includes/integrations.php` + `dev_and_test/docker_dev/integrations.json`
+- Flags: `app/includes/integrations.php` + `dev_and_test/docker_containers/integrations.json`
 - Tokens: `app/assets/css/tokens.css`, `luxury.css`, chain `cinehaus.css` · icons: `app/tools/icon_generator.php`
 - Tests: `dev_and_test/tests/` (`test_rev83_static.py` pattern, `rbac_matrix.csv`, `verify_rev83.sh`)
 - API: `app/api/index.php` + `openapi.yaml` · contracts: `docs/05_openapi/*.yaml`

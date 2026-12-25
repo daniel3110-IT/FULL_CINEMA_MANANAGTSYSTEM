@@ -2,8 +2,8 @@
     <section class="ch-card" aria-labelledby="profil-titel">
         <h2 class="ch-card__title" id="profil-titel">Profil</h2>
         <p class="ch-text-muted">
-            Angemeldet als <strong><?= e($b['Email']) ?></strong>
-            (Rolle: <?= e($b['Rolle']) ?>)
+            Angemeldet als <strong><?= e($b['email']) ?></strong>
+            (Rolle: <?= e($b['role']) ?>)
             <?php if ($kundenNummerAnzeige !== null) : ?>
                 · Kunden-Nr.: <strong><?= e($kundenNummerAnzeige) ?></strong>
             <?php endif; ?>
@@ -14,7 +14,7 @@
             <div class="ch-field">
                 <label class="ch-label" for="name">Name</label>
                 <input class="ch-input" type="text" id="name" name="name" maxlength="150"
-                       value="<?= e($b['Name'] ?? '') ?>" required>
+                       value="<?= e($b['name'] ?? '') ?>" required>
             </div>
             <?php // Rev. 25: optionale zusätzliche Informationen ?>
             <div class="ch-form-row">
@@ -24,7 +24,7 @@
                         'Phone (optional)'
                     )) ?></label>
                     <input class="ch-input" type="tel" id="telefon" name="telefon" maxlength="40"
-                           value="<?= e($b['Telefon'] ?? '') ?>">
+                           value="<?= e($b['phone'] ?? '') ?>">
                 </div>
                 <div class="ch-field">
                     <label class="ch-label" for="geburtsdatum"><?= e(__t(
@@ -32,24 +32,24 @@
                         'Date of birth (optional)'
                     )) ?></label>
                     <input class="ch-input" type="date" id="geburtsdatum" name="geburtsdatum"
-                           value="<?= e(is_string($b['Geburtsdatum'] ?? null) ? (string)$b['Geburtsdatum'] : '') ?>">
+                           value="<?= e(is_string($b['date_of_birth'] ?? null) ? (string)$b['date_of_birth'] : '') ?>">
                 </div>
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="strasse"><?= e(__t('Straße (optional)', 'Street (optional)')) ?></label>
                 <input class="ch-input" type="text" id="strasse" name="strasse" maxlength="120"
-                       value="<?= e($b['Strasse'] ?? '') ?>">
+                       value="<?= e($b['street'] ?? '') ?>">
             </div>
             <div class="ch-form-row">
                 <div class="ch-field">
                     <label class="ch-label" for="plz"><?= e(__t('PLZ (optional)', 'Postcode (optional)')) ?></label>
                     <input class="ch-input" type="text" id="plz" name="plz" maxlength="10"
-                           value="<?= e($b['Plz'] ?? '') ?>">
+                           value="<?= e($b['postal_code'] ?? '') ?>">
                 </div>
                 <div class="ch-field">
                     <label class="ch-label" for="ort"><?= e(__t('Ort (optional)', 'City (optional)')) ?></label>
                     <input class="ch-input" type="text" id="ort" name="ort" maxlength="80"
-                           value="<?= e($b['Ort'] ?? '') ?>">
+                           value="<?= e($b['city'] ?? '') ?>">
                 </div>
             </div>
             <button class="ch-btn ch-btn--primary" type="submit"><?= icon('check') ?><?= e(__t(

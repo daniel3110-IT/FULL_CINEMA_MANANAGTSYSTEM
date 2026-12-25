@@ -4,7 +4,7 @@
 -- Import:  sudo mariadb -u root < app/sql/09_castcrew_migration_down.sql
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 DROP TABLE IF EXISTS `SpecialCastCrew`;
 DROP TABLE IF EXISTS `FilmCastCrew`;

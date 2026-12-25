@@ -43,19 +43,21 @@ function kunden_nummer_fuer(int $benutzerId): ?string
     if ($benutzerId <= 0) {
         return null;
     }
-    $stmt = pdo()->prepare('SELECT `KundenNummer` FROM Benutzer WHERE `ID_Benutzer` = ?');
+    $stmt = pdo()->prepare('SELECT `customer_number` FROM members WHERE `member_id` = ?');
     $stmt->execute([$benutzerId]);
     $zeile = ($stmt->fetch(PDO::FETCH_ASSOC) ?: null);
     if (!is_array($zeile)) {
         return null;
     }
-    if (!empty($zeile['KundenNummer'])) {
-        return (string)$zeile['KundenNummer'];
+    if (!empty($zeile['customer_number'])) {
+        return (string)$zeile['customer_number'];
     }
     // One-off assignment in ID cadence with prefix; UNIQUE protection via unique index.
     $praefix = konfiguration('kunden_prefix', 'K');
     $nummer = sprintf('%s-%06d', $praefix, $benutzerId);
-    $upd = pdo()->prepare('UPDATE Benutzer SET `KundenNummer` = ? WHERE `ID_Benutzer` = ? AND `KundenNummer` IS NULL');
+    $upd = pdo()->prepare(
+        'UPDATE members SET `customer_number` = ? WHERE `member_id` = ? AND `customer_number` IS NULL'
+    );
     $upd->execute([$nummer, $benutzerId]);
     return $nummer;
 }
@@ -66,9 +68,9 @@ function buchungs_nummer_erzeugen(): string
     $praefix = konfiguration('buchung_prefix', 'B');
     $jahr = date('Y');
     for ($versuch = 0; $versuch < 5; $versuch++) {
-        $seq = nummern_naechste_sequenzenummer('Reservierung', 'BuchungsNummer', $praefix, $jahr) + $versuch;
+        $seq = nummern_naechste_sequenzenummer('reservations', 'booking_number', $praefix, $jahr) + $versuch;
         $kandidat = sprintf('%s-%s-%05d', $praefix, $jahr, $seq);
-        $chk = pdo()->prepare('SELECT 1 FROM Reservierung WHERE `BuchungsNummer` = ? LIMIT 1');
+        $chk = pdo()->prepare('SELECT 1 FROM reservations WHERE `booking_number` = ? LIMIT 1');
         $chk->execute([$kandidat]);
         if (($chk->fetch(PDO::FETCH_NUM) ?: null) === null) {
             return $kandidat;
@@ -85,9 +87,9 @@ function rechnungs_nummer_erzeugen(): string
     $praefix = konfiguration('rechnung_prefix', 'RE');
     $jahr = date('Y');
     for ($versuch = 0; $versuch < 5; $versuch++) {
-        $seq = nummern_naechste_sequenzenummer('Rechnung', 'RechnungsNummer', $praefix, $jahr) + $versuch;
+        $seq = nummern_naechste_sequenzenummer('invoices', 'invoice_number', $praefix, $jahr) + $versuch;
         $kandidat = sprintf('%s-%s-%05d', $praefix, $jahr, $seq);
-        $chk = pdo()->prepare('SELECT 1 FROM Rechnung WHERE `RechnungsNummer` = ? LIMIT 1');
+        $chk = pdo()->prepare('SELECT 1 FROM invoices WHERE `invoice_number` = ? LIMIT 1');
         $chk->execute([$kandidat]);
         if (($chk->fetch(PDO::FETCH_NUM) ?: null) === null) {
             return $kandidat;

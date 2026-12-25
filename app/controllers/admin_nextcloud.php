@@ -83,15 +83,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $ldapWerte['ldap_bind_pass'] = secret_verschluesseln(mb_substr($ldapPassFeld, 0, 300));
             }
             $stmtL = pdo()->prepare(
-                'INSERT INTO Konfiguration (Schlüssel, Wert, Beschreibung) VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE Wert = VALUES(Wert)'
+                'INSERT INTO configurations (key_name, value, description) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE value = VALUES(value)'
             );
             foreach ($ldapWerte as $schluessel => $wert) {
                 $stmtL->execute([$schluessel, $wert, 'Rev. 81: LDAP-Konfiguration (Externe Services)']);
             }
             audit(
                 'ldap_konfiguration_gespeichert',
-                'Konfiguration',
+                'configurations',
                 'manuell=' . $ldapWerte['ldap_manuell_aktiv']
                 . ' aktiv=' . ($ldapModus === '' ? 'auto' : $ldapModus)
                 . ' host=' . $ldapWerte['ldap_host']
@@ -166,15 +166,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $werte['accounting_external_api_key'] = secret_verschluesseln(mb_substr($keyFeld, 0, 300));
             }
             $stmtB = pdo()->prepare(
-                'INSERT INTO Konfiguration (Schlüssel, Wert, Beschreibung) VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE Wert = VALUES(Wert)'
+                'INSERT INTO configurations (key_name, value, description) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE value = VALUES(value)'
             );
             foreach ($werte as $schluessel => $wert) {
                 $stmtB->execute([$schluessel, $wert, 'Rev. 80: Externe Buchhaltung (Externe Services)']);
             }
             audit(
                 'buchhaltung_extern_geaendert',
-                'Konfiguration',
+                'configurations',
                 'aktiv=' . $werte['accounting_external_enabled']
                 . ' csv=' . $werte['accounting_export_csv']
                 . ' json=' . $werte['accounting_export_json']
@@ -195,8 +195,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         } else {
             $stmtS = pdo()->prepare(
-                'INSERT INTO Konfiguration (Schlüssel, Wert, Beschreibung) VALUES (?, ?, ?)
-                 ON DUPLICATE KEY UPDATE Wert = VALUES(Wert)'
+                'INSERT INTO configurations (key_name, value, description) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE value = VALUES(value)'
             );
             $stmtS->execute([
                 'accounting_sync_letzte',
@@ -254,15 +254,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'nextcloud_sync_pfad'        => $syncPfad,
         ];
         $stmt = pdo()->prepare(
-            'INSERT INTO Konfiguration (Schlüssel, Wert, Beschreibung) VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE Wert = VALUES(Wert)'
+            'INSERT INTO configurations (key_name, value, description) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE value = VALUES(value)'
         );
         foreach ($paare as $schluessel => $wert) {
             $stmt->execute([$schluessel, $wert, 'Rev. 31: Nextcloud-Integration (Admin-Interface → System)']);
         }
         audit(
             'nextcloud_konfig_gespeichert',
-            'Konfiguration',
+            'configurations',
             'aktiv=' . $aktiv . ', url=' . $url
         );
         umleitung(seite('admin_nextcloud') . '&gespeichert=1');   // PRG: Werte frisch laden
@@ -320,10 +320,10 @@ $acctSyncLetzte      = konfiguration('accounting_sync_letzte', '');
 $serviceLogs = [];
 try {
     $serviceLogs = pdo()->query(
-        "SELECT Zeit, Aktion, Objekt, Detail FROM AenderungsLog
-          WHERE Aktion LIKE '%nextcloud%' OR Aktion LIKE '%ldap%' OR Aktion LIKE '%mail%'
-             OR Aktion LIKE '%buchhaltung%' OR Aktion LIKE '%pos_simulator%' OR Aktion LIKE '%iam_sync%'
-          ORDER BY ID DESC LIMIT 20"
+        "SELECT created_at, action, object, detail FROM audit_log
+          WHERE action LIKE '%nextcloud%' OR action LIKE '%ldap%' OR action LIKE '%mail%'
+             OR action LIKE '%buchhaltung%' OR action LIKE '%pos_simulator%' OR action LIKE '%iam_sync%'
+          ORDER BY id DESC LIMIT 20"
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable) {
     $serviceLogs = [];

@@ -69,7 +69,7 @@ class Rev71SeedEngineTest(unittest.TestCase):
 
     def test_kdm_and_sensor_tables_in_schema(self) -> None:
         sql = read("sql/cinehausdb.sql")
-        for table in ("KDM", "SaalSensor", "BetriebsUebergabe"):
+        for table in ("kdm_keys", "hall_sensors", "shift_handovers"):
             self.assertIn(f"CREATE TABLE IF NOT EXISTS `{table}`", sql)
 
     def test_progress_line_present(self) -> None:

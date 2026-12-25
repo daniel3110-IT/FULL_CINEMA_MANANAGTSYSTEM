@@ -7,7 +7,7 @@ additionally requires `python3-tk` and `customtkinter`.
 
 | File | Type | Purpose |
 |------|------|---------|
-| `dev_and_test/tools_dev/cinehaus_control_gui.py` | GUI (customtkinter) | Modern dark-mode control center for the dev stack (dev_and_test/docker_dev) |
+| `dev_and_test/tools_dev/cinehaus_control_gui.py` | GUI (customtkinter) | Modern dark-mode control center for the dev stack (dev_and_test/docker_containers) |
 | `dev_and_test/tools_dev/docker_proxy.py` | HTTP service | Read-only status bridge (no container actions) |
 | `dev_and_test/tools_dev/code_audit.py` | CLI analyzer | Static code audit (Rev. 32 standardization rules) |
 | `dev_and_test/tools_dev/seed_infra.sh` | CLI (bash) | Rev. 33 infra seeding: Nextcloud apps/`user_ldap`, wiki `.md`, calendar/tasks (idempotent; Rev. 49: ohne Mailcow) |
@@ -91,7 +91,7 @@ docker ps        # should work without sudo now
 ## 1. `cinehaus_control_gui.py` – CINEHAUS Control Center (GUI)
 
 Modern **customtkinter** desktop GUI (dark mode, rounded cards) to manage the
-dev stack in `dev_and_test/docker_dev/` (compose project `cinehaus-dev`). It talks to
+dev stack in `dev_and_test/docker_containers/` (compose project `cinehaus-dev`). It talks to
 Docker **directly on the host**, using your user's Docker permissions.
 All docker commands run in worker threads, so the UI never freezes.
 
@@ -139,7 +139,7 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py
 - `python3-tk` and `customtkinter` (see installation above)
 - Docker with compose plugin, user in the `docker` group
 - A graphical session (X11/Wayland desktop)
-- `dev_and_test/docker_dev/docker-compose.yml` must exist (run from the repo checkout)
+- `dev_and_test/docker_containers/docker-compose.yml` must exist (run from the repo checkout)
 
 ### Troubleshooting
 
@@ -195,7 +195,7 @@ DOCKER_PROXY_TOKEN=<secret>            # overrides the token file
 
 ### After the first run
 
-Copy the printed token into `dev_and_test/docker_dev/.env` (and the client `.env`) as
+Copy the printed token into `dev_and_test/docker_containers/.env` (and the client `.env`) as
 `DOCKER_PROXY_TOKEN`, so web containers and host LAMP can authenticate:
 
 - Containers reach the proxy via `host.docker.internal:9736`

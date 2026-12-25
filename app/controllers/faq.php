@@ -17,24 +17,24 @@ $faqFehler = '';
 
 try {
     $stmt = pdo()->query(
-        'SELECT ID_Wiki, Titel, TitelEN, Kategorie, Inhalt, InhaltEN, Sprache
-           FROM WikiArtikel
-          WHERE Aktiv = 1
-          ORDER BY Kategorie, Titel'
+        'SELECT wiki_id, title, title_en, category, content, content_en, language
+           FROM wiki_articles
+          WHERE is_active = 1
+          ORDER BY category, title'
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $art) {
         if ($faqSprache === 'en') {
-            $titelEn = trim((string)($art['TitelEN'] ?? ''));
-            $inhaltEn = trim((string)($art['InhaltEN'] ?? ''));
-            $titel = $titelEn !== '' ? $titelEn : (string)$art['Titel'];
-            $inhalt = $inhaltEn !== '' ? $inhaltEn : (string)($art['Inhalt'] ?? '');
+            $titelEn = trim((string)($art['title_en'] ?? ''));
+            $inhaltEn = trim((string)($art['content_en'] ?? ''));
+            $titel = $titelEn !== '' ? $titelEn : (string)$art['title'];
+            $inhalt = $inhaltEn !== '' ? $inhaltEn : (string)($art['content'] ?? '');
         } else {
-            $titel = (string)$art['Titel'];
-            $inhalt = (string)($art['Inhalt'] ?? '');
+            $titel = (string)$art['title'];
+            $inhalt = (string)($art['content'] ?? '');
         }
-        $kategorie = trim((string)($art['Kategorie'] ?? '')) ?: 'Allgemein';
+        $kategorie = trim((string)($art['category'] ?? '')) ?: 'Allgemein';
         $faqKategorien[$kategorie][] = [
-            'id'     => (int)$art['ID_Wiki'],
+            'id'     => (int)$art['wiki_id'],
             'titel'  => $titel,
             'inhalt' => $inhalt,
         ];

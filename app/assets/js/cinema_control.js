@@ -91,7 +91,7 @@
                 }
                 data.halls.forEach(function (hall) {
                     var tile = document.querySelector(
-                        '.ch-cc-tile[data-hall="' + hall.ID_Saal + '"]');
+                        '.ch-cc-tile[data-hall="' + hall.hall_id + '"]');
                     if (!tile) {
                         return;
                     }

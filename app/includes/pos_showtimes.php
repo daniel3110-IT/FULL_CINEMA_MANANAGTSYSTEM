@@ -28,27 +28,27 @@ function pos_datum_normalisieren(string $datum): string
 function pos_showtimes_filme(string $datum): array
 {
     $datum = pos_datum_normalisieren($datum);
-    $where = ' AND a.Datum >= CURDATE()';
+    $where = ' AND a.date >= CURDATE()';
     $params = [];
     if ($datum === 'heute') {
-        $where = ' AND a.Datum = CURDATE()';
+        $where = ' AND a.date = CURDATE()';
     } elseif ($datum === 'morgen') {
-        $where = ' AND a.Datum = DATE_ADD(CURDATE(), INTERVAL 1 DAY)';
+        $where = ' AND a.date = DATE_ADD(CURDATE(), INTERVAL 1 DAY)';
     } elseif ($datum !== 'alle') {
-        $where = ' AND a.Datum = ?';
+        $where = ' AND a.date = ?';
         $params[] = $datum;
     }
 
     $filme = [];
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, a.ID_Saal, a.ID_Film,
-                    f.Titel, f.FSK, f.Laenge, f.PosterUrl, s.Name AS SaalName
-               FROM Auffuehrung a
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
+            'SELECT a.screening_id, a.date, a.screening_time, a.hall_id, a.film_id,
+                    f.title, f.age_rating, f.duration, f.poster_url, s.name AS SaalName
+               FROM screenings a
+               LEFT JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
               WHERE 1=1' . $where . '
-              ORDER BY a.Datum, a.Uhrzeit
+              ORDER BY a.date, a.screening_time
               LIMIT 200'
         );
         $stmt->execute($params);
@@ -62,18 +62,18 @@ function pos_showtimes_filme(string $datum): array
     $belegtJe = [];
     try {
         $gesamtJeSaal = pdo()->query(
-            'SELECT ID_Saal, COUNT(*) AS n FROM Platz GROUP BY ID_Saal'
+            'SELECT hall_id, COUNT(*) AS n FROM seats GROUP BY hall_id'
         )->fetchAll(PDO::FETCH_KEY_PAIR);
     } catch (PDOException) {
         $gesamtJeSaal = [];
     }
     if ($vorstellungen !== []) {
-        $ids = array_map(static fn(array $v): int => (int)$v['ID_Auffuehrung'], $vorstellungen);
+        $ids = array_map(static fn(array $v): int => (int)$v['screening_id'], $vorstellungen);
         $in = implode(',', array_fill(0, count($ids), '?'));
         try {
             $bStmt = pdo()->prepare(
-                "SELECT ID_Auffuehrung, COUNT(*) AS n FROM Res_beinh_Platz
-                  WHERE ID_Auffuehrung IN ($in) GROUP BY ID_Auffuehrung"
+                "SELECT screening_id, COUNT(*) AS n FROM reservation_seats
+                  WHERE screening_id IN ($in) GROUP BY screening_id"
             );
             $bStmt->execute($ids);
             $belegtJe = $bStmt->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -83,26 +83,26 @@ function pos_showtimes_filme(string $datum): array
     }
 
     foreach ($vorstellungen as $v) {
-        $filmId = (int)($v['ID_Film'] ?? 0);
+        $filmId = (int)($v['film_id'] ?? 0);
         if (!isset($filme[$filmId])) {
             $filme[$filmId] = [
                 'id' => $filmId,
-                'titel' => (string)($v['Titel'] ?? '–'),
-                'fsk' => (int)($v['FSK'] ?? 0),
-                'laenge' => (string)($v['Laenge'] ?? ''),
-                'poster' => (string)($v['PosterUrl'] ?? ''),
+                'titel' => (string)($v['title'] ?? '–'),
+                'fsk' => (int)($v['age_rating'] ?? 0),
+                'laenge' => (string)($v['duration'] ?? ''),
+                'poster' => (string)($v['poster_url'] ?? ''),
                 'vorstellungen' => [],
             ];
         }
-        $gesamtSitze = (int)($gesamtJeSaal[(int)$v['ID_Saal']] ?? 0);
-        $belegt = (int)($belegtJe[(int)$v['ID_Auffuehrung']] ?? 0);
+        $gesamtSitze = (int)($gesamtJeSaal[(int)$v['hall_id']] ?? 0);
+        $belegt = (int)($belegtJe[(int)$v['screening_id']] ?? 0);
         $auslastung = $gesamtSitze > 0 ? (int)round(100 * $belegt / $gesamtSitze) : 0;
         $ampel = $auslastung >= 85 ? 'rot' : ($auslastung >= 60 ? 'gelb' : 'gruen');
         $filme[$filmId]['vorstellungen'][] = [
-            'id' => (int)$v['ID_Auffuehrung'],
-            'datum' => (string)$v['Datum'],
-            'uhrzeit' => substr((string)$v['Uhrzeit'], 0, 5),
-            'saalId' => (int)$v['ID_Saal'],
+            'id' => (int)$v['screening_id'],
+            'datum' => (string)$v['date'],
+            'uhrzeit' => substr((string)$v['screening_time'], 0, 5),
+            'saalId' => (int)$v['hall_id'],
             'saal' => (string)($v['SaalName'] ?? ''),
             'belegt' => $belegt,
             'gesamt' => $gesamtSitze,
@@ -122,24 +122,24 @@ function pos_saalplan_laden(int $screeningId): ?array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, a.ID_Saal, a.ID_Film,
-                    f.Titel, f.FSK, f.Laenge, s.Name AS SaalName
-               FROM Auffuehrung a
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-              WHERE a.ID_Auffuehrung = ?'
+            'SELECT a.screening_id, a.date, a.screening_time, a.hall_id, a.film_id,
+                    f.title, f.age_rating, f.duration, s.name AS SaalName
+               FROM screenings a
+               LEFT JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
+              WHERE a.screening_id = ?'
         );
         $stmt->execute([$screeningId]);
         $vorstellung = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         if ($vorstellung === null) {
             return null;
         }
-        $saalId = (int)$vorstellung['ID_Saal'];
+        $saalId = (int)$vorstellung['hall_id'];
 
         $klassen = pdo()->prepare(
-            'SELECT p.Reihe, p.Spalte, p.Sitztyp, k.Name AS KlasseName, k.Preis
-               FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-              WHERE p.ID_Saal = ? ORDER BY p.Reihe, p.Spalte'
+            'SELECT p.seat_row, p.seat_column, p.seat_type, k.name AS KlasseName, k.price
+               FROM seats p JOIN seat_classes k ON k.seat_class_id = p.seat_class_id
+              WHERE p.hall_id = ? ORDER BY p.seat_row, p.seat_column'
         );
         $klassen->execute([$saalId]);
         $paarZuschlag = (float)konfiguration('paar_zuschlag', '0');
@@ -148,16 +148,16 @@ function pos_saalplan_laden(int $screeningId): ?array
         $maxReihe = 0;
         $maxSpalte = 0;
         while ($s = $klassen->fetch(PDO::FETCH_ASSOC)) {
-            $reihe = (int)$s['Reihe'];
-            $spalte = (int)$s['Spalte'];
+            $reihe = (int)$s['seat_row'];
+            $spalte = (int)$s['seat_column'];
             if ($reihe > $maxReihe) {
                 $maxReihe = $reihe;
             }
             if ($spalte > $maxSpalte) {
                 $maxSpalte = $spalte;
             }
-            $preis = (float)$s['Preis'];
-            if ((string)$s['Sitztyp'] === 'paar') {
+            $preis = (float)$s['price'];
+            if ((string)$s['seat_type'] === 'paar') {
                 $preis += $paarZuschlag;
             }
             $sitze[$reihe . '-' . $spalte] = [
@@ -170,10 +170,10 @@ function pos_saalplan_laden(int $screeningId): ?array
             ];
         }
 
-        $bst = pdo()->prepare('SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Auffuehrung = ?');
+        $bst = pdo()->prepare('SELECT seat_row, seat_column FROM reservation_seats WHERE screening_id = ?');
         $bst->execute([$screeningId]);
         while ($z = $bst->fetch(PDO::FETCH_ASSOC)) {
-            $key = $z['Reihe'] . '-' . $z['Spalte'];
+            $key = $z['seat_row'] . '-' . $z['seat_column'];
             if (isset($sitze[$key])) {
                 $sitze[$key]['status'] = 'belegt';
             }
@@ -191,14 +191,14 @@ function pos_saalplan_laden(int $screeningId): ?array
 
         return [
             'screening' => [
-                'id' => (int)$vorstellung['ID_Auffuehrung'],
-                'film' => (string)($vorstellung['Titel'] ?? '–'),
-                'datum' => (string)$vorstellung['Datum'],
-                'uhrzeit' => substr((string)$vorstellung['Uhrzeit'], 0, 5),
+                'id' => (int)$vorstellung['screening_id'],
+                'film' => (string)($vorstellung['title'] ?? '–'),
+                'datum' => (string)$vorstellung['date'],
+                'uhrzeit' => substr((string)$vorstellung['screening_time'], 0, 5),
                 'saalId' => $saalId,
                 'saal' => (string)($vorstellung['SaalName'] ?? ''),
-                'fsk' => (int)($vorstellung['FSK'] ?? 0),
-                'laenge' => (string)($vorstellung['Laenge'] ?? ''),
+                'fsk' => (int)($vorstellung['age_rating'] ?? 0),
+                'laenge' => (string)($vorstellung['duration'] ?? ''),
             ],
             'sitze' => array_values($sitze),
             'maxReihe' => $maxReihe,
@@ -218,8 +218,8 @@ function pos_snacks_laden(): array
 {
     try {
         return pdo()->query(
-            'SELECT ID, Kategorie, Name, Groesse, Preis FROM Snack
-              WHERE Aktiv = 1 ORDER BY Kategorie, Name LIMIT 80'
+            'SELECT id, category, name, size_label, price FROM snacks
+              WHERE is_active = 1 ORDER BY category, name LIMIT 80'
         )->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException) {
         return [];

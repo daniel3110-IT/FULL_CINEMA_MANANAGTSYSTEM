@@ -16,7 +16,7 @@
  *   retention_kilog_tage, retention_api_tage, retention_login_tage, retention_chat_tage
  *
  * Cron example (host, daily 03:30):
- *   docker exec cinehaus-web php cli/prune.php
+ *   docker exec cinemagsys-web php cli/prune.php
  *
  * Exit: 0 = OK, 1 = Fehler.
  */
@@ -41,15 +41,15 @@ $map  = [
 ];
 try {
     $stmt = pdo()->query(
-        "SELECT Schlüssel, Wert FROM Konfiguration
-          WHERE Schlüssel IN ('retention_kilog_tage','retention_api_tage',
+        "SELECT key_name, value FROM configurations
+          WHERE key_name IN ('retention_kilog_tage','retention_api_tage',
                               'retention_login_tage','retention_chat_tage',
                               'retention_idem_tage')"
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-        $n = (int)$z['Wert'];
-        if ($n > 0 && isset($map[$z['Schlüssel']])) {
-            $tage[$map[$z['Schlüssel']]] = $n;
+        $n = (int)$z['value'];
+        if ($n > 0 && isset($map[$z['key_name']])) {
+            $tage[$map[$z['key_name']]] = $n;
         }
     }
 } catch (Throwable) {
@@ -75,11 +75,11 @@ foreach (array_slice($argv, 1) as $arg) {
 
 // Table => [time column, day key, label]
 $ziele = [
-    'KiLog'         => ['Zeit',     'kilog', 'KI-Aufrufprotokoll'],
-    'ApiZugriff'    => ['Zeit',     'api',   'REST-API-Zugriffslog'],
-    'LoginVersuch'  => ['Zeit',     'login', 'Login-Fehlversuche'],
-    'ChatNachricht' => ['Erstellt', 'chat',  'Chatverlauf'],
-    'ApiIdempotenz' => ['Erstellt', 'idem',  'Idempotency-Keys'],
+    'ai_logs'         => ['created_at',     'kilog', 'KI-Aufrufprotokoll'],
+    'api_access_logs'    => ['created_at',     'api',   'REST-API-Zugriffslog'],
+    'login_attempts'  => ['created_at',     'login', 'Login-Fehlversuche'],
+    'chat_messages' => ['created_at', 'chat',  'Chatverlauf'],
+    'api_idempotency' => ['created_at', 'idem',  'Idempotency-Keys'],
 ];
 
 $fehler = 0;

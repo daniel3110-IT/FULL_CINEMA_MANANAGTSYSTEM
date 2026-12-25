@@ -32,10 +32,10 @@
 | Task | IDs | File(s) | Change | Acceptance |
 |---|---|---|---|---|
 | **P1-1** | B-01 | `kino/views/seats.php` | `:87` `name="screening"`; `:89` `value="combo"`; `:91` `name="seats"` (keep `id="sitze-auswahl"`) | static contract test (`08` §4.1) green; host: POST `seats=1-1` → success alert |
-| **P1-2** | B-02, D-01, D-03 | `kino/sql/cinehausdb.sql`, `dev_and_test/docker_dev/initdb/05_cinehausdb.sh` (or new `kino/cli/migrate.php`) | **[OWNER decision first]** (a) merge guarded DDL+seeds of `03`/`09` into `cinehausdb.sql` (recommended), or (b) adopt numbered migrations + runner | fresh import: 4 missing tables exist, `?seite=archive` → 200; import twice idempotent |
+| **P1-2** | B-02, D-01, D-03 | `kino/sql/cinehausdb.sql`, `dev_and_test/docker_containers/initdb/05_cinehausdb.sh` (or new `kino/cli/migrate.php`) | **[OWNER decision first]** (a) merge guarded DDL+seeds of `03`/`09` into `cinehausdb.sql` (recommended), or (b) adopt numbered migrations + runner | fresh import: 4 missing tables exist, `?seite=archive` → 200; import twice idempotent |
 | **P1-3** | B-03 | `kino/includes/numbers.php:21-27` | single-parameter LIKE `CONCAT(?, '-%')` with `[$prefix.'-'.$jahr]` | static test (`08` §4.2); host: 8 bookings → `B-YYYY-00001…00008`, no `X` |
 | **P1-4** | B-04, B-05, Q-1, Q-2 | `kino/controllers/seats.php:152,265,311`, `kino/cli/seed_test_data.php:280`, `kino/includes/auth.php:323,387`, `kino/api/index.php:100,194` | `(int)($e->errorInfo[1] ?? 0) === 1062`; loop var `$belegteZeile`; collapse dead ternary; explicit fetch `(int)($row['n'] ?? 0)` | `grep -n '$b =' controllers/seats.php` → only `:65`; static tests; `php -l` in CI |
-| **P1-5** | S-01, B-14 | `docker/apache-vhost.conf`, `dev_and_test/docker_dev/apache/cinehaus-dev.conf`, `docker/local-apache/cinehaus.local.conf` | add `<DirectoryMatch>` deny for `sql\|backups\|receipts\|knowledge\|contracts\|cli\|includes\|_data_store`; align XFO/CSP to `SAMEORIGIN` + `frame-ancestors 'self'`; drop unused youtube frame-src | host gate: `curl -o /dev/null -w '%{http_code}' …/sql/cinehausdb.sql` → 403; receipts iframe renders |
+| **P1-5** | S-01, B-14 | `docker/apache-vhost.conf`, `dev_and_test/docker_containers/apache/cinehaus-dev.conf`, `docker/local-apache/cinehaus.local.conf` | add `<DirectoryMatch>` deny for `sql\|backups\|receipts\|knowledge\|contracts\|cli\|includes\|_data_store`; align XFO/CSP to `SAMEORIGIN` + `frame-ancestors 'self'`; drop unused youtube frame-src | host gate: `curl -o /dev/null -w '%{http_code}' …/sql/cinehausdb.sql` → 403; receipts iframe renders |
 | **P1-6** | S-02, B-16 | `kino/includes/auth_ldap.php:111-133`, `kino/controllers/login.php:62` | never adopt a `Rolle='kunde'` row with a local `$` hash by `Name`/email; require `LdapUid` match or create fresh; deterministic `ORDER BY (Email = ?) DESC, ID_Benutzer` | static test asserts the guard; host LDAP login drill (G-2) |
 | **P1-7** | B-06 | `kino/index.php:110-113,170,231` | add `ChatVorschlaege = 'chat_vorschlaege'` case + `titel()` arm + route in the JSON condition | `curl …?seite=chat_vorschlaege` → 200 JSON |
 | **P1-8** | B-07, B-08 | `kino/includes/payments.php:57,168-169`, `kino/includes/mail.php:25`, `kino/views/admin_system.php` | `host.docker.internal:818{1,2,3,4}` defaults; `requires_capture → 'ausstehend'`; live gate `zahlung_live_aktiv` + banner | status-map unit test; checkout chain green (host) |
@@ -89,7 +89,7 @@ python3 dev_and_test/tools_dev/code_audit.py
 # 1) PHP gates (needs php 8.5 + phpstan.phar or vendor/bin/phpstan)
 bash dev_and_test/tests/quality_gate.sh
 # 2) dev stack
-bash dev_and_test/docker_dev/bin/preflight.sh && (cd dev_and_test/docker_dev && docker compose up -d --build)
+bash dev_and_test/docker_containers/bin/preflight.sh && (cd dev_and_test/docker_containers && docker compose up -d --build)
 # 3) schema — full import incl. migrations until B-02 is fixed (twice = idempotency)
 sudo mariadb -u root < kino/sql/cinehausdb.sql
 for f in 03_archive_migration 09_castcrew_migration 04_archive_seed_films 05_archive_seed_users \

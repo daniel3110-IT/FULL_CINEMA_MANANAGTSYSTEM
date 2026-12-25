@@ -16,11 +16,11 @@ declare(strict_types=1);
 function schedule_sortierung(): array
 {
     $spalten = [
-        'datum'   => 'a.Datum',
-        'uhrzeit' => 'a.Uhrzeit',
-        'saal'    => 's.Name',
-        'film'    => 'f.Titel',
-        'special' => "COALESCE(sp.Name, '')",
+        'datum'   => 'a.date',
+        'uhrzeit' => 'a.screening_time',
+        'saal'    => 's.name',
+        'film'    => 'f.title',
+        'special' => "COALESCE(sp.name, '')",
     ];
     $by = (string)($_GET['sort'] ?? 'datum');
     if (!isset($spalten[$by])) {
@@ -29,7 +29,7 @@ function schedule_sortierung(): array
     $dir = strtolower((string)($_GET['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
     $order = $spalten[$by] . ' ' . $dir;
     if ($by !== 'datum') {
-        $order .= ', a.Datum, a.Uhrzeit';   // stable secondary order
+        $order .= ', a.date, a.screening_time';   // stable secondary order
     }
     return ['by' => $by, 'dir' => $dir, 'order' => $order];
 }
@@ -43,7 +43,7 @@ function schedule_mehrsaal_badges(array $plan): array
 {
     $map = [];
     foreach ($plan as $pZeile) {
-        $t = (string)($pZeile['Titel'] ?? '');
+        $t = (string)($pZeile['title'] ?? '');
         $s = (string)($pZeile['SaalName'] ?? '');
         if ($t !== '' && $s !== '') {
             $map[$t][$s] = true;

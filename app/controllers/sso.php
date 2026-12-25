@@ -52,14 +52,14 @@ if ($aktion === 'token' || $aktion === 'weiter') {
         );
     }
     $b = benutzer();
-    $bid = (int)($b['ID_Benutzer'] ?? 0);
+    $bid = (int)($b['member_id'] ?? 0);
     if ($b === null || $bid < 1 || !ist_ldap_benutzer($bid)) {
         sso_antwort(
             ['ok' => false, 'fehler' => 'Nur angemeldete LDAP-Konten erhalten ein SSO-Token.'],
             403
         );
     }
-    $token = sso_token_erzeugen($bid, (string)($b['Email'] ?? ''));
+    $token = sso_token_erzeugen($bid, (string)($b['email'] ?? ''));
     if ($token === null) {
         sso_antwort(['ok' => false, 'fehler' => 'Token konnte nicht erzeugt werden.'], 500);
     }
@@ -88,8 +88,8 @@ if ($aktion === 'einloesen') {
     $treffer = null;
     try {
         $stmt = pdo()->prepare(
-            "SELECT ID_Benutzer, Rolle FROM Benutzer
-              WHERE ID_Benutzer = ? AND AuthQuelle = 'ldap' AND Aktiv = 1"
+            "SELECT member_id, role FROM members
+              WHERE member_id = ? AND auth_source = 'ldap' AND is_active = 1"
         );
         $stmt->execute([$bid]);
         $treffer = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -102,14 +102,17 @@ if ($aktion === 'einloesen') {
             'No active LDAP account found for the SSO token.'
         ));
     }
-    benutzer_eingeloggt((int)$treffer['ID_Benutzer'], (string)$treffer['Rolle']);
-    audit('login', $email, 'SSO (Nextcloud → Web)');
-    umleitung(seite('home'));
+    benutzer_eingeloggt((int)$treffer['member_id'], (string)$treffer['role']);
+    audit('login', $email, 'SSO (Container → Web)');
+    // Rev. 89: land on the container's own entry route (admin → admin_panel /
+    // management, pos → admin_pos, control → cinema_control, public → home) —
+    // ?seite=home is not in the admin/pos/control allowlists (would 404).
+    umleitung(seite(function_exists('modus_start_route') ? modus_start_route() : 'home'));
 }
 
 if ($aktion === 'logout') {
     $b = benutzer();
-    audit('logout', (string)($b['Email'] ?? ''), 'SSO koordiniert');
+    audit('logout', (string)($b['email'] ?? ''), 'SSO koordiniert');
     $_SESSION = [];
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_destroy();
@@ -117,7 +120,8 @@ if ($aktion === 'logout') {
     if (sso_aktiv()) {
         umleitung(sso_logout_url());   // coordinated logout: continue at Nextcloud
     }
-    umleitung(seite('home'));
+    // Rev. 89: same container-aware landing route as einloesen.
+    umleitung(seite(function_exists('modus_start_route') ? modus_start_route() : 'home'));
 }
 
 sso_antwort(['ok' => false, 'fehler' => 'Unbekannte SSO-Aktion.'], 400);

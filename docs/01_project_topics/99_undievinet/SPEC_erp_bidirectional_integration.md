@@ -4,7 +4,7 @@
 > **Wave:** Rev. 72 · **Language:** English · **Tier:** T3
 > **Status:** PLAN — specification only (no code implementation).
 > **Anchors:** `app/includes/erp_client.php`, `app/cli/erp_sync.php`,
-> `dev_and_test/docker_dev/bin/erp-provision.sh`, `integrations.json`.
+> `dev_and_test/docker_containers/bin/erp-provision.sh`, `integrations.json`.
 
 ## 1. Goal & direction model
 
@@ -88,7 +88,7 @@ Every synced entity has a stable three-way key so updates never duplicate:
 | ERP → SaaS | `GET  /api/timetracking/entries?event_ref=…&status=…` | pull approval/post status |
 | ERP → SaaS | `GET  /api/timetracking/approvals?since=…` | pull approval decisions |
 
-- Auth: ERP API key from `dev_and_test/docker_dev/.env` only.
+- Auth: ERP API key from `dev_and_test/docker_containers/.env` only.
 - One entry = one employee's work block (per shift / per event).
 
 ### 3.2 Entry payload

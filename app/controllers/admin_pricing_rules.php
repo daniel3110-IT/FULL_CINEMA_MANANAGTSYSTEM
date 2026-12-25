@@ -22,20 +22,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($aktion === 'create' || $aktion === 'update') {
             $daten = [
-                'Name'          => trim((string)($_POST['name'] ?? '')),
-                'ID_Film'       => $_POST['id_film'] ?? '',
-                'ID_Saal'       => $_POST['id_saal'] ?? '',
-                'Wochentag'     => $_POST['wochentag'] ?? '',
-                'UhrzeitVon'    => $_POST['uhrzeit_von'] ?? '',
-                'UhrzeitBis'    => $_POST['uhrzeit_bis'] ?? '',
-                'Multiplikator' => $_POST['multiplikator'] ?? '1.00',
-                'RabattBetrag'  => $_POST['rabatt_betrag'] ?? '',
-                'Aktiv'         => isset($_POST['aktiv']) ? '1' : '',
+                'name'          => trim((string)($_POST['name'] ?? '')),
+                'film_id'       => $_POST['id_film'] ?? '',
+                'hall_id'       => $_POST['id_saal'] ?? '',
+                'weekday'     => $_POST['wochentag'] ?? '',
+                'time_from'    => $_POST['uhrzeit_von'] ?? '',
+                'time_to'    => $_POST['uhrzeit_bis'] ?? '',
+                'multiplier' => $_POST['multiplikator'] ?? '1.00',
+                'discount_amount'  => $_POST['rabatt_betrag'] ?? '',
+                'is_active'         => isset($_POST['aktiv']) ? '1' : '',
             ];
-            if ($daten['Name'] === '' || mb_strlen($daten['Name']) > 80) {
+            if ($daten['name'] === '' || mb_strlen($daten['name']) > 80) {
                 $fehler[] = 'Name is required (max. 80 characters).';
             }
-            $mult = (float)$daten['Multiplikator'];
+            $mult = (float)$daten['multiplier'];
             if ($mult < 0.5 || $mult > 3.0) {
                 $fehler[] = 'Multiplier must be between 0.50 and 3.00.';
             }
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($aktion === 'toggle') {
             $id = (int)($_POST['id_regel'] ?? 0);
             if ($id > 0) {
-                pdo()->prepare('UPDATE Preisregel SET Aktiv = 1 - Aktiv WHERE ID_Regel = ?')->execute([$id]);
+                pdo()->prepare('UPDATE pricing_rules SET is_active = 1 - is_active WHERE id = ?')->execute([$id]);
                 audit('pricing_rule_toggle', 'Preisregel#' . $id, 'Aktiv toggled');
                 $okMeldung = 'Rule status toggled.';
             }
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $regeln = preisregeln_laden();
-$filme  = pdo()->query('SELECT ID_Film, Titel FROM Film ORDER BY Titel')->fetchAll(PDO::FETCH_ASSOC);
-$saele  = pdo()->query('SELECT ID_Saal, Name FROM Saal ORDER BY ID_Saal')->fetchAll(PDO::FETCH_ASSOC);
+$filme  = pdo()->query('SELECT film_id, title FROM films ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
+$saele  = pdo()->query('SELECT hall_id, name FROM halls ORDER BY hall_id')->fetchAll(PDO::FETCH_ASSOC);
 
 $renderView = true;

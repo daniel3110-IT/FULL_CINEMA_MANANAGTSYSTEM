@@ -23,7 +23,7 @@ flowchart TD
     ADM["Admin-Interface (admin_pos_config)"]
     GUI["cinehaus_control_gui.py"]
     SIM["cinehaus-pos-simulator (Docker, profile sim)"]
-    DB[("MariaDB cinodamenDB")]
+    DB[("MariaDB cinemagsys")]
 
     KAS -->|"POST /api/v1/payments/card/authorize"| SIM
     KAS -->|"POST /api/v1/payments/cash/settle"| SIM
@@ -73,7 +73,7 @@ services/pos_payment_simulator/
 └── requirements.txt    # empty — zero dependencies
 ```
 
-### 3.2 Compose service (appended to `dev_and_test/docker_dev/docker-compose.yml`)
+### 3.2 Compose service (appended to `dev_and_test/docker_containers/docker-compose.yml`)
 
 ```yaml
   pos-simulator:
@@ -101,7 +101,7 @@ services/pos_payment_simulator/
 
 | File | Variable | Purpose |
 |---|---|---|
-| `dev_and_test/docker_dev/.env.example` | `POS_SIM_PORT`, `POS_SIM_PRESET` | container port + startup preset (`auto`) |
+| `dev_and_test/docker_containers/.env.example` | `POS_SIM_PORT`, `POS_SIM_PRESET` | container port + startup preset (`auto`) |
 | root `.env.example` | `POS_SIM_BASE_URL` | PHP gateway target (empty in Production) |
 | root `.env.example` | `CINEHAUS_INTEGRATION_POS_SIM=0` (comment) | integration flag (json → env → OFF) |
 
@@ -191,8 +191,8 @@ Response (rejected): `{status: "rejected", error_code: "INSUFFICIENT_TENDER|DRAW
 | `services/pos_payment_simulator/server.py` | NEW — stdlib HTTP microservice |
 | `services/pos_payment_simulator/Dockerfile` | NEW — python:3.12-alpine, non-root, healthcheck |
 | `services/pos_payment_simulator/requirements.txt` | NEW — empty (zero deps) |
-| `dev_and_test/docker_dev/docker-compose.yml` | ADD `pos-simulator` service (profile `sim`) |
-| `dev_and_test/docker_dev/.env.example` | ADD `POS_SIM_PORT`, `POS_SIM_PRESET` |
+| `dev_and_test/docker_containers/docker-compose.yml` | ADD `pos-simulator` service (profile `sim`) |
+| `dev_and_test/docker_containers/.env.example` | ADD `POS_SIM_PORT`, `POS_SIM_PRESET` |
 | `.env.example` | ADD `POS_SIM_BASE_URL`, `CINEHAUS_INTEGRATION_POS_SIM` |
 | `dev_and_test/tools_dev/stack_registry.json` | ADD `pos-simulator` entry (group `tools`) |
 | `app/includes/pos_payment_client.php` | NEW — client + `pos_zahlung_gateway()` |
@@ -209,7 +209,7 @@ Response (rejected): `{status: "rejected", error_code: "INSUFFICIENT_TENDER|DRAW
 
 ```bash
 # Start + health
-(cd dev_and_test/docker_dev && docker compose --profile sim up -d pos-simulator)
+(cd dev_and_test/docker_containers && docker compose --profile sim up -d pos-simulator)
 curl -s http://127.0.0.1:9090/health
 
 # Card authorization

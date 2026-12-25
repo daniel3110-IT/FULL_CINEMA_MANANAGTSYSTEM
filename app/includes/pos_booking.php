@@ -36,53 +36,53 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
     }
 
     // Screening + hall
-    $stmt = pdo()->prepare('SELECT a.ID_Auffuehrung, a.ID_Saal, a.Datum, a.Uhrzeit FROM Auffuehrung a WHERE a.ID_Auffuehrung = ?');
+    $stmt = pdo()->prepare('SELECT a.screening_id, a.hall_id, a.date, a.screening_time FROM screenings a WHERE a.screening_id = ?');
     $stmt->execute([$auffuehrungId]);
     $vorstellung = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($vorstellung === null) {
         return ['ok' => false, 'fehler' => __t('Vorstellung nicht gefunden.', 'Screening not found.'), 'summe' => 0.0, 'rueckgeld' => 0.0];
     }
-    $idSaal = (int)$vorstellung['ID_Saal'];
+    $idSaal = (int)$vorstellung['hall_id'];
 
     // Seat catalogue + prices (server-side)
     $saalStmt = pdo()->prepare(
-        'SELECT p.Reihe, p.Spalte, k.Preis, p.Sitztyp
-         FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-         WHERE p.ID_Saal = ?'
+        'SELECT p.seat_row, p.seat_column, k.price, p.seat_type
+         FROM seats p JOIN seat_classes k ON k.seat_class_id = p.seat_class_id
+         WHERE p.hall_id = ?'
     );
     $saalStmt->execute([$idSaal]);
     $preise = [];
     $paarZuschlag = (float)konfiguration('paar_zuschlag', '0');
     while ($s = $saalStmt->fetch(PDO::FETCH_ASSOC)) {
-        $preis = (float)$s['Preis'];
-        if ((string)$s['Sitztyp'] === 'paar') {
+        $preis = (float)$s['price'];
+        if ((string)$s['seat_type'] === 'paar') {
             $preis += $paarZuschlag;
         }
-        $preise[$s['Reihe'] . '-' . $s['Spalte']] = $preis;
+        $preise[$s['seat_row'] . '-' . $s['seat_column']] = $preis;
     }
 
     // Already booked seats for this screening
-    $belegtStmt = pdo()->prepare('SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Auffuehrung = ?');
+    $belegtStmt = pdo()->prepare('SELECT seat_row, seat_column FROM reservation_seats WHERE screening_id = ?');
     $belegtStmt->execute([$auffuehrungId]);
     $belegt = [];
     while ($z = $belegtStmt->fetch(PDO::FETCH_ASSOC)) {
-        $belegt[$z['Reihe'] . '-' . $z['Spalte']] = true;
+        $belegt[$z['seat_row'] . '-' . $z['seat_column']] = true;
     }
 
     // Own active holds (5-minute TTL, same rule as includes/seats_lock.php)
     $sperreStmt = pdo()->prepare(
-        'SELECT Reihe, Spalte FROM Sitzsperre
-         WHERE ID_Auffuehrung = ? AND ID_Benutzer = ? AND Erstellt >= (NOW() - INTERVAL 5 MINUTE)'
+        'SELECT seat_row, seat_column FROM seat_locks
+         WHERE screening_id = ? AND member_id = ? AND created_at >= (NOW() - INTERVAL 5 MINUTE)'
     );
     $sperreStmt->execute([$auffuehrungId, $benutzerId]);
     $meineSperren = [];
     while ($z = $sperreStmt->fetch(PDO::FETCH_ASSOC)) {
-        $meineSperren[$z['Reihe'] . '-' . $z['Spalte']] = true;
+        $meineSperren[$z['seat_row'] . '-' . $z['seat_column']] = true;
     }
 
     $gueltige = [];
     $summe = 0.0;
-    $tagNr = (int)date('N', strtotime((string)$vorstellung['Datum']));
+    $tagNr = (int)date('N', strtotime((string)$vorstellung['date']));
     foreach ($sitze as $schluessel) {
         if (!isset($preise[$schluessel])) {
             return ['ok' => false, 'fehler' => __t('Sitz existiert nicht im Saal: ', 'Seat does not exist in the hall: ') . $schluessel, 'summe' => 0.0, 'rueckgeld' => 0.0];
@@ -93,7 +93,7 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
         if (!isset($meineSperren[$schluessel])) {
             return ['ok' => false, 'fehler' => __t('Sitzreservierung abgelaufen – bitte Saalplan neu laden.', 'Seat hold expired – please reload the seat map.'), 'summe' => 0.0, 'rueckgeld' => 0.0];
         }
-        $basis = dynamischen_preis_berechnen($preise[$schluessel], $auffuehrungId, $tagNr, (string)$vorstellung['Uhrzeit']);
+        $basis = dynamischen_preis_berechnen($preise[$schluessel], $auffuehrungId, $tagNr, (string)$vorstellung['screening_time']);
         $summe += pos_tarif_preis($basis, (string)($tarife[$schluessel] ?? 'erwachsen'));
         $gueltige[$schluessel] = true;
     }
@@ -120,23 +120,23 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
 
     // Session: use the open one, otherwise open automatically (float 0)
     $session = pos_session_offen($benutzerId);
-    $sessionId = $session !== null ? (int)$session['ID_KassenSession'] : pos_session_eroeffnen($benutzerId, 0.0);
+    $sessionId = $session !== null ? (int)$session['pos_session_id'] : pos_session_eroeffnen($benutzerId, 0.0);
 
     $b = benutzer();
-    $name = trim((string)($b['Name'] ?? '')) !== '' ? (string)$b['Name'] : 'Kassensystem';
-    $mail = trim((string)($b['Email'] ?? '')) !== '' ? (string)$b['Email'] : 'kasse@cinehaus.local';
+    $name = trim((string)($b['name'] ?? '')) !== '' ? (string)$b['name'] : 'Kassensystem';
+    $mail = trim((string)($b['email'] ?? '')) !== '' ? (string)$b['email'] : 'kasse@cinehaus.local';
 
     pdo()->beginTransaction();
     try {
         $resStmt = pdo()->prepare(
-            'INSERT INTO Reservierung (ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl, GesamtPreis, ID_Gutschein)
+            'INSERT INTO reservations (screening_id, member_id, name, mail, quantity, total_price, voucher_id)
              VALUES (?, ?, ?, ?, ?, ?, NULL)'
         );
         $resStmt->execute([$auffuehrungId, $benutzerId, $name, $mail, count($gueltige), $summe]);
         $resId = (int)pdo()->lastInsertId();
 
         $platzStmt = pdo()->prepare(
-            'INSERT INTO Res_beinh_Platz (ID_Reservierung, ID_Auffuehrung, Reihe, Spalte) VALUES (?, ?, ?, ?)'
+            'INSERT INTO reservation_seats (reservation_id, screening_id, seat_row, seat_column) VALUES (?, ?, ?, ?)'
         );
         foreach (array_keys($gueltige) as $schluessel) {
             [$reihe, $spalte] = array_map('intval', explode('-', $schluessel));
@@ -146,16 +146,16 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
         // Rev. 69 (Slice 1): snack line items (snapshot unit price at sale time).
         if ($snackInfo['positionen'] !== []) {
             $rpStmt = pdo()->prepare(
-                'INSERT INTO Res_position (ID_Reservierung, ID_Snack, Anzahl, Einzelpreis)
+                'INSERT INTO reservation_items (reservation_id, snack_id, quantity, unit_price)
                  VALUES (?, ?, ?, ?)'
             );
             foreach ($snackInfo['positionen'] as $spos) {
-                $rpStmt->execute([$resId, (int)$spos['ID'], (int)$spos['Anzahl'], (float)$spos['Einzelpreis']]);
+                $rpStmt->execute([$resId, (int)$spos['id'], (int)$spos['quantity'], (float)$spos['unit_price']]);
             }
         }
 
         $trStmt = pdo()->prepare(
-            'INSERT INTO KassenTransaktion (ID_KassenSession, ID_Reservierung, ID_Benutzer, Typ, BetragBrutto, Waehrung)
+            'INSERT INTO pos_transactions (pos_session_id, reservation_id, member_id, type, gross_amount, currency)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $typ = $snackInfo['positionen'] !== [] ? 'combo' : 'ticket';
@@ -163,7 +163,7 @@ function pos_buchung_abschliessen(int $auffuehrungId, array $sitze, string $zahl
         $transaktionId = (int)pdo()->lastInsertId();
 
         $zStmt = pdo()->prepare(
-            'INSERT INTO KassenZahlung (ID_KassenTransaktion, Zahlungsart, Betrag, Gegeben, Rueckgeld, TerminalRef, Status)
+            'INSERT INTO pos_payments (transaction_id, payment_method, amount, amount_given, change_returned, terminal_ref, status)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
         $zStmt->execute([
@@ -243,37 +243,37 @@ function pos_snack_verkauf_abschliessen(array $snacks, string $zahlungsart, floa
     }
 
     $session = pos_session_offen($benutzerId);
-    $sessionId = $session !== null ? (int)$session['ID_KassenSession'] : pos_session_eroeffnen($benutzerId, 0.0);
+    $sessionId = $session !== null ? (int)$session['pos_session_id'] : pos_session_eroeffnen($benutzerId, 0.0);
 
     $b = benutzer();
-    $name = trim((string)($b['Name'] ?? '')) !== '' ? (string)$b['Name'] : 'Kassensystem';
-    $mail = trim((string)($b['Email'] ?? '')) !== '' ? (string)$b['Email'] : 'kasse@cinehaus.local';
+    $name = trim((string)($b['name'] ?? '')) !== '' ? (string)$b['name'] : 'Kassensystem';
+    $mail = trim((string)($b['email'] ?? '')) !== '' ? (string)$b['email'] : 'kasse@cinehaus.local';
 
     pdo()->beginTransaction();
     try {
         $resStmt = pdo()->prepare(
-            'INSERT INTO Reservierung (ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl, GesamtPreis, ID_Gutschein)
+            'INSERT INTO reservations (screening_id, member_id, name, mail, quantity, total_price, voucher_id)
              VALUES (NULL, ?, ?, ?, 0, ?, NULL)'
         );
         $resStmt->execute([$benutzerId, $name, $mail, $summe]);
         $resId = (int)pdo()->lastInsertId();
 
         $rpStmt = pdo()->prepare(
-            'INSERT INTO Res_position (ID_Reservierung, ID_Snack, Anzahl, Einzelpreis) VALUES (?, ?, ?, ?)'
+            'INSERT INTO reservation_items (reservation_id, snack_id, quantity, unit_price) VALUES (?, ?, ?, ?)'
         );
         foreach ($snackInfo['positionen'] as $spos) {
-            $rpStmt->execute([$resId, (int)$spos['ID'], (int)$spos['Anzahl'], (float)$spos['Einzelpreis']]);
+            $rpStmt->execute([$resId, (int)$spos['id'], (int)$spos['quantity'], (float)$spos['unit_price']]);
         }
 
         $trStmt = pdo()->prepare(
-            'INSERT INTO KassenTransaktion (ID_KassenSession, ID_Reservierung, ID_Benutzer, Typ, BetragBrutto, Waehrung)
+            'INSERT INTO pos_transactions (pos_session_id, reservation_id, member_id, type, gross_amount, currency)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $trStmt->execute([$sessionId, $resId, $benutzerId, 'snack', $summe, 'EUR']);
         $transaktionId = (int)pdo()->lastInsertId();
 
         $zStmt = pdo()->prepare(
-            'INSERT INTO KassenZahlung (ID_KassenTransaktion, Zahlungsart, Betrag, Gegeben, Rueckgeld, TerminalRef, Status)
+            'INSERT INTO pos_payments (transaction_id, payment_method, amount, amount_given, change_returned, terminal_ref, status)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
         $zStmt->execute([

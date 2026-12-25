@@ -9,28 +9,37 @@
 declare(strict_types=1);
 
 ?>
-<section class="ch-hero ch-glass ch-scope-lux" data-reveal>
-    <p class="ch-kicker">CineHouse · <?= e(__t('Bar & Lounge', 'Bar & Lounge')) ?></p>
-    <h1 class="ch-title"><?= e(__t('Die CineHouse Bar', 'The CineHouse Bar')) ?></h1>
-    <p class="ch-text-muted"><?= e(__t(
-        'Samt, dunkler Marmor und gebürstetes Gold — als eigenständiges Ziel für Kino- und Bar-Gäste.',
-        'Velvet, dark marble and brushed gold — a standalone destination for cinema and bar guests.'
-    )) ?></p>
-    <p>
+<section class="ch-hero ch-hero--split ch-glass ch-scope-lux" data-reveal>
+    <div>
+        <nav class="ch-breadcrumb" aria-label="<?= e(__t('Brotkrumen-Navigation', 'Breadcrumb')) ?>">
+            <a href="<?= e(seite('home')) ?>"><?= e(__t('Home', 'Home')) ?></a>
+            <span aria-hidden="true">›</span>
+            <span><?= e(__t('Gastronomie', 'Gastronomy')) ?></span>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page"><?= e(__t('Bar & Lounge', 'Bar & Lounge')) ?></span>
+        </nav>
+        <h1 class="ch-title"><?= e(__t('Die CineHouse Bar', 'The CineHouse Bar')) ?></h1>
+        <p class="ch-text-muted"><?= e(__t(
+            'Samt, dunkler Marmor und gebürstetes Gold — als eigenständiges Ziel für Kino- und Bar-Gäste.',
+            'Velvet, dark marble and brushed gold — a standalone destination for cinema and bar guests.'
+        )) ?></p>
+        <p>
+            <a class="ch-btn ch-btn--primary" href="#bar-lounge">
+                <?= e(__t('Lounge-Platz reservieren', 'Reserve a lounge seat')) ?>
+            </a>
+            <a class="ch-btn" href="#bar-vorbestellung">
+                <?= e(__t('Drinks vorbestellen', 'Pre-order drinks')) ?>
+            </a>
+        </p>
+    </div>
+    <div class="ch-hero__status">
         <span class="ch-badge ch-badge--lux">
             <?= e(__t('Live-Auslastung', 'Live occupancy')) ?>: <?= e($barAuslastung['label']) ?>
         </span>
-        <span class="ch-badge"><?= e(__t('Quiet', 'Quiet')) ?> · <?= e(__t('Lively', 'Lively')) ?>
-            · <?= e(__t('Peak', 'Peak')) ?></span>
-    </p>
-    <p>
-        <a class="ch-btn ch-btn--primary" href="#bar-lounge">
-            <?= e(__t('Lounge-Platz reservieren', 'Reserve a lounge seat')) ?>
-        </a>
-        <a class="ch-btn" href="#bar-vorbestellung">
-            <?= e(__t('Drinks vorbestellen', 'Pre-order drinks')) ?>
-        </a>
-    </p>
+        <small class="ch-text-muted">
+            <?= e(__t('Quiet', 'Quiet')) ?> · <?= e(__t('Lively', 'Lively')) ?> · <?= e(__t('Peak', 'Peak')) ?>
+        </small>
+    </div>
 </section>
 
 <?php if ($barOk !== '') : ?>
@@ -66,35 +75,7 @@ declare(strict_types=1);
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="bar-drinks-title">
     <h2 class="ch-title" id="bar-drinks-title"><?= e(__t('Getränkekarte', 'Drinks menu')) ?></h2>
-    <?php foreach ($barKategorien as $barKey => $barInfo) : ?>
-        <?php if (!isset($barGetraenke[$barKey])) { continue; } ?>
-        <section class="ch-stack" aria-label="<?= e((string)$barInfo[0]) ?>">
-            <h3 class="ch-card__title"><?= icon((string)$barInfo[1]) ?> <?= e((string)$barInfo[0]) ?></h3>
-            <div class="ch-grid">
-                <?php foreach ($barGetraenke[$barKey] as $drink) : ?>
-                    <article class="ch-card">
-                        <h4 class="ch-card__title"><?= icon((string)$drink['icon']) ?>
-                            <?= e((string)$drink['name']) ?></h4>
-                        <p class="ch-text-muted"><?= e((string)$drink['notes']) ?></p>
-                        <?php if ((string)$drink['pairing'] !== '') : ?>
-                            <p class="ch-text-muted"><small><?= e(__t('Film-Pairing', 'Film pairing')) ?>:
-                                <?= e((string)$drink['pairing']) ?></small></p>
-                        <?php endif; ?>
-                        <p>
-                            <strong><?= e(number_format((float)$drink['price'], 2, ',', '.')) ?> €</strong>
-                            <?php if ($drink['abv'] !== null) : ?>
-                                <span class="ch-badge">
-                                    <?= e(number_format((float)$drink['abv'], 1, ',', '.')) ?> % vol
-                                </span>
-                            <?php else : ?>
-                                <span class="ch-badge"><?= e(__t('alkoholfrei', 'alcohol-free')) ?></span>
-                            <?php endif; ?>
-                        </p>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </section>
-    <?php endforeach; ?>
+    <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 <section id="bar-lounge" class="ch-card ch-glass ch-scope-lux" data-reveal
          aria-labelledby="bar-lounge-title">
@@ -165,9 +146,9 @@ declare(strict_types=1);
                 <label class="ch-label" for="bar-vorf"><?= e(__t('Vorstellung', 'Screening')) ?></label>
                 <select class="ch-input" id="bar-vorf" name="vorstellung" required>
                     <?php foreach ($barScreenings as $sch) : ?>
-                        <option value="<?= (int)$sch['ID_Auffuehrung'] ?>">
-                            <?= e((string)$sch['Datum']) ?> · <?= e(substr((string)$sch['Uhrzeit'], 0, 5)) ?> ·
-                            <?= e((string)($sch['Titel'] ?? '')) ?>
+                        <option value="<?= (int)$sch['screening_id'] ?>">
+                            <?= e((string)$sch['date']) ?> · <?= e(substr((string)$sch['screening_time'], 0, 5)) ?> ·
+                            <?= e((string)($sch['title'] ?? '')) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -205,3 +186,5 @@ declare(strict_types=1);
         </form>
     <?php endif; ?>
 </section>
+<?php $vGastroJs = (int)(@filemtime(__DIR__ . '/../assets/js/gastronomie.js') ?: 1); ?>
+<script src="assets/js/gastronomie.js?v=<?= $vGastroJs ?>" defer></script>

@@ -52,7 +52,7 @@ $apiBasis  = 'ki_concierge_ai';   // beginnt mit ki_ → zählt fürs KI-Rate-Li
 function ai_api_log(string $ip, string $endpunkt, bool $ok): void
 {
     try {
-        pdo()->prepare('INSERT INTO ApiZugriff (IP, Endpunkt, Erfolg) VALUES (?, ?, ?)')
+        pdo()->prepare('INSERT INTO api_access_logs (ip_address, endpoint, success) VALUES (?, ?, ?)')
             ->execute([$ip, $endpunkt, $ok ? 1 : 0]);
     } catch (Throwable) {
         // Log-Tabelle fehlt → ignorieren
@@ -64,8 +64,8 @@ function ai_idem_holen(string $key): ?array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT Status, Antwort FROM ApiIdempotenz
-              WHERE Schluessel = ? AND Erstellt > (NOW() - INTERVAL 1 DAY)'
+            'SELECT status, response_body FROM api_idempotency
+              WHERE key_name = ? AND created_at > (NOW() - INTERVAL 1 DAY)'
         );
         $stmt->execute([$key]);
         $zeile = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -80,9 +80,9 @@ function ai_idem_speichern(string $key, string $endpunkt, int $status, array $da
 {
     try {
         pdo()->prepare(
-            'INSERT INTO ApiIdempotenz (Schluessel, Endpunkt, Status, Antwort)
+            'INSERT INTO api_idempotency (key_name, endpoint, status, response_body)
              VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE Status = VALUES(Status), Antwort = VALUES(Antwort)'
+             ON DUPLICATE KEY UPDATE status = VALUES(status), response_body = VALUES(response_body)'
         )->execute([$key, $endpunkt, $status, json_encode($daten, JSON_UNESCAPED_UNICODE)]);
     } catch (Throwable) {
         // Table missing → skip idempotency
@@ -97,9 +97,9 @@ $rateLimit = max(1, (int)konfiguration('ai_rate_limit_pro_min', '60'));
 // NOT start with 'ki_', so it does not count toward the per-minute limit itself.
 try {
     $stmtLock = pdo()->prepare(
-        "SELECT COUNT(*) AS n FROM ApiZugriff
-          WHERE IP = ? AND Endpunkt = 'ai_ip_lock'
-            AND Zeit > (NOW() - INTERVAL 10 MINUTE)"
+        "SELECT COUNT(*) AS n FROM api_access_logs
+          WHERE ip_address = ? AND endpoint = 'ai_ip_lock'
+            AND created_at > (NOW() - INTERVAL 10 MINUTE)"
     );
     $stmtLock->execute([$ip]);
     if ((int)$stmtLock->fetchColumn() >= 5) {
@@ -112,13 +112,13 @@ try {
 
 try {
     $stmt = pdo()->prepare(
-        "SELECT COUNT(*) FROM ApiZugriff
-          WHERE IP = ? AND Endpunkt LIKE 'ki_%' AND Zeit > (NOW() - INTERVAL 1 MINUTE)"
+        "SELECT COUNT(*) FROM api_access_logs
+          WHERE ip_address = ? AND endpoint LIKE 'ki_%' AND created_at > (NOW() - INTERVAL 1 MINUTE)"
     );
     $stmt->execute([$ip]);
     if ((int)$stmt->fetchColumn() >= $rateLimit) {
         try {
-            pdo()->prepare('INSERT INTO ApiZugriff (IP, Endpunkt, Erfolg) VALUES (?, ?, ?)')
+            pdo()->prepare('INSERT INTO api_access_logs (ip_address, endpoint, success) VALUES (?, ?, ?)')
                 ->execute([$ip, 'ai_ip_lock', 0]);
         } catch (Throwable) {
             // Marker insert must never break the request.
@@ -137,8 +137,8 @@ if ($idemKey !== '' && strlen($idemKey) > 128) {
 if ($idemKey !== '') {
     $vorher = ai_idem_holen($idemKey);
     if ($vorher !== null) {
-        http_response_code((int)$vorher['Status']);
-        echo (string)$vorher['Antwort'];
+        http_response_code((int)$vorher['status']);
+        echo (string)$vorher['response_body'];
         exit;
     }
 }

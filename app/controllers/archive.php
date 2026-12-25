@@ -23,7 +23,7 @@ $anzahl  = count($filme);
 $aktiveReihe = null;
 if ($filter['reihe'] > 0) {
     foreach ($reihen as $r) {
-        if ((int)$r['ID_Reihe'] === (int)$filter['reihe']) {
+        if ((int)$r['id'] === (int)$filter['reihe']) {
             $aktiveReihe = $r;
             break;
         }

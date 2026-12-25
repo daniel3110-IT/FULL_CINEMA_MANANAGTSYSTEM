@@ -30,7 +30,7 @@ Move the Stalwart mail stack off privileged ports (`:25`, `:465`, `:587`, `:993`
 ## Business rules
 
 - All scripts/hooks **idempotent** — safe for repeated container restarts.
-- Secrets only in `dev_and_test/docker_dev/.env` (gitignored); `test_credentials.md` stays fictional.
+- Secrets only in `dev_and_test/docker_containers/.env` (gitignored); `test_credentials.md` stays fictional.
 - No Git actions performed by the AI (project security rule, `README.md` §7).
 - Pinned image tags only (no `:latest`, code-audit rule).
 
@@ -65,9 +65,9 @@ Move the Stalwart mail stack off privileged ports (`:25`, `:465`, `:587`, `:993`
 
 | Area | Path / item | Note |
 |---|---|---|
-| Dev compose | `dev_and_test/docker_dev/docker-compose.yml` | ports, NC 30, redis, env, hook mount |
+| Dev compose | `dev_and_test/docker_containers/docker-compose.yml` | ports, NC 30, redis, env, hook mount |
 | Prod compose | `docker-compose.yml` | Stalwart ports |
-| Env | `dev_and_test/docker_dev/.env` | remove `TURN_SECRET` |
+| Env | `dev_and_test/docker_containers/.env` | remove `TURN_SECRET` |
 | Registry | `dev_and_test/tools_dev/stack_registry.json` | remove coturn, add redis |
-| Hook | `dev_and_test/docker_dev/nextcloud/nextcloud-before-start.sh` | zero-touch provisioning |
+| Hook | `dev_and_test/docker_containers/nextcloud/nextcloud-before-start.sh` | zero-touch provisioning |
 | Docs | `docs/01_project_topics/requirement_infra_upgrade_rev51/*` | plan/act/report |

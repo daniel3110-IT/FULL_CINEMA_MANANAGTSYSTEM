@@ -29,3 +29,29 @@
 - Management: `admin_bar` (`bar.manage`; `bar.preorders` role 5) — drinks, override,
   pickup queue. Note: the POS pickup queue lives read-only in `admin_bar` (admin_pos.php
   already exceeds the 350-line cap — flagged for a follow-up split fix).
+
+## Rev. 88 — Unified catalog, Dolibarr source & accordion UI
+
+- **Catalog source:** Dolibarr REST (cached JSON, 5-min TTL) → stale cache →
+  legacy DB fallback (`app/includes/gastro_catalog.php` + `dolibarr_gastro.php`).
+  3 parent trees (CineHouse_Restaurant / _Bar / _Snacks) with 15 subcategories;
+  500 seeded POS-ready products (`scripts/seed_dolibarr_gastro.php`, idempotent).
+  Full reference: [`06_dolibarr_gastro_integration.md`](06_dolibarr_gastro_integration.md).
+- **Navigation:** new top-level header item "Gastronomie" with dropdown
+  Restaurant / Bar & Lounge / Snacks & Getränke; active state in header + footer.
+- **UI/UX (all 3 pages):** split hero header with live status badge, compact
+  pill filter bar + sort dropdown + live search, collapsible category
+  accordions (closed by default, count badge + chevron, 2-col item grid,
+  gold right-aligned TTC price, `+ Kombi` link). Shared view partial
+  `app/views/gastro_catalog.php`; behaviour in `app/assets/js/gastronomie.js`;
+  styles in `app/assets/css/cinehouse.css` (Rev. 88 block).
+- **Snacks:** "current week" empty-state blocker removed; the catalog renders
+  from the unified Dolibarr/DB pipeline.
+- **Demo data (DB fallback, no Dolibarr needed):** `php app/cli/seed_gastro_demo.php`
+  seeds **174 realistic records** in ID band 7601–7666 — MenuItem 55 (restaurant
+  dishes) · BarDrink 44 (drinks) · Snack 66 (popcorn/nachos, grill & eat,
+  sweets, ice, menus) · MenuPlan 9 (dinner/premiere/seasonal). Idempotent
+  (own band rebuilt per run, one transaction), chained by `seed_all.php`.
+  Data pools: `seed_gastro_demo_data.php` (base 94) + `seed_gastro_demo_data2.php`
+  (+80 extras). The snacks fallback reads `Snack.DietaryJson`, so demo items
+  carry dietary badges and filter pills work without the ERP.

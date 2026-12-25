@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $start = max(0.0, (float)str_replace(',', '.', (string)($_POST['startbestand'] ?? '0')));
             pos_session_eroeffnen($benutzerId, $start);
-            audit('kasse_geoeffnet', 'KassenSession', 'Startbestand ' . number_format($start, 2, '.', ''));
+            audit('kasse_geoeffnet', 'pos_sessions', 'Startbestand ' . number_format($start, 2, '.', ''));
             $meldungen[] = __t('Kasse geöffnet.', 'Register session opened.');
         }
     } elseif ($aktion === 'sitze_sperren') {
@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? max(0.0, (float)str_replace(',', '.', $istRoh)) : null;
             $notiz = (string)($_POST['notiz'] ?? '');
             $abschluss = pos_session_schliessen(
-                (int)$sessionOffen['ID_KassenSession'],
+                (int)$sessionOffen['pos_session_id'],
                 $benutzerId,
                 true,
                 $istBestand,
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             audit(
                 'kasse_abgeschlossen',
-                'KassenSession#' . (int)$sessionOffen['ID_KassenSession'],
+                'KassenSession#' . (int)$sessionOffen['pos_session_id'],
                 'Bar ' . number_format($abschluss['bar_summe'], 2, '.', '')
                     . ' / Karte ' . number_format($abschluss['karte_summe'], 2, '.', '')
                     . ($abschluss['differenz'] !== null
@@ -211,7 +211,7 @@ $saalGewaehlt = $saalplan !== null ? $saalplan['screening'] : null;
 
 $session = pos_session_offen($benutzerId);
 $sessionSummen = $session !== null
-    ? pos_session_summen((int)$session['ID_KassenSession'])
+    ? pos_session_summen((int)$session['pos_session_id'])
     : ['bar_summe' => 0.0, 'karte_summe' => 0.0, 'bar_anzahl' => 0, 'karte_anzahl' => 0];
 $kassenstand = round((float)$sessionSummen['bar_summe'] + (float)$sessionSummen['karte_summe'], 2);
 
@@ -219,19 +219,19 @@ $letzteTransaktionen = [];
 $belegDetails = [];   // Rev. 69 (Slice 1): line items per transaction (seats, snacks, film)
 try {
     $letzteTransaktionen = pdo()->query(
-        'SELECT t.ID_KassenTransaktion, t.BetragBrutto, t.Typ, t.ErstelltAm, t.ID_Reservierung,
-                z.Zahlungsart, z.ID_KassenZahlung, z.Gegeben, z.Rueckgeld, r.BuchungsNummer
-         FROM KassenTransaktion t
-         JOIN KassenZahlung z ON z.ID_KassenTransaktion = t.ID_KassenTransaktion
-         LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-         ORDER BY t.ID_KassenTransaktion DESC
+        'SELECT t.transaction_id, t.gross_amount, t.type, t.created_at, t.reservation_id,
+                z.payment_method, z.id, z.amount_given, z.change_returned, r.booking_number
+         FROM pos_transactions t
+         JOIN pos_payments z ON z.transaction_id = t.transaction_id
+         LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+         ORDER BY t.transaction_id DESC
          LIMIT 50'
     )->fetchAll(PDO::FETCH_ASSOC);
 
     // Rev. 69 (Slice 1): batch line items — seats, snacks and film per reservation.
     $resIds = [];
     foreach ($letzteTransaktionen as $tr) {
-        $rid = (int)($tr['ID_Reservierung'] ?? 0);
+        $rid = (int)($tr['reservation_id'] ?? 0);
         if ($rid > 0) {
             $resIds[$rid] = true;
         }
@@ -241,38 +241,38 @@ try {
         $in = implode(',', array_fill(0, count($resIds), '?'));
 
         $filmStmt = pdo()->prepare(
-            'SELECT r.ID_Reservierung, f.Titel, a.Datum, a.Uhrzeit, s.Name AS SaalName
-               FROM Reservierung r
-               LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = r.ID_Auffuehrung
-               LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-               LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-              WHERE r.ID_Reservierung IN (' . $in . ')'
+            'SELECT r.reservation_id, f.title, a.date, a.screening_time, s.name AS SaalName
+               FROM reservations r
+               LEFT JOIN screenings a ON a.screening_id = r.screening_id
+               LEFT JOIN films f ON f.film_id = a.film_id
+               LEFT JOIN halls s ON s.hall_id = a.hall_id
+              WHERE r.reservation_id IN (' . $in . ')'
         );
         $filmStmt->execute($resIds);
         foreach ($filmStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $belegDetails[(int)$row['ID_Reservierung']]['film'] = $row;
+            $belegDetails[(int)$row['reservation_id']]['film'] = $row;
         }
 
         $sitzStmt = pdo()->prepare(
-            'SELECT ID_Reservierung, Reihe, Spalte FROM Res_beinh_Platz
-              WHERE ID_Reservierung IN (' . $in . ')
-              ORDER BY Reihe, Spalte'
+            'SELECT reservation_id, seat_row, seat_column FROM reservation_seats
+              WHERE reservation_id IN (' . $in . ')
+              ORDER BY seat_row, seat_column'
         );
         $sitzStmt->execute($resIds);
         foreach ($sitzStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $belegDetails[(int)$row['ID_Reservierung']]['sitze'][] = $row['Reihe'] . '-' . $row['Spalte'];
+            $belegDetails[(int)$row['reservation_id']]['sitze'][] = $row['seat_row'] . '-' . $row['seat_column'];
         }
 
         $snackStmt = pdo()->prepare(
-            'SELECT rp.ID_Reservierung, rp.Anzahl, rp.Einzelpreis, s.Name
-               FROM Res_position rp
-               JOIN Snack s ON s.ID = rp.ID_Snack
-              WHERE rp.ID_Reservierung IN (' . $in . ')
-              ORDER BY s.Name'
+            'SELECT rp.reservation_id, rp.quantity, rp.unit_price, s.name
+               FROM reservation_items rp
+               JOIN snacks s ON s.id = rp.snack_id
+              WHERE rp.reservation_id IN (' . $in . ')
+              ORDER BY s.name'
         );
         $snackStmt->execute($resIds);
         foreach ($snackStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $belegDetails[(int)$row['ID_Reservierung']]['snacks'][] = $row;
+            $belegDetails[(int)$row['reservation_id']]['snacks'][] = $row;
         }
     }
 } catch (PDOException) {
@@ -297,12 +297,12 @@ if (
 $posVorbestellungen = [];
 try {
     $posVorbestellungen = pdo()->query(
-        "SELECT p.ID_BarPreorder, p.GuestName, p.PickupSlot, p.Total, p.Status,
-                a.Datum, a.Uhrzeit
-           FROM BarPreorder p
-           LEFT JOIN Auffuehrung a ON a.ID_Auffuehrung = p.ID_Auffuehrung
-          WHERE p.Status IN ('requested','prepared')
-          ORDER BY p.CreatedAt ASC LIMIT 25"
+        "SELECT p.id, p.guest_name, p.pickup_slot, p.total, p.status,
+                a.date, a.screening_time
+           FROM bar_preorders p
+           LEFT JOIN screenings a ON a.screening_id = p.screening_id
+          WHERE p.status IN ('requested','prepared')
+          ORDER BY p.created_at ASC LIMIT 25"
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable) {
     $posVorbestellungen = [];

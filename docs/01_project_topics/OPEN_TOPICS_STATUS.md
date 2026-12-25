@@ -21,3 +21,14 @@
 
 > **Rev. 84 wave register:** [`00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`](00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md) — CineHouse Enterprise Expansion (gastronomy, bar, payroll, modes, Talk/AI).
 > **Archived OT detail (Rev. 65):** [`00_OPEN_TOPICS/OPEN_TOPICS_STATUS_rev65_archive.md`](00_OPEN_TOPICS/OPEN_TOPICS_STATUS_rev65_archive.md).
+
+## 2. Rev. 83–85 waves & Deepdrift audit (status snapshot 2026-12-24)
+
+| Wave | Register | Status |
+|---|---|---|
+| Rev. 83 Unified Luxury (UI, DB isolation, 5-container split) | `00_OPEN_TOPICS/Rev83_Unified_Luxury/04_SLICE_PLAN.md` | implemented; S16 data-gateway lockdown transitional (`CINEHAUS_DATA_MODE=direct`) |
+| Rev. 84 CineHouse Expansion | `00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md` | implemented (`09_COMPLETION_REPORT.md`) |
+| Rev. 85 ContainerControl standalone | `00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/` | completed (`03_completion_report.md`, 530 tests green); Python package archived in Rev. 86 |
+| Rev. 85 IAM/i18n/multi-instance hub | `00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/` | code landed; docs synced by Deepdrift 2026-12-24 |
+| Rev. 86 ContainerControl native Rust GUI | `00_OPEN_TOPICS/Rev86_ContainerControl_Rust/` | completed (`02_completion_report.md`; cargo check/clippy/test green, 35 Rust + 39 legacy tests) |
+| Deepdrift audit 2026-12-24 | `docs/Deepdrift_Reports/01…06` + root system docs | audit/docs done; implementation roadmap P0–P5 in report 06 |

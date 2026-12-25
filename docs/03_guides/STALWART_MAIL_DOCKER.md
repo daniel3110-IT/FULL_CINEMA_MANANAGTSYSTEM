@@ -1,8 +1,10 @@
 # STALWART_MAIL_DOCKER — Stalwart Mail Server (Docker) & Cinehaus Control GUI
 
 > **Scope:** Stalwart Mail Server container managed by the root
-> `docker-compose.yml` (service `stalwart-mail`) and/or the Cinehaus Control GUI
-> (`cinehaus_control_gui.py` + `stalwart_service.py`).
+> `docker-compose.yml` (service `stalwart-mail`), the dev stack row **Stalwart Mail
+> Server** in the Rev. 86 native Rust **Cinema ContainerControl** GUI
+> (`dev_and_test/cinema_containercontrol/`, container `cinehaus-stalwart-mail`), and/or
+> the legacy Python Control GUI (removed in Rev. 87).
 > Ports documented here are the **host-side mappings** for DEV/TEST and PROD
 > operation on a shared host.
 > Status: December 2026.
@@ -28,7 +30,7 @@ host **8091**; the container-internal port stays 8080.
 |---|---|
 | `stalwart_service.py` | `PORT_MAPPINGS` (`"8080/tcp": 8091`, 25/465/587/993) |
 | `docker-compose.yml` | service `stalwart-mail` → `ports:` (`"8091:8080"`, `"25:25"`, `"465:465"`, `"587:587"`, `"993:993"`) |
-| `cinehaus_control_gui.py` | `WEB_ADMIN_URL = "http://localhost:8091"` |
+| `dev_and_test/cinema_containercontrol/container_registry.json` | row `stalwart-mail` → `endpoint: localhost:8091 …` (Rev. 86 Rust GUI; the legacy `cinehaus_control_gui.py` had `WEB_ADMIN_URL`) |
 
 **Image tag (pinned):** `stalwartlabs/stalwart:v1.3.1` — `code_audit.py` rejects
 `:latest` image tags. The older `stalwartlabs/mail-server` repository ends at
@@ -39,7 +41,7 @@ v0.11.3 and used `/opt/stalwart-mail`; the 1.x image stores data under
 
 | Service | Host port | Source |
 |---|---|---|
-| dev web | `127.0.0.1:8081` | `dev_and_test/docker_dev/docker-compose.yml` |
+| dev web | `127.0.0.1:8081` | `dev_and_test/docker_containers/docker-compose.yml` |
 | phpMyAdmin | `127.0.0.1:8082` | dev compose (`tools`) |
 | Nextcloud | `127.0.0.1:8080` | dev compose (`nextcloud`) |
 | phpLDAPadmin | `127.0.0.1:8085` | dev compose (`identity`) |
@@ -53,7 +55,7 @@ Full dev/prod port plan:
 
 ## 3. Paths & persistence
 
-| What | Root compose / GUI (prod) | Dev stack (`dev_and_test/docker_dev`) |
+| What | Root compose / GUI (prod) | Dev stack (`dev_and_test/docker_containers`) |
 |---|---|---|
 | Container name | `stalwart-mail` | `cinehaus-stalwart-mail` (service `stalwart-mail`) |
 | Image | `stalwartlabs/stalwart:v1.3.1` | `stalwartlabs/stalwart:v1.3.1` |
@@ -66,12 +68,17 @@ Both host directories are created automatically by `stalwart_service.py`
 
 ## 4. Start / deploy
 
-GUI (recommended) — button **Deploy / Setup Container**:
+Dev stack — **Cinema ContainerControl GUI (Rev. 86, native Rust)**: switch the row
+**Stalwart Mail Server** ON (group *Management Containers → Mail & Groupware*) and
+press **Start Stack** — or use the row's **Start**:
 
 ```bash
-pip install customtkinter docker
-python3 cinehaus_control_gui.py
+cd dev_and_test/cinema_containercontrol && cargo run --release
 ```
+
+The legacy Python Control GUI was **removed in Rev. 87** (`legacy_python/` deleted).
+Use the Rust GUI above or the launcher shim
+`dev_and_test/tools_dev/cinehaus_control_gui.py`.
 
 or via compose:
 
@@ -79,12 +86,11 @@ or via compose:
 docker compose up -d stalwart-mail
 ```
 
-Dev stack (CINEHAUS Control Center / dev compose): switch the row
-**Stalwart Mail Server** in `dev_and_test/tools_dev/cinehaus_control_gui.py`
-or run:
+Dev stack (Cinema ContainerControl / dev compose) — the **Stalwart Mail Server** row
+lives in the Rev. 86 Rust GUI (`dev_and_test/cinema_containercontrol/`) — or run:
 
 ```bash
-cd dev_and_test/docker_dev && docker compose --profile mail up -d stalwart-mail
+cd dev_and_test/docker_containers && docker compose --profile mail up -d stalwart-mail
 ```
 
 Dev ports are loopback only: `127.0.0.1:8091` (Web Admin) plus
@@ -99,18 +105,19 @@ sudo usermod -aG docker "$USER"
 
 ## 5. First login & SMTP credentials
 
-The one-time admin password is printed to the container log (the GUI streams it
-into its Live Console):
+The one-time admin password is printed to the container log (stream it in the
+Rev. 86 GUI: **Logs** drawer → add `stalwart-mail` → **Stream**):
 
 ```bash
 docker logs stalwart-mail 2>&1 | grep -iE "admin|password|secret"
 ```
 
 Then open `http://localhost:8091`, log in as `admin` with that password and
-create your mail domain/user. Use those credentials in the GUI's SMTP panel
-(`Host: localhost`, `Port: 587` STARTTLS or `465` implicit TLS, `Username`,
-`Password`, `Sender`), click **Save Config** → **Test Connection** →
-**Send Test Email**.
+create your mail domain/user. In the legacy Control GUI these credentials go
+into the SMTP panel (`Host: localhost`, `Port: 587` STARTTLS or `465` implicit
+TLS, `Username`, `Password`, `Sender`), then **Save Config** → **Test
+Connection** → **Send Test Email**; the standalone Rev. 86 GUI has no SMTP
+panel — use the Web Admin UI above.
 
 > TLS note: the SMTP test uses the system trust store. With a self-signed local
 > Stalwart certificate the handshake fails verification by design — import the
@@ -120,10 +127,10 @@ create your mail domain/user. Use those credentials in the GUI's SMTP panel
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| GUI badge `● PERMISSION DENIED` | user not in `docker` group | `sudo usermod -aG docker $USER`, re-login |
-| GUI badge `● DOCKER OFFLINE` | Docker daemon not running | `sudo systemctl start docker` |
-| GUI badge `● NOT DEPLOYED` | container missing | `Deploy / Setup Container` (GUI) or `docker compose up -d stalwart-mail` |
-| `8091 … address already in use` | other service on 8091 | pick a free host port and update all three places (§1) |
+| GUI badge `offline — docker: permission denied …` | user not in `docker` group | `sudo usermod -aG docker $USER`, re-login |
+| GUI badge `offline — 'docker ps' failed` / `docker CLI not found` | Docker daemon not running / CLI missing | `sudo systemctl start docker` / install Docker Engine |
+| Row **Stalwart Mail Server** shows `off` / `exited` | container missing | switch the row ON + **Start Stack** (or the row's **Start**), or `docker compose up -d stalwart-mail` |
+| `8091 … address already in use` | other service on 8091 | pick a free host port and update all places in §1 |
 | Web Admin unreachable on `:8080` | wrong port — host port is **8091** | use `http://localhost:8091` |
 | Container kept old port mapping | container created before the 8091 change | `docker rm -f stalwart-mail` then re-deploy (data under `./data/stalwart-mail` is kept) |
 

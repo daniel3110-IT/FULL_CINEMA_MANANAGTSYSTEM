@@ -34,17 +34,17 @@ $ccHwButtons = [
     <?php else : ?>
         <div class="ch-cc-tiles">
             <?php foreach ($hallen as $saal) :
-                $idSaal = (int)($saal['ID_Saal'] ?? 0);
+                $idSaal = (int)($saal['hall_id'] ?? 0);
                 $state = (string)($saal['state'] ?? 'Standby');
-                $badgeClass = in_array($state, ['Feature', 'Trailer'], true)
+                $badgeClass = in_array($state, ['Feature', 'trailer_url'], true)
                     ? 'ch-cc-badge--live' : 'ch-cc-badge--idle';
             ?>
                 <article class="ch-cc-tile" data-hall="<?= $idSaal ?>">
                     <h3 class="ch-cc-tile__name">
-                        <?= e((string)($saal['Name'] ?? ('Saal ' . $idSaal))) ?>
+                        <?= e((string)($saal['name'] ?? ('Saal ' . $idSaal))) ?>
                     </h3>
                     <p class="ch-cc-tile__meta">
-                        <?= e((string)($saal['Typ'] ?? '')) ?> ·
+                        <?= e((string)($saal['type'] ?? '')) ?> ·
                         <?= e((string)(int)($saal['plaetze'] ?? 0)) ?>
                         <?= e(__t('Plätze', 'seats')) ?>
                     </p>
@@ -101,9 +101,9 @@ $ccHwButtons = [
             <tbody>
             <?php foreach ($kdm as $row) : ?>
                 <tr>
-                    <td><?= e((string)($row['Titel'] ?? '–')) ?></td>
+                    <td><?= e((string)($row['title'] ?? '–')) ?></td>
                     <td><?= e((string)($row['SaalName'] ?? '–')) ?></td>
-                    <td><?= e((string)($row['GueltigBis'] ?? '–')) ?></td>
+                    <td><?= e((string)($row['valid_until'] ?? '–')) ?></td>
                     <td><span class="ch-cc-dot ch-cc-dot--<?= e((string)($row['ampel'] ?? 'none')) ?>"></span></td>
                 </tr>
             <?php endforeach; ?>
@@ -150,12 +150,12 @@ $ccHwButtons = [
         <ul class="ch-cc-handover">
             <?php foreach ($handover as $note) : ?>
                 <li>
-                    <span class="ch-cc-handover__time"><?= e((string)($note['Zeit'] ?? '')) ?></span>
+                    <span class="ch-cc-handover__time"><?= e((string)($note['created_at'] ?? '')) ?></span>
                     <strong><?= e((string)($note['BenutzerName'] ?? '')) ?></strong>
-                    <?php if (($note['Schicht'] ?? '') !== '') : ?>
-                        <em>(<?= e((string)$note['Schicht']) ?>)</em>
+                    <?php if (($note['shifts'] ?? '') !== '') : ?>
+                        <em>(<?= e((string)$note['shifts']) ?>)</em>
                     <?php endif; ?>
-                    — <?= e((string)($note['Inhalt'] ?? '')) ?>
+                    — <?= e((string)($note['content'] ?? '')) ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -175,14 +175,14 @@ $ccHwButtons = [
             <tbody>
             <?php foreach ($hvac as $row) : ?>
                 <tr>
-                    <td><?= e((string)($row['SaalName'] ?? ('Saal ' . (string)($row['ID_Saal'] ?? '')))) ?></td>
-                    <td><?= e((string)($row['Temperatur'] ?? '–')) ?></td>
+                    <td><?= e((string)($row['SaalName'] ?? ('Saal ' . (string)($row['hall_id'] ?? '')))) ?></td>
+                    <td><?= e((string)($row['temperature'] ?? '–')) ?></td>
                     <td>
                         <span class="ch-cc-dot ch-cc-dot--<?= e((string)($row['co2_ampel'] ?? 'none')) ?>"></span>
-                        <?= e((string)($row['Co2'] ?? '–')) ?>
+                        <?= e((string)($row['co2'] ?? '–')) ?>
                     </td>
-                    <td><?= e((string)($row['Luftfeuchte'] ?? '–')) ?></td>
-                    <td><?= e((string)($row['Zeit'] ?? '–')) ?></td>
+                    <td><?= e((string)($row['humidity'] ?? '–')) ?></td>
+                    <td><?= e((string)($row['created_at'] ?? '–')) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

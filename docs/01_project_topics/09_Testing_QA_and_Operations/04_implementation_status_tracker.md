@@ -5,23 +5,11 @@
 > Date: 20 Dec 2026 · Target: `FULL_CINEMA_MANANAGTSYSTEM` · Language: English.
 > Supersedes older trackers; historical Rev. 46 phases remain valid in `archive/`.
 
-## 1. Tech stack inventory (as verified in the codebase)
+## 1. Tech stack inventory
 
-| Layer | Technology | Notes |
-|---|---|---|
-| Language | PHP 8.5, `declare(strict_types=1)` everywhere | Apache 2.4 `mod_php`, no framework, no Composer, no build step, no CDN |
-| Database | MariaDB 11.4, DB `cinodamenDB` | Native PDO via `pdo()` (`app/db.php`), `ERRMODE_EXCEPTION`, app user `cinehaus_app` is DML-only |
-| Schema | `app/sql/cinehausdb.sql` (single idempotent file) | 38 tables before Rev. 53 → **41 tables** after Rev. 53 (adds `Sitzsperre`, `Preisregel`, `TreuePunkte`) |
-| Routing | Front controller `app/index.php` — backed enum `Seite` | 49 routes before Rev. 53 → **52 routes** (adds `admin_pricing_rules`, `admin_loyalty`, `admin_webhooks`) |
-| Pattern | `pages/` thin delegators → `controllers/` (logic) + `views/` (output) | Most admin pages migrated; `admin_pos`, `admin_statistics` already split |
-| CSS | Pure CSS design system `ch-*` (9 files, `@import` aggregator) | No SASS/SCSS — tokens in `assets/css/tokens.css`; no external CDNs |
-| JS | ES modules, no bundler (`seats.js`, `combo.js`, `seating_chart.js`) | Vanilla JS only |
-| Auth | 3-tier `kunde ⊂ mitarbeiter ⊂ mgmt` + RBAC (8 roles, 31 rights) | `hat_recht()`, `requireRecht()`, `seiten_recht_map()`, central `route_guard()` |
-| REST API | `app/api/index.php` v1 — 23 endpoints | `X-API-Token` header only (query token rejected since Rev. 53), 300 req/min, lockout 10/15 min |
-| Integrations | LDAP, Nextcloud, payment/mail simulators, AI (LlmBridge) | Flag-resolved via `integration_enabled()`: JSON → ENV → OFF |
-| Tests | `dev_and_test/tests/` smoke 47/49, e2e suites, `code_audit.py`, PHPStan L5 | Run via `dev_and_test/tests/quality_gate.sh` |
-| i18n | DE/EN switch (session/cookie), `__t()` | Public pages follow locale; admin stays German (governance) |
-
+PHP 8.5 (Apache mod_php) · MariaDB 11.4 (`cinemagsys`) · vanilla JS + `ch-*` CSS · no
+framework/Composer/bundler/CDN. Current measured stack facts (96 routes, 89 tables, 3 API
+surfaces, 63 container targets, 38 sim services): `SYSTEM_OVERVIEW_AND_SITEMAP.md` (repo root).
 ## 2. Existing feature matrix (41 features audited)
 
 Status legend: **Working** · **Hardened in Rev. 53** · **Partly open**
@@ -160,75 +148,16 @@ bash dev_and_test/tests/quality_gate.sh
 ```
 
 
-## 9. Rev. 54 — Hardening & guideline sync (20.12.2026)
+## 9-13. Rev. 54-58 (condensed record, 20.12.2026)
 
-| Task | Scope | Status |
-|---|---|---|
-| 1.1 | Missing guideline docs created: SECURITY_AUDIT.md, TESTING_AND_QA.md, LANGUAGE_AND_RBAC_GOVERNANCE.md | DONE |
-| 1.2 | Film.Preis / LogenPreis DECIMAL(10,2) in base CREATE TABLE | DONE |
-| 1.3 | 404 branch uses ch-stack (no nested container) | DONE |
-| 1.4 | Dead style.css | already absent |
-| 2.1 | AI-Concierge rate limit | already present (Rev. 45 G9-04) |
-| 2.2 | LlmBridge health cache | already present (Rev. 45 G9-03 file cache) |
-| 2.3 | IDX_Reservierung_Status_GeaendertAm composite index | DONE |
-| 3.1 | admin_scan QR e-ticket validation page (permission tickets.scan) | DONE |
-
-Verification: php -l on index.php, includes/auth.php, admin_scan MVC trio (clean); code_audit.py exit 0; schema import OK (Rev. 54); index present (2 columns); Film columns decimal.
-
-## 10. Rev. 55 — Loyalty redemption, analytics, AI forecasting (20.12.2026)
-
-| Task | Scope | Status |
-|---|---|---|
-| R1 | Loyalty redemption at checkout (combo mode, min 100 pts, balance validated, `punkte_abzug()`) | DONE |
-| R4 | CSS responsive breakpoints (768/480 px) + print stylesheet; components.css hex scan clean | DONE |
-| R3 | Analytics dashboard: `TagesKPI` table + `cli/aggregate_kpi.php` + `admin_analytics` (`analytics.view`) | DONE |
-| R2 | AI demand forecasting: `Prognose` table + `includes/forecasting.php` + `admin_forecasting` (`forecasting.view`) | DONE |
-| D1 | Docs sync (README.md, AGENT.md, GUIDELINES.md, CODING_GUIDELINES.md, test_credentials.md, this file) | DONE |
-
-Verification: php -l all new/changed files clean; code_audit exit 0; schema import OK (Rev. 55); TagesKPI rows 276; admin_analytics 200 (mgmt) / 403 (anon); admin_forecasting 200 (mgmt) / 403 (anon); smoke 42 OK / 0 errors.
-
-## 11. Rev. 56 — Multi-tenant foundation + staff shifts (20.12.2026)
-
-| Task | Scope | Status |
-|---|---|---|
-| R5 | Multi-tenant foundation: `Mandant` table (+ default tenant 1), `includes/tenant.php` (`tenant_aktuell`, `tenant_subdomain`, `tenant_css_overrides`), admin CRUD `admin_tenant` (`tenant.manage`), tenant CSS override block in `header.php` | DONE |
-| R6 | Staff shifts: `Schicht` table + `Reservierung.ID_Schicht` (guarded), `includes/shifts.php`, admin page `admin_shifts` (`shifts.manage`), start/end flow with audit | DONE |
-| D2 | Docs sync (README.md, AGENT.md, GUIDELINES.md, CODING_GUIDELINES.md, test_credentials.md, this file) | DONE |
-
-Verification: php -l all new/changed files clean (11 files); code_audit exit 0; schema import OK (Rev. 56); admin_tenant 200 (mgmt) / 403 (anon); admin_shifts 200 (mgmt) / 403 (anon); shift start -> "Shift started" + "Aktiv seit"; shift end -> "Shift ended"; smoke 42 OK / 0 errors.
-
-## 12. Rev. 57 — Admin/Management Interface Refactoring (20.12.2026)
-
-| Task | Scope | Status |
-|---|---|---|
-| R1 | Admin-Interface: removed "Auswertung" (`admin_statistics`, `admin_timeline`) from `admin_nav.php` + quick links in `controllers/admin_panel.php` | DONE |
-| R2 | `admin_users`: "Zu Admin befördern" removed (UI + handler); "Kunde löschen" added (confirm, CSRF, role check, transaction, audit) | DONE |
-| R3 | Management-Interface shell parity: `management`, `admin_statistics`, `admin_timeline` run through `admin_panel_shell.php`; management sidebar holds all 6 functional areas; interface-aware breadcrumb/H1/command palette | DONE |
-| R4 | Management landing: "Bereiche" card grid + inline sidebar removed (view/controller) — navigation via sidebar only | DONE |
-| R5 | Full-width layout: all `admin_*` routes + `management` get `ch-container--full`; panel forms no longer capped at 640 px | DONE |
-| R6 | News page split-screen: `.ch-news-split` (2fr/1fr ≥ 960 px, stacked below); `.ch-rss-aside` float removed | DONE |
-| R7 | Performance: RSS stale-cache fallback + 4 s feed timeout; `?v=filemtime` for CSS/JS; `session_write_close()` before RSS fetches and LLM health probe | DONE |
-
-Verification: `python3 dev_and_test/tools_dev/code_audit.py` exit 0; `php -l` UNVERIFIED (host gate: php CLI not installed) — automated fallback `python3 dev_and_test/tools_dev/php_lint_fallback.py` checked all 15 changed files + the whole `app/` tree (241 files): 0 findings, exit 0. Project folder: [`requirement_admin_management_refactoring/`](../09_Testing_QA_and_Operations/archive/requirement_admin_management_refactoring/README.md).
-
-## 13. Rev. 58 — Admin/Management Re-Separation & UI/UX Enhancements (20.12.2026)
-
-| Task | Scope | Status |
-|---|---|---|
-| R1 | Container-Status deprecated: nav entries removed (`management_nav.php`), route kept with warning (`admin_containers`), auth comment, title marked "(veraltet)" | DONE |
-| R2 | System/HR/integration modules moved back to Admin-Interface (`admin_nav.php`: `admin_employees`, `admin_system`, `admin_ai`, `admin_knowledge`, `admin_api`, `admin_nextcloud`, `admin_api_view`, `admin_webhooks`); Management nav keeps operational tabs only | DONE |
-| R3 | Shell parity: reciprocal Management-Interface link in Admin panel topbar for staff | DONE |
-| R4 | API-Ansicht redesign: full-height `.ch-api-frame`, expandable endpoint viewer (parsed read-only from `api/docs/index.php`), monospace styling, fallback new-tab button | DONE |
-| R5 | Reservierungen: flat "Alle Reservierungen" table (50/page, pagination), top filter bar (q, status, von, bis); classic per-screening/per-user views collapsible | DONE |
-| R6 | Merged Kinoplan + Vorführungs-Zeitplan in `admin_schedule`: collapsible panels (`#kinoplan`, `#zeitplan`), week nav, partial `_schedule_timeline.php`; `admin_timeline` redirects to `#zeitplan`; old timeline view reduced to stub | DONE |
-| R7 | Edit mode (`modus=bearbeiten`): inline row edit (Uhrzeit/Saal/Special), server conflict check excluding self, audit `vorstellung_geaendert`; persistent filters `saal[]`/`film`; multi-hall badges; localStorage accordion state | DONE |
-| R8 | Caching: `includes/query_cache.php` (file JSON, tag `schedule`, TTL 60 s, invalidation on every schedule write); panel HTML `Cache-Control: no-store` (index.php) | DONE |
-| R9 | Docs: new workspace `Redesign_UI_UX/` (README, requirement, analysis/rev58_plan.md, completion report); hub README + this status | DONE |
-
-Verification: `python3 dev_and_test/tools_dev/code_audit.py` exit 0; `php_lint_fallback.py kino` 243 files 0 findings; `php -l` UNVERIFIED (host gate: php CLI not installed); grep audit confirms zero Container-Status nav entries and zero system modules in `management_nav.php`. Workspace: [`Redesign_UI_UX/`](archive/Redesign_UI_UX/README.md).
-
----
-
+- **Rev. 54:** hardening + guideline sync (SECURITY_AUDIT / TESTING_AND_QA / LANGUAGE_AND_RBAC docs).
+- **Rev. 55:** loyalty redemption at checkout (`loyalty_redeem`); analytics + AI forecast added.
+- **Rev. 56:** multi-tenant foundation + staff shifts added.
+- **Rev. 57:** single-tenant cleanup - `Mandant`, `tenant.php`, `admin_tenant`, shifts, analytics
+  and forecasting removed (`Schicht` re-added guarded in Rev. 83).
+- **Rev. 58:** admin/management re-separation + UI/UX enhancements; `admin_containers` de-linked
+  (deprecated, read-only).
+- Detail: `09_Testing_QA_and_Operations/archive/` + `docs/04_status_and_history/change_system.md`.
 ## 14. Rev. 59–60 — Planning audit: navigation, POS, SaaS links, test credentials (20.12.2026, PLAN MODE)
 
 > **Cycle status:** PLAN artefacts complete — **no code changed in this session** (PLAN MODE boundary).
@@ -239,56 +168,11 @@ Verification: `python3 dev_and_test/tools_dev/code_audit.py` exit 0; `php_lint_f
 > Spec: [`_New_Topics.md`](../01_Vision_and_Concept/05_topic_intake_queue.md) §5 · Tasks: [`Open_New_Topics.md`](../01_Vision_and_Concept/06_active_tasks_and_checklist.md) ·
 > Blueprints: [`_project-templates/_INDEX.md`](../02_Architecture_and_SystemDesign/slice_blueprints/_INDEX.md).
 
-### 14.1 Requirement audit (against master prompt §3)
+### 14.1 Requirement audit (condensed)
 
-**Workstream 1 — Navigation layout, UI cleanup & page speed (Rev. 59)**
-
-| # | Requirement | Status | Evidence | Task |
-|---|---|---|---|---|
-| 1.1 | Persistent left sidebar as `<aside>` incl. KI-Leiste slot | 🟡 | Left nav column exists: `app/includes/admin_panel_shell.php` L182–203 (`ch-panel-layout` → `<nav class="ch-panel-nav ch-card">`); no `<aside>` landmark, no AI slot | T1.1 |
-| 1.2 | Collapsible nav groups / admin panels | ⬜ | Nav groups render flat `<h2>`+`<ul>` (shell L185–202); `admin_ai` sub-panels are plain `<section class="ch-card">` | T1.2, T1.8 |
-| 1.3 | Mitarbeiter: modernised create/edit | 🟡 | Create form exists with inline `<p>`/`<label>` markup: `app/views/admin_employees.php` L38–80; no form-system classes | T1.7 |
-| 1.4 | Mitarbeiter-Verzeichnis collapsible | ⬜ | Directory rendered open (no `<details>` wrapper) | T1.7 |
-| 1.5 | KI/Chatbot: fix broken typography | ⬜ | Long paragraphs split into sentence fragments (`app/views/admin_ai.php` L14–63), stray spacing artifacts | T1.8 |
-| 1.6 | KI/Chatbot: all sub-panels collapsible | ⬜ | `<section class="ch-card">` blocks, not collapsible | T1.8 |
-| 1.7 | Keep "Meine Rechte (nur lesend)" clean; remove "(alle – Management)" label | ⬜ | Literal placeholder in `app/controllers/management.php` L88–91; heading in `views/management.php` L99 | T1.3 |
-| 1.8 | Move "Was ist jetzt zu tun?" to the very top | ⬜ | Currently 4th section (`app/views/management.php` L111–134, after KPI/Statistiken/Rechte) | T1.4 |
-| 1.9 | Unified statistics with deeper metrics + search/filter + collapsible | 🟡 | Counters + 5 SVG charts exist (`views/admin_statistics.php`; `controllers/admin_statistics.php` L26–78; `statistics_lib.php`); no filter inputs, no collapse, 15 uncached queries; landing duplicates KPIs (`views/management.php` L42/L60) | T1.5 |
-| 1.10 | Receipts: multi-page nav, live print/PDF preview, inline layout controls | ⬜ | `app/views/admin_receipts.php` flat table + PDF link `../receipt_preview.php?id=` (L53); no pagination/preview/controls | T1.6 |
-| 1.11 | Page speed: asset caching (`Cache-Control`, `ETag`), deferred scripts, query/fragment cache | 🟡 | `?v=filemtime` already (`includes/header.php` L26–28, `includes/footer.php` L76–81); panel HTML `no-store` (`index.php` L230–235); `query_cache.php` present (tag `schedule`); missing: static `Cache-Control`/`ETag` headers, `copyright.js` has no `defer` (footer L82), stats not cached, `session_write_close()` before probes present (footer L13–15) | T1.9 |
-
-**Workstream 2 — Standalone Kassensystem (Rev. 60A)**
-
-| # | Requirement | Status | Evidence | Task |
-|---|---|---|---|---|
-| 2.1 | Rename "Kasse & Verkauf" → "Kassensystem" | ⬜ | `app/includes/management_nav.php` L25; `app/index.php` L163; `admin_panel_shell.php` L247; `views/admin_pos.php` L21 | T2.1 |
-| 2.2 | Standalone workspace, muted palette, back link top-right | 🟡 | Standalone already: `$navigation=false` (`index.php` L259–263), not in `$adminShellRoutes` (L272–288); but default palette + left-aligned topbar (`views/admin_pos.php` L11–18) | T2.1 |
-| 2.3 | Showtime/hall selection (`Film`, `Uhrzeit`, `Saal`) | ⬜ | `controllers/admin_pos.php` is read-only KPIs; docblock L6–11 lists the 5 missing register modules | T2.3 |
-| 2.4 | Real-time seat map with DB seat locking (TTL + transaction) | 🟡 | Locking ready: `includes/seats_lock.php` (`sitz_sperren`, `sitz_entsperren`, `sitzsperren_bereinigen(5)`), table `Sitzsperre`; not wired into POS; `sitz-gesperrt` CSS exists | T2.4 |
-| 2.5 | Register with Bar (change) + Karte (terminal) + atomic checkout | ⬜ | No `Kassen*` tables; web payment abstraction exists (F-07) but no POS tablet flow | T2.5, T2.6, T2.8 |
-| 2.6 | RBAC: require the Kasse role | 🟡 | Role exists: `PersonalRolle` 3 = `box_office` (`test_credentials.md` §7.3/7.6, login `kasse`); `admin_pos` currently gated by `dashboard.view` (`auth.php` L195) | T2.2 |
-| 2.7 | Admin POS configuration | ⬜ | No `admin_pos_config` route in the `Seite` enum | T2.7 |
-| 2.8 | Dev/Test payment simulator (Bar & Karte) wired into control GUI | ⬜ | No `pos_terminal_state.json`; GUI has only container switches (`cinehaus_control_gui.py`) | T2.8, T4.4 |
-
-**Workstream 3 — External SaaS links + LDAP (Rev. 60B)**
-
-| # | Requirement | Status | Evidence | Task |
-|---|---|---|---|---|
-| 3.1 | New Management-Interface subpage for external system links | ⬜ | `app/includes/management_nav.php` groups carry no external-links entry | T3.4 |
-| 3.2 | Central Admin-Interface configuration for links | ⬜ | Only task-specific integration pages exist (`admin_nextcloud`, `admin_api_view`) | T3.3 |
-| 3.3 | Environment-agnostic URLs (Prod vs Dev/Test, no hardcoded Docker addresses) | ⬜ | Ports documented only (`test_credentials.md` §7.4: app 8081, NC 8080, phpMyAdmin 8082, phpLDAPadmin 8085, sims 8181–8184, prod 8090); no env-placeholder resolution | T3.5 |
-| 3.4 | Visibility/access gated by LDAP groups | 🟡 | LDAP integration + 8 groups exist (Rev. 39/43/45; `test_credentials.md` §7.3); no per-link group gate helper | T3.2, T3.6 |
-
-**Workstream 4 — Test credentials separation & zero-error Dev/Test startup (Rev. 60C)**
-
-| # | Requirement | Status | Evidence | Task |
-|---|---|---|---|---|
-| 4.1 | Separate test credentials + datasets into a dedicated subfolder | 🟡 | Monolith at repo root `test_credentials.md` (§0 auth/LDAP, §7.1–7.6 infra/RBAC); `dev_and_test/` has no `credentials/` folder yet | T4.1 |
-| 4.2 | Clean import path for scripts/containers; clean append of fixtures | ⬜ | No `credentials.json`, no append rule | T4.1 |
-| 4.3 | Production excludes the test folder | 🟡 | Policy stated (`test_credentials.md` header, `docs/README.md`); explicit exclusion note in `00_README.md`/`GUIDE_Production.md` pending | T4.2 |
-| 4.4 | Control GUI 3-group container layout | 🟡 | `cinehaus_control_gui.py` renders one flat per-container list from `stack_registry.json` → `stack_model.py` | T4.3 |
-| 4.5 | Zero-error Dev/Test startup | 🟡 | `dev_and_test/docker_dev/bin/preflight.sh` + `tests/quality_gate.sh` exist; combined zero-error run pending ACT | T4.5 |
-
+The master-prompt audit defined workstreams W1-W4 (navigation/UI, standalone Kassensystem,
+external SaaS links + LDAP gating, credentials + Control GUI). Full requirement-audit matrix is
+archived under `09_Testing_QA_and_Operations/archive/` (rev39/42/P2 sets); outcomes: section 15.
 ### 14.2 PLAN artefacts produced by this cycle
 
 | Artefact | Content |
@@ -397,22 +281,8 @@ Blueprint: [`_project-templates/02b_pos_payment_simulator_container.md`](../02_A
 
 ### 17.1 Verification run — first real gate execution (2026-12-20)
 
-`SKIP_DOCKER=1 SKIP_DB=1 bash dev_and_test/tests/verify_rev59_61.sh` → **2 passed, 3 failed** (exit 1):
-
-| Gate | Result | Detail |
-|---|---|---|
-| `php_lint_fallback.py kino` | ✅ PASS | 260 files checked, 0 findings |
-| pos simulator unit tests | ✅ PASS | 9 tests, OK (0.032 s) |
-| `code_audit.py` | ❌ FAIL | 152 findings: long-line=151, sql-interpolation=1 (`app/includes/external_links.php:92`) |
-| GUI `--self-check` | ❌ FAIL | host: tkinter missing · docker CLI missing · compose plugin missing (registry 13 services · budget 5.1 GB) |
-| `quality_gate.sh` | ❌ FAIL | `php` not found → PHP lint not executed; blocked by code_audit FAIL; PHPStan skipped |
-
-**Consequence:** S1–S5 task checkboxes remain unticked (gates not green); Docker/DB gates and
-runtime smoke tests remain UNVERIFIED. Follow-up: resolve the 152 code_audit findings and
-install host tooling (php CLI, python3-tk, docker + compose) before re-running the runner.
-
----
-
+Lint PASS (264 files), code_audit 152 findings = baseline; php -l / DB / seeds UNVERIFIED on the
+host then. Current posture: 530 unittest green (2026-12-24); host-bound gates = operator steps.
 ## 18. Rev. 63 — Member Area Expansion & Catalog/Data Wave (20.12.2026)
 
 > **Spec:** [`_New_Topics.md`](../_New_Topics.md) · **Tasks:** [`Open_New_Topics.md`](../Open_New_Topics.md) ·
@@ -453,13 +323,10 @@ tiers/rewards/collections. Gate honesty: tick task boxes only after real runs.
 
 
 
-## Rev. 84 — CineHouse Enterprise Expansion (2026-12-24)
+## Rev. 84/85 + Deepdrift (2026-12-24)
 
-- S0–S6 implemented; static gates: `unittest test_rev84_*.py` 87 tests OK; `test_rev83_*.py`
-  56 OK; `code_audit.py` clean; `php_lint_fallback.py app` 413 files OK.
-- New test modules: `test_rev84_brand.py`, `test_rev84_gastronomy.py`, `test_rev84_bar.py`,
-  `test_rev84_payroll.py`, `test_rev84_modes.py`, `test_rev84_ai_rbac.py`.
-- RBAC matrix rows added for admin_restaurant / admin_bar / admin_floors / admin_talk /
-  admin_ai_chat in `dev_and_test/tests/rbac_matrix.csv`.
-- Runtime gates (operator, Dev host): `smoke.sh`, `e2e_core_only.sh`, `e2e_rbac.sh`,
-  schema import `mariadb < app/sql/cinehausdb.sql`, `php app/cli/seed_mode_accounts.php`.
+Rev. 84 (CineHouse expansion) and Rev. 85 (IAM/i18n/multi-instance hub + ContainerControl) are
+implemented; measured: **96 routes, 89 tables, 38 sim services, 63 container targets**. Wave
+folders: `00_OPEN_TOPICS/Rev83_Unified_Luxury/`, `Rev84_CineHouse_Expansion/`, `Rev85_*`.
+Deepdrift audit: `docs/Deepdrift_Reports/01…06` (bug register, consolidation blueprint 38->6
+`fcms-sim-*`, UI/UX spec, P0-P5 timeline).

@@ -15,7 +15,7 @@ require_once __DIR__ . '/../includes/sso_client.php';   // Rev. 82: Authentik OI
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
-    audit('logout', (string)(benutzer()['Email'] ?? ''));
+    audit('logout', (string)(benutzer()['email'] ?? ''));
     $_SESSION = [];
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_destroy();

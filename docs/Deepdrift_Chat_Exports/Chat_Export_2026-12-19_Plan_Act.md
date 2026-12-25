@@ -1,7 +1,7 @@
 # Chat Export — Deepdrift Audit Cycle 2026-12-19 (PLAN → ACT)
 
 > **Session:** Multi-Disciplinary Executive Board audit (9 pillars) → Deepdrift report cycle
-> **Repository:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem`
+> **Repository:** `$PROJECT_ROOT`
 > **Date:** 2026-12-19 · **Git HEAD:** `65809c2` ("fix")
 > **Models (per the governing user prompt):** **PLAN MODE → Qwen4 Max** (`qwen/qwen4-max`) · **ACT MODE → DeepSeek V4.1 Flash 1214** (`deepseek/deepseek-v4.1-flash-1214`)
 > **Audit host:** no `php`, no `docker`, no `mariadb`, no `composer`, no `node` — Python 3 only → every runtime item is marked `UNVERIFIED (host gate)`
@@ -132,12 +132,12 @@ S-01 … S-07 as above; plus S-08 unsigned webhooks when `KINO_WEBHOOK_SECRET` i
 | DV-1 | No runtime gate has ever run on this host (~15 host gates open) |
 | DV-2 | CI has no runtime job (`ci.yml:28-30` defers PHP/DB suites to a manual host) |
 | DV-3 | Prod stack: vhost exposure (S-01), Stalwart volume (B-19), all-interface ports (S-06) |
-| DV-4 | LAMP vhost template sets `KINO_DB_NAME cinehausdb` (real: `cinodamenDB`), header says PHP 8.3 |
+| DV-4 | LAMP vhost template sets `KINO_DB_NAME cinehausdb` (real: `cinemagsys`), header says PHP 8.3 |
 | DV-5 | Image pin drift: `nextcloud:35-apache` (`dev compose:268`) vs header "30" vs audit doc "29" |
 | DV-6 | Collabora dev service uses `cap_add: SYS_ADMIN` + `seccomp:unconfined` |
 | DV-7 | Three compose variants + tracked `.bak`; no CI validation of the prod compose file |
 | DV-8 | PHPStan baseline missing (first CI run may be red) |
-| DV-9 | `.env.example` German-only + stale keys; second template under `dev_and_test/docker_dev/` |
+| DV-9 | `.env.example` German-only + stale keys; second template under `dev_and_test/docker_containers/` |
 | DV-10 | `docker_proxy.py:49,64` still lists `coturn` (service removed Rev 51) → dead admin row |
 | DV-11 | Backups under the web root; `restore_test.sh` never executed; no offsite automation |
 | DV-12 | No `/healthz`, no structured logs/metrics; `smoke.sh:23` default BASE is a legacy path |

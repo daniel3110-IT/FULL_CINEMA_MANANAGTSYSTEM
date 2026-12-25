@@ -36,17 +36,17 @@ DEFAULT_STATE = Path.home() / ".config" / "cinehaus" / "control_center.json"
 
 # ---------------------------------------------------------------------------
 # Rev. 47: the dev/test assets moved to dev_and_test/ (Rev. 46 consolidation),
-# so the canonical dev compose project is dev_and_test/docker_dev/. Rev. 46
+# so the canonical dev compose project is dev_and_test/docker_containers/. Rev. 46
 # removed the compat symlinks (tools/, tests/, simulations/, docker/dev) — the
 # legacy candidates below stay only as fallbacks for old checkouts. Layouts:
-#   <dev_and_test>/docker_dev     – canonical layout (this module in tools_dev/)
+#   <dev_and_test>/docker_containers     – canonical layout (this module in tools_dev/)
 #   <repo root>/docker/dev        – legacy layout (old tools/ + docker/dev)
 #   <checkout>/docker/dev         – legacy checkout (tools/ next to docker/dev)
 # ---------------------------------------------------------------------------
 def compose_dir_candidates(module_dir: Path) -> tuple[Path, ...]:
     """Search order for the dev compose project, derived from a tools dir."""
     base = Path(module_dir).resolve().parent
-    return (base / "docker_dev",
+    return (base / "docker_containers",
             base.parent / "docker" / "dev",
             base / "docker" / "dev")
 
@@ -248,7 +248,7 @@ class StackModel:
         return out
 
     def integrations_flags(self) -> dict[str, bool]:
-        """Flags written to dev_and_test/docker_dev/integrations.json for the PHP webapp (§5.2)."""
+        """Flags written to dev_and_test/docker_containers/integrations.json for the PHP webapp (§5.2)."""
 
         def eff(sid: str) -> bool:
             return sid in self.services and self.effective(sid)

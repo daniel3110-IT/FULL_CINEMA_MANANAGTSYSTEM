@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 // Rev. 84 (S5b): environment banner for dev/sim accounts above the panel.
 require __DIR__ . '/env_banner.php';
+// Rev. 90: env-portable service base URLs (back link → Cinema Website).
+require_once __DIR__ . '/service_urls.php';
 
 // Rev. 85 (S2): global DE/EN language switcher in the management shell.
 require_once __DIR__ . '/../views/_lang_switcher.php';
@@ -60,7 +62,10 @@ if ($istMgmtBereich) {
         $sichtbar = [];
         foreach ($eintraege as $seiteKey => $meta) {
             $recht = $rechtMap[$seiteKey] ?? null;
-            if (hat_rolle('mgmt') || ($recht !== null && hat_recht($recht))) {
+            // Rev. 89: "Mein Konto" and the service launcher are staff self-service
+            // pages — visible for every staff member regardless of role seeds.
+            $staffFrei = in_array($seiteKey, ['my_account', 'admin_launcher'], true) && ist_personal();
+            if (hat_rolle('mgmt') || $staffFrei || ($recht !== null && hat_recht($recht))) {
                 $sichtbar[$seiteKey] = $meta;
             }
         }
@@ -70,11 +75,15 @@ if ($istMgmtBereich) {
     }
 }
 $panelName = $istMgmtBereich
-    ? __t('Management-Interface', 'Management Interface')
-    : __t('Admin-Interface', 'Admin Interface');
+    ? __t('Management Center', 'Management Center')
+    : __t('Website-Admin', 'Website Admin');
 ?>
 <div class="ch-panel-topbar">
-    <a class="ch-btn ch-btn--small" href="<?= e(seite('home')) ?>"><?= __t('← Zur Website', '← Back to site') ?></a>
+    <?php // Rev. 89: back link goes to the Cinema Website (:8081); ?seite=home is
+          // not in the Management Center route allowlist (would 404 on :8098). ?>
+    <a class="ch-btn ch-btn--small" href="<?= e(service_url('cinema_website')) ?>/">
+        <?= __t('← Zurück zur Cinema Website', '← Back to Cinema Website') ?>
+    </a>
     <?php // Rev. 83: the Admin-Interface (Website-Admin) link is cinewebadmin-only (ADR-02). ?>
     <?php if ($istMgmtBereich && ist_webadmin()) : ?>
         <a class="ch-btn ch-btn--small" href="<?= e(seite('admin_panel')) ?>">
@@ -84,7 +93,7 @@ $panelName = $istMgmtBereich
     <?php // Rev. 58: reciprocal link — staff on Admin-Interface pages can jump to the Management-Interface. ?>
     <?php if (!$istMgmtBereich && ist_personal()) : ?>
         <a class="ch-btn ch-btn--small" href="<?= e(seite('management')) ?>">
-            <?= icon('menu') ?> <?= e(__t('Management-Interface', 'Management Interface')) ?>
+            <?= icon('menu') ?> <?= e(__t('Management Center', 'Management Center')) ?>
         </a>
     <?php endif; ?>
 </div>
@@ -328,7 +337,7 @@ function titel_für_panel(string $seiteKey, bool $istMgmt = false): string
         'admin_vouchers'     => __t($mi . 'Gutscheine', $mi . 'Vouchers'),
         'admin_receipts'     => __t($mi . 'Belege / PDF-Vorschau', $mi . 'Receipts / PDF preview'),
         'admin_snacks'       => __t($mi . 'Snacks & Getränke', $mi . 'Snacks & Drinks'),
-        'admin_employees'    => __t($mi . 'Mitarbeiter', $mi . 'Staff'),
+        'admin_employees'    => __t($mi . 'employees', $mi . 'Staff'),
         'admin_users'        => __t($mi . 'Benutzer & Kunden', $mi . 'Users & Customers'),
         'admin_guestbook'    => __t($mi . 'Gästebuch / Rezensionen', $mi . 'Guestbook / Reviews'),
         'admin_news'         => __t($mi . 'News-CMS', $mi . 'News CMS'),

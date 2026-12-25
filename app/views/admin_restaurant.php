@@ -107,17 +107,17 @@ declare(strict_types=1);
             <tbody>
             <?php foreach ($restItems as $item) : ?>
                 <tr>
-                    <td><?= (int)$item['ID_MenuItem'] ?></td>
-                    <td><?= e((string)$item['Category']) ?></td>
-                    <td><?= e((string)$item['Name']) ?></td>
-                    <td><?= e(number_format((float)$item['Price'], 2, ',', '.')) ?> €</td>
-                    <td><?= (int)$item['InSeat'] === 1 ? '✓' : '—' ?></td>
-                    <td><span class="ch-badge"><?= (int)$item['Active'] === 1 ? 'aktiv' : 'inaktiv' ?></span></td>
+                    <td><?= (int)$item['id'] ?></td>
+                    <td><?= e((string)$item['category']) ?></td>
+                    <td><?= e((string)$item['name']) ?></td>
+                    <td><?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €</td>
+                    <td><?= (int)$item['in_seat'] === 1 ? '✓' : '—' ?></td>
+                    <td><span class="ch-badge"><?= (int)$item['is_active'] === 1 ? 'aktiv' : 'inaktiv' ?></span></td>
                     <td>
                         <form method="post" action="<?= e(seite('admin_restaurant')) ?>">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="aktion" value="menuitem_status">
-                            <input type="hidden" name="ID_MenuItem" value="<?= (int)$item['ID_MenuItem'] ?>">
+                            <input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
                             <button class="ch-btn" type="submit"><?= e(__t('Umschalten', 'Toggle')) ?></button>
                         </form>
                     </td>
@@ -161,9 +161,9 @@ declare(strict_types=1);
     </form>
     <ul>
         <?php foreach ($restPlaene as $plan) : ?>
-            <li>#<?= (int)$plan['ID_MenuPlan'] ?> · [<?= e((string)$plan['Kind']) ?>]
-                <?= e((string)$plan['Title']) ?> — <?= e(number_format((float)$plan['Price'], 2, ',', '.')) ?> €
-                (<?= (int)$plan['Courses'] ?> <?= e(__t('Gänge', 'courses')) ?>)</li>
+            <li>#<?= (int)$plan['id'] ?> · [<?= e((string)$plan['kind']) ?>]
+                <?= e((string)$plan['title']) ?> — <?= e(number_format((float)$plan['price'], 2, ',', '.')) ?> €
+                (<?= (int)$plan['courses'] ?> <?= e(__t('Gänge', 'courses')) ?>)</li>
         <?php endforeach; ?>
     </ul>
 </section>
@@ -183,22 +183,22 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($restReservierungen as $res) : ?>
                     <tr>
-                        <td><?= (int)$res['ID_TableReservation'] ?></td>
-                        <td><?= e((string)$res['GuestName']) ?>
-                            <small class="ch-text-muted">(<?= e((string)$res['GuestEmail']) ?>)</small></td>
-                        <td><?= e((string)$res['Area']) ?></td>
-                        <td><?= e((string)$res['SlotStart']) ?></td>
-                        <td><?= (int)$res['PartySize'] ?></td>
-                        <td><?= e((string)$res['Kind']) ?>
-                            <span class="ch-badge"><?= e((string)$res['RecordMode']) ?></span></td>
-                        <td><span class="ch-badge"><?= e((string)$res['Status']) ?></span></td>
+                        <td><?= (int)$res['id'] ?></td>
+                        <td><?= e((string)$res['guest_name']) ?>
+                            <small class="ch-text-muted">(<?= e((string)$res['guest_email']) ?>)</small></td>
+                        <td><?= e((string)$res['area']) ?></td>
+                        <td><?= e((string)$res['slot_start']) ?></td>
+                        <td><?= (int)$res['party_size'] ?></td>
+                        <td><?= e((string)$res['kind']) ?>
+                            <span class="ch-badge"><?= e((string)$res['record_mode']) ?></span></td>
+                        <td><span class="ch-badge"><?= e((string)$res['status']) ?></span></td>
                         <td>
-                            <?php if ((string)$res['Status'] === 'requested') : ?>
+                            <?php if ((string)$res['status'] === 'requested') : ?>
                                 <form method="post" action="<?= e(seite('admin_restaurant')) ?>" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="reservierung_status">
-                                    <input type="hidden" name="ID_TableReservation"
-                                           value="<?= (int)$res['ID_TableReservation'] ?>">
+                                    <input type="hidden" name="id"
+                                           value="<?= (int)$res['id'] ?>">
                                     <button class="ch-btn" type="submit" name="status" value="confirmed">
                                         <?= e(__t('Bestätigen', 'Confirm')) ?>
                                     </button>

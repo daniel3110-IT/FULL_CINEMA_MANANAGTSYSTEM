@@ -9,26 +9,35 @@
 declare(strict_types=1);
 
 ?>
-<section class="ch-hero ch-glass ch-scope-lux" data-reveal>
-    <p class="ch-kicker">CineHouse · <?= e(__t('Gastronomie & Restaurant', 'Gastronomy & Restaurant')) ?></p>
-    <h1 class="ch-title"><?= e(__t('Kulinarik im CineHouse', 'Culinary at CineHouse')) ?></h1>
-    <p class="ch-text-muted"><?= e(__t(
-        'Luxus-Restaurant, Cinema-Dinner und In-Seat-Gourmet — serviert mit Blick auf die große Leinwand.',
-        'Luxury restaurant, cinema dinners and in-seat gourmet — served with a view of the big screen.'
-    )) ?></p>
-    <p>
+<section class="ch-hero ch-hero--split ch-glass ch-scope-lux" data-reveal>
+    <div>
+        <nav class="ch-breadcrumb" aria-label="<?= e(__t('Brotkrumen-Navigation', 'Breadcrumb')) ?>">
+            <a href="<?= e(seite('home')) ?>"><?= e(__t('Home', 'Home')) ?></a>
+            <span aria-hidden="true">›</span>
+            <span><?= e(__t('Gastronomie', 'Gastronomy')) ?></span>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page"><?= e(__t('Restaurant', 'Restaurant')) ?></span>
+        </nav>
+        <h1 class="ch-title"><?= e(__t('Kulinarik im CineHouse', 'Culinary at CineHouse')) ?></h1>
+        <p class="ch-text-muted"><?= e(__t(
+            'Luxus-Restaurant, Cinema-Dinner und In-Seat-Gourmet — serviert mit Blick auf die große Leinwand.',
+            'Luxury restaurant, cinema dinners and in-seat gourmet — served with a view of the big screen.'
+        )) ?></p>
+        <p>
+            <a class="ch-btn ch-btn--primary" href="#gastro-reservierung">
+                <?= e(__t('Tisch reservieren', 'Reserve a table')) ?>
+            </a>
+            <a class="ch-btn" href="<?= e(seite('combo')) ?>">
+                <?= e(__t('Im Kombi-Builder hinzufügen', 'Add in the combo builder')) ?>
+            </a>
+        </p>
+    </div>
+    <div class="ch-hero__status">
         <span class="ch-badge <?= $gastroKueche['open'] ? 'ch-badge--lux' : '' ?>">
             <?= e($gastroKueche['text']) ?>
         </span>
-    </p>
-    <p>
-        <a class="ch-btn ch-btn--primary" href="#gastro-reservierung">
-            <?= e(__t('Tisch reservieren', 'Reserve a table')) ?>
-        </a>
-        <a class="ch-btn" href="<?= e(seite('combo')) ?>">
-            <?= e(__t('Kino + Menü kombinieren', 'Bundle cinema + menu')) ?>
-        </a>
-    </p>
+        <small class="ch-text-muted"><?= e(__t('Live-Status der Küche', 'Live kitchen status')) ?></small>
+    </div>
 </section>
 
 <?php if ($gastroOk !== '') : ?>
@@ -40,55 +49,7 @@ declare(strict_types=1);
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-menu-title">
     <h2 class="ch-title" id="gastro-menu-title"><?= e(__t('Speisekarte', 'Menu')) ?></h2>
-    <div class="ch-tabs" role="tablist" aria-label="<?= e(__t('Speisenkategorien', 'Dish categories')) ?>">
-        <?php foreach ($gastroKategorien as $katKey => $katInfo) : ?>
-            <button type="button" class="ch-tab" data-gastro-tab="<?= e((string)$katKey) ?>">
-                <?= e((string)$katInfo[0]) ?>
-            </button>
-        <?php endforeach; ?>
-    </div>
-    <div class="ch-stack" data-gastro-filters>
-        <button type="button" class="ch-chip ch-chip--active" data-gastro-filter="all">
-            <?= e(__t('Alle', 'All')) ?>
-        </button>
-        <button type="button" class="ch-chip" data-gastro-filter="vegetarian">
-            <?= e(__t('Vegetarisch', 'Vegetarian')) ?>
-        </button>
-        <button type="button" class="ch-chip" data-gastro-filter="vegan"><?= e(__t('Vegan', 'Vegan')) ?></button>
-        <button type="button" class="ch-chip" data-gastro-filter="gluten_free">
-            <?= e(__t('Glutenfrei', 'Gluten-free')) ?>
-        </button>
-    </div>
-    <?php foreach ($gastroKategorien as $katKey => $katInfo) : ?>
-        <section class="ch-stack" data-gastro-cat="<?= e((string)$katKey) ?>"
-                 aria-label="<?= e((string)$katInfo[0]) ?>">
-            <h3 class="ch-card__title"><?= e((string)$katInfo[0]) ?></h3>
-            <div class="ch-grid">
-                <?php foreach (($gastroMenue[$katKey] ?? []) as $item) : ?>
-                    <article class="ch-card" data-dietary="<?= e(implode(',', $item['dietary'])) ?>">
-                        <h4 class="ch-card__title"><?= e((string)$item['name']) ?></h4>
-                        <p class="ch-text-muted"><?= e((string)$item['description']) ?></p>
-                        <?php if ((string)$item['allergens'] !== '') : ?>
-                            <p class="ch-text-muted"><small>
-                                <?= e(__t('Allergene', 'Allergens')) ?>: <?= e((string)$item['allergens']) ?>
-                            </small></p>
-                        <?php endif; ?>
-                        <p>
-                            <strong><?= e(number_format((float)$item['price'], 2, ',', '.')) ?> €</strong>
-                            <?php foreach ($item['dietary'] as $flag) : ?>
-                                <span class="ch-badge"><?= e((string)$flag) ?></span>
-                            <?php endforeach; ?>
-                            <?php if ($item['in_seat']) : ?>
-                                <span class="ch-badge ch-badge--lux">
-                                    <?= e(__t('In-Seat Service', 'In-seat service')) ?>
-                                </span>
-                            <?php endif; ?>
-                        </p>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </section>
-    <?php endforeach; ?>
+    <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-dinner-title">
     <h2 class="ch-title" id="gastro-dinner-title"><?= e(__t('Cinema-Dinner Combos', 'Cinema-Dinner Combos')) ?></h2>
@@ -167,10 +128,10 @@ declare(strict_types=1);
                 </label>
                 <select class="ch-input" id="gastro-vorstellung" name="vorstellung" onchange="this.form.submit()">
                     <?php foreach ($gastroScreenings as $sch) : ?>
-                        <option value="<?= (int)$sch['ID_Auffuehrung'] ?>"
-                            <?= (int)$sch['ID_Auffuehrung'] === $gastroGewaehlt ? 'selected' : '' ?>>
-                            <?= e((string)$sch['Datum']) ?> · <?= e(substr((string)$sch['Uhrzeit'], 0, 5)) ?> ·
-                            <?= e((string)($sch['Titel'] ?? '')) ?> (<?= e((string)($sch['Saal'] ?? '')) ?>)
+                        <option value="<?= (int)$sch['screening_id'] ?>"
+                            <?= (int)$sch['screening_id'] === $gastroGewaehlt ? 'selected' : '' ?>>
+                            <?= e((string)$sch['date']) ?> · <?= e(substr((string)$sch['screening_time'], 0, 5)) ?> ·
+                            <?= e((string)($sch['title'] ?? '')) ?> (<?= e((string)($sch['halls'] ?? '')) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>

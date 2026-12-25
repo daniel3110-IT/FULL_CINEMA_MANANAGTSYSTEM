@@ -35,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $erpLog = [];
 try {
     $stmt = pdo()->query(
-        "SELECT * FROM AenderungsLog
-          WHERE Aktion LIKE 'erp%' OR Objekt IN ('dolibarr', 'invoiceninja')
+        "SELECT * FROM audit_log
+          WHERE action LIKE 'erp%' OR object IN ('dolibarr', 'invoiceninja')
           LIMIT 20"
     );
     $erpLog = $stmt->fetchAll(PDO::FETCH_ASSOC);

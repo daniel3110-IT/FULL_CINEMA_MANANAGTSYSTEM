@@ -44,9 +44,18 @@ if (integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
         <a href="<?= e(seite('specials')) ?>"><?= __t('Specials', 'Specials') ?></a> ·
         <a href="<?= e(seite('deals')) ?>"><?= __t('Deals', 'Deals') ?></a> ·
         <a href="<?= e(seite('vouchers')) ?>"><?= __t('Gutscheine', 'Vouchers') ?></a> ·
-        <a href="<?= e(seite('gastronomie')) ?>"><?= __t('Gastronomie', 'Gastronomy') ?></a> ·
-        <a href="<?= e(seite('bar')) ?>"><?= __t('Bar & Lounge', 'Bar & Lounge') ?></a> ·
-        <a href="<?= e(seite('snacks')) ?>"><?= __t('Snacks &amp; Getränke', 'Snacks &amp; Drinks') ?></a> ·
+        <?php // Rev. 88: active state on the gastronomy footer links (header parity). ?>
+        <?php $fa = static fn(string $ziel): string => (($aktiv ?? '') === $ziel)
+            ? ' class="is-active" aria-current="page"' : ''; ?>
+        <a href="<?= e(seite('gastronomie')) ?>"<?= $fa('gastronomie') ?>>
+            <?= __t('Gastronomie', 'Gastronomy') ?>
+        </a> ·
+        <a href="<?= e(seite('bar')) ?>"<?= $fa('bar') ?>>
+            <?= __t('Bar & Lounge', 'Bar & Lounge') ?>
+        </a> ·
+        <a href="<?= e(seite('snacks')) ?>"<?= $fa('snacks') ?>>
+            <?= __t('Snacks &amp; Getränke', 'Snacks &amp; Drinks') ?>
+        </a> ·
         <a href="<?= e(seite('seating_chart')) ?>"><?= __t('Saalplan', 'Seating chart') ?></a>
     </nav>
     <?php

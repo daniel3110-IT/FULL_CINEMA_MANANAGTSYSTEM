@@ -103,15 +103,15 @@ fi
 rev63_counters() {
     local n
     n="$(sudo -n mariadb -u root -N -B -e \
-        "SELECT COUNT(*) FROM cinodamenDB.Benutzer WHERE ID_Benutzer BETWEEN 2001 AND 2150" 2>/dev/null || true)"
+        "SELECT COUNT(*) FROM cinemagsys.Benutzer WHERE member_id BETWEEN 2001 AND 2150" 2>/dev/null || true)"
     echo "Benutzer 2001-2150: ${n:-?} (expected 150)"
     [ "${n:-0}" = "150" ] || return 1
     n="$(sudo -n mariadb -u root -N -B -e \
-        "SELECT COUNT(*) FROM cinodamenDB.Film WHERE ID_Film BETWEEN 401 AND 422" 2>/dev/null || true)"
+        "SELECT COUNT(*) FROM cinemagsys.Film WHERE film_id BETWEEN 401 AND 422" 2>/dev/null || true)"
     echo "Film 401-422: ${n:-?} (expected 22)"
     [ "${n:-0}" = "22" ] || return 1
     n="$(sudo -n mariadb -u root -N -B -e \
-        "SELECT COUNT(*) FROM cinodamenDB.FilmKollektion" 2>/dev/null || true)"
+        "SELECT COUNT(*) FROM cinemagsys.FilmKollektion" 2>/dev/null || true)"
     echo "FilmKollektion: ${n:-?} (expected 8)"
     [ "${n:-0}" = "8" ]
 }

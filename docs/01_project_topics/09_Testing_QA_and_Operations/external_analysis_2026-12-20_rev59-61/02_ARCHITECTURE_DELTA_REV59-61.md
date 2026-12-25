@@ -51,7 +51,7 @@ Guarded permission seeds (`INSERT … WHERE NOT EXISTS`): `pos.use` → Personal
 | Layout/shell | `includes/header.php`, `includes/footer.php` (POS standalone branch), `assets/css/cinehaus.css`, `assets/css/tokens.css` |
 | POS payment integration | `includes/pos_booking.php` (gateway call), `controllers/admin_pos_config.php`, `views/admin_pos_config.php` |
 | GUI/registry | `dev_and_test/tools_dev/cinehaus_control_gui.py`, `stack_registry.json`, `stack_model.py` (`Service.group`) |
-| Env/creds | `.env.example`, `dev_and_test/docker_dev/.env.example`, `integrations.example.json`, `test_credentials.md` (pointer), `docs/README.md` |
+| Env/creds | `.env.example`, `dev_and_test/docker_containers/.env.example`, `integrations.example.json`, `test_credentials.md` (pointer), `docs/README.md` |
 | Docs/guides | `dev_and_test/README.md`, `simulations/README.md`, `GUIDE_Test_Environment.md`, `LDAP_AUTH.md`, `GUIDE_Production.md`, `PROJEKT_ROADMAP.md`, root `README.md` |
 | Hub | `docs/01_project_topics/{README.md,_New_Topics.md,Open_New_Topics.md,IMPLEMENTATION_STATUS.md,_project-templates/*}` |
 
@@ -65,7 +65,7 @@ flowchart LR
     GW -->|"pos_sim ON + POS_SIM_BASE_URL"| SIM["cinehaus-pos-simulator :9090"]
     GW -->|"OFF / offline"| FILE["pos_payment.php (file simulator)"]
     SIM --> DB2["(in-memory transactions)"]
-    BOOK --> DB[("cinodamenDB: Reservierung · Res_beinh_Platz · Kassen*")]
+    BOOK --> DB[("cinemagsys: Reservierung · Res_beinh_Platz · Kassen*")]
     ADMIN["admin_pos_config"] --> GW
     LINKH["external_links.php"] --> DB
 ```

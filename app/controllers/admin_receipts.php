@@ -14,11 +14,11 @@ declare(strict_types=1);
 requireRolle('mgmt');
 
 $rechnungen = pdo()->query(
-    'SELECT re.ID_Rechnung, re.RechnungsNummer, re.ID_Reservierung, r.BuchungsNummer,
-            re.KundenNummer, re.BetragBrutto, re.Datum, re.Status, re.PdfPfad
-     FROM Rechnung re
-     LEFT JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung
-     ORDER BY re.ID_Rechnung DESC
+    'SELECT re.id, re.invoice_number, re.reservation_id, r.booking_number,
+            re.customer_number, re.gross_amount, re.date, re.status, re.pdf_path
+     FROM invoices re
+     LEFT JOIN reservations r ON r.reservation_id = re.reservation_id
+     ORDER BY re.id DESC
      LIMIT 200'
 )->fetchAll(PDO::FETCH_ASSOC);
 
@@ -26,12 +26,12 @@ $rechnungen = pdo()->query(
 $posBelege = [];
 try {
     $posBelege = pdo()->query(
-        'SELECT z.ID_KassenZahlung, z.Zahlungsart, z.Betrag, z.Status, z.Zeit,
-                t.Typ, r.BuchungsNummer
-           FROM KassenZahlung z
-           JOIN KassenTransaktion t ON t.ID_KassenTransaktion = z.ID_KassenTransaktion
-           LEFT JOIN Reservierung r ON r.ID_Reservierung = t.ID_Reservierung
-          ORDER BY z.ID_KassenZahlung DESC
+        'SELECT z.id, z.payment_method, z.amount, z.status, z.created_at,
+                t.type, r.booking_number
+           FROM pos_payments z
+           JOIN pos_transactions t ON t.transaction_id = z.transaction_id
+           LEFT JOIN reservations r ON r.reservation_id = t.reservation_id
+          ORDER BY z.id DESC
           LIMIT 50'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException) {
@@ -40,7 +40,7 @@ try {
 
 // ---------------------------------------------------------------------------
 // Rev. 59 (T1.6): inline layout controls (JSON setting in app/cache/)
-// + detail preview (?vorschau=<ID_Rechnung>, optional &seite_nr=N).
+// + detail preview (?vorschau=<id>, optional &seite_nr=N).
 // ---------------------------------------------------------------------------
 $layoutPfad = __DIR__ . '/../cache/beleg_layout.json';
 $layoutStandard = [
@@ -83,11 +83,11 @@ $vorschau = null;
 $vorschauNr = filter_var($_GET['vorschau'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($vorschauNr !== false) {
     $stmt = pdo()->prepare(
-        'SELECT re.ID_Rechnung, re.RechnungsNummer, re.ID_Reservierung, r.BuchungsNummer,
-                re.KundenNummer, re.BetragBrutto, re.Datum, re.Status, re.PdfPfad
-         FROM Rechnung re
-         LEFT JOIN Reservierung r ON r.ID_Reservierung = re.ID_Reservierung
-         WHERE re.ID_Rechnung = ?'
+        'SELECT re.id, re.invoice_number, re.reservation_id, r.booking_number,
+                re.customer_number, re.gross_amount, re.date, re.status, re.pdf_path
+         FROM invoices re
+         LEFT JOIN reservations r ON r.reservation_id = re.reservation_id
+         WHERE re.id = ?'
     );
     $stmt->execute([$vorschauNr]);
     $vorschau = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;

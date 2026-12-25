@@ -26,8 +26,8 @@ $erfolg = [];
 function admin_sso_config_set(string $schluessel, string $wert): void
 {
     $stmt = pdo()->prepare(
-        'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+        'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
     );
     $stmt->execute([$schluessel, $wert]);
 }

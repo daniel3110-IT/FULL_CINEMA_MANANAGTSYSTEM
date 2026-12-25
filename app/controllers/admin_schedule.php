@@ -21,12 +21,12 @@ require_once __DIR__ . '/../includes/schedule_helpers.php';   // Rev. 81: sort +
 $fehler = [];
 $erfolg = [];
 
-$filme = pdo()->query('SELECT ID_Film, Titel, Format FROM Film WHERE Aktiv = 1 ORDER BY Titel')->fetchAll(PDO::FETCH_ASSOC);
+$filme = pdo()->query('SELECT film_id, title, format FROM films WHERE is_active = 1 ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
 // Rev. 20 (A3): type + formats for the 3D/lounge validation (Saal.Formate new).
-$saete = pdo()->query('SELECT ID_Saal, Name, Typ, Formate FROM Saal ORDER BY ID_Saal')->fetchAll(PDO::FETCH_ASSOC);
-// Rev. 8 (Phase 4): specials/deals assignable to a screening (Auffuehrung.ID_Special)
+$saete = pdo()->query('SELECT hall_id, name, type, formats FROM halls ORDER BY hall_id')->fetchAll(PDO::FETCH_ASSOC);
+// Rev. 8 (Phase 4): specials/deals assignable to a screening (Auffuehrung.special_id)
 $specials = pdo()->query(
-    'SELECT ID, Name, Kategorie FROM Special WHERE Aktiv = 1 ORDER BY Kategorie, Name'
+    'SELECT id, name, category FROM specials WHERE is_active = 1 ORDER BY category, name'
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // Rev. 58: filter + view state (GET): ?saal[]=1&saal[]=3&film=5&modus=bearbeiten&woche=JJJJ-MM-TT
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($idSpecial > 0) {
             $gueltig = false;
             foreach ($specials as $sp) {
-                if ((int)$sp['ID'] === $idSpecial) {
+                if ((int)$sp['id'] === $idSpecial) {
                     $gueltig = true;
                     break;
                 }
@@ -98,14 +98,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$fehler && $idFilm > 0 && $idSaal > 0) {
             $filmFormat = '';
             foreach ($filme as $f) {
-                if ((int)$f['ID_Film'] === $idFilm) {
-                    $filmFormat = (string)$f['Format'];
+                if ((int)$f['film_id'] === $idFilm) {
+                    $filmFormat = (string)$f['format'];
                     break;
                 }
             }
             $saalZeile = null;
             foreach ($saete as $s) {
-                if ((int)$s['ID_Saal'] === $idSaal) {
+                if ((int)$s['hall_id'] === $idSaal) {
                     $saalZeile = $s;
                     break;
                 }
@@ -115,13 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // (Saal.Typ = 'imax', i.e. Violett); 3D variants require 3D capability.
                 $brauchtImax = in_array($filmFormat, ['IMAX', '2D+IMAX', '3D+IMAX'], true);
                 $braucht3d   = in_array($filmFormat, ['3D', '3D+IMAX'], true);
-                if ($brauchtImax && (string)($saalZeile['Typ'] ?? '') !== 'imax') {
+                if ($brauchtImax && (string)($saalZeile['type'] ?? '') !== 'imax') {
                     $fehler[] = __t('IMAX-Filme laufen ausschließlich im IMAX-Saal „Violett“ – bitte diesen Saal wählen.', 'IMAX films only run in the IMAX auditorium “Violet” – please choose that auditorium.');
                 }
-                if ($braucht3d && (string)($saalZeile['Formate'] ?? '2D') !== '2D+3D') {
+                if ($braucht3d && (string)($saalZeile['formats'] ?? '2D') !== '2D+3D') {
                     $fehler[] = __t('3D-Filme laufen nur in den 3D-fähigen Sälen „Rot" und IMAX „Violett" – bitte einen anderen Saal wählen.', '3D films only run in the 3D-capable auditoriums “Red” and IMAX “Violet” – please choose another auditorium.');
                 }
-                if ((string)($saalZeile['Typ'] ?? '') === 'lounge' && $idSpecialWert === null) {
+                if ((string)($saalZeile['type'] ?? '') === 'lounge' && $idSpecialWert === null) {
                     $fehler[] = __t('Die Luxus-Lounges (Gold/Platin) sind Special-Veranstaltungen vorbehalten – bitte ein Special/Deal zuordnen.', 'The luxury lounges (Gold/Platinum) are reserved for special events – please assign a special/deal.');
                 }
             }
@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Konflikt: gleicher Saal, gleiche Datum+Uhrzeit?
         if (!$fehler) {
             $stmt = pdo()->prepare(
-                'SELECT COUNT(*) AS n FROM Auffuehrung WHERE ID_Saal = ? AND Datum = ? AND Uhrzeit = ?'
+                'SELECT COUNT(*) AS n FROM screenings WHERE hall_id = ? AND date = ? AND screening_time = ?'
             );
             $stmt->execute([$idSaal, $datum, $uhrzeit]);
             if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!$fehler) {
             $stmt = pdo()->prepare(
-                'INSERT INTO Auffuehrung (Datum, Uhrzeit, ID_Saal, ID_Film, ID_Special)
+                'INSERT INTO screenings (date, screening_time, hall_id, film_id, special_id)
                  VALUES (?, ?, ?, ?, ?)'
             );
             $stmt->execute([$datum, $uhrzeit, $idSaal, $idFilm, $idSpecialWert]);
@@ -155,12 +155,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($aktion === 'loeschen') {
         $id = (int)($_POST['id_auffuehrung'] ?? 0);
         // Delete only when no reservation is attached (FK would otherwise block).
-        $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM Reservierung WHERE ID_Auffuehrung = ?');
+        $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM reservations WHERE screening_id = ?');
         $stmt->execute([$id]);
         if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
             $fehler[] = __t('Diese Vorstellung hat Reservierungen und kann nicht gelöscht werden.', 'This screening has reservations and cannot be deleted.');
         } else {
-            $stmt = pdo()->prepare('DELETE FROM Auffuehrung WHERE ID_Auffuehrung = ?');
+            $stmt = pdo()->prepare('DELETE FROM screenings WHERE screening_id = ?');
             $stmt->execute([$id]);
             audit('vorstellung_geloescht', '#' . $id);
             $erfolg[] = __t('Vorstellung gelöscht.', 'Screening deleted.');
@@ -177,12 +177,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id <= 0 || $u === false || $idSaal <= 0) {
             $fehler[] = __t('Ungültige Eingaben für die Bearbeitung.', 'Invalid edit input.');
         } else {
-            $stmt = pdo()->prepare('SELECT Datum FROM Auffuehrung WHERE ID_Auffuehrung = ?');
+            $stmt = pdo()->prepare('SELECT date FROM screenings WHERE screening_id = ?');
             $stmt->execute([$id]);
             $aktuell = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
             $saalOk = false;
             foreach ($saete as $s) {
-                if ((int)$s['ID_Saal'] === $idSaal) {
+                if ((int)$s['hall_id'] === $idSaal) {
                     $saalOk = true;
                     break;
                 }
@@ -190,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $idSpecialWert = null;
             if ($idSpecial > 0) {
                 foreach ($specials as $sp) {
-                    if ((int)$sp['ID'] === $idSpecial) {
+                    if ((int)$sp['id'] === $idSpecial) {
                         $idSpecialWert = $idSpecial;
                         break;
                     }
@@ -206,10 +206,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!$fehler) {
                 $stmt = pdo()->prepare(
-                    'SELECT COUNT(*) AS n FROM Auffuehrung
-                     WHERE ID_Saal = ? AND Datum = ? AND Uhrzeit = ? AND ID_Auffuehrung <> ?'
+                    'SELECT COUNT(*) AS n FROM screenings
+                     WHERE hall_id = ? AND date = ? AND screening_time = ? AND screening_id <> ?'
                 );
-                $stmt->execute([$idSaal, (string)$aktuell['Datum'], $uhrzeit, $id]);
+                $stmt->execute([$idSaal, (string)$aktuell['date'], $uhrzeit, $id]);
                 if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
                     $fehler[] = __t(
                         'Konflikt: Dieser Saal hat zur gewählten Zeit bereits eine Vorstellung.',
@@ -219,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if (!$fehler) {
                 $stmt = pdo()->prepare(
-                    'UPDATE Auffuehrung SET Uhrzeit = ?, ID_Saal = ?, ID_Special = ? WHERE ID_Auffuehrung = ?'
+                    'UPDATE screenings SET screening_time = ?, hall_id = ?, special_id = ? WHERE screening_id = ?'
                 );
                 $stmt->execute([$uhrzeit, $idSaal, $idSpecialWert, $id]);
                 audit('vorstellung_geaendert', '#' . $id, "Uhrzeit $uhrzeit, Saal #$idSaal");
@@ -245,20 +245,20 @@ $plan = query_cache_holen(
         $wo = [];
         $p = [];
         if ($filterSaal !== []) {
-            $wo[] = 'a.ID_Saal IN (' . implode(',', array_fill(0, count($filterSaal), '?')) . ')';
+            $wo[] = 'a.hall_id IN (' . implode(',', array_fill(0, count($filterSaal), '?')) . ')';
             $p = array_merge($p, $filterSaal);
         }
         if ($filterFilm > 0) {
-            $wo[] = 'a.ID_Film = ?';
+            $wo[] = 'a.film_id = ?';
             $p[] = $filterFilm;
         }
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.Datum, a.Uhrzeit, a.ID_Saal, a.ID_Film, a.ID_Special,
-                    s.Name AS SaalName, f.Titel, sp.Name AS SpecialName
-             FROM Auffuehrung a
-             LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-             LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-             LEFT JOIN Special sp ON sp.ID = a.ID_Special'
+            'SELECT a.screening_id, a.date, a.screening_time, a.hall_id, a.film_id, a.special_id,
+                    s.name AS SaalName, f.title, sp.name AS SpecialName
+             FROM screenings a
+             LEFT JOIN halls s ON s.hall_id = a.hall_id
+             LEFT JOIN films f ON f.film_id = a.film_id
+             LEFT JOIN specials sp ON sp.id = a.special_id'
             . ($wo !== [] ? ' WHERE ' . implode(' AND ', $wo) : '')
             . ' ORDER BY ' . $orderSql . ' LIMIT 200'
         );
@@ -273,23 +273,23 @@ $vorfuehrungen = query_cache_holen(
     'schedule:timeline:' . $wochenKey,
     60,
     static function () use ($von, $bis, $filterSaal, $filterFilm): array {
-        $wo = ['a.Datum BETWEEN ? AND ?'];
+        $wo = ['a.date BETWEEN ? AND ?'];
         $p = [$von, $bis];
         if ($filterSaal !== []) {
-            $wo[] = 'a.ID_Saal IN (' . implode(',', array_fill(0, count($filterSaal), '?')) . ')';
+            $wo[] = 'a.hall_id IN (' . implode(',', array_fill(0, count($filterSaal), '?')) . ')';
             $p = array_merge($p, $filterSaal);
         }
         if ($filterFilm > 0) {
-            $wo[] = 'a.ID_Film = ?';
+            $wo[] = 'a.film_id = ?';
             $p[] = $filterFilm;
         }
         $stmt = pdo()->prepare(
-            'SELECT a.ID_Auffuehrung, a.ID_Saal, a.Datum, a.Uhrzeit, f.Titel, f.Laenge
-             FROM Auffuehrung a
-             JOIN Film f ON f.ID_Film = a.ID_Film
-             JOIN Saal s ON s.ID_Saal = a.ID_Saal
+            'SELECT a.screening_id, a.hall_id, a.date, a.screening_time, f.title, f.duration
+             FROM screenings a
+             JOIN films f ON f.film_id = a.film_id
+             JOIN halls s ON s.hall_id = a.hall_id
              WHERE ' . implode(' AND ', $wo) . '
-             ORDER BY a.Datum, a.Uhrzeit'
+             ORDER BY a.date, a.screening_time'
         );
         $stmt->execute($p);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -315,11 +315,11 @@ $fensterMin     = $tagesEndeMin - $tagesBeginnMin;
 
 $raster = [];
 foreach ($vorfuehrungen as $v) {
-    $startUhr = (int)substr((string)$v['Uhrzeit'], 0, 2) * 60 + (int)substr((string)$v['Uhrzeit'], 3, 2);
-    $dauer = $laufzeitMinuten((string)$v['Laenge']) + 15;
-    $raster[(int)$v['ID_Saal']][(string)$v['Datum']][] = [
-        'id' => (int)$v['ID_Auffuehrung'], 'titel' => (string)$v['Titel'],
-        'start' => $startUhr, 'ende' => $startUhr + $dauer, 'uhr' => (string)$v['Uhrzeit'],
+    $startUhr = (int)substr((string)$v['screening_time'], 0, 2) * 60 + (int)substr((string)$v['screening_time'], 3, 2);
+    $dauer = $laufzeitMinuten((string)$v['duration']) + 15;
+    $raster[(int)$v['hall_id']][(string)$v['date']][] = [
+        'id' => (int)$v['screening_id'], 'titel' => (string)$v['title'],
+        'start' => $startUhr, 'ende' => $startUhr + $dauer, 'uhr' => (string)$v['screening_time'],
     ];
 }
 

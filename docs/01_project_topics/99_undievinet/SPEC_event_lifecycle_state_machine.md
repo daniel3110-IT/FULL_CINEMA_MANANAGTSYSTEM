@@ -4,7 +4,7 @@
 > **Wave:** Rev. 72 · **Language:** English · **Tier:** T3
 > **Status:** PLAN — specification only (no code implementation).
 > **Anchors:** event model (SaaS), `app/cli/nc_deck_sync.php`, `app/cli/nc_calendar_sync.php`,
-> `app/cli/erp_sync.php`, `dev_and_test/docker_dev/bin/nc-provision-bulk.sh`.
+> `app/cli/erp_sync.php`, `dev_and_test/docker_containers/bin/nc-provision-bulk.sh`.
 
 ## 1. Event states
 

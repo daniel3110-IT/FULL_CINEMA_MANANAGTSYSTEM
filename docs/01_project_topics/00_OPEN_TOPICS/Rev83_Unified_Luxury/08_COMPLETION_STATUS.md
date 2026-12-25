@@ -89,7 +89,7 @@ bash dev_and_test/bin/rev83_setup.sh                    # same as PLAN ONLY (dry
   (needs exported `CINEHAUS_SERVICE_TOKEN`). Force skips: `SKIP_DOCKER=1 SKIP_HTTP=1 SKIP_PHP=1`.
 - `rev83_setup.sh` is idempotent, dry-run by default (`require_dry_run`), with the same `cinehaus-dev`
   PROD GUARD as `demo.sh`. Options: `--yes` · `--seed` · `--skip-gates`. `cinewebadmin` is provisioned
-  automatically when `KINO_WEBADMIN_PASSWORD` is set in `dev_and_test/docker_dev/.env`.
+  automatically when `KINO_WEBADMIN_PASSWORD` is set in `dev_and_test/docker_containers/.env`.
 
 Manual reference (unchanged):
 
@@ -103,7 +103,7 @@ mariadb -u root < app/sql/cinehausdb.sql
 curl -s -H 'X-Service-Token: <tok>' 'http://127.0.0.1:8081/api/internal.php?pfad=internal/v1/weather/current'
 # browser: ?seite=faq · ?seite=admin_shifts (mgmt) · ?seite=admin_erp_sync (cinewebadmin) · ?seite=admin_setup (cinewebadmin)
 # compose checks
-cd dev_and_test/docker_dev && docker compose config >/dev/null && echo main-ok
+cd dev_and_test/docker_containers && docker compose config >/dev/null && echo main-ok
 docker compose -f docker-compose.apps.yml config >/dev/null && echo apps-ok
 ```
 

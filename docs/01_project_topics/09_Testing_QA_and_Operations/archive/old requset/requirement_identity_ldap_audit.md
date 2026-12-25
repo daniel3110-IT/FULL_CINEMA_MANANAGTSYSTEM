@@ -14,10 +14,10 @@ deliver a tested credential matrix in `test_credentials.md`.
 
 | Layer | Component | Reference |
 |---|---|---|
-| Directory | OpenLDAP `dc=cinehaus,dc=local`, `ou=people`, `ou=groups`, `ou=services` | `docker_dev/ldap/templates/*.ldif.tpl` |
-| Admin UI | phpLDAPadmin `:8085`, Bind DN `cn=admin,dc=cinehaus,dc=local` | `docker_dev/phpldapadmin/config.php` |
+| Directory | OpenLDAP `dc=cinehaus,dc=local`, `ou=people`, `ou=groups`, `ou=services` | `docker_containers/ldap/templates/*.ldif.tpl` |
+| Admin UI | phpLDAPadmin `:8085`, Bind DN `cn=admin,dc=cinehaus,dc=local` | `docker_containers/phpldapadmin/config.php` |
 | Webapp auth | `includes/auth.php`, `includes/auth_ldap.php` (JIT provisioning) | `02_architecture_and_design/06_integration_decoupling_rev39.md` §3 |
-| Groupware | Nextcloud `:8080`, LDAP sync via `bin/nc-provision.sh` | `docker_dev/bin/nc-provision.sh` |
+| Groupware | Nextcloud `:8080`, LDAP sync via `bin/nc-provision.sh` | `docker_containers/bin/nc-provision.sh` |
 | Service accounts | `cn=svc_webapp`, `cn=svc_nextcloud` in `ou=services` (Rev. 49: `svc_mailcow` entfernt) | rendered from `.env` by `bin/ldap-render.sh` |
 
 ## Business rules (draft)
@@ -95,6 +95,6 @@ deliver a tested credential matrix in `test_credentials.md`.
 ## Risks & open questions
 
 - Stale `ldap_data`/`ldap_config` volumes hide LDIF changes → reset only via
-  `bash docker_dev/bin/ldap-reset.sh --yes` (documented consequence).
+  `bash docker_containers/bin/ldap-reset.sh --yes` (documented consequence).
 - Open: which addons are in scope beyond Nextcloud (Collabora/Talk)? (Rev. 49: Mailcow entfernt)
 - Open: should Nextcloud admin be a local NC account or an LDAP `admins` member?

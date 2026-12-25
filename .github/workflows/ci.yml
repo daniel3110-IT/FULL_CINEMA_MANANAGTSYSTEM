@@ -1,0 +1,53 @@
+# =============================================================================
+# CINEHAUS — CI quality gates (Rev. 46 H-4 / G-3; static scope extended Rev. 85)
+#
+# Jobs:
+#   static    — bash -n sweep · py_compile · code_audit.py · unittest (no PHP/Docker)
+#   php-gates — php -l sweep over app/**/*.php · PHPStan level 5 (phpstan.neon)
+# =============================================================================
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  static:
+    name: static (bash · py_compile · code_audit · unittest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: bash -n sweep
+        run: |
+          while IFS= read -r -d '' f; do bash -n "$f"; done \
+            < <(find dev_and_test -name '*.sh' -print0)
+      - name: py_compile sweep
+        run: >-
+          python3 -m py_compile
+          dev_and_test/tools_dev/*.py
+          dev_and_test/cinema_containercontrol/*.py
+          dev_and_test/tests/*.py
+      - name: code_audit
+        run: python3 dev_and_test/tools_dev/code_audit.py
+      - name: unittest
+        run: python3 -m unittest discover -s dev_and_test/tests
+
+  php-gates:
+    name: php-gates (php -l · PHPStan level 5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: phpstan
+      - name: php -l sweep
+        run: |
+          while IFS= read -r -d '' f; do php -l "$f"; done \
+            < <(find app -name '*.php' -print0)
+      - name: phpstan analyse
+        run: phpstan analyse --no-progress -c phpstan.neon

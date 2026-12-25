@@ -13,12 +13,12 @@
 
 ## 0. Remediation execution log — Rev. 52 (2026-12-20, live Docker stack)
 
-> The header block above is the **2026-12-19 snapshot** (audit host without PHP/Docker/MariaDB). In Rev. 52 every runtime item was executed against the live `dev_and_test/docker_dev` stack (13 containers, `web` healthy on `127.0.0.1:8081`; `integrations.json`: ldap/nextcloud/payment_sim/mail_sim/llm/office = on, talk = off).
+> The header block above is the **2026-12-19 snapshot** (audit host without PHP/Docker/MariaDB). In Rev. 52 every runtime item was executed against the live `dev_and_test/docker_containers` stack (13 containers, `web` healthy on `127.0.0.1:8081`; `integrations.json`: ldap/nextcloud/payment_sim/mail_sim/llm/office = on, talk = off).
 
 | Gate | Command | Exit | Result |
 |---|---|---|---|
 | Static + unit | `python3 -m pytest dev_and_test/tests -q` | **0** | `123 passed, 3 skipped` (was 108 + **4 failed**: `.github/workflows/ci.yml` did not exist) |
-| Smoke | `KINO_DB_HOST=127.0.0.1 … bash dev_and_test/tests/smoke.sh http://localhost:8081` | **0** | `59 OK, 0 Fehler` — DB part needs the **`dev_and_test/docker_dev/.env`** password (repo-root `.env` has a different one → `Access denied`) |
+| Smoke | `KINO_DB_HOST=127.0.0.1 … bash dev_and_test/tests/smoke.sh http://localhost:8081` | **0** | `59 OK, 0 Fehler` — DB part needs the **`dev_and_test/docker_containers/.env`** password (repo-root `.env` has a different one → `Access denied`) |
 | Core-only E2E | `bash dev_and_test/tests/e2e_core_only.sh` | **0** | `PASS=21 FAIL=0` |
 | RBAC matrix | `bash dev_and_test/tests/e2e_rbac.sh` | **0** | `PASS=32 FAIL=0` |
 | **Booking form E2E (new)** | `bash dev_and_test/tests/e2e_booking_form.sh` | **0** | `PASS=9 FAIL=0` — real browser POST + parallel 1062 seat race |
@@ -52,7 +52,7 @@
 | ID | Blocker | Evidence | Owner |
 |---|---|---|---|
 | **B-01** | Interactive seat booking cannot succeed: the view posts `sitze` / `modus=kombi`, the controller reads `$_POST['seats']` / `'combo'` → every browser booking fails, combo snacks are silently dropped on POST (financial bug) | `kino/views/seats.php:89,91` vs `kino/controllers/seats.php:24,109` | Software Architect |
-| **B-02** | `cinehausdb.sql` (35 tables) lacks `FilmReihe`, `CastCrew`, `FilmCastCrew`, `SpecialCastCrew` and the `Film` archive columns → fresh installs 500 on archive/film/personalities; migrations 03/09 are required but declared deprecated | `kino/sql/cinehausdb.sql` (grep=0), `kino/includes/archive_filters.php:57,91-122`, `kino/includes/personalities.php:51-104`, `dev_and_test/docker_dev/initdb/05_cinehausdb.sh:29` | Owner decision + Software Architect |
+| **B-02** | `cinehausdb.sql` (35 tables) lacks `FilmReihe`, `CastCrew`, `FilmCastCrew`, `SpecialCastCrew` and the `Film` archive columns → fresh installs 500 on archive/film/personalities; migrations 03/09 are required but declared deprecated | `kino/sql/cinehausdb.sql` (grep=0), `kino/includes/archive_filters.php:57,91-122`, `kino/includes/personalities.php:51-104`, `dev_and_test/docker_containers/initdb/05_cinehausdb.sh:29` | Owner decision + Software Architect |
 | **B-03** | Number generator uses `LIKE CONCAT(?, '-', ?, '-%')` → builds `B-2026-2026-%`, never matches → after ~5 bookings every booking/invoice number falls back to a random `X` suffix; invoices are no longer gapless (GoBD) | `kino/includes/numbers.php:22-26,69,86` | Software Architect |
 | **S-01** | Prod image serves `sql/cinehausdb.sql` (schema + hashes), `backups/*.sql` (full dumps), `receipts/*.pdf` (customer PII) — `AllowOverride None` disables the `.htaccess` that `cli/backup.php:40-43` writes | `docker/apache-vhost.conf:8`, `Dockerfile:25` | DevOps + Security |
 | **S-02** | LDAP JIT provisioning links to locally-hashed `kunde` rows by `Name = uid-without-dots`, keeps the local hash (break-glass) and sets `Rolle=mgmt/mitarbeiter` → account takeover / privilege escalation | `kino/includes/auth_ldap.php:111-133` + `kino/controllers/login.php:62` | Security Architect |

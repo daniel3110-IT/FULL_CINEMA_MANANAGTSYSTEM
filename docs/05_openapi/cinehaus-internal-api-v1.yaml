@@ -18,7 +18,7 @@ servers:
   - url: http://core-api
     description: docker internal (ch_core, compose network)
   - url: http://127.0.0.1:8097
-    description: dev loopback (docker-compose.apps.yml core-api)
+    description: dev loopback (docker-compose.yml core-api)
 components:
   securitySchemes:
     serviceToken:

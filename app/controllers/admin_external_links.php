@@ -41,14 +41,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($fehler === []) {
             if ($id > 0) {
                 $stmt = pdo()->prepare(
-                    'UPDATE ExternerLink SET Name = ?, Beschreibung = ?, UrlVorlage = ?, Icon = ?, LdapGruppe = ?, Sortierung = ?, Aktiv = ? WHERE ID_ExternerLink = ?'
+                    'UPDATE external_links SET name = ?, description = ?, url_template = ?, icon = ?, ldap_group = ?, sort_order = ?, is_active = ? WHERE id = ?'
                 );
                 $stmt->execute([$name, $beschreibung !== '' ? $beschreibung : null, $urlVorlage, $icon, $ldapGruppe !== '' ? $ldapGruppe : null, $sortierung, $aktiv, $id]);
                 audit('externer_link_gespeichert', 'ExternerLink#' . $id, $name);
                 $meldungen[] = __t('Externer Link gespeichert.', 'External link saved.');
             } else {
                 $stmt = pdo()->prepare(
-                    'INSERT INTO ExternerLink (Name, Beschreibung, UrlVorlage, Icon, LdapGruppe, Sortierung, Aktiv) VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO external_links (name, description, url_template, icon, ldap_group, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([$name, $beschreibung !== '' ? $beschreibung : null, $urlVorlage, $icon, $ldapGruppe !== '' ? $ldapGruppe : null, $sortierung, $aktiv]);
                 audit('externer_link_gespeichert', 'ExternerLink#' . (int)pdo()->lastInsertId(), $name);
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aktion === 'loeschen') {
         $id = (int)($_POST['id_externer_link'] ?? 0);
         if ($id > 0) {
-            $stmt = pdo()->prepare('DELETE FROM ExternerLink WHERE ID_ExternerLink = ?');
+            $stmt = pdo()->prepare('DELETE FROM external_links WHERE id = ?');
             $stmt->execute([$id]);
             audit('externer_link_geloescht', 'ExternerLink#' . $id);
             $meldungen[] = __t('Externer Link gelöscht.', 'External link deleted.');
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aktion === 'umschalten') {
         $id = (int)($_POST['id_externer_link'] ?? 0);
         if ($id > 0) {
-            $stmt = pdo()->prepare('UPDATE ExternerLink SET Aktiv = 1 - Aktiv WHERE ID_ExternerLink = ?');
+            $stmt = pdo()->prepare('UPDATE external_links SET is_active = 1 - is_active WHERE id = ?');
             $stmt->execute([$id]);
             audit('externer_link_umschaltet', 'ExternerLink#' . $id);
             $meldungen[] = __t('Status umgeschaltet.', 'Status toggled.');
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // app/sql/11_slice01_schema_sync.sql on legacy databases.
 try {
     $links = pdo()->query(
-        'SELECT * FROM ExternerLink ORDER BY Sortierung, ID_ExternerLink'
+        'SELECT * FROM external_links ORDER BY sort_order, id'
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     error_log('[admin_external_links] ExternerLink degrade: ' . $e->getMessage());
@@ -93,7 +93,7 @@ $bearbeiten = null;
 $bearbeitenId = filter_var($_GET['bearbeiten'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($bearbeitenId !== false) {
     foreach ($links as $l) {
-        if ((int)$l['ID_ExternerLink'] === $bearbeitenId) {
+        if ((int)$l['id'] === $bearbeitenId) {
             $bearbeiten = $l;
             break;
         }

@@ -26,7 +26,7 @@ flowchart TB
         GW["includes/pos_payment_client.php (gateway)"]
         CACHE["includes/query_cache.php (file JSON, tag stats/schedule)"]
     end
-    DB[("MariaDB cinodamenDB")]
+    DB[("MariaDB cinemagsys")]
     SIM["cinehaus-pos-simulator :9090 (Dev/Test, profile sim)"]
 
     PUB --> IDX

@@ -1,7 +1,7 @@
 # 02 — SOFTWARE ARCHITECTURE, REPOSITORY STRUCTURE & BUG AUDIT
 
 > **Roles:** *Lead Senior Software Engineer & Architect* + *Structure Analyst*
-> **Codebase:** PHP 8.5 (no framework, no Composer, no bundler) · MariaDB 11.4 (`cinodamenDB`) · Apache mod_php
+> **Codebase:** PHP 8.5 (no framework, no Composer, no bundler) · MariaDB 11.4 (`cinemagsys`) · Apache mod_php
 > **Date:** 2026-12-19 · **HEAD:** `65809c2` · **Method:** full read of the booking/auth/API/CLI chains + repo-wide greps; runtime items `UNVERIFIED (host gate)`.
 
 ---
@@ -43,7 +43,7 @@ kino/config.php (49 ln)      .env loader (real env vars win), zero hardcoded sec
 kino/api/index.php (609 ln)  stateless REST v1: token auth, lockout, rate limit, 25 distinct endpoints
 kino/api/ai.php (177 ln)     POST concierge (LlmBridge), idempotency key, IP rate limit
 kino/cli/ (24) + kino/tools/ seeders, backup, gdpr, prune, iam_sync, generators
-dev_and_test/                docker_dev (10 services), tools_dev (GUI/proxy/stack model/audit),
+dev_and_test/                docker_containers (10 services), tools_dev (GUI/proxy/stack model/audit),
                              tests (10 static py + shell + PHP), simulations (4 mock servers), e2e
 ```
 
@@ -70,8 +70,8 @@ dev_and_test/                docker_dev (10 services), tools_dev (GUI/proxy/stac
 |---|---|
 | `Films` | 0-byte orphan, tracked |
 | `cinehaus_control_gui.py`, `stalwart_service.py` (root) | Stalwart panel violates the Rev-46 `dev_and_test/` rule; root GUI shares the filename of the *other* `dev_and_test/tools_dev/cinehaus_control_gui.py` |
-| `docker-compose.yml.bak`, `dev_and_test/docker_dev/docker-compose.yml.bak`, `dev_and_test/tools_dev/stack_registry.json.bak` | tracked backups |
-| `dev_and_test/docker_dev/ldap/acl/olcAccess-backup-20261217-230049.ldif` | tracked LDAP ACL backup |
+| `docker-compose.yml.bak`, `dev_and_test/docker_containers/docker-compose.yml.bak`, `dev_and_test/tools_dev/stack_registry.json.bak` | tracked backups |
+| `dev_and_test/docker_containers/ldap/acl/olcAccess-backup-20261217-230049.ldif` | tracked LDAP ACL backup |
 | `kino/config.php` | tracked AND listed in `.gitignore:15` — contradictory |
 | `test_credentials.md` | gitignored (`.gitignore:13`), untracked — contradicts README/AGENT (D-04) |
 | `data/`, `config/*.json`, `kino/cache/` | **not gitignored**: prod Stalwart volume, Stalwart SMTP password JSON (`stalwart_service.py:53,75`), RSS cache (`rss.php:115-117`) |
@@ -113,12 +113,12 @@ dev_and_test/                docker_dev (10 services), tools_dev (GUI/proxy/stac
 ### B-02 🔴 Consolidated schema incomplete → fresh installs 500 on archive / film / personalities
 - `kino/sql/cinehausdb.sql` contains **35** `CREATE TABLE`; grep for `FilmReihe|CastCrew` = **0**. Missing tables: `FilmReihe`, `CastCrew`, `FilmCastCrew`, `SpecialCastCrew` (only in `03_archive_migration.sql` / `09_castcrew_migration.sql`); missing `Film` columns `is_classic`, `series_id`, `series_order`, `Erscheinungsjahr`, `Regisseur`.
 - Consumers: `includes/archive_filters.php:57,91-122` (`?seite=archive`, API `archiv`), `includes/personalities.php:51-104` (API `film`/`persoenlichkeiten`, film detail).
-- Fresh-install importers load **only** `cinehausdb.sql`: README quickstart, `dev_and_test/docker_dev/initdb/05_cinehausdb.sh:29` (`SQL_FILE="/opt/cinehaus/sql/cinehausdb.sql"`), prod `docker-compose.yml:70`.
+- Fresh-install importers load **only** `cinehausdb.sql`: README quickstart, `dev_and_test/docker_containers/initdb/05_cinehausdb.sh:29` (`SQL_FILE="/opt/cinehaus/sql/cinehausdb.sql"`), prod `docker-compose.yml:70`.
 - README Rev 30/30.1 declares migrations "merged/deprecated/deleted" — false; `kino/cli/seed_all.php:33-34` still lists `01_seed_konten.sql` + `02_seed_bulk.sql` as prerequisites.
 **Fix (owner decision required — two admissible paths):**
 - **(a) recommended:** merge the guarded DDL of `03_archive_migration.sql` + `09_castcrew_migration.sql` into `cinehausdb.sql` (the `information_schema`-guarded ALTER pattern already exists at `cinehausdb.sql:1049-1074,1632-1640`), append `INSERT IGNORE` seeds for `FilmReihe`/`CastCrew`/links; archive the numbered files per the ONE-SQL policy.
 - **(b)** formally adopt numbered migrations: add `kino/cli/migrate.php` + `SchemaVersion` table, import 01–10 in `initdb/05_cinehausdb.sh` and prod compose, update README/AGENT.
-**Acceptance:** fresh import (host gate) then `SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='cinodamenDB' AND TABLE_NAME IN ('FilmReihe','CastCrew','FilmCastCrew','SpecialCastCrew')` = 4; `?seite=archive` → 200.
+**Acceptance:** fresh import (host gate) then `SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME IN ('FilmReihe','CastCrew','FilmCastCrew','SpecialCastCrew')` = 4; `?seite=archive` → 200.
 
 ### B-03 🔴 Number generator: double-year LIKE → random suffixes, invoices not gapless
 - `kino/includes/numbers.php:22-26`: pattern `CONCAT(?, '-', ?, '-%')` with args `[$prefix.'-'.$jahr, $jahr]` → `B-2026-2026-%`, never matches `B-2026-00042` → `MAX()` always 0 → candidates `00001…00005` collide after the first bookings → fallback `:69` / `:86` returns `%s-%s-%05dX` with `random_int(1,99999)`.

@@ -6,7 +6,7 @@
 -- Import after 03_archive_migration.sql.
 -- ---------------------------------------------------------------------------
 SET NAMES utf8mb4;
-USE `cinodamenDB`;
+USE `cinemagsys`;
 
 -- 1) Film series / franchises -------------------------------------------------
 INSERT IGNORE INTO `FilmReihe` (`ID_Reihe`, `Name`, `Beschreibung`) VALUES

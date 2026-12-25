@@ -1,0 +1,153 @@
+/*
+ * Rev. 89: Management Center + CinemaControlSystem Center top bars.
+ * Reuses the Cinema Website design tokens (--ch-*) and layout DNA: logo
+ * top-left; DE/EN language switch, login status and the "Back to ..." button
+ * top-right. Loaded through css_links() (includes/assets.php).
+ */
+
+.ch-header--mgmtcenter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.ch-header__tools,
+.ch-cc-topbar__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.ch-header--mgmtcenter .ch-brand .ch-badge,
+.ch-cc-topbar__brand .ch-badge {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: none;
+}
+
+/* Static account chip (no dropdown) used in the slim top bars. */
+.ch-konto-chip--static {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: default;
+}
+
+/* Top-level "Management Center" button in the public website header. */
+.ch-nav__mgmtcenter {
+    display: inline-flex;
+    align-items: center;
+}
+
+.ch-nav__mgmtcenter .ch-btn {
+    white-space: nowrap;
+}
+
+/* CinemaControlSystem Center top bar inside the standalone dark shell. */
+.ch-cc-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ch-cc-topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+}
+
+/* "Mein Konto" hub: modular tab navigation + widgets. */
+.ess-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.ess-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.ess-tab.is-active,
+.ess-tab[aria-current="page"] {
+    border-color: var(--ch-accent, #ff2a5f);
+    font-weight: 600;
+}
+
+.ess-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.ess-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 12px;
+}
+
+.ess-stat__wert {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+/* Service launcher cards (Management Center → Services & Launcher). */
+.svc-launcher {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.svc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem;
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    text-decoration: none;
+}
+
+.svc-card__name {
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.svc-card__url {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    word-break: break-all;
+}
+
+/* Simulation & Test Containers subpage. */
+.sim-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sim-table th,
+.sim-table td {
+    padding: 0.5rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--ch-border, rgba(255, 255, 255, 0.1));
+}

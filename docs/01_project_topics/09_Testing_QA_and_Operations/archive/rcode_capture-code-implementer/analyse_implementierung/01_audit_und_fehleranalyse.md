@@ -7,7 +7,7 @@
 
 ## 0. Pfad-Konventionen
 
-- **ROOT** = `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/`
+- **ROOT** = `$PROJECT_ROOT/`
 - Code-Pfade relativ zu ROOT (z. B. `kino/pages/login.php`), Doku-Pfade relativ zu ROOT (`docs/...`).
 - Planungsordner: `docs/00_future_project/rcode_capture-code-implementer/analyse_implementierung/`
 - Quell-Audit: `docs/00_future_project/rcode_capture-code-implementer/audit_Planung_dodu/`

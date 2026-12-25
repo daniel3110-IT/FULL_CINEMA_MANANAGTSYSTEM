@@ -5,15 +5,16 @@
 > ("Filmpalast KinoX", 2017, PHP 7/MySQL) into a PHP 8.5 / MariaDB 11.4
 > application without any framework, bundler or CDN.
 > Primary documentation language: **English** (code, docs, folder names).
-> **Revision waves:** implemented through **Rev. 80** — Rev. 63 member area,
+> **Revision waves:** implemented through **Rev. 85** — Rev. 63 member area,
 > **Rev. 64** deterministic asset pipeline & classics browse, Rev. 68–70 POS
 > workspace + two-mode clean install / Dev/Test seed bundle, **Rev. 72** POS
 > payment fixes, Externe Portale / Externe Services, LDAP SSO bridge, luxury UI
 > layer, modern interactive statistics and expanded accounting, **Rev. 80**
-> Externe Services accordion (incl. Externe Buchhaltung), Mein Konto tabs
-> (payment methods, membership, staff discounts, time tracking), strict CineClub
-> membership gate, public Gruppenkino route and collapsible POS film-select
-> (see `docs/04_status_and_history/development_history.md` §Rev. 80).
+> Externe Services accordion, Mein Konto tabs, strict CineClub gate and
+> collapsible POS film-select, **Rev. 83** unified luxury UI + MariaDB isolation +
+> 5-container split, **Rev. 84** CineHouse expansion (gastronomy/bar/payroll),
+> **Rev. 85** IAM/i18n/multi-instance hub + standalone ContainerControl
+> (see `docs/04_status_and_history/development_history.md`).
 
 ## Repository overview
 
@@ -42,8 +43,9 @@ FULL_CINEMA_MANANAGTSYSTEM/
 ├── docker-compose.yml          # Production stack (web :8090 + MariaDB + Stalwart mail)
 ├── docker-compose.dev.yml      # Quick Dev/Test stack (web :8081 + MariaDB, project cinehaus-quickdev)
 ├── Dockerfile                  # PHP 8.5 + Apache production/dev image
-├── dev_and_test/               # Full dev tooling: docker_dev/ (9-service stack), tests/, simulations/,
-│                               #   tools_dev/ (Control Center GUI, docker proxy, code audit), credentials/
+├── dev_and_test/               # Full dev tooling: docker_containers/ (20-service stack + 5 apps + 33-sim fleet),
+│                               #   tests/, simulations/, services/sim_base/, cinema_containercontrol/
+│                               #   (standalone GUI, 63 targets), tools_dev/ (docker proxy, code audit), credentials/
 ├── docs/                       # All project documentation (English)
 │   ├── setup/                  #   quick_start.md (clean), seed_dev_test.md (demo), troubleshooting.md
 │   ├── guidelines/             #   binding rules: CODING_GUIDELINES, GUIDELINES, ARCHITECTURE, DESIGN_SYSTEM
@@ -53,7 +55,7 @@ FULL_CINEMA_MANANAGTSYSTEM/
 │   ├── 04_status_and_history/  #   current state, change history, effort estimate
 │   ├── operations/             #   backup & recovery, production runbook, safe updates
 │   └── finops/                 #   AI development cost ledger
-├── roles/ · workflows/         # AI agent governance (expert roles, vertical-slice protocol)
+├── workflows/                  # AI agent slice protocol (roles: docs/00_PROJECT_TEMPLATES/roles/)
 ├── AGENTS.md · AGENT.md        # Binding agent execution contract + project operating rules
 ├── PROJECT_PROFILE.yaml        # Capability & tool binding for AI agents
 ├── LICENSE                     # MIT
@@ -86,7 +88,7 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 - Quick stack: `docker-compose.dev.yml` — web on http://localhost:8081, MariaDB 11.4
   (phpMyAdmin via `--profile tools` on :8082).
 - Full dev stack (LDAP, Nextcloud, Stalwart, payment simulators, Control Center):
-  `dev_and_test/docker_dev/` — see `dev_and_test/README.md`.
+  `dev_and_test/docker_containers/` — see `dev_and_test/README.md`.
 - Dev/Test seed bundle (Mode B, never production): `database/seeds/dev_test/`.
 - Guides: `docs/setup/quick_start.md` · `docs/setup/seed_dev_test.md`.
 
@@ -101,7 +103,7 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 | POS | Standalone cash register workspace (`?seite=admin_pos`) with interactive seat map |
 | Payments/E-mail | Provider abstraction (simulation Docker mocks / live) + pure-PHP PDF receipts |
 | Integration | REST API v1 (`app/api/index.php`, token via env), signed webhooks, CSV export |
-| i18n | German default with DE/EN switch (`app/includes/i18n.php`) — admin UI stays German |
+| i18n | German default with DE/EN switch (`app/includes/i18n.php`); admin/management UI bilingual since Rev. 83 (`__t()`) |
 
 ## Documentation map
 
@@ -111,7 +113,12 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 - Operations: [`docs/operations/production_runbook.md`](docs/operations/production_runbook.md)
 - Guidelines (binding): [`docs/guidelines/CODING_GUIDELINES.md`](docs/guidelines/CODING_GUIDELINES.md)
 - Open topics & audit: [`docs/01_project_topics/`](docs/01_project_topics/)
-- Latest audit: [`docs/01_project_topics/99_Unsort/AUDIT_AND_CLEANUP_REPORT.md`](docs/01_project_topics/99_Unsort/AUDIT_AND_CLEANUP_REPORT.md)
+- Latest audit: [`docs/01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
+- Deepdrift audit (2026-12-24): [`docs/Deepdrift_Reports/`](docs/Deepdrift_Reports/) · root system docs:
+  [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md) ·
+  [`DOCKER_AND_INFRASTRUCTURE.md`](DOCKER_AND_INFRASTRUCTURE.md) ·
+  [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
+  [`INTERFACES_AND_DEPRECATED_AUDIT.md`](INTERFACES_AND_DEPRECATED_AUDIT.md)
 
 ## Security notes (for operators)
 
@@ -129,5 +136,16 @@ MIT — see [`LICENSE`](LICENSE). Third-party content (movie posters, fonts) kee
 
 Public brand **CineHouse**: luxury gastronomy & bar pages, workforce surcharges & DATEV cost
 centers, dev/sim account isolation, optional Nextcloud Talk page and an RBAC-scoped management
-AI chat. Route enum: 87 cases; schema: 77 tables. Wave register:
+AI chat. Wave register:
 `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
+
+## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
+
+Measured 2026-12-24: **96 enum routes**, **89 tables**, 38 CLI scripts, API v1 with 29 route
+labels. Rev. 85: permission-union engine (`Department`/`DepartmentRecht` in `auth.php`), LDAP
+staff seed (`app/cli/seed_rev85.php`, 7 modules), multi-instance service hub
+(`ServiceIntegrationInstance`/`ServiceEndpoint`/`ServiceSyncLog`, 6 local instances), bilingual
+navigation, routes `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templates`,
+`admin_halltech`, `admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; standalone
+**Cinema ContainerControl** GUI (`dev_and_test/cinema_containercontrol/`, 63 targets).
+Deepdrift audit (2026-12-24): 4 root system docs + 6 reports in `docs/Deepdrift_Reports/`.

@@ -7,10 +7,14 @@
  * monolith behaviour, nothing enforced):
  *   all      monolith / dev default — no allowlist, historical login behaviour
  *   api      core-api container — no web routes (REST only, dispatched outside)
- *   public   public website — customer pages + customer login only
- *   admin    internal Admin/Management suite + Website-Admin + SSO entry
- *   pos      POS kiosk — POS routes only; sessions become kiosk sessions
- *   control  CinemaControlSystem web shell only
+ *   public   Cinema Website (:8081) — customer pages + customer login only
+ *   admin    Management Center (:8098) — internal admin/management suite +
+ *            Website-Admin + SSO entry
+ *   pos      POS kiosk (:8099) — POS routes only; sessions become kiosk sessions
+ *   control  CinemaControlSystem Center (:8100) web shell only
+ *
+ * Rev. 89: service naming — :8081 "Cinema Website", :8098 "Management Center",
+ * :8100 "CinemaControlSystem Center".
  */
 
 declare(strict_types=1);
@@ -36,7 +40,15 @@ function modus_routen(string $modus): array
         'register', 'login', 'logout', 'account', 'specials', 'deals', 'vouchers',
         'snacks', 'combo', 'film', 'accessibility', 'gallery', 'gruppenkino', 'news', 'faq',
         'gastronomie', 'bar',
+        // Rev. 87: Rev. 85 public routes (fan-shop + API overview) were missing
+        // from the public allowlist and 404'd on :8081.
+        'fanshop', 'api_rev85',
         'member', 'chat_status', 'chat_send', 'chat_vorschlaege', 'chat_kontakt',
+        // Rev. 89: SSO endpoints on the Cinema Website — centralized login via
+        // OpenLDAP + Authentik. sso_callback is the registered Authentik
+        // redirect URI (http://localhost:8081/?seite=sso_callback); sso is the
+        // cross-container hand-off redemption target (Rev. 89 seamless SSO).
+        'sso', 'sso_callback',
     ];
     $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'login', 'logout', 'sso', 'sso_callback'];
     $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback'];
@@ -47,10 +59,15 @@ function modus_routen(string $modus): array
         'control' => $control,
         // Admin-Suite: Internal Management + Website-Admin + SSO entry, but NOT
         // the POS workspace and NOT the Cinema Control Center (own containers).
+        // Rev. 87: the management AI chat endpoints (JSON, dispatched before the
+        // layout) are not in seiten_recht_map() — add them explicitly, otherwise
+        // the widget 404s on the Admin Suite (:8098).
         'admin'   => array_values(array_unique(array_merge(
             array_diff(array_keys(seiten_recht_map()),
                 ['admin_pos', 'admin_pos_bon', 'admin_scan', 'cinema_control']),
-            ['login', 'logout', 'sso', 'sso_callback']
+            // Rev. 89: "Mein Konto" employee self-service hub lives in the
+            // Management Center (admin mode) — add the non-admin_* route.
+            ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status', 'my_account']
         ))),
         default   => [],
     };
@@ -73,15 +90,41 @@ function kiosk_routen(): array
 }
 
 /**
+ * Rev. 87: landing route of the current container mode (split-stack fix).
+ * A bare "/" request (no ?seite=) and the post-login fallback resolve to the
+ * container's own entry route instead of 404 "Seite nicht gefunden":
+ *   admin → admin_panel (cinewebadmin) / management (LDAP staff) ·
+ *   pos → admin_pos · control → cinema_control · public/all → home.
+ *
+ * Rev. 88: the Website-Admin route group (admin_panel …) is exclusive to the
+ * local `cinewebadmin` account (ADR-Rev83-02). LDAP staff (mgmt/mitarbeiter)
+ * landed on admin_panel right after login and got a 403. They now start on
+ * the Management Interface (requireRolle('mitarbeiter')); cinewebadmin keeps
+ * admin_panel.
+ */
+function modus_start_route(?string $modus = null): string
+{
+    return match ($modus ?? app_modus()) {
+        'admin'   => ist_webadmin() ? 'admin_panel' : 'management',
+        'pos'     => 'admin_pos',
+        'control' => 'cinema_control',
+        default   => 'home',
+    };
+}
+
+/**
  * Rev. 83 (ADR-Rev83-02): login-domain separation per container mode.
- * public: customers only · admin/pos/control: staff/admin only (never kunde) ·
- * all: combined dev/monolith behaviour (historical).
+ * Rev. 88: the public container uses the unified credential form too – every
+ * account type may sign in there (Kunde, Mitarbeiter, Admin incl. cinewebadmin
+ * fallback). Management pages stay on the Admin-Suite (:8098) via the
+ * per-container route allowlist (modus_routen). Internal containers remain
+ * staff-only (never kunde) · all: combined dev/monolith behaviour.
  */
 function login_domaene_ok(string $rolle, ?string $modus = null): bool
 {
     $modus = $modus ?? app_modus();
     return match ($modus) {
-        'public'                  => $rolle === 'kunde',
+        'public'                  => true,
         'admin', 'pos', 'control' => $rolle !== 'kunde',
         default                   => true,
     };

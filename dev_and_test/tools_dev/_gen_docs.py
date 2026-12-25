@@ -1,6 +1,8 @@
 import os
+import pathlib
 
-BASE = '/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem'
+# Rev. 87: dynamic repo root resolution (no machine-specific absolute paths).
+BASE = str(pathlib.Path(__file__).resolve().parents[2])
 p = BASE + '/docs/00_future_project/00_MASTER_SYSTEM_ARCHITECTURE.md'
 # Read current, truncate to first 210 lines (removes duplicates)
 with open(p) as fh:

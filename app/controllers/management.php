@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 requireRolle('mitarbeiter');
 
-$meineRolle = (string)(benutzer()['Rolle'] ?? 'kunde');
+$meineRolle = (string)(benutzer()['role'] ?? 'kunde');
 
 // Rev. 45 (G6-03): Employee-KI-Tool (Recht `ai.use`) – einfacher Assistent.
 $kiToolFehler = null;
@@ -53,31 +53,31 @@ $aufgaben = [];
 try {
     if (hat_recht('bookings.view')) {
         $offeneRes = (int)pdo()->query(
-            "SELECT COUNT(*) AS n FROM Reservierung
-              WHERE Status = 'reserviert'
-                AND ID_Auffuehrung IN (SELECT ID_Auffuehrung FROM Auffuehrung WHERE Datum >= CURDATE())"
+            "SELECT COUNT(*) AS n FROM reservations
+              WHERE status = 'reserviert'
+                AND screening_id IN (SELECT screening_id FROM screenings WHERE date >= CURDATE())"
         )->fetch(PDO::FETCH_ASSOC)['n'];
         $aufgaben[] = ['label' => 'Offene Reservierungen (heute + Zukunft)', 'anzahl' => $offeneRes,
                        'link' => seite('admin_reservations'), 'btn' => 'Reservierungen öffnen'];
     }
     if (hat_recht('guestbook.moderate')) {
         $neueRez = (int)pdo()->query(
-            'SELECT COUNT(*) AS n FROM gaestebuch WHERE Erstellt >= (NOW() - INTERVAL 7 DAY)'
+            'SELECT COUNT(*) AS n FROM reviews WHERE created_at >= (NOW() - INTERVAL 7 DAY)'
         )->fetch(PDO::FETCH_ASSOC)['n'];
         $aufgaben[] = ['label' => 'Neue Rezensionen/Gästebuch-Einträge (7 Tage)', 'anzahl' => $neueRez,
                        'link' => seite('admin_guestbook'), 'btn' => 'Gästebuch moderieren'];
     }
     if (hat_recht('vouchers.redeem')) {
         $offeneGut = (int)pdo()->query(
-            "SELECT COUNT(*) AS n FROM Gutschein WHERE Status = 'offen'"
+            "SELECT COUNT(*) AS n FROM vouchers WHERE status = 'offen'"
         )->fetch(PDO::FETCH_ASSOC)['n'];
         $aufgaben[] = ['label' => 'Offene Gutscheine', 'anzahl' => $offeneGut,
                        'link' => seite('admin_vouchers'), 'btn' => 'Gutscheine prüfen'];
     }
     if (hat_recht('invoices.view') || hat_recht('receipts.preview')) {
         $zahlungen = (int)pdo()->query(
-            "SELECT COUNT(*) AS n FROM Zahlung
-              WHERE Status = 'bestätigt' AND Zeit >= (NOW() - INTERVAL 7 DAY)"
+            "SELECT COUNT(*) AS n FROM payments
+              WHERE status = 'bestätigt' AND created_at >= (NOW() - INTERVAL 7 DAY)"
         )->fetch(PDO::FETCH_ASSOC)['n'];
         $aufgaben[] = ['label' => 'Bestätigte Zahlungen (7 Tage)', 'anzahl' => $zahlungen,
                        'link' => seite('admin_receipts'), 'btn' => 'Belege ansehen'];

@@ -28,7 +28,7 @@ require __DIR__ . '/../db.php';
 // only CREATE if needed (fails as app user → print instructions).
 $tableExistiert = false;
 try {
-    $pruef = pdo()->query("SHOW TABLES LIKE 'News'")->fetch(PDO::FETCH_NUM);
+    $pruef = pdo()->query("SHOW TABLES LIKE 'news'")->fetch(PDO::FETCH_NUM);
     $tableExistiert = $pruef !== false;
 } catch (PDOException) {
     $tableExistiert = false;
@@ -37,19 +37,19 @@ try {
 if (!$tableExistiert) {
     try {
         pdo()->query(
-            'CREATE TABLE IF NOT EXISTS `News` (
-           `ID`           bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-           `Kategorie`    varchar(40)  NOT NULL DEFAULT \'Allgemein\',
-           `TitelDE`      varchar(160) NOT NULL,
-           `TextDE`       text         NOT NULL,
-           `TitelEN`      varchar(160) DEFAULT NULL,
-           `TextEN`       text         DEFAULT NULL,
-           `PubliziertAm` datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-           `GueltigBis`   date         DEFAULT NULL,
-           `Aktiv`        tinyint(1)   NOT NULL DEFAULT 1,
-           PRIMARY KEY (`ID`),
-           KEY `IDX_News_Publiziert` (`PubliziertAm`),
-           KEY `IDX_News_Aktiv_Gueltig` (`Aktiv`, `GueltigBis`)
+            'CREATE TABLE IF NOT EXISTS `news` (
+           `id`           bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+           `category`    varchar(40)  NOT NULL DEFAULT \'Allgemein\',
+           `title_de`      varchar(160) NOT NULL,
+           `text_de`       text         NOT NULL,
+           `title_en`      varchar(160) DEFAULT NULL,
+           `text_en`       text         DEFAULT NULL,
+           `published_at` datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+           `valid_until`   date         DEFAULT NULL,
+           `is_active`        tinyint(1)   NOT NULL DEFAULT 1,
+           PRIMARY KEY (`id`),
+           KEY `IDX_News_Publiziert` (`published_at`),
+           KEY `IDX_News_Aktiv_Gueltig` (`is_active`, `valid_until`)
          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
     } catch (PDOException $e) {
@@ -62,7 +62,7 @@ if (!$tableExistiert) {
 }
 
 // Idempotent: Seed-Bereich zuerst leeren.
-pdo()->query('DELETE FROM News WHERE ID BETWEEN 6001 AND 6007');
+pdo()->query('DELETE FROM news WHERE id BETWEEN 6001 AND 6007');
 
 /** Relative Vergangenheit als datetime. */
 function news_zeit(int $tageZurueck, string $zeit = '10:00'): string
@@ -70,7 +70,7 @@ function news_zeit(int $tageZurueck, string $zeit = '10:00'): string
     return date('Y-m-d ' . $zeit, strtotime("-{$tageZurueck} day"));
 }
 $eintraege = [
-    [6001, 'Premiere', news_zeit(3),
+    [6001, 'premiere_date', news_zeit(3),
         'Premiere: „Avatar – Fire and Ash“',
         'Am 17.12.2026 startet die neue Avatar-Generation bei uns in allen Sälen – '
         . 'inkl. IMAX-Loge und Vorab-Vorpremieren-Showtimes. Ticket-Vorverkauf läuft!',
@@ -88,7 +88,7 @@ $eintraege = [
         . '"RRR" (OV) and Wim Wenders\' "Perfect Days" (OV, Japanese). Both with German '
         . 'and English trailers.', 1, null],
 
-    [6003, 'Special', news_zeit(30),
+    [6003, 'specials', news_zeit(30),
         'Winter-Specials: Preview-Vorpremieren',
         'Sehen Sie die neuen Highlights einige Tage vor dem offiziellen Start – '
         . 'exklusive Preview-Vorpremieren in der Violett-Lounge und im IMAX. '
@@ -129,7 +129,7 @@ $eintraege = [
         . 'our guests for the support!', 1, null],
 
     // Demo for the CMS feature: expired → already gone publicly.
-    [6007, 'Special', news_zeit(330),
+    [6007, 'specials', news_zeit(330),
         'Halloween-Special Night (abgelaufen)',
         'Diese Special Night war auf den 31.10. begrenzt und ist öffentlich nicht mehr '
         . 'sichtbar – im Admin-Interface→News-Bereich bleibt der Eintrag mit Status '
@@ -141,7 +141,7 @@ $eintraege = [
 ];
 
 $stmt = pdo()->prepare(
-    'INSERT INTO News (ID, Kategorie, TitelDE, TextDE, TitelEN, TextEN, PubliziertAm, GueltigBis, Aktiv)
+    'INSERT INTO news (id, category, title_de, text_de, title_en, text_en, published_at, valid_until, is_active)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 foreach ($eintraege as [$id, $kat, $zeit, $titelDe, $textDe, $titelEn, $textEn, $aktiv, $bis]) {

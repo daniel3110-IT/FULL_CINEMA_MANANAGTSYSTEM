@@ -1,7 +1,7 @@
 # Chat Export — Rev. 67 Work Packages 1–4 (PLAN → ACT)
 
 > **Session:** Master execution prompt — FULL_CINEMA_MANANAGTSYSTEM (4 work packages)
-> **Repository:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/FULL_CINEMA_MANANAGTSYSTEM`
+> **Repository:** `$PROJECT_ROOT`
 > **Date:** 2026-12-21 · **Git HEAD:** `ad6cd81` (working tree already carried uncommitted Rev. 66 changes)
 > **Models (per the governing prompt):** **PLAN MODE → Qwen 3.6 Plus** (`qwen/qwen3.6-plus`) · **ACT MODE → DeepSeek V4.1 Flash 1214**
 > (`deepseek/deepseek-v4.1-flash-1214`)

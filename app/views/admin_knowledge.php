@@ -71,7 +71,7 @@ endforeach; ?>
 
 <?php
 $artikelTitel = $bearbeiten !== null
-    ? __t('Artikel', 'Article') . ' #' . (int)$bearbeiten['ID_Wiki'] . ' ' . __t('bearbeiten', 'edit')
+    ? __t('Artikel', 'Article') . ' #' . (int)$bearbeiten['wiki_id'] . ' ' . __t('bearbeiten', 'edit')
     : __t('Neuen Artikel anlegen', 'Create new article');
 ?>
 <section class="ch-card ch-mb">
@@ -79,7 +79,7 @@ $artikelTitel = $bearbeiten !== null
     <form class="ch-form" method="post" action="<?= e(seite('admin_knowledge')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="speichern">
-        <input type="hidden" name="id" value="<?= (int)($bearbeiten['ID_Wiki'] ?? 0) ?>">
+        <input type="hidden" name="id" value="<?= (int)($bearbeiten['wiki_id'] ?? 0) ?>">
         <div class="ch-form-row">
             <div class="ch-field">
                 <label class="ch-label" for="wiki-titel"><?= e(__t(
@@ -87,7 +87,7 @@ $artikelTitel = $bearbeiten !== null
                     'Title (German, required)'
                 )) ?></label>
                 <input class="ch-input" id="wiki-titel" name="titel" required maxlength="200"
-                       value="<?= e($bearbeiten['Titel'] ?? '') ?>">
+                       value="<?= e($bearbeiten['title'] ?? '') ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="wiki-titel-en"><?= e(__t(
@@ -95,20 +95,20 @@ $artikelTitel = $bearbeiten !== null
                     'Title (English, optional)'
                 )) ?></label>
                 <input class="ch-input" id="wiki-titel-en" name="titel_en" maxlength="200"
-                       value="<?= e($bearbeiten['TitelEN'] ?? '') ?>">
+                       value="<?= e($bearbeiten['title_en'] ?? '') ?>">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="wiki-sprache"><?= e(__t('Sprache', 'Language')) ?></label>
                 <select class="ch-input" id="wiki-sprache" name="sprache">
-                    <option value="de" <?= (($bearbeiten['Sprache'] ?? 'de') === 'de') ? 'selected' : '' ?>><?= e(__t(
+                    <option value="de" <?= (($bearbeiten['language'] ?? 'de') === 'de') ? 'selected' : '' ?>><?= e(__t(
                         'Deutsch (de)',
                         'German (de)'
                     )) ?></option>
-                    <option value="en" <?= (($bearbeiten['Sprache'] ?? '') === 'en') ? 'selected' : '' ?>><?= e(__t(
+                    <option value="en" <?= (($bearbeiten['language'] ?? '') === 'en') ? 'selected' : '' ?>><?= e(__t(
                         'Englisch (en)',
                         'English (en)'
                     )) ?></option>
-                    <option value="both" <?= (($bearbeiten['Sprache'] ?? '') === 'both') ? 'selected' : '' ?>><?= e(__t(
+                    <option value="both" <?= (($bearbeiten['language'] ?? '') === 'both') ? 'selected' : '' ?>><?= e(__t(
                         'Beide (de + en)',
                         'Both (de + en)'
                     )) ?></option>
@@ -122,7 +122,7 @@ $artikelTitel = $bearbeiten !== null
                        placeholder="<?= e(__t(
                            'Allgemein',
                            'General'
-                       )) ?>" value="<?= e($bearbeiten['Kategorie'] ?? '') ?>">
+                       )) ?>" value="<?= e($bearbeiten['category'] ?? '') ?>">
             </div>
         </div>
         <div class="ch-form-row">
@@ -132,7 +132,7 @@ $artikelTitel = $bearbeiten !== null
                     'Content – German (Text/Markdown; required)'
                 )) ?></label>
                 <textarea class="ch-input" id="wiki-inhalt" name="inhalt" rows="10" required
-                ><?= e($bearbeiten['Inhalt'] ?? '') ?></textarea>
+                ><?= e($bearbeiten['content'] ?? '') ?></textarea>
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="wiki-inhalt-en"><?= e(__t(
@@ -140,12 +140,12 @@ $artikelTitel = $bearbeiten !== null
                     'Content – English (Text/Markdown; optional)'
                 )) ?></label>
                 <textarea class="ch-input" id="wiki-inhalt-en" name="inhalt_en" rows="10"
-                ><?= e($bearbeiten['InhaltEN'] ?? '') ?></textarea>
+                ><?= e($bearbeiten['content_en'] ?? '') ?></textarea>
             </div>
         </div>
         <p>
             <label><input type="checkbox" name="aktiv" value="1"
-                <?= ($bearbeiten === null || (int)$bearbeiten['Aktiv'] === 1) ? 'checked' : '' ?>>
+                <?= ($bearbeiten === null || (int)$bearbeiten['is_active'] === 1) ? 'checked' : '' ?>>
                 <?= e(__t(
                     'Artikel aktiv (nur aktive Artikel werden indexiert und im Chat verwendet)',
                     'Article active (only active articles are indexed and used in chat)'
@@ -219,10 +219,10 @@ $artikelTitel = $bearbeiten !== null
                 <tbody>
                 <?php foreach ($artikelUebersicht as $w) : ?>
                     <tr>
-                        <td><?= (int)$w['ID_Wiki'] ?></td>
-                        <td><?= e($w['Titel']) ?></td>
-                        <td><?= e($w['Kategorie']) ?></td>
-                        <td><?= (int)$w['Aktiv'] === 1 ? e(__t(
+                        <td><?= (int)$w['wiki_id'] ?></td>
+                        <td><?= e($w['title']) ?></td>
+                        <td><?= e($w['category']) ?></td>
+                        <td><?= (int)$w['is_active'] === 1 ? e(__t(
                             'aktiv',
                             'active'
                         )) : e(__t(
@@ -231,19 +231,19 @@ $artikelTitel = $bearbeiten !== null
                         )) ?></td>
                         <td><?= (int)$w['chunks'] ?></td>
                         <td><?= e($w['modell'] ?? __t('– nicht indexiert –', '– not indexed –')) ?></td>
-                        <td><?= e($w['Aktualisiert']) ?></td>
+                        <td><?= e($w['updated_at']) ?></td>
                         <td>
                             <a class="ch-btn ch-btn--small"
-                               href="<?= e(seite('admin_knowledge', ['bearbeiten' => (int)$w['ID_Wiki']])) ?>"><?= e(__t(
+                               href="<?= e(seite('admin_knowledge', ['bearbeiten' => (int)$w['wiki_id']])) ?>"><?= e(__t(
                                    'Bearbeiten',
                                    'Edit'
                                )) ?></a>
                             <form method="post" action="<?= e(seite('admin_knowledge')) ?>" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="indexieren">
-                                <input type="hidden" name="id" value="<?= (int)$w['ID_Wiki'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$w['wiki_id'] ?>">
                                 <button class="ch-btn ch-btn--small" type="submit"
-                                    <?= (int)$w['Aktiv'] === 1 ? '' : 'disabled title="' . e(__t(
+                                    <?= (int)$w['is_active'] === 1 ? '' : 'disabled title="' . e(__t(
                                         'Nur aktive Artikel indexieren',
                                         'Only index active articles'
                                     )) . '"' ?>>
@@ -256,8 +256,9 @@ $artikelTitel = $bearbeiten !== null
                                   )) ?>');">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="loeschen">
-                                <input type="hidden" name="id" value="<?= (int)$w['ID_Wiki'] ?>">
-                                <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?= icon('trash') ?><?= e(__t(
+                                <input type="hidden" name="id" value="<?= (int)$w['wiki_id'] ?>">
+                                <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?= icon('trash') ?>
+                                <?= e(__t(
                                     'Löschen',
                                     'Delete'
                                 )) ?></button>

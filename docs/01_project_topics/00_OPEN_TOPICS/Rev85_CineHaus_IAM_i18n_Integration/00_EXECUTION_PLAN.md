@@ -3,7 +3,7 @@
 
 > Wave: **Rev. 85** · Baseline: Rev. 84 (87 enum routes, 77 tables, 481 tests green,
 > verify_rev83.sh PASS=11). Project: FULL_CINEMA_MANANAGTSYSTEM.
-> Stack: PHP 8.5 + MariaDB 11.4 (cinodamenDB) + Apache mod_php. NO framework/Composer/npm/CDN/build.
+> Stack: PHP 8.5 + MariaDB 11.4 (cinemagsys) + Apache mod_php. NO framework/Composer/npm/CDN/build.
 > Scope: Dev/Test only (AGENTS.md §2e). No Git writes (§11c). Secrets only .env.
 > Persistence: staged in /tmp/cline_rev85_*.md (plan mode blocks project writes);
 > ACT S0 copies this set into docs/01_project_topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/.

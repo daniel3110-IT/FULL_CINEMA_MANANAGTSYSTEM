@@ -94,23 +94,23 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($webhooks as $w) : ?>
                     <tr>
-                        <td><?= (int)$w['ID'] ?></td>
-                        <td><?= e($w['URL']) ?></td>
-                        <td><?= (int)$w['Aktiv'] === 1 ? e(__t('aktiv', 'active')) : e(__t('pausiert', 'paused')) ?></td>
+                        <td><?= (int)$w['id'] ?></td>
+                        <td><?= e($w['url']) ?></td>
+                        <td><?= (int)$w['is_active'] === 1 ? e(__t('aktiv', 'active')) : e(__t('pausiert', 'paused')) ?></td>
                         <td><?= (int)$w['ok_laeufe'] ?> / <?= (int)$w['fehler_laeufe'] ?></td>
                         <td>
                             <form method="post" action="<?= e(seite('admin_api')) ?>" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="webhook_umschalten">
-                                <input type="hidden" name="id" value="<?= (int)$w['ID'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$w['id'] ?>">
                                 <button class="ch-btn ch-btn--small" type="submit">
-                                    <?= (int)$w['Aktiv'] === 1 ? e(__t('Pausieren', 'Pause')) : e(__t('Aktivieren', 'Activate')) ?></button>
+                                    <?= (int)$w['is_active'] === 1 ? e(__t('Pausieren', 'Pause')) : e(__t('Aktivieren', 'Activate')) ?></button>
                             </form>
                             <form method="post" action="<?= e(seite('admin_api')) ?>" style="display:inline"
                                   onsubmit="return confirm('<?= e(__t('Webhook-Ziel löschen?', 'Delete webhook target?')) ?>');">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="aktion" value="webhook_loeschen">
-                                <input type="hidden" name="id" value="<?= (int)$w['ID'] ?>">
+                                <input type="hidden" name="id" value="<?= (int)$w['id'] ?>">
                                 <button class="ch-btn ch-btn--small ch-btn--danger" type="submit"><?= icon('trash') ?><?= e(__t('Löschen', 'Delete')) ?></button>
                             </form>
                         </td>
@@ -138,10 +138,10 @@ endforeach; ?>
                 <tbody>
                 <?php foreach ($apiLetzteZugriffe as $z) : ?>
                     <tr>
-                        <td><?= e($z['Zeit']) ?></td>
-                        <td><?= e($z['IP']) ?></td>
-                        <td><?= e($z['Endpunkt']) ?></td>
-                        <td><?= (int)$z['Erfolg'] === 1 ? e(__t('ja', 'yes')) : e(__t('nein', 'no')) ?></td>
+                        <td><?= e($z['created_at']) ?></td>
+                        <td><?= e($z['ip_address']) ?></td>
+                        <td><?= e($z['endpoint']) ?></td>
+                        <td><?= (int)$z['success'] === 1 ? e(__t('ja', 'yes')) : e(__t('nein', 'no')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

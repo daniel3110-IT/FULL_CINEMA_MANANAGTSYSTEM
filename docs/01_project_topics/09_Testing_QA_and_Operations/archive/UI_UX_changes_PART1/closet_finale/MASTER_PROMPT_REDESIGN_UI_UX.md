@@ -17,11 +17,11 @@ This prompt governs a strict two-stage autonomous pipeline across two specialize
 
 ## 1. Workspace & Reference Paths
 Both models must inspect and operate strictly within these local paths:
-- **Redesign Target & Output Folder:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX`
-- **Project-Specific Templates:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/00_PROJECT_TEMPLATES`
-- **Global Workspace Templates:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/00_PROJECT_TEMPLATES`
-- **Project Documentation Root:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs`
-- **Full Project Codebase & Database:** `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem` (specifically all source code, assets, tests, and DB layers belonging to `01_project_topics`)
+- **Redesign Target & Output Folder:** `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX`
+- **Project-Specific Templates:** `$PROJECT_ROOT/docs/00_PROJECT_TEMPLATES`
+- **Global Workspace Templates:** `$WORKSPACE/00_PROJECT_TEMPLATES`
+- **Project Documentation Root:** `$PROJECT_ROOT/docs`
+- **Full Project Codebase & Database:** `$PROJECT_ROOT` (specifically all source code, assets, tests, and DB layers belonging to `01_project_topics`)
 
 ---
 
@@ -40,7 +40,7 @@ When running in **PLAN Mode**, perform an exhaustive, zero-assumption technical 
    - List every exact file path to create, modify, or refactor in `01_project_topics` to implement the new UI/UX.
    - Detail exact prop mappings, event handlers, API calls, and DB read/write bindings so zero existing functionality is lost.
 5. **Documentation Synchronization Plan:**
-   - List every Markdown file in `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs` (including `AGENT.md` / `AGENTS.md`, `README.md`, architecture docs, DB schemas, changelogs) and specify exact sections to add or update.
+   - List every Markdown file in `$PROJECT_ROOT/docs` (including `AGENT.md` / `AGENTS.md`, `README.md`, architecture docs, DB schemas, changelogs) and specify exact sections to add or update.
 6. **QA & UI Verification Test Matrix:**
    - Define exact test commands, headless browser / DOM / functional checks, and verification criteria to confirm that every single UI element and DB interaction works after implementation.
 
@@ -52,7 +52,7 @@ When running in **PLAN Mode**, perform an exhaustive, zero-assumption technical 
 When running in **ACT Mode**, execute **all** of the following steps in **one continuous, unbroken run** from start to finish:
 
 ### Step 1: Create UI/UX Mockups & Design Specification
-- Using strictly locally available tools and packages (no unverified external CDN/npm additions), create interactive, runnable UI/UX mockups inside `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX`.
+- Using strictly locally available tools and packages (no unverified external CDN/npm additions), create interactive, runnable UI/UX mockups inside `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX`.
 - Create `UI_UX_SPECIFICATION.md` inside `Redesign_UI_UX` following the exact template formatting from `00_PROJECT_TEMPLATES`.
 
 ### Step 2: Full Codebase & Database (`DB`) Implementation
@@ -61,7 +61,7 @@ When running in **ACT Mode**, execute **all** of the following steps in **one co
 - Preserve 100% of existing business logic and data integrity. If any DB schema/query adaptations are required, apply them cleanly and safely.
 
 ### Step 3: Update & Expand All Documentation (`docs/`, `AGENT.md`, etc.)
-- Audit all files in `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs`.
+- Audit all files in `$PROJECT_ROOT/docs`.
 - Update and expand all relevant documentation to reflect the new UI/UX design system, component architecture, user flows, and DB interactions, strictly adhering to `00_PROJECT_TEMPLATES`.
 - Specifically update and extend `AGENT.md` / `AGENTS.md` (with new UI/UX rules, directory structure, component guidelines, and DB conventions), `README.md`, architecture docs, and changelogs.
 
@@ -75,7 +75,7 @@ When running in **ACT Mode**, execute **all** of the following steps in **one co
 
 ### Step 5: Generate Detailed Final Markdown Audit Report (`FINAL_AUDIT_REPORT.md`)
 - Create a comprehensive, structured audit report saved at:
-  `/home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem/docs/01_project_topics/Redesign_UI_UX/FINAL_AUDIT_REPORT.md`
+  `$PROJECT_ROOT/docs/01_project_topics/Redesign_UI_UX/FINAL_AUDIT_REPORT.md`
 - Format the report strictly according to `00_PROJECT_TEMPLATES` and include:
   1. **Executive Summary & Completion Status** (Overall pass/fail status across all tasks).
   2. **Requirement-by-Requirement Verification Checklist** (Confirming every item from the prompt & plan was fully implemented).

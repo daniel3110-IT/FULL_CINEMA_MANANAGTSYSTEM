@@ -1,7 +1,7 @@
 # CINEHAUS – Requirements & Architecture (Rev. 33: On-Premise IAM & Groupware)
 
 Status: **planned/implemented in this revision** · Scope: local dev stack
-(`dev_and_test/docker_dev/`), Cinehaus SaaS webapp (`app/`).
+(`dev_and_test/docker_containers/`), Cinehaus SaaS webapp (`app/`).
 Rev. 49: Mailcow wurde komplett entfernt.
 
 ---
@@ -26,7 +26,7 @@ Rev. 49: Mailcow wurde komplett entfernt.
 ### 1.2 Non-functional requirements
 
 - **Secrets policy (binding, Rev. 24/29/32):** secret VALUES only in
-  `dev_and_test/docker_dev/.env` (gitignored); databases and
+  `dev_and_test/docker_containers/.env` (gitignored); databases and
   the admin panel store only env-variable **names**. Nothing in global OS env.
 - **No Docker socket in the webapp:** container management is CLI / CINEHAUS
   Control Center only; the web admin uses the read-only host proxy
@@ -46,9 +46,9 @@ graph TB
         PROXY["docker_proxy.py :9736<br/>(read-only status + token)"]
     end
 
-    subgraph DEV["compose project: cinehaus-dev (dev_and_test/docker_dev)"]
+    subgraph DEV["compose project: cinehaus-dev (dev_and_test/docker_containers)"]
         WEB["web :8081<br/>Apache + PHP 8.5 (app/)"]
-        DB[("MariaDB 11.4<br/>cinodamenDB")]
+        DB[("MariaDB 11.4<br/>cinemagsys")]
         LDAP["OpenLDAP (osixia)<br/>dc=cinehaus,dc=local :389 int."]
         LAM["phpLDAPadmin :8085<br/>profile: identity"]
         NC["Nextcloud :8080<br/>profile: nextcloud<br/>mail/calendar/tasks/deck/text<br/>user_ldap (+ talk profile)"]
@@ -92,7 +92,7 @@ dc=cinehaus,dc=local
 
 Service accounts live **outside** `ou=people`, so Nextcloud user
 filters never import them. Passwords come exclusively from `.env` via
-`dev_and_test/docker_dev/bin/ldap-render.sh` (no hardcoded values in LDIF – F-08).
+`dev_and_test/docker_containers/bin/ldap-render.sh` (no hardcoded values in LDIF – F-08).
 
 Attributes per user: `uid`, `cn` (full name), `sn`/`givenName`, `mail`,
 `title`, `departmentNumber`; group membership via `uniqueMember` on the group side.
@@ -119,7 +119,7 @@ Attributes per user: `uid`, `cn` (full name), `sn`/`givenName`, `mail`,
    `lam`, `web`, `nextcloud` (via attached network) may bind.
 2. **Bind identities:**
    - Admin bind (phpLDAPadmin, provisioning): `cn=admin,dc=cinehaus,dc=local`,
-     password from `dev_and_test/docker_dev/.env` (`LDAP_ADMIN_PASS`).
+     password from `dev_and_test/docker_containers/.env` (`LDAP_ADMIN_PASS`).
    - Webapp bind (read + user create): dedicated `cn=webapp,ou=people`
      service account with delegated write rights on `ou=people`/`ou=groups`
      (`LDAP_BIND_PASS` env name pattern in the admin panel).
@@ -140,9 +140,9 @@ Attributes per user: `uid`, `cn` (full name), `sn`/`givenName`, `mail`,
 
 | Component | Path | Change |
 |-----------|------|--------|
-| OpenLDAP | `dev_and_test/docker_dev/docker-compose.yml` (profile `identity`) | new service + bootstrap LDIF templates (`dev_and_test/docker_dev/ldap/templates/*.ldif.tpl`, rendered to `ldap/generated/`) |
+| OpenLDAP | `dev_and_test/docker_containers/docker-compose.yml` (profile `identity`) | new service + bootstrap LDIF templates (`dev_and_test/docker_containers/ldap/templates/*.ldif.tpl`, rendered to `ldap/generated/`) |
 | phpLDAPadmin | same profile, port 8085 | new service |
-| Nextcloud apps | `dev_and_test/docker_dev/bin/nc-provision.sh` | mail/calendar/tasks/deck/text + `user_ldap` config via occ |
+| Nextcloud apps | `dev_and_test/docker_containers/bin/nc-provision.sh` | mail/calendar/tasks/deck/text + `user_ldap` config via occ |
 | Talk | Talk app enabled via `nc-provision.sh`; optional coturn block in compose (commented, profile `talk`) | video experimental in dev; TURN snippet documented in compose |
 | GUI | `dev_and_test/tools_dev/cinehaus_control_gui.py` | services ldap/lam + identity profile checkbox |
 | Proxy | `dev_and_test/tools_dev/docker_proxy.py` | read-only status bridge since Rev. 41 (container actions via CLI/Control Center) |

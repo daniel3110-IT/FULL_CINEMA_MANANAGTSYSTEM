@@ -61,5 +61,5 @@ $adminGruppen = [
 // no employee role holds the permission by default).
 if (hat_recht('cinema_control')) {
     $adminGruppen[__t('Start', 'Start')]['cinema_control'] =
-        [__t('Cinema Control Center', 'Cinema Control Center'), 'menu'];
+        [__t('CinemaControlSystem Center', 'CinemaControlSystem Center'), 'menu'];
 }

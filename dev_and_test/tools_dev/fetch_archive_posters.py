@@ -49,8 +49,8 @@ def _http_get(url: str, tries: int = 3, timeout: int = 30) -> bytes | None:
 
 
 def db(sql: str) -> list[list[str]]:
-    cmd = ['flatpak-spawn', '--host', 'docker', 'exec', '-i', 'cinehaus-db', 'sh', '-c',
-           'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" cinodamenDB -N -B']
+    cmd = ['flatpak-spawn', '--host', 'docker', 'exec', '-i', 'cinemagsys-db', 'sh', '-c',
+           'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" cinemagsys -N -B']
     p = subprocess.run(cmd, input=sql, capture_output=True, text=True, timeout=180)
     if p.returncode != 0:
         raise RuntimeError('DB error: ' + p.stderr.strip()[:400])
@@ -65,7 +65,7 @@ def film_slug(title: str) -> str:
     s = re.sub(r'[^A-Za-z0-9]+', '_', s)
     s = s.strip('_')
     if not s:
-        s = 'Film'
+        s = 'films'
     return s[:60]
 
 

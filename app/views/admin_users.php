@@ -36,28 +36,28 @@ endforeach; ?>
                     <th>Status</th><th><?= e(__t('Seit', 'Since')) ?></th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($admins as $b) :
-                    $istIch = ((int)$b['ID_Benutzer'] === $meineId); ?>
+                    $istIch = ((int)$b['member_id'] === $meineId); ?>
                     <tr>
-                        <td><strong><?= e($b['Name'] !== null && $b['Name'] !== '' ? $b['Name'] : __t('(ohne Benutzername)', '(no username)')) ?></strong><?= $istIch ? ' <em>' . e(__t('(Sie)', '(you)')) . '</em>' : '' ?></td>
-                        <td><code><?= e($b['KundenNummer'] ?? '–') ?></code></td>
-                        <td><?= (int)$b['Aktiv'] === 1 ? e(__t('aktiv', 'active')) : e(__t('deaktiviert', 'deactivated')) ?></td>
-                        <td><?= e($b['CreatedAt']) ?></td>
+                        <td><strong><?= e($b['name'] !== null && $b['name'] !== '' ? $b['name'] : __t('(ohne Benutzername)', '(no username)')) ?></strong><?= $istIch ? ' <em>' . e(__t('(Sie)', '(you)')) . '</em>' : '' ?></td>
+                        <td><code><?= e($b['customer_number'] ?? '–') ?></code></td>
+                        <td><?= (int)$b['is_active'] === 1 ? e(__t('aktiv', 'active')) : e(__t('deaktiviert', 'deactivated')) ?></td>
+                        <td><?= e($b['created_at']) ?></td>
                         <td class="ch-table__aktionen">
                             <?php if (!$istIch) : ?>
                                 <form method="post" action="<?= e(seite('admin_users')) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="rolle">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['ID_Benutzer'] ?>">
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['member_id'] ?>">
                                     <input type="hidden" name="rolle" value="kunde">
                                     <button class="ch-btn ch-btn--small" type="submit"><?= e(__t('Zu Kunde machen', 'Make customer')) ?></button>
                                 </form>
                                 <form method="post" action="<?= e(seite('admin_users')) ?>"
-                                      onsubmit="return confirm('<?= e(__t('Benutzer', 'User')) ?> <?= $b['Aktiv'] ? e(__t('deaktivieren', 'deactivate')) : e(__t('aktivieren', 'activate')) ?>?');">
+                                      onsubmit="return confirm('<?= e(__t('Benutzer', 'User')) ?> <?= $b['is_active'] ? e(__t('deaktivieren', 'deactivate')) : e(__t('aktivieren', 'activate')) ?>?');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="aktiv">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['ID_Benutzer'] ?>">
-                                    <button class="ch-btn ch-btn--small <?= $b['Aktiv'] ? 'ch-btn--danger' : 'ch-btn--primary' ?>" type="submit">
-                                        <?= $b['Aktiv'] ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?>
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['member_id'] ?>">
+                                    <button class="ch-btn ch-btn--small <?= $b['is_active'] ? 'ch-btn--danger' : 'ch-btn--primary' ?>" type="submit">
+                                        <?= $b['is_active'] ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?>
                                     </button>
                                 </form>
                             <?php else : ?>
@@ -84,23 +84,23 @@ endforeach; ?>
                     <th><?= e(__t('Telefon / Ort', 'Phone / City')) ?></th><th>Status</th><th class="ch-hide-sm"><?= e(__t('Seit', 'Since')) ?></th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($kunden as $b) :
-                    $istIch = ((int)$b['ID_Benutzer'] === $meineId); ?>
+                    $istIch = ((int)$b['member_id'] === $meineId); ?>
                     <tr>
-                        <td><?= e($b['Email']) ?></td>
-                        <td><?= e($b['Name']) ?></td>
-                        <td class="ch-hide-sm"><code><?= e($b['KundenNummer'] ?? '–') ?></code></td>
-                        <td><?= e(trim(($b['Telefon'] ?? '') . ($b['Ort'] !== '' || $b['Telefon'] !== '' ? ' · ' . ($b['Ort'] ?? '') : ''))) ?: '–' ?></td>
-                        <td><?= (int)$b['Aktiv'] === 1 ? e(__t('aktiv', 'active')) : e(__t('deaktiviert', 'deactivated')) ?></td>
-                        <td class="ch-hide-sm"><?= e($b['CreatedAt']) ?></td>
+                        <td><?= e($b['email']) ?></td>
+                        <td><?= e($b['name']) ?></td>
+                        <td class="ch-hide-sm"><code><?= e($b['customer_number'] ?? '–') ?></code></td>
+                        <td><?= e(trim(($b['phone'] ?? '') . ($b['city'] !== '' || $b['phone'] !== '' ? ' · ' . ($b['city'] ?? '') : ''))) ?: '–' ?></td>
+                        <td><?= (int)$b['is_active'] === 1 ? e(__t('aktiv', 'active')) : e(__t('deaktiviert', 'deactivated')) ?></td>
+                        <td class="ch-hide-sm"><?= e($b['created_at']) ?></td>
                         <td class="ch-table__aktionen">
                             <?php if (!$istIch) : ?>
                                 <form method="post" action="<?= e(seite('admin_users')) ?>"
-                                      onsubmit="return confirm('<?= e(__t('Benutzer', 'User')) ?> <?= $b['Aktiv'] ? e(__t('deaktivieren', 'deactivate')) : e(__t('aktivieren', 'activate')) ?>?');">
+                                      onsubmit="return confirm('<?= e(__t('Benutzer', 'User')) ?> <?= $b['is_active'] ? e(__t('deaktivieren', 'deactivate')) : e(__t('aktivieren', 'activate')) ?>?');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="aktiv">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['ID_Benutzer'] ?>">
-                                    <button class="ch-btn ch-btn--small <?= $b['Aktiv'] ? 'ch-btn--danger' : 'ch-btn--primary' ?>" type="submit">
-                                        <?= $b['Aktiv'] ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?>
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['member_id'] ?>">
+                                    <button class="ch-btn ch-btn--small <?= $b['is_active'] ? 'ch-btn--danger' : 'ch-btn--primary' ?>" type="submit">
+                                        <?= $b['is_active'] ? e(__t('Deaktivieren', 'Deactivate')) : e(__t('Aktivieren', 'Activate')) ?>
                                     </button>
                                 </form>
                                 <?php // Rev. 57: delete a customer (confirmation + CSRF; controller re-checks the role). ?>
@@ -108,7 +108,7 @@ endforeach; ?>
                                       onsubmit="return confirm('<?= e(__t('Diesen Kunden wirklich löschen?', 'Really delete this customer?')) ?>');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="loeschen">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['ID_Benutzer'] ?>">
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$b['member_id'] ?>">
                                     <button class="ch-btn ch-btn--small ch-btn--danger" type="submit">
                                         <?= e(__t('Kunde löschen', 'Delete customer')) ?>
                                     </button>

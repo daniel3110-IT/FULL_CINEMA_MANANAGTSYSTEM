@@ -1,7 +1,7 @@
 """Schema completeness guard (Rev. 52 · B-02).
 
 cinehausdb.sql is the ONE-SQL source for every install path (README quickstart,
-dev_and_test/docker_dev/initdb/05_cinehausdb.sh, prod docker-compose.yml). It
+dev_and_test/docker_containers/initdb/05_cinehausdb.sh, prod docker-compose.yml). It
 was missing FilmReihe, CastCrew, FilmCastCrew, SpecialCastCrew and the Film
 archive columns, which only existed in the numbered migrations 03/09.
 archive_filters.php and personalities.php swallow Throwable, so a fresh install
@@ -48,13 +48,13 @@ class SchemaCompletenessTest(unittest.TestCase):
 
     def test_archive_and_castcrew_tables_present(self) -> None:
         sql = src("app/sql/cinehausdb.sql")
-        for table in ("FilmReihe", "CastCrew", "FilmCastCrew", "SpecialCastCrew"):
+        for table in ("film_series", "cast_crew", "film_cast_crew", "special_cast_crew"):
             self.assertIn(f"`{table}`", sql, f"{table} missing from consolidated schema")
 
     def test_archive_columns_present(self) -> None:
         sql = src("app/sql/cinehausdb.sql")
         for column in ("is_classic", "series_id", "series_order",
-                       "Erscheinungsjahr", "Regisseur"):
+                       "release_year", "director"):
             self.assertIn(f"`{column}`", sql, f"Film.{column} missing from consolidated schema")
 
     def test_schema_file_stays_idempotent(self) -> None:

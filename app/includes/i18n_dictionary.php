@@ -55,7 +55,7 @@ function i18n_dictionaries(): array
             'cancelled' => ['de' => 'Storniert', 'en' => 'Cancelled'],
             'fulfilled' => ['de' => 'Erledigt', 'en' => 'Fulfilled'],
             'ok'        => ['de' => 'OK', 'en' => 'OK'],
-            'error'     => ['de' => 'Fehler', 'en' => 'Error'],
+            'error'     => ['de' => 'error_message', 'en' => 'Error'],
             'skipped'   => ['de' => 'Übersprungen', 'en' => 'Skipped'],
         ],
     ];

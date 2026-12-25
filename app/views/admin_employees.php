@@ -75,8 +75,8 @@ endforeach; ?>
                 <?php foreach ($rollenKatalog as $r) : ?>
                     <label class="ch-role-item">
                         <input type="checkbox" name="rollen[]"
-                               value="<?= (int)$r['ID_Rolle'] ?>">
-                        <span><?= (int)$r['ID_Rolle'] ?>. <?= e($r['Bezeichnung']) ?></span>
+                               value="<?= (int)$r['role_id'] ?>">
+                        <span><?= (int)$r['role_id'] ?>. <?= e($r['label']) ?></span>
                     </label>
                 <?php endforeach; ?>
             </div>
@@ -116,12 +116,12 @@ endforeach; ?>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($mitarbeiter as $m) :
-                    $istIch = ((int)$m['ID_Benutzer'] === $meineId); ?>
+                    $istIch = ((int)$m['member_id'] === $meineId); ?>
                     <tr>
-                        <td class="ch-hide-sm"><code><?= e($m['PersonalNummer']) ?></code></td>
-                        <td><strong><?= e($m['Name'] ?? __t('(ohne Name)', '(no name)')) ?></strong>
+                        <td class="ch-hide-sm"><code><?= e($m['employee_number']) ?></code></td>
+                        <td><strong><?= e($m['name'] ?? __t('(ohne Name)', '(no name)')) ?></strong>
                             <?= $istIch ? ' <em>' . e(__t('(Sie)', '(you)')) . '</em>' : '' ?></td>
-                        <td><?= $m['Rolle'] === 'admin' ? e(__t(
+                        <td><?= $m['role'] === 'admin' ? e(__t(
                             'Administrator',
                             'Administrator'
                         )) : e(__t(
@@ -130,19 +130,19 @@ endforeach; ?>
                         )) ?></td>
                         <td>
                             <?php
-                            $meineRollen = $rollenJeNutzer[(int)$m['ID_Benutzer']] ?? [];
+                            $meineRollen = $rollenJeNutzer[(int)$m['member_id']] ?? [];
                             $katalog = $rollenKatalog;
                             $labels = [];
                             foreach ($katalog as $r) {
-                                if (in_array((int)$r['ID_Rolle'], $meineRollen, true)) {
-                                    $labels[] = e($r['Bezeichnung']);
+                                if (in_array((int)$r['role_id'], $meineRollen, true)) {
+                                    $labels[] = e($r['label']);
                                 }
                             }
-                            echo $m['Rolle'] === 'admin'
+                            echo $m['role'] === 'admin'
                                 ? '<em>' . e(__t('alle (global admin)', 'all (global admin)')) . '</em>'
                                 : ($labels === [] ? '–' : implode(', ', $labels));
                             ?>
-                            <?php if ($m['Rolle'] !== 'admin') : ?>
+                            <?php if ($m['role'] !== 'admin') : ?>
                             <form method="post"
                                   action="<?= e(seite('admin_employees')) ?>"
                                   style="margin-top:4px">
@@ -151,14 +151,14 @@ endforeach; ?>
                                 <input type="hidden" name="aktion"
                                        value="rollen_setzen">
                                 <input type="hidden" name="id_benutzer"
-                                       value="<?= (int)$m['ID_Benutzer'] ?>">
+                                       value="<?= (int)$m['member_id'] ?>">
                                 <select name="rollen[]" multiple size="4">
                                     <?php foreach ($katalog as $r) : ?>
-                                        <option value="<?= (int)$r['ID_Rolle'] ?>"
-                                            <?= in_array((int)$r['ID_Rolle'], $meineRollen, true)
+                                        <option value="<?= (int)$r['role_id'] ?>"
+                                            <?= in_array((int)$r['role_id'], $meineRollen, true)
                                                 ? 'selected' : '' ?>>
-                                            <?= (int)$r['ID_Rolle'] ?>.
-                                            <?= e($r['Bezeichnung']) ?>
+                                            <?= (int)$r['role_id'] ?>.
+                                            <?= e($r['label']) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -168,25 +168,25 @@ endforeach; ?>
                             </form>
                             <?php endif; ?>
                         </td>
-                        <td class="ch-hide-sm"><?= e($m['Abteilung'] ?? '–') ?></td>
-                        <td><?= (int)$m['Aktiv'] === 1 ? e(__t(
+                        <td class="ch-hide-sm"><?= e($m['department'] ?? '–') ?></td>
+                        <td><?= (int)$m['is_active'] === 1 ? e(__t(
                             'aktiv',
                             'active'
                         )) : e(__t(
                             'deaktiviert',
                             'deactivated'
                         )) ?></td>
-                        <td class="ch-hide-sm"><?= e($m['ErstelltVonName'] ?? '–') ?> (<?= e($m['Erstellt']) ?>)</td>
+                        <td class="ch-hide-sm"><?= e($m['ErstelltVonName'] ?? '–') ?> (<?= e($m['created_at']) ?>)</td>
                         <td class="ch-table__aktionen">
                             <?php if (!$istIch) : ?>
                                 <form method="post" action="<?= e(seite('admin_employees')) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="rolle">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$m['ID_Benutzer'] ?>">
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$m['member_id'] ?>">
                                     <input type="hidden" name="rolle"
-                                           value="<?= $m['Rolle'] === 'admin' ? 'mitarbeiter' : 'admin' ?>">
+                                           value="<?= $m['role'] === 'admin' ? 'mitarbeiter' : 'admin' ?>">
                                     <button class="ch-btn ch-btn--small" type="submit">
-                                        <?= $m['Rolle'] === 'admin' ? e(__t(
+                                        <?= $m['role'] === 'admin' ? e(__t(
                                             'Zu Mitarbeiter machen',
                                             'Make employee'
                                         )) : e(__t(
@@ -203,11 +203,11 @@ endforeach; ?>
                                       onsubmit="return confirm('<?= e($kontoPrompt) ?>');">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="aktion" value="aktiv">
-                                    <input type="hidden" name="id_benutzer" value="<?= (int)$m['ID_Benutzer'] ?>">
+                                    <input type="hidden" name="id_benutzer" value="<?= (int)$m['member_id'] ?>">
                                     <button class="ch-btn ch-btn--small <?=
-                                        (int)$m['Aktiv'] === 1 ? 'ch-btn--danger' : 'ch-btn--primary' ?>"
+                                        (int)$m['is_active'] === 1 ? 'ch-btn--danger' : 'ch-btn--primary' ?>"
                                             type="submit">
-                                        <?= (int)$m['Aktiv'] === 1 ? e(__t(
+                                        <?= (int)$m['is_active'] === 1 ? e(__t(
                                             'Deaktivieren',
                                             'Deactivate'
                                         )) : e(__t(
@@ -246,9 +246,9 @@ endforeach; ?>
         <form method="post" action="<?= e(seite('admin_employees')) ?>" class="ch-mb">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="aktion" value="sync">
-            <input type="hidden" name="id_benutzer" value="<?= (int)$o['ID_Benutzer'] ?>">
+            <input type="hidden" name="id_benutzer" value="<?= (int)$o['member_id'] ?>">
             <button class="ch-btn ch-btn--small" type="submit">
-                <?= e($o['Name'] ?? '#' . $o['ID_Benutzer']) ?> (<?= e($o['Rolle']) ?>) <?= e(__t(
+                <?= e($o['name'] ?? '#' . $o['member_id']) ?> (<?= e($o['role']) ?>) <?= e(__t(
                     'aufnehmen',
                     'add'
                 )) ?>
@@ -265,7 +265,7 @@ endforeach; ?>
         'Time tracking per employee (7 days)'
     )) ?></h2>
     <?php foreach ($mitarbeiter as $m) :
-        $uid = (int)$m['ID_Benutzer'];
+        $uid = (int)$m['member_id'];
         $zp = $zeitProfil[$uid] ?? null;
         if ($zp === null) {
             continue;

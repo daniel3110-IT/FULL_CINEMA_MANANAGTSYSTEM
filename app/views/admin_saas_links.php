@@ -42,15 +42,15 @@ endif; ?>
         <?php foreach ($links as $l) : ?>
             <?php $url = $l['AufgeloesteUrl']; ?>
             <div class="ch-card">
-                <h2 class="ch-card__title"><?= icon((string)($l['Icon'] ?: 'info')) ?> <?= e((string)$l['Name']) ?></h2>
-                <?php if (trim((string)($l['Beschreibung'] ?? '')) !== '') : ?>
-                    <p class="ch-text-muted"><?= e((string)$l['Beschreibung']) ?></p>
+                <h2 class="ch-card__title"><?= icon((string)($l['icon'] ?: 'info')) ?> <?= e((string)$l['name']) ?></h2>
+                <?php if (trim((string)($l['description'] ?? '')) !== '') : ?>
+                    <p class="ch-text-muted"><?= e((string)$l['description']) ?></p>
                 <?php endif; ?>
                 <?php if ($url !== null) : ?>
                     <a class="ch-btn ch-btn--primary" target="_blank" rel="noopener noreferrer" href="<?= e($url) ?>"><?= e(__t('Öffnen ↗', 'Open ↗')) ?></a>
                 <?php else : ?>
                     <?php // Rev. 81: name the missing variable AND its Konfiguration fallback key. ?>
-                    <?php $fehlendeVar = externer_link_variablen((string)($l['UrlVorlage'] ?? '')); ?>
+                    <?php $fehlendeVar = externer_link_variablen((string)($l['url_template'] ?? '')); ?>
                     <p class="ch-text-muted"><small>
                         <?= e(__t(
                             'Deaktiviert – Ziel-URL nicht aufgelöst.',

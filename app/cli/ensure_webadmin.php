@@ -46,19 +46,19 @@ $hash = passwort_hashen($password);
 
 try {
     $stmt = pdo()->prepare(
-        'SELECT ID_Benutzer, AuthQuelle FROM Benutzer
-          WHERE LOWER(Name) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?))
-          ORDER BY ID_Benutzer LIMIT 1'
+        'SELECT member_id, auth_source FROM members
+          WHERE LOWER(name) = LOWER(?) OR (email IS NOT NULL AND LOWER(email) = LOWER(?))
+          ORDER BY member_id LIMIT 1'
     );
     $stmt->execute([$login, $login]);
     $treffer = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-    if ($treffer !== null && (string)$treffer['AuthQuelle'] === 'ldap') {
+    if ($treffer !== null && (string)$treffer['auth_source'] === 'ldap') {
         fwrite(STDERR, "refusing to touch an LDAP-bound account ('{$login}')\n");
         exit(1);
     }
     if ($treffer === null) {
         $ins = pdo()->prepare(
-            "INSERT INTO Benutzer (Name, Email, PassHash, Rolle, Aktiv, AuthQuelle)
+            "INSERT INTO members (name, email, password_hash, role, is_active, auth_source)
              VALUES (?, ?, ?, 'mgmt', 1, 'lokal')"
         );
         $ins->execute([$login, $login, $hash]);
@@ -67,12 +67,12 @@ try {
         echo "[ensure_webadmin] created #{$id} ({$login})\n";
     } else {
         $upd = pdo()->prepare(
-            "UPDATE Benutzer SET PassHash = ?, Rolle = 'mgmt', Aktiv = 1, AuthQuelle = 'lokal'
-              WHERE ID_Benutzer = ?"
+            "UPDATE members SET password_hash = ?, role = 'mgmt', is_active = 1, auth_source = 'lokal'
+              WHERE member_id = ?"
         );
-        $upd->execute([$hash, (int)$treffer['ID_Benutzer']]);
+        $upd->execute([$hash, (int)$treffer['member_id']]);
         audit('webadmin', $login, 'Website-Admin-Konto aktualisiert (Passwort/Rolle)');
-        echo '[ensure_webadmin] updated #' . (int)$treffer['ID_Benutzer'] . " ({$login})\n";
+        echo '[ensure_webadmin] updated #' . (int)$treffer['member_id'] . " ({$login})\n";
     }
 } catch (Throwable $e) {
     fwrite(STDERR, '[ensure_webadmin] DB error: ' . $e->getMessage() . "\n");

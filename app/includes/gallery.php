@@ -95,8 +95,8 @@ function galerie_eintraege_speichern(array $eintraege): void
     ], array_values($eintraege));
     $json = json_encode($reine, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]';
     $stmt = pdo()->prepare(
-        'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+        'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
     );
     $stmt->execute(['galerie_eintraege', $json]);
 }

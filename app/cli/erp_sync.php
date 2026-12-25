@@ -51,10 +51,10 @@ $filme = [];
 $snacks = [];
 try {
     $filme = pdo()->query(
-        'SELECT ID_Film, Titel, Preis FROM Film WHERE Aktiv = 1 ORDER BY ID_Film LIMIT ' . (int)$limit
+        'SELECT film_id, title, price FROM films WHERE is_active = 1 ORDER BY film_id LIMIT ' . (int)$limit
     )->fetchAll(PDO::FETCH_ASSOC);
     $snacks = pdo()->query(
-        'SELECT ID, Name, Preis FROM Snack ORDER BY ID LIMIT ' . (int)$limit
+        'SELECT id, name, price FROM snacks ORDER BY id LIMIT ' . (int)$limit
     )->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     fwrite(STDERR, '[erp_sync] query failed: ' . $e->getMessage() . "\n");
@@ -64,20 +64,20 @@ try {
 $produkte = [];
 foreach ($filme as $f) {
     $produkte[] = [
-        'ref'        => 'FILM-' . (int)$f['ID_Film'],
-        'label'      => (string)$f['Titel'],
+        'ref'        => 'FILM-' . (int)$f['film_id'],
+        'label'      => (string)$f['title'],
         'type'       => '1',   // Dolibarr: 1 = service (ticket)
-        'price'      => (string)$f['Preis'],
+        'price'      => (string)$f['price'],
         'status'     => '1',
         'status_buy' => '1',
     ];
 }
 foreach ($snacks as $s) {
     $produkte[] = [
-        'ref'        => 'SNACK-' . (int)$s['ID'],
-        'label'      => (string)$s['Name'],
+        'ref'        => 'SNACK-' . (int)$s['id'],
+        'label'      => (string)$s['name'],
         'type'       => '0',   // Dolibarr: 0 = product (concession)
-        'price'      => (string)$s['Preis'],
+        'price'      => (string)$s['price'],
         'status'     => '1',
         'status_buy' => '1',
     ];

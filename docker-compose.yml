@@ -6,7 +6,7 @@
 # Usage:   cp .env.example .env  (set KINO_DB_PASS + KINO_DB_ROOT_PASS)
 #          docker compose up -d --build
 # IMPORTANT: the DB port stays internal (no "ports" on db); secrets via env only.
-name: cinehaus-prod
+name: cinemagsys-prod
 
 networks:
   ch_core:        { internal: true }   # web <-> db (no host egress)
@@ -24,7 +24,7 @@ services:
       KINO_DB_HOST: db
       KINO_DB_USER: cinehaus_app
       KINO_DB_PASS: ${KINO_DB_PASS:?please set KINO_DB_PASS}
-      KINO_DB_NAME: cinodamenDB
+      KINO_DB_NAME: cinemagsys
       KINO_DEBUG: "0"
       # Rev. 9/10 - optional secrets (set values via .env or shell, never commit):
       # KINO_API_TOKEN: ${KINO_API_TOKEN:-}          # REST API v1 (X-API-Token)
@@ -58,11 +58,11 @@ services:
     networks: [ch_core]
     environment:
       MARIADB_ROOT_PASSWORD: ${KINO_DB_ROOT_PASS:?please set KINO_DB_ROOT_PASS}
-      MARIADB_DATABASE: cinodamenDB
+      MARIADB_DATABASE: cinemagsys
       MARIADB_USER: cinehaus_app
       MARIADB_PASSWORD: ${KINO_DB_PASS:?please set KINO_DB_PASS}
     volumes:
-      - cinehaus-db:/var/lib/mysql
+      - cinemagsys-db:/var/lib/mysql
       # Import the schema automatically on first start (idempotent):
       # Rev. 39 (F-01): "gesamt.sql" no longer exists - the mount created an
       # empty directory and the first start imported NOTHING. The correct file
@@ -121,4 +121,4 @@ volumes:
   # Rev. 52 (B-19): named volumes instead of ./data/stalwart-mail (dev/prod parity)
   stalwart_data:
   stalwart_config:
-  cinehaus-db:
+  cinemagsys-db:

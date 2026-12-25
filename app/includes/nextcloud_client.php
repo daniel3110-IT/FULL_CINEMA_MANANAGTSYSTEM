@@ -113,7 +113,7 @@ final class NextcloudClient
         if (!$this->isConfigured()) {
             return ['ok' => false, 'data' => [], 'error' => 'Nextcloud nicht konfiguriert.'];
         }
-        $xml = '<?xml version="1.0"?>'
+        $xml = '<?xml version="1.0"?''
             . '<d:propfind xmlns:d="DAV:"><d:prop>'
             . '<d:resourcetype/><d:getcontenttype/><d:getcontentlength/>'
             . '<d:getlastmodified/></d:prop></d:propfind>';
@@ -173,7 +173,7 @@ final class NextcloudClient
         if (!$this->isConfigured()) {
             return ['ok' => false, 'data' => [], 'error' => 'Nextcloud nicht konfiguriert.'];
         }
-        $xml = '<?xml version="1.0"?>'
+        $xml = '<?xml version="1.0"?''
             . '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/>'
             . '<d:displayname/></d:prop></d:propfind>';
         $url = $this->baseUrl . '/remote.php/dav/calendars/' . $this->user . '/';
@@ -201,4 +201,4 @@ final class NextcloudClient
         $r = $this->ocs('/cloud/user');
         return ['ok' => $r['ok'], 'detail' => $r['ok'] ? 'verbunden' : $r['error']];
     }
-}
+}'

@@ -30,10 +30,10 @@ foreach ($konten as [$id, $email, $name, $modus, $passwort]) {
     $hash = password_hash($passwort, PASSWORD_ARGON2ID);
     try {
         $stmt = pdo()->prepare(
-            "INSERT INTO Benutzer (ID_Benutzer, Email, Name, PassHash, Rolle, Aktiv, AccountMode)
+            "INSERT INTO members (member_id, email, name, password_hash, role, is_active, account_mode)
              VALUES (?, ?, ?, ?, 'mitarbeiter', 1, ?)
-             ON DUPLICATE KEY UPDATE Email = VALUES(Email), Name = VALUES(Name),
-                 PassHash = VALUES(PassHash), AccountMode = VALUES(AccountMode), Aktiv = 1"
+             ON DUPLICATE KEY UPDATE email = VALUES(email), name = VALUES(name),
+                 password_hash = VALUES(password_hash), account_mode = VALUES(account_mode), is_active = 1"
         );
         $stmt->execute([$id, $email, $name, $hash, $modus]);
         echo "[seed_mode_accounts] {$modus}: {$email} (#{$id})\n";

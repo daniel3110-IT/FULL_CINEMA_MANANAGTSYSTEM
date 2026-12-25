@@ -1,42 +1,135 @@
 /**
- * Rev. 84 (S2b): gastronomy menu experience — category tabs + dietary filter
- * pills. Progressive enhancement: without JS all categories stay visible and
- * all dishes remain readable; no dependencies, no CDN.
+ * Rev. 88: unified gastronomy catalog — collapsible category accordions,
+ * filter pills, live search and sort on the Restaurant / Bar & Lounge /
+ * Snacks & Getränke pages. Progressive enhancement: without JS all categories
+ * render expanded and fully readable; no dependencies, no CDN.
  */
 (function () {
     'use strict';
 
-    var tabs = document.querySelectorAll('[data-gastro-tab]');
-    var cats = document.querySelectorAll('[data-gastro-cat]');
-    if (tabs.length && cats.length) {
-        var activate = function (key) {
-            tabs.forEach(function (t) {
-                t.classList.toggle('ch-tab--active', t.getAttribute('data-gastro-tab') === key);
+    var root = document.querySelector('[data-gastro-catalog]');
+    if (!root) {
+        return;
+    }
+
+    var accs = Array.prototype.slice.call(root.querySelectorAll('[data-gastro-acc]'));
+    var pills = Array.prototype.slice.call(root.querySelectorAll('[data-gastro-filter]'));
+    var search = root.querySelector('[data-gastro-search]');
+    var sort = root.querySelector('[data-gastro-sort]');
+    var countTpl = root.getAttribute('data-count-template') || '%d Artikel';
+    var activeFilter = 'all';
+    var searchTerm = '';
+
+    accs.forEach(function (acc) {
+        var items = Array.prototype.slice.call(acc.querySelectorAll('[data-gastro-item]'));
+        items.forEach(function (item, index) {
+            item._gastroOrder = index;
+        });
+        var toggle = acc.querySelector('[data-gastro-acc-toggle]');
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                setOpen(acc, !acc.classList.contains('is-open'));
             });
-            cats.forEach(function (c) {
-                c.hidden = c.getAttribute('data-gastro-cat') !== key;
+        }
+    });
+
+    function setOpen(acc, open) {
+        acc.classList.toggle('is-open', open);
+        var toggle = acc.querySelector('[data-gastro-acc-toggle]');
+        var body = acc.querySelector('[data-gastro-acc-body]');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (body) {
+            body.hidden = !open;
+        }
+    }
+
+    function applyFilter() {
+        var filtering = activeFilter !== 'all' || searchTerm !== '';
+        accs.forEach(function (acc) {
+            var items = acc.querySelectorAll('[data-gastro-item]');
+            var visible = 0;
+            Array.prototype.forEach.call(items, function (item) {
+                var tags = (item.getAttribute('data-dietary') || '').split(',');
+                var matchesFilter = activeFilter === 'all' || tags.indexOf(activeFilter) !== -1;
+                var matchesSearch = searchTerm === ''
+                    || (item.textContent || '').toLowerCase().indexOf(searchTerm) !== -1;
+                var show = matchesFilter && matchesSearch;
+                item.hidden = !show;
+                if (show) {
+                    visible += 1;
+                }
             });
-        };
-        activate(tabs[0].getAttribute('data-gastro-tab'));
-        tabs.forEach(function (t) {
-            t.addEventListener('click', function () {
-                activate(t.getAttribute('data-gastro-tab'));
+            acc.hidden = visible === 0;
+            var badge = acc.querySelector('[data-gastro-acc-count]');
+            if (badge) {
+                badge.textContent = countTpl.replace('%d', String(visible));
+            }
+            if (filtering) {
+                setOpen(acc, visible > 0);
+            }
+        });
+        if (!filtering) {
+            accs.forEach(function (acc) {
+                setOpen(acc, false);
+            });
+        }
+    }
+
+    function sortItems(mode) {
+        accs.forEach(function (acc) {
+            var grid = acc.querySelector('.ch-gastro-grid');
+            if (!grid) {
+                return;
+            }
+            var items = Array.prototype.slice.call(grid.querySelectorAll('[data-gastro-item]'));
+            items.sort(function (a, b) {
+                if (mode === 'preis_auf') {
+                    return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+                }
+                if (mode === 'preis_ab') {
+                    return Number(b.getAttribute('data-price')) - Number(a.getAttribute('data-price'));
+                }
+                if (mode === 'name_az') {
+                    return (a.getAttribute('data-name') || '')
+                        .localeCompare(b.getAttribute('data-name') || '', 'de');
+                }
+                return (a._gastroOrder || 0) - (b._gastroOrder || 0);
+            });
+            items.forEach(function (item) {
+                grid.appendChild(item);
             });
         });
     }
 
-    var pills = document.querySelectorAll('[data-gastro-filter]');
-    var cards = document.querySelectorAll('[data-dietary]');
     pills.forEach(function (pill) {
         pill.addEventListener('click', function () {
-            var filter = pill.getAttribute('data-gastro-filter');
-            pills.forEach(function (p) {
-                p.classList.toggle('ch-chip--active', p === pill);
+            activeFilter = pill.getAttribute('data-gastro-filter') || 'all';
+            pills.forEach(function (other) {
+                var isActive = other === pill;
+                other.classList.toggle('ch-chip--active', isActive);
+                other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
             });
-            cards.forEach(function (card) {
-                var tags = (card.getAttribute('data-dietary') || '').split(',');
-                card.hidden = !(filter === 'all' || tags.indexOf(filter) !== -1);
-            });
+            applyFilter();
         });
+    });
+
+    if (search) {
+        search.addEventListener('input', function () {
+            searchTerm = search.value.trim().toLowerCase();
+            applyFilter();
+        });
+    }
+
+    if (sort) {
+        sort.addEventListener('change', function () {
+            sortItems(sort.value);
+        });
+    }
+
+    // Initial state: every category accordion is collapsed (closed by default).
+    accs.forEach(function (acc) {
+        setOpen(acc, false);
     });
 })();

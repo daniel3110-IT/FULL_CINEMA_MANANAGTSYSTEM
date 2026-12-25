@@ -124,82 +124,13 @@ AI agent conducted end-to-end audit (model mix at the time — superseded by Rev
    80 instead of 60 seats, couple seats missing, test reservations).
 4. Effort comparison AI vs. team: `docs/04_status_and_history/effort_estimate_ai_vs_developers.md`.
 
-## 6. Rev. 72 — Slices 1–7 wave (Dec 22, 2026)
+## 6. Rev. 72 — Slices 1–7 wave (Dec 22, 2026, condensed)
 
-Seven vertical slices executed in ACT MODE (handoff: `PLAN.md` · `TASKS.md` ·
-`HANDOFF_CHECKLIST.md`; self-healing log: `BUG_FIX_LOG.md`). All prior entries
-above are preserved unchanged.
-
-### Slice 1 — POS (Kassensystem) fixes
-- **CINEHAUS-Bot removed from the POS**: `assets/js/chat.js` aborts at module start when
-  `[data-pos-root]` exists or `body.ch-pos-body` is present (defense in depth — `footer.php`
-  already skips the widget for the standalone POS shell).
-- **Cash + card checkout fixed**: `includes/seats_lock.php` → `sitz_sperren()` treats an active
-  hold owned by the SAME cashier as locked (timestamp refreshed) instead of `already_locked`;
-  own holds (no-JS cart, retry, double click) previously blocked **both** Barzahlung and
-  EC/Karte. `assets/js/pos_workspace.js` `submitPayment()` got null-safe field access and
-  comma→dot normalization of the tendered amount.
-
-### Slice 2 — Admin ↔ Management restructure
-- **"Externe Portale"** (was "Nextcloud-Portal (Rev. 33 – ohne Medienbruch)"): new
-  Management route `admin_portale` (enum + title + `$adminShellRoutes` +
-  `seiten_recht_map → links.use` + shell titelMap), extensible registry
-  `includes/externe_portale.php` (`externe_portale_katalog()`), **LDAP-only visibility**
-  (`ist_ldap_benutzer()` reads `Benutzer.AuthQuelle='ldap'`; nav group hidden for local
-  accounts + server-side 403 in the controller).
-- **Admin "Nextcloud" → "Externe Services"**: nav label, heading, LDAP · Mail · Nextcloud
-  overview table (former portal-links block removed from the admin view).
-- **Bezahlung – Zahlungsanbieter**: company bank account (`bank_kontoinhaber`, `bank_name`,
-  `bank_iban`, `bank_bic`) + live provider ENV names (`paypal_client_id_env`,
-  `paypal_client_secret_env`, `stripe_publishable_key_env`, `stripe_secret_key_env`,
-  `kreditkarte_api_key_env`) — secrets stay env-only.
-
-### Slice 3 — LDAP SSO, Docker stack, Control GUI
-- `includes/sso_bridge.php` (HMAC-SHA256 handoff tokens, TTL 30–600 s, timing-safe verify,
-  `sso_weiter_url()`, `sso_logout_url()`, `sso_status()`), route `sso`
-  (`pages/sso.php` + `controllers/sso.php`: status/token/weiter/einloesen/logout), enum,
-  title and pre-layout dispatch in `index.php`; LDAP login hands over to Nextcloud
-  (`login.php`), coordinated logout (`logout.php`).
-- Dev stack: `CINEHAUS_SSO_SECRET/TTL/HANDOFF_URL` passthrough in
-  `dev_and_test/docker_dev/docker-compose.yml`, `sso` flag in `integrations.json` +
-  `integrations.example.json`, `.env.example` block.
-- Control GUI: SSO helpers (`sso_flag_read/write`, `sso_env_secret_present`,
-  `sso_verify_text`) + sidebar panel "SSO & Externe Services" (Identity & Groupware)
-  with ON/OFF toggle and "SSO prüfen" probe of `?seite=sso&aktion=status`.
-
-### Slice 4 — Luxury UI/UX & iconography
-- `tokens.css`: `--ch-lux-*` tokens (champagne gold, hairline, elevation, gold gradient) for
-  dark and light theme — measured base palette untouched.
-- New `assets/css/luxury.css` layer (token-only): couture headline rule, gold-hairline
-  cards, gilded primary buttons, KPI spec strip, `.ch-badge--lux`, uppercase table heads,
-  gold focus ring, `.ch-grid--kpi`, chart hover emphasis; imported last in `cinehaus.css`
-  (cache-bust v66 → v72).
-- `tools/icon_generator.php`: stroke 1.8 → 1.6, new icons `crown`, `sparkle`, `gem`;
-  `sprite.svg`, per-icon SVGs and `icons.json` regenerated (35 icons).
-
-### Slice 5 — Modern interactive statistics
-- `admin_statistics` rebuilt: 17 `.ch-kpi` tiles (incl. tickets, Ø tickets/booking, storno
-  rate, POS bar/karte, card share, snack revenue, active members), period selector
-  (7/14/30/90 days via `?zeitraum=`), two new charts (payment methods POS, revenue split),
-  filtered-bookings CSV export (`?csv=1`), cached `stats:erweitert` KPI block.
-
-### Slice 6 — Buchungen / Rechnungswesen
-- Multi-criteria booking filter (`q`, `quelle`, `zahlart`, `von`, `bis`, `betrag_min`,
-  `betrag_max`), filtered summary KPIs, filtered CSV export (`?export=buchungen`),
-  invoice panel `views/_accounting_invoices.php` with status filter + payment-status
-  workflow (`rechnung_status` POST, CSRF + audit).
-
-### Slice 7 — Documentation sync
-- This entry + `README.md` revision line + `EXECUTION_PLAN.md` addendum +
-  `dev_and_test/README.md` SSO note. All prior records preserved.
-
-### Verification (Rev. 72)
-- `python3 -m unittest discover -s dev_and_test/tests -p 'test_*.py'` → **257 tests OK**
-- `python3 dev_and_test/tools_dev/code_audit.py` → clean – baseline-tolerated
-- `python3 -m py_compile dev_and_test/tools_dev/cinehaus_control_gui.py` → OK
-- PHP/Node/Docker CLI unavailable in the agent shell → PHP/JS syntax verified by
-  re-read + structural checks (no runtime gate; `UNVERIFIED` where noted in `BUG_FIX_LOG.md`).
-
+- **Slice 1:** POS (Kassensystem) fixes. **Slice 2:** Admin <-> Management restructure.
+- **Slice 3:** LDAP SSO bridge, Docker stack, Control GUI.
+- **Slice 4:** Luxury UI/UX & iconography. **Slice 5:** Modern interactive statistics.
+- **Slice 6:** Buchungen / Rechnungswesen. **Slice 7:** Documentation sync.
+- Detail: git history + `docs/01_project_topics/09_Testing_QA_and_Operations/archive/`.
 ## 7. Rev. 73 — Time tracking, accounting export, external accounting config, collapsible UI (Dec 22, 2026)
 
 **Slices (executed in ACT mode after PLAN handoff):**
@@ -385,14 +316,12 @@ on the host before commit.
 
 ## Rev. 84 — CineHouse Enterprise Expansion (2026-12-24)
 
-- PLAN (qwen3.6-plus): analysis, D1–D8 decision gates — approved option A by the owner.
-- ACT (deepseek-v4.1-flash): S0 plan persistence; S1 brand/tokens; S2 gastronomy
-  (schema+halls+lib+public MVC+admin_restaurant+API `gastronomie`); S3 bar (`BarDrink`/
-  `BarPreorder`, occupancy, pre-order, VIP bridge, admin_bar, API `bar`); S4 payroll
-  (`Holiday`/`TipPool`, CostCenter/Zone, mandatory break, payroll_rules, exports); S5 modes
-  (`AccountMode`/`RecordMode`, OpsZone, banner, sim guard, admin_floors, seed CLI); S6 Talk +
-  RBAC management AI (`talk_client`, `admin_talk`, `WikiArtikel.Visibility`, `mgmt_ai`,
-  `admin_ai_chat`, `chat_mgmt_*`); S7 docs/ADR/PROJECT_KNOWLEDGE sync + wave close.
-- Gates: `unittest test_rev84_*.py` 87 OK · `test_rev83_*.py` 56 OK · `code_audit.py` clean ·
-  `php_lint_fallback.py app` 413 files OK. Operator steps open: schema import, seed_mode_accounts,
-  smoke/e2e_core_only/e2e_rbac on the Dev host (no PHP CLI/stack in the agent shell).
+Public brand CineHouse: gastronomy & bar pages, workforce surcharges & DATEV cost centers,
+dev/sim account isolation, optional Talk page, RBAC-scoped management AI chat.
+Wave register: `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`.
+
+## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
+
+96 routes / 89 tables (measured); permission union, LDAP staff seed (`seed_rev85/`), service
+hub instances, bilingual nav, standalone ContainerControl GUI (63 targets), Deepdrift audit
+(4 root docs + 6 reports). Registers: `docs/01_project_topics/00_OPEN_TOPICS/Rev85_*/`.

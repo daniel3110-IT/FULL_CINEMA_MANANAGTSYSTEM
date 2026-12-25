@@ -21,8 +21,8 @@
       is gitignored too — it holds generated credentials);
       `config.php` contains **no** password fallback anymore — when in doubt
       use also/only real environment variables (e.g. Docker Compose).
-- [ ] DB user has **no** global rights, only `cinodamenDB.*` and only DML:
-      `GRANT SELECT, INSERT, UPDATE, DELETE ON cinodamenDB.* TO …`
+- [ ] DB user has **no** global rights, only `cinemagsys.*` and only DML:
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON cinemagsys.* TO …`
 - [ ] `sudo mariadb -u root < app/sql/cinehausdb.sql` (schema + seed data).
 - [ ] **No** test data on production: run `cli/seed_test_data.php` and
       `cli/seed_mgmt.php` locally only; create the mgmt account directly.
@@ -96,7 +96,7 @@ Shipped files in the project root (Rev. 39 state):
 
 ```bash
 # 1) Set env values (or create .env):
-#    KINO_DB_HOST=db  KINO_DB_USER=cinehaus_app  KINO_DB_PASS=<strong>  KINO_DB_NAME=cinodamenDB
+#    KINO_DB_HOST=db  KINO_DB_USER=cinehaus_app  KINO_DB_PASS=<strong>  KINO_DB_NAME=cinemagsys
 export KINO_DB_PASS='please-replace-with-your-own-strong-password'
 
 # 2) Start up
@@ -109,7 +109,7 @@ docker compose exec -T db mariadb -uroot -p'<root-pw-from-compose>' \
 # 4) Create app user in the DB (once)
 docker compose exec db mariadb -uroot -p'<root-pw>' -e "
   CREATE USER IF NOT EXISTS 'cinehaus_app'@'%' IDENTIFIED BY '$KINO_DB_PASS';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON cinodamenDB.* TO 'cinehaus_app'@'%';
+  GRANT SELECT, INSERT, UPDATE, DELETE ON cinemagsys.* TO 'cinehaus_app'@'%';
   FLUSH PRIVILEGES;"
 
 # 5) Create mgmt account (local/dev only! On production use an own account)
@@ -160,7 +160,7 @@ they remain harmlessly deactivated (`ki_aktiv=0`, API without env token = 503).
 # Backup (before every schema update!) — recommended since Rev. 11.3/N1:
 php app/cli/backup.php --behalten=14          # SQL dump + rotation into app/backups/
 # Alternative/raw dump:
-sudo mariadb-dump -u root cinodamenDB > backup_$(date +%F).sql
+sudo mariadb-dump -u root cinemagsys > backup_$(date +%F).sql
 
 # Apply update: code (git pull/rsync) + on schema changes
 sudo mariadb -u root < app/sql/cinehausdb.sql     # idempotent
@@ -169,7 +169,7 @@ php app/cli/config_check.php                  # post-migration checks keys/capac
 sudo systemctl restart apache2                 # or docker compose restart web
 ```
 
-**Restoration:** `sudo mariadb -u root cinodamenDB < backup_….sql`.
+**Restoration:** `sudo mariadb -u root cinemagsys < backup_….sql`.
 
 ### C.1 Scheduled backup (cron) — Rev. 46, K-4
 

@@ -63,7 +63,7 @@ require __DIR__ . '/../db.php';
 require __DIR__ . '/../includes/auth.php';   // passwort_hashen()
 
 // Find the account – same lookup as pages/login.php (email OR username).
-$stmt = pdo()->prepare('SELECT ID_Benutzer, Email, Name, Rolle, Aktiv FROM Benutzer WHERE Email = ? OR Name = ? LIMIT 1');
+$stmt = pdo()->prepare('SELECT member_id, email, name, role, is_active FROM members WHERE email = ? OR name = ? LIMIT 1');
 $stmt->execute([$login, $login]);
 $b = $stmt->fetch();
 
@@ -76,24 +76,24 @@ if ($b === false) {
     exit(1);
 }
 
-$id   = (int)$b['ID_Benutzer'];
+$id   = (int)$b['member_id'];
 $hash = passwort_hashen($password);
 
 pdo()->beginTransaction();
 try {
     if ($mgmt) {
-        pdo()->prepare("UPDATE Benutzer SET PassHash = ?, Rolle = 'mgmt', Aktiv = 1 WHERE ID_Benutzer = ?")
+        pdo()->prepare("UPDATE members SET password_hash = ?, role = 'mgmt', is_active = 1 WHERE member_id = ?")
              ->execute([$hash, $id]);
     } else {
-        pdo()->prepare('UPDATE Benutzer SET PassHash = ?, Aktiv = 1 WHERE ID_Benutzer = ?')
+        pdo()->prepare('UPDATE members SET password_hash = ?, is_active = 1 WHERE member_id = ?')
              ->execute([$hash, $id]);
     }
 
     // Clear the rate-limit lockout: failed attempts were logged UNDER THE
     // SUBMITTED string (pages/login.php) -> clean up both the stored email
     // and the submitted spelling.
-    pdo()->prepare('DELETE FROM LoginVersuch WHERE Email IN (?, ?)')
-         ->execute([(string)$b['Email'], $login]);
+    pdo()->prepare('DELETE FROM login_attempts WHERE email IN (?, ?)')
+         ->execute([(string)$b['email'], $login]);
 
     pdo()->commit();
 } catch (PDOException $e) {
@@ -105,8 +105,8 @@ try {
 printf(
     "Account #%d (%s, role %s%s) password reset. LoginVersuch rows cleaned.\n",
     $id,
-    (string)$b['Email'],
-    (string)$b['Rolle'],
+    (string)$b['email'],
+    (string)$b['role'],
     $mgmt ? ' -> mgmt' : ''
 );
 echo "Login: " . seite('login') . "\n";

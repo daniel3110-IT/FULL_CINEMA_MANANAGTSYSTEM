@@ -19,7 +19,7 @@ yet. No global OS `.env` is ever used.
 
 ## 1. Configuring AI providers (admin panel — step by step)
 
-1. Start the dev stack (`cd dev_and_test/docker_dev && docker compose up -d --build`) and
+1. Start the dev stack (`cd dev_and_test/docker_containers && docker compose up -d --build`) and
    log into the admin area with a management account.
 2. Open **Verwaltung → KI**.
 3. Choose the **provider type**:
@@ -39,7 +39,7 @@ yet. No global OS `.env` is ever used.
    URL field; it stays editable).
 5. **API key** (only needed for cloud/protected endpoints): type it into the
    key field. It is stored **encrypted** (AES-256-CBC, key derived from
-   `KINO_SECRET_KEY` in `dev_and_test/docker_dev/.env`) and is only ever shown masked.
+   `KINO_SECRET_KEY` in `dev_and_test/docker_containers/.env`) and is only ever shown masked.
    Leave the field empty to keep an existing key. The legacy mechanism
    (environment variable *name* via `ki_api_key_env`) still works as a
    fallback.
@@ -78,7 +78,7 @@ KINO_SECRET_KEY=                # Rev. 35: encryption key for admin-panel API ke
 
 Without `KINO_SECRET_KEY` (or the openssl extension) the app still works —
 keys are then stored base64-encoded instead of encrypted, with a server-log
-warning. Set a long random value in `dev_and_test/docker_dev/.env` for real encryption.
+warning. Set a long random value in `dev_and_test/docker_containers/.env` for real encryption.
 
 ### API usage
 

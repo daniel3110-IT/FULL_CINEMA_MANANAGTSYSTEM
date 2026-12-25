@@ -3,7 +3,7 @@
 **Datum:** 2026-12-17 · **Scope:** OpenLDAP · phpLDAPadmin · Website · Nextcloud · Docker-Dev-Stack
 **Test-Suite:** `tests/e2e/test_all_services_auth.py` · **Ergebnis:** ✅ **21 passed · 1 skipped · 0 failed** (23.24 s, Exit-Code 0)
 
-> **Hinweis (Dev/Fiktiv):** Alle in diesem Bericht genannten Passwörter und Accounts sind **fiktionale Demo-/Dev-Werte** aus `test_credentials.md`. Echte Secrets liegen ausschließlich in der gitignorierten `dev_and_test/docker_dev/.env`.
+> **Hinweis (Dev/Fiktiv):** Alle in diesem Bericht genannten Passwörter und Accounts sind **fiktionale Demo-/Dev-Werte** aus `test_credentials.md`. Echte Secrets liegen ausschließlich in der gitignorierten `dev_and_test/docker_containers/.env`.
 
 ---
 
@@ -34,7 +34,7 @@ Ziel war es, den phpLDAPadmin-Login zu diagnostizieren/beheben und anschließend
 ## 2. Testumgebung & Erreichbarkeit
 
 ### 2.1 Runner-Umgebung
-- **Host:** Linux, User `daniel`; VS-Code läuft als **Flatpak** (`/home/daniel/.var/app/com.visualstudio.code/…`).
+- **Host:** Linux, User `daniel`; VS-Code läuft als **Flatpak** (`$HOME/.var/app/com.visualstudio.code/…`).
 - **Docker-Zugriff:** kein `docker`-Binary im Sandbox-PATH, kein `/var/run/docker.sock` → Zugriff über **`flatpak-spawn --host docker …`** (z. B. `flatpak-spawn --host docker ps`). Die Suite nutzt genau diesen Mechanismus, um den LDAP-Forwarder zu starten.
 - **Python:** `3.14.10`; Projekt-`.venv` mit `pytest`, `playwright`, `ldap3`, `requests`.
 - **Playwright/Chromium:** headless mit `--no-sandbox --disable-dev-shm-usage`; Kontexte mit `ignore_https_errors=True` (Self-signed-Schutz).
@@ -141,7 +141,7 @@ Die Suite `tests/e2e/test_all_services_auth.py` **parst `test_credentials.md` dy
 
 **Befehl:**
 ```bash
-cd /home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem
+cd $PROJECT_ROOT
 .venv/bin/python -m pytest tests/e2e/test_all_services_auth.py -v
 # → 21 passed, 1 skipped, 2 warnings in 23.24s  (EXIT=0)
 ```
@@ -263,7 +263,7 @@ Der Container `cinehaus-ldap-fwd` (Port `127.0.0.1:3389`) ist ein **Test-Hilfsmi
 ## 9. Wie man die Suite erneut ausführt
 
 ```bash
-cd /home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/AI_CINEHAUS_Cinemasystem
+cd $PROJECT_ROOT
 
 # 1) Abhängigkeiten (falls .venv fehlt)
 python3 -m venv .venv

@@ -61,8 +61,8 @@ declare(strict_types=1);
             <select class="ch-input" id="f-reihe" name="reihe">
                 <option value="">Alle Filmreihen</option>
                 <?php foreach ($reihen as $r) : ?>
-                    <option value="<?= (int)$r['ID_Reihe'] ?>" <?= (int)$filter['reihe'] === (int)$r['ID_Reihe'] ? 'selected' : '' ?>>
-                        <?= e((string)$r['Name']) ?> (<?= (int)$r['teile'] ?>)
+                    <option value="<?= (int)$r['id'] ?>" <?= (int)$filter['reihe'] === (int)$r['id'] ? 'selected' : '' ?>>
+                        <?= e((string)$r['name']) ?> (<?= (int)$r['teile'] ?>)
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -86,7 +86,7 @@ declare(strict_types=1);
     <section class="ch-card ch-mb ch-series-head">
         <h2 class="ch-card__title">
             <span class="ch-badge ch-badge--series">Filmreihe</span>
-            <?= e((string)$aktiveReihe['Name']) ?>
+            <?= e((string)$aktiveReihe['name']) ?>
         </h2>
         <p class="ch-text-muted">
             <?= (int)$aktiveReihe['teile'] ?> Teile – in chronologischer Reihenfolge
@@ -109,14 +109,14 @@ declare(strict_types=1);
             <article class="ch-card ch-card--film">
                 <?php if ($poster !== null) : ?>
                     <img class="ch-card__poster" src="<?= e($poster) ?>"
-                         alt="Poster: <?= e((string)$film['Titel']) ?>" width="400" height="600"
+                         alt="Poster: <?= e((string)$film['title']) ?>" width="400" height="600"
                          loading="lazy" referrerpolicy="no-referrer">
                 <?php else : ?>
-                    <div class="ch-poster-ersatz" role="img" aria-label="Poster: <?= e((string)$film['Titel']) ?>">
-                        <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$film['Titel'], 0, 1))) ?></span>
+                    <div class="ch-poster-ersatz" role="img" aria-label="Poster: <?= e((string)$film['title']) ?>">
+                        <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$film['title'], 0, 1))) ?></span>
                     </div>
                 <?php endif; ?>
-                <h3 class="ch-card__title"><?= e((string)$film['Titel']) ?></h3>
+                <h3 class="ch-card__title"><?= e((string)$film['title']) ?></h3>
                 <p class="ch-mb">
                     <?php if ((int)$film['is_classic'] === 1) : ?>
                         <span class="ch-badge ch-badge--classic">★ Klassiker</span>
@@ -126,18 +126,18 @@ declare(strict_types=1);
                             <?= e((string)$film['series_name']) ?> #<?= (int)$film['series_order'] ?>
                         </span>
                     <?php endif; ?>
-                    <span class="ch-badge"><?= e((string)$film['Format']) ?></span>
-                    <?php if ((int)$film['Erscheinungsjahr'] > 0) : ?>
-                        <span class="ch-badge"><?= (int)$film['Erscheinungsjahr'] ?></span>
+                    <span class="ch-badge"><?= e((string)$film['format']) ?></span>
+                    <?php if ((int)$film['release_year'] > 0) : ?>
+                        <span class="ch-badge"><?= (int)$film['release_year'] ?></span>
                     <?php endif; ?>
                 </p>
-                <?php if (($film['Beschreibung'] ?? '') !== '') : ?>
-                    <p class="ch-text-muted"><?= e((string)$film['Beschreibung']) ?></p>
+                <?php if (($film['description'] ?? '') !== '') : ?>
+                    <p class="ch-text-muted"><?= e((string)$film['description']) ?></p>
                 <?php endif; ?>
                 <ul class="ch-list ch-list--plain">
-                    <li><?= e((string)$film['Genre']) ?> · FSK ab <?= (int)$film['FSK'] ?> · <?= e((string)$film['Laenge']) ?></li>
-                    <?php if (($film['Regisseur'] ?? '') !== '') : ?>
-                        <li>Regie: <?= e((string)$film['Regisseur']) ?></li>
+                    <li><?= e((string)$film['genre']) ?> · FSK ab <?= (int)$film['age_rating'] ?> · <?= e((string)$film['duration']) ?></li>
+                    <?php if (($film['director'] ?? '') !== '') : ?>
+                        <li>Regie: <?= e((string)$film['director']) ?></li>
                     <?php endif; ?>
                 </ul>
                 <?php if ($istSerie && !empty($film['series_id'])) : ?>
@@ -147,7 +147,7 @@ declare(strict_types=1);
                     </a>
                 <?php endif; ?>
                 <a class="ch-btn ch-btn--small"
-                   href="<?= e(seite('film', ['film' => (int)$film['ID_Film']])) ?>">
+                   href="<?= e(seite('film', ['film' => (int)$film['film_id']])) ?>">
                     Filmdetails ansehen
                 </a>
             </article>

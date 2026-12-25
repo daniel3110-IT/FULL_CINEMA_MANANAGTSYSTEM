@@ -228,8 +228,8 @@ if ($methode === 'GET' && preg_match('#^group-bookings/([A-Za-z0-9-]{4,20})/stat
         v2_fehler(404, 'not_found', 'Gruppe nicht gefunden.');
     }
     v2_out(200, [
-        'code'          => $d['gruppe']['Code'],
-        'status'        => $d['gruppe']['Status'],
+        'code'          => $d['gruppe']['code'],
+        'status'        => $d['gruppe']['status'],
         'anzahl'        => $d['anzahl'],
         'bezahlt'       => $d['bezahlt'],
         'aller_bezahlt' => $d['aller_bezahlt'],

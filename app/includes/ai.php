@@ -230,7 +230,7 @@ function ki_log(string $zweck, string $modell, int $tokensIn, int $tokensOut, in
 {
     try {
         $stmt = pdo()->prepare(
-            'INSERT INTO KiLog (Zweck, Modell, Tokens_in, Tokens_out, Dauer_ms, Fehler)
+            'INSERT INTO ai_logs (purpose, model, tokens_in, tokens_out, duration_ms, error_message)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $zweckOk = in_array($zweck, ['chat', 'embed', 'playground'], true) ? $zweck : 'chat';

@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Interaktive Sitzplatz-Auswahl: ?auffuehrung=<ID_Auffuehrung>
+ * Interaktive Sitzplatz-Auswahl: ?auffuehrung=<screening_id>
  *
  * - Seat grid is rendered from the DB (table Platz + Sitzklasse).
  * - Categories (Standard → Comfort → Loge) are colour-coded, price per seat visible.
  * - Occupied seats (for EXACTLY this screening) are disabled.
  * - Selection → POST with CSRF; server re-checks seats (existence + occupancy),
  *   calculates the total server-side and books in a transaction.
- * - Double bookings are additionally prevented by UNIQUE(ID_Auffuehrung,Reihe,Spalte)
+ * - Double bookings are additionally prevented by UNIQUE(screening_id,Reihe,Spalte)
  *   at DB level.
  */
 
@@ -51,7 +51,7 @@ require_once __DIR__ . '/../includes/booking_gateway.php';
 $voKontext = booking_vorstellung((int)$auffuehrungId);
 $vorstellung = $voKontext['ok'] && is_array($voKontext['data']) ? $voKontext['data'] : null;
 
-if (!$vorstellung || $vorstellung['ID_Saal'] === null) {
+if (!$vorstellung || $vorstellung['hall_id'] === null) {
     http_response_code(404);
     echo '<h1 class="ch-title ch-text-danger">Diese Vorstellung existiert nicht.</h1>'
        . '<p><a href="' . e(seite('reservation')) . '">Zurück zur Filmübersicht</a></p>';
@@ -61,9 +61,9 @@ if (!$vorstellung || $vorstellung['ID_Saal'] === null) {
 // Rev. 11.1 (A3): luxury lounge halls are bookable ONLY for specials/events
 // (screening has a special reference). Normal bookings there are rejected.
 $loungeGesperrt = ((string)($vorstellung['SaalTyp'] ?? '') === 'lounge')
-    && ($vorstellung['ID_Special'] === null);
+    && ($vorstellung['special_id'] === null);
 
-$idSaal = (int)$vorstellung['ID_Saal'];
+$idSaal = (int)$vorstellung['hall_id'];
 $b = benutzer();   // eingeloggter Benutzer oder null (Gast)
 
 // Rev. 69 (Slice 4): web ticket tariffs (conditions) — no free "gutschein" tariff online.
@@ -102,8 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Rev. 69 (Slice 4): guest checkout (ohne Anmeldung) is allowed — name + e-mail suffice.
     // Members still get their discount/points via benutzer_id() further below.
 
-    $name = trim((string)($_POST['name'] ?? ($b['Name'] ?? '')));
-    $mail = trim((string)($_POST['mail'] ?? ($b['Email'] ?? '')));
+    $name = trim((string)($_POST['name'] ?? ($b['name'] ?? '')));
+    $mail = trim((string)($_POST['mail'] ?? ($b['email'] ?? '')));
 
     if ($name === '' || mb_strlen($name) > 150) {
         $fehler[] = 'Bitte einen Namen (max. 150 Zeichen) angeben.';
@@ -137,19 +137,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $alleSitze = [];   // "R-S" => ['klasse' => int, 'preis' => float]
     $paarZuschlag = (float)konfiguration('paar_zuschlag', '0');
     $kurseStmt = pdo()->prepare(
-        'SELECT p.Reihe, p.Spalte, k.ID_Klasse, k.Preis, p.Sitztyp
-         FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-         WHERE p.ID_Saal = ?'
+        'SELECT p.seat_row, p.seat_column, k.seat_class_id, k.price, p.seat_type
+         FROM seats p JOIN seat_classes k ON k.seat_class_id = p.seat_class_id
+         WHERE p.hall_id = ?'
     );
     $kurseStmt->execute([$idSaal]);
     $resSitze = $kurseStmt;
     while ($s = $resSitze->fetch(PDO::FETCH_ASSOC)) {
-        $preis = (float)$s['Preis'];
+        $preis = (float)$s['price'];
         // Couple-seat logic: surcharge from configuration (admin-editable)
-        if ((string)$s['Sitztyp'] === 'paar') {
+        if ((string)$s['seat_type'] === 'paar') {
             $preis += $paarZuschlag;
         }
-        $alleSitze[$s['Reihe'] . '-' . $s['Spalte']] = ['klasse' => (int)$s['ID_Klasse'], 'preis' => $preis];
+        $alleSitze[$s['seat_row'] . '-' . $s['seat_column']] =
+            ['klasse' => (int)$s['seat_class_id'], 'preis' => $preis];
     }
 
     // Bereits belegte Sitze zu dieser Vorstellung
@@ -159,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $belegtListe = $belegtAntwort['ok'] && is_array($belegtAntwort['data'])
         ? $belegtAntwort['data'] : [];
     foreach ($belegtListe as $belegteZeile) {
-        $belegt[$belegteZeile['Reihe'] . '-' . $belegteZeile['Spalte']] = true;
+        $belegt[$belegteZeile['seat_row'] . '-' . $belegteZeile['seat_column']] = true;
     }
 
     // Rev. 53 (P1-2): merge active seat holds (5-minute locks) into occupied seats
@@ -191,8 +192,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $basisPreis = dynamischen_preis_berechnen(
             (float)$alleSitze[$schluessel]['preis'],
             $auffuehrungId,
-            (int)date('N', strtotime((string)$vorstellung['Datum'])),
-            (string)$vorstellung['Uhrzeit']
+            (int)date('N', strtotime((string)$vorstellung['date'])),
+            (string)$vorstellung['screening_time']
         );
         // Rev. 69 (Slice 4): apply the selected ticket tariff (condition) per seat.
         $tarifKey = $tarife[$schluessel] ?? 'erwachsen';
@@ -222,7 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!gutschein_ist_einloesbar($gutschein)) {
                 $fehler[] = 'Der Gutscheincode „' . $gutscheinCode . '“ ist ungültig oder wurde bereits eingelöst.';
             } else {
-                $gutscheinId = (int)$gutschein['ID'];
+                $gutscheinId = (int)$gutschein['id'];
                 // Discount always computed from DB values – never trust the client.
                 $rabatt = gutschein_rabatt($gutschein, $summe + $snackSumme);
             }
@@ -272,14 +273,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $gesamtPreis = $gesamt;
             $gutscheinFk = $gutscheinId;   // NULL, wenn kein Gutschein verwendet wurde
             $resStmt = pdo()->prepare(
-                'INSERT INTO Reservierung (ID_Auffuehrung, ID_Benutzer, Name, Mail, Anzahl, GesamtPreis, ID_Gutschein)
+                'INSERT INTO reservations (screening_id, member_id, name, mail, quantity, total_price, voucher_id)
                  VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
             $resStmt->execute([$auffuehrungId, $benutzerId, $name, $mail, $anzahl, $gesamtPreis, $gutscheinFk]);
             $resId = (int)pdo()->lastInsertId();
 
             $platzStmt = pdo()->prepare(
-                'INSERT INTO Res_beinh_Platz (ID_Reservierung, ID_Auffuehrung, Reihe, Spalte)
+                'INSERT INTO reservation_seats (reservation_id, screening_id, seat_row, seat_column)
                  VALUES (?, ?, ?, ?)'
             );
             foreach (array_keys($gueltigeSitze) as $schluessel) {
@@ -290,13 +291,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Combo builder: snack positions (unit price = snapshot at booking time)
             if ($snackPositionen !== []) {
                 $posStmt = pdo()->prepare(
-                    'INSERT INTO Res_position (ID_Reservierung, ID_Snack, Anzahl, Einzelpreis)
+                    'INSERT INTO reservation_items (reservation_id, snack_id, quantity, unit_price)
                      VALUES (?, ?, ?, ?)'
                 );
                 foreach ($snackPositionen as $pos) {
-                    $posId = (int)$pos['ID'];
-                    $posMenge = (int)$pos['Anzahl'];
-                    $posPreis = (float)$pos['Einzelpreis'];
+                    $posId = (int)$pos['id'];
+                    $posMenge = (int)$pos['quantity'];
+                    $posPreis = (float)$pos['unit_price'];
                     $posStmt->execute([$resId, $posId, $posMenge, $posPreis]);
                 }
             }
@@ -390,43 +391,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ok']) && !empty($_SESSI
 
 // --- GET data for the display --------------------------------------------------
 $grid = [];          // Reihe => [Spalte => ['farbe','preis','klasse','belegt']]
-$klassenUebersicht = [];  // ID_Klasse => ['Name','Preis','Farbe']
+$klassenUebersicht = [];  // seat_class_id => ['name','price','color_hex']
 
 $paarZuschlagAnzeige = (float)konfiguration('paar_zuschlag', '0');
 $anzeigeStmt = pdo()->prepare(
-    'SELECT p.Reihe, p.Spalte, k.ID_Klasse, k.Name, k.Preis, k.Farbe, p.Sitztyp
-     FROM Platz p JOIN Sitzklasse k ON k.ID_Klasse = p.ID_Klasse
-     WHERE p.ID_Saal = ?
-     ORDER BY p.Reihe, p.Spalte'
+    'SELECT p.seat_row, p.seat_column, k.seat_class_id, k.name, k.price, k.color_hex, p.seat_type
+     FROM seats p JOIN seat_classes k ON k.seat_class_id = p.seat_class_id
+     WHERE p.hall_id = ?
+     ORDER BY p.seat_row, p.seat_column'
 );
 $anzeigeStmt->execute([$idSaal]);
 $resGrid = $anzeigeStmt;
 while ($zeile = $resGrid->fetch(PDO::FETCH_ASSOC)) {
-    $preis = (float)$zeile['Preis'];
-    if ((string)$zeile['Sitztyp'] === 'paar') {
+    $preis = (float)$zeile['price'];
+    if ((string)$zeile['seat_type'] === 'paar') {
         $preis += $paarZuschlagAnzeige;   // Pärchenzuschlag (konsistent zur Buchung)
     }
-    $grid[(int)$zeile['Reihe']][(int)$zeile['Spalte']] = [
-        'farbe' => $zeile['Farbe'],
+    $grid[(int)$zeile['seat_row']][(int)$zeile['seat_column']] = [
+        'farbe' => $zeile['color_hex'],
         'preis' => $preis,
-        'klasse' => (int)$zeile['ID_Klasse'],
+        'klasse' => (int)$zeile['seat_class_id'],
         // Rev. 66 (Slice 5): couple-seat detection for the contextual sightline notice.
-        'sitztyp' => (string)$zeile['Sitztyp'],
+        'sitztyp' => (string)$zeile['seat_type'],
     ];
-    $klassenUebersicht[(int)$zeile['ID_Klasse']] = [
-        'Name' => $zeile['Name'], 'Preis' => (float)$zeile['Preis'], 'Farbe' => $zeile['Farbe'],
+    $klassenUebersicht[(int)$zeile['seat_class_id']] = [
+        'name' => $zeile['name'], 'price' => (float)$zeile['price'], 'color_hex' => $zeile['color_hex'],
     ];
 }
 
 $belegtStmt = pdo()->prepare(
-    'SELECT rbp.Reihe, rbp.Spalte FROM Res_beinh_Platz rbp WHERE rbp.ID_Auffuehrung = ?'
+    'SELECT rbp.seat_row, rbp.seat_column FROM reservation_seats rbp WHERE rbp.screening_id = ?'
 );
 $belegtStmt->execute([$auffuehrungId]);
 $resBelegtAnzeige = $belegtStmt;
 // Rev. 52 (B-05): eigene Schleifenvariable statt "$b" (Benutzer-Shadowing).
 while ($belegteZeile = $resBelegtAnzeige->fetch(PDO::FETCH_ASSOC)) {
-    if (isset($grid[(int)$belegteZeile['Reihe']][(int)$belegteZeile['Spalte']])) {
-        $grid[(int)$belegteZeile['Reihe']][(int)$belegteZeile['Spalte']]['belegt'] = true;
+    if (isset($grid[(int)$belegteZeile['seat_row']][(int)$belegteZeile['seat_column']])) {
+        $grid[(int)$belegteZeile['seat_row']][(int)$belegteZeile['seat_column']]['belegt'] = true;
     }
 }
 ksort($grid);

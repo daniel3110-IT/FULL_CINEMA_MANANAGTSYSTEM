@@ -1,7 +1,7 @@
 # SPEC_nextcloud_and_erp_integration.md — Nextcloud & ERP Integration (Rev. 72 · Master Index)
 
 > **Baseline:** 2026-12-22 · **Wave:** Rev. 72 · **Language:** English · **Tier:** T3
-> **Anchors:** `app/includes/nextcloud_client.php`, `dev_and_test/docker_dev/bin/nc-provision.sh`,
+> **Anchors:** `app/includes/nextcloud_client.php`, `dev_and_test/docker_containers/bin/nc-provision.sh`,
 > `docker-compose.yml` (nextcloud profile, Rev. 51), `integrations.json`.
 > **Status:** PLAN — specification approved in Plan Mode, implementation in Act Mode.
 > **Scope:** DOCUMENTATION ONLY — no source code, migrations, seed scripts or runtime logic.
@@ -55,14 +55,14 @@ data, employee time tracking and costs, plus a **2,000-record test-data blueprin
 
 | Path | Purpose | Spec |
 |---|---|---|
-| `dev_and_test/docker_dev/bin/nc-provision-extended.sh` | folder tree, groups, documents | 2.1 |
-| `dev_and_test/docker_dev/bin/nc-provision-bulk.sh` | bulk 1,000+ group/folder provisioning (new) | 2.1 |
+| `dev_and_test/docker_containers/bin/nc-provision-extended.sh` | folder tree, groups, documents | 2.1 |
+| `dev_and_test/docker_containers/bin/nc-provision-bulk.sh` | bulk 1,000+ group/folder provisioning (new) | 2.1 |
 | `app/cli/nc_calendar_sync.php` | showtime/event → .ics / CalDAV sync (new) | 2.2 |
 | `app/cli/nc_deck_sync.php` | event → Deck board / tasks provisioning (new) | 2.2 |
 | `app/includes/erp_client.php` | shared ERP REST client contract (new) | 2.4 |
 | `app/cli/erp_sync.php` | one-shot CINEHAUS ↔ ERP push/pull (new) | 2.4 |
-| `dev_and_test/docker_dev/bin/erp-provision.sh` | ERP first-boot seeding (new) | 2.4 |
-| `dev_and_test/docker_dev/docker-compose.yml` | `erp` profile services | 2.4 |
+| `dev_and_test/docker_containers/bin/erp-provision.sh` | ERP first-boot seeding (new) | 2.4 |
+| `dev_and_test/docker_containers/docker-compose.yml` | `erp` profile services | 2.4 |
 | `integrations.json` | `erp_*`, `nc_calendar_sync`, `nc_deck_sync`, `nc_bulk_provision` flags | 2.1–2.4 |
 
 ## 5. Cross-cutting acceptance criteria
@@ -89,10 +89,10 @@ data, employee time tracking and costs, plus a **2,000-record test-data blueprin
   seeding is idempotent so re-runs are safe.
 - Bi-directional sync can conflict; every entity carries an `erp_id`/`nc_id`/`saas_id`
   key mapping and a last-writer/authoritative-source rule (sub-specs 2.3, 2.4).
-- No secrets in docs; ERP admin passwords live only in `dev_and_test/docker_dev/.env`.
+- No secrets in docs; ERP admin passwords live only in `dev_and_test/docker_containers/.env`.
 
 ## 7. Linked specs
 
 - `SPEC_rbac_roles_and_ldap.md` §6 — LDAP group sync driving the Nextcloud groups.
 - `docs/guidelines/ARCHITECTURE.md` — stack & flows (single-tenant, no framework).
-- `dev_and_test/docker_dev/integrations.json` — integration flag contract.
+- `dev_and_test/docker_containers/integrations.json` — integration flag contract.

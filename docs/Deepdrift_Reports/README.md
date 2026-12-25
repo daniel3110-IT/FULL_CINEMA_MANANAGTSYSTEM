@@ -53,6 +53,25 @@ Rules for a report folder:
 
 ---
 
+## 2b. 2026-12-24 Deepdrift audit set (flat layout)
+
+Per user directive (approved 2026-12-24), the Deepdrift audit cycle of 2026-12-24 delivers its
+6 reports as flat files directly in this folder (cycle total: 10 new `.md` = 4 root system docs +
+6 reports, plus 1 export):
+
+- `01_Executive_Summary_Baseline_and_DocSync.md`
+- `02_Architecture_and_TechStack_Evaluation.md`
+- `03_50_Simulation_Containers_Consolidation_Naming_and_Features.md`
+- `04_Bugs_Errors_and_Performance_Optimization.md`
+- `05_Detailed_UI_UX_Pages_Simulations_and_Feature_Enhancements.md`
+- `06_Testing_Granular_Timeline_and_Action_Plan.md`
+- Session export: `../Deepdrift_Chat_Exports/Chat_Export_2026-12-24_Deepdrift_Audit_Rev85.md`
+- Root system docs (repo root): `../../SYSTEM_OVERVIEW_AND_SITEMAP.md` ·
+  `../../DOCKER_AND_INFRASTRUCTURE.md` · `../../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md` ·
+  `../../INTERFACES_AND_DEPRECATED_AUDIT.md`
+
+The `Report_<DDMMYYYY>/` folder scheme (§1) continues to apply to future cycles.
+
 ## 3. Phase 2 — Planning & Implementation (later)
 
 1. The Markdown documents of the current `Report_<DDMMYYYY>/` folder are

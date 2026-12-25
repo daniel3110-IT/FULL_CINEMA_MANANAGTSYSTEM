@@ -45,8 +45,8 @@ function seed_massive_concessions_erp(PDO $pdo, bool $dryRun): int
         return count($items);
     }
     $stmt = $pdo->prepare(
-        'INSERT IGNORE INTO Snack
-          (ID, Kategorie, Name, Beschreibung, Groesse, VolumenMl, GewichtG, Preis, Allergene, Aktiv)
+        'INSERT IGNORE INTO snacks
+          (id, category, name, description, size_label, volume_ml, weight_grams, price, allergens, is_active)
          VALUES (?,?,?,?,?,?,?,?,?,1)'
     );
     $done = 0;

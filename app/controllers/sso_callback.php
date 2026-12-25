@@ -32,22 +32,22 @@ function sso_callback_fehler(string $text): void
 function sso_callback_benutzer(string $email, string $name, string $role): ?array
 {
     $stmt = pdo()->prepare(
-        'SELECT ID_Benutzer, Email, Name, Rolle, Aktiv, AuthQuelle FROM Benutzer
-          WHERE Email = ? ORDER BY ID_Benutzer LIMIT 1'
+        'SELECT member_id, email, name, role, is_active, auth_source FROM members
+          WHERE email = ? ORDER BY member_id LIMIT 1'
     );
     $stmt->execute([$email]);
     $treffer = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
     if ($treffer !== null) {
-        if ((int)$treffer['Aktiv'] !== 1) {
+        if ((int)$treffer['is_active'] !== 1) {
             return null;   // deactivated account → deny
         }
         // Only sync the role for IdP-managed accounts; never demote a local
         // break-glass account.
-        if ((string)($treffer['AuthQuelle'] ?? '') === 'ldap' && $role !== '') {
-            $upd = pdo()->prepare('UPDATE Benutzer SET Rolle = ? WHERE ID_Benutzer = ?');
-            $upd->execute([$role, (int)$treffer['ID_Benutzer']]);
-            $treffer['Rolle'] = $role;
+        if ((string)($treffer['auth_source'] ?? '') === 'ldap' && $role !== '') {
+            $upd = pdo()->prepare('UPDATE members SET role = ? WHERE member_id = ?');
+            $upd->execute([$role, (int)$treffer['member_id']]);
+            $treffer['role'] = $role;
         }
         return $treffer;
     }
@@ -56,7 +56,7 @@ function sso_callback_benutzer(string $email, string $name, string $role): ?arra
     $name = $name !== '' ? $name : (string)strstr($email, '@', true);
     try {
         $ins = pdo()->prepare(
-            "INSERT INTO Benutzer (Email, Name, PassHash, Rolle, Aktiv, AuthQuelle)
+            "INSERT INTO members (email, name, password_hash, role, is_active, auth_source)
              VALUES (?, ?, '!sso', ?, 1, 'ldap')"
         );
         $ins->execute([$email, $name, $role !== '' ? $role : 'kunde']);
@@ -65,8 +65,8 @@ function sso_callback_benutzer(string $email, string $name, string $role): ?arra
         error_log('[sso_callback] provisioning failed: ' . $ex->getMessage());
         return null;
     }
-    return ['ID_Benutzer' => $id, 'Email' => $email, 'Name' => $name,
-            'Rolle' => ($role !== '' ? $role : 'kunde'), 'Aktiv' => 1, 'AuthQuelle' => 'ldap'];
+    return ['member_id' => $id, 'email' => $email, 'name' => $name,
+            'role' => ($role !== '' ? $role : 'kunde'), 'is_active' => 1, 'auth_source' => 'ldap'];
 }
 
 // --- guard: SSO must be active ---------------------------------------------
@@ -153,6 +153,9 @@ if ($benutzer === null) {
     ));
 }
 
-benutzer_eingeloggt((int)$benutzer['ID_Benutzer'], (string)$benutzer['Rolle']);
-audit('login', $email, 'Authentik SSO, Rolle: ' . (string)$benutzer['Rolle']);
-umleitung(redirect_nach_login() ?? seite('home'));
+benutzer_eingeloggt((int)$benutzer['member_id'], (string)$benutzer['role']);
+audit('login', $email, 'Authentik SSO, Rolle: ' . (string)$benutzer['role']);
+// Rev. 89: container-aware fallback (admin → admin_panel/management, pos →
+// admin_pos, control → cinema_control, public → home) instead of hard "home".
+umleitung(redirect_nach_login()
+    ?? seite(function_exists('modus_start_route') ? modus_start_route() : 'home'));

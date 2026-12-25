@@ -11,7 +11,7 @@ audio, TTS, content images).
 
 ## 2. Current state (summary)
 - Web app: `app/` (no framework, no Composer, no build step). Details: `AGENT.md` §3/§4.
-- Tests/dev stack: `dev_and_test/` (smoke, e2e, simulators, docker_dev).
+- Tests/dev stack: `dev_and_test/` (smoke, e2e, simulators, docker_containers).
 - Docs: `docs/` (architecture, guidelines, guides, status).
 - Added: `AGENT.md` §12 (3-tier pipeline), `docs/PIPELINE_SPEC.md`,
   `docs/API_ROUTING_MATRIX.md`, `docs/SYSTEM_INVENTORY.md` (symlink).

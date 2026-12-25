@@ -5,7 +5,7 @@ Host-side helper scripts located in `tools/`. All three scripts are **stdlib-onl
 
 | File | Type | Purpose |
 |------|------|---------|
-| `dev_and_test/tools_dev/cinehaus_control_gui.py` | GUI (Tkinter) | Desktop control center for the dev stack (dev_and_test/docker_dev) |
+| `dev_and_test/tools_dev/cinehaus_control_gui.py` | GUI (Tkinter) | Desktop control center for the dev stack (dev_and_test/docker_containers) |
 | `dev_and_test/tools_dev/docker_proxy.py` | HTTP service | Read-only status bridge (no container actions) |
 | `dev_and_test/tools_dev/code_audit.py` | CLI analyzer | Static code audit (Rev. 32 standardization rules) |
 | `dev_and_test/tools_dev/php_lint_fallback.py` | CLI checker | PHP structural lint fallback when `php -l` (PHP CLI) is unavailable (Rev. 57) |
@@ -59,7 +59,7 @@ docker ps        # should work without sudo now
 
 ## 1. `cinehaus_control_gui.py` – CINEHAUS Control Center (GUI)
 
-Tkinter desktop GUI to manage the dev stack in `dev_and_test/docker_dev/` (compose project
+Tkinter desktop GUI to manage the dev stack in `dev_and_test/docker_containers/` (compose project
 `cinehaus-dev`). It talks to Docker **directly on the host**, using your user's
 Docker permissions.
 
@@ -94,7 +94,7 @@ cd /path/to/AI_CINEHAUS_Cinemasystem
 python3 dev_and_test/tools_dev/cinehaus_control_gui.py
 ```
 
-The dev compose dir is detected automatically (Rev. 47): `dev_and_test/docker_dev/`
+The dev compose dir is detected automatically (Rev. 47): `dev_and_test/docker_containers/`
 (canonical layout). Override with `CINEHAUS_COMPOSE_DIR=/path/to/compose-dir`.
 The legacy root paths (`tools/`, `docker/dev`) were removed in Rev. 46.
 
@@ -115,7 +115,7 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check
 - `python3-tk` (see installation above)
 - Docker with compose plugin, user in the `docker` group
 - A graphical session (X11/Wayland desktop)
-- A dev compose dir with `docker-compose.yml`: `dev_and_test/docker_dev/`
+- A dev compose dir with `docker-compose.yml`: `dev_and_test/docker_containers/`
   (or `CINEHAUS_COMPOSE_DIR` pointing at a custom compose dir)
 
 ### Troubleshooting
@@ -127,7 +127,7 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check
 | `ERROR: Running as root is not supported` | Only for a real root login (no `$SUDO_USER`): start from the desktop session. Via `sudo` the GUI re-execs itself as your user |
 | `[ui] restarting as 'x'` then nothing opens | That user lacks Tk/customtkinter or the display – run `--self-check` as that user |
 | Banner `docker: permission denied` | User not in the `docker` group: `sudo usermod -aG docker $USER`, then log out/in |
-| `ERROR: dev compose directory not found – looked in: ...` | The checkout has neither `dev_and_test/docker_dev/` nor `dev_and_test/docker_dev/`: set `CINEHAUS_COMPOSE_DIR` to the compose dir (see `--self-check`) |
+| `ERROR: dev compose directory not found – looked in: ...` | The checkout has neither `dev_and_test/docker_containers/` nor `dev_and_test/docker_containers/`: set `CINEHAUS_COMPOSE_DIR` to the compose dir (see `--self-check`) |
 | GUI opens but shows "docker not found" | Docker not installed or not in PATH |
 | Row stays `off` although containers run | Switched OFF rows are not started by "Start stack" – toggle ON or use Start per row |
 | `--self-check` lists PROBLEMS | Fix every listed item; the check runs without a display |
@@ -176,7 +176,7 @@ DOCKER_PROXY_TOKEN=<secret>            # overrides the token file
 
 ### After the first run
 
-Copy the printed token into `dev_and_test/docker_dev/.env` (and the client `.env`) as
+Copy the printed token into `dev_and_test/docker_containers/.env` (and the client `.env`) as
 `DOCKER_PROXY_TOKEN`, so web containers and host LAMP can authenticate:
 
 - Containers reach the proxy via `host.docker.internal:9736`

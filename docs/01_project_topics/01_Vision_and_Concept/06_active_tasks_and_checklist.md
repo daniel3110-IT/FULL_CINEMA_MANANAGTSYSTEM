@@ -122,7 +122,7 @@ Blueprint: [`_project-templates/02b_pos_payment_simulator_container.md`](../02_A
 
 ### Session 6 addendum (Rev. 61 polish)
 
-- `dev_and_test/docker_dev/integrations.example.json`: flag `"pos_sim": true` added (resolved by `integration_enabled('pos_sim')`).
+- `dev_and_test/docker_containers/integrations.example.json`: flag `"pos_sim": true` added (resolved by `integration_enabled('pos_sim')`).
 - New `dev_and_test/tests/test_pos_payment_simulator.py` — 10 stdlib unittest cases against `services/pos_payment_simulator/server.py`
   (change breakdown, cash settle/insufficient/drawer-error, card approved/declined/timeout/auto outcomes; zero latency via `SIM_DELAY_*_MS=0`).
 - Blueprint §10 verification extended with the unittest command.

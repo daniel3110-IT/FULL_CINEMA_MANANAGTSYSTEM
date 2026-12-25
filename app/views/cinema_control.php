@@ -12,7 +12,7 @@ declare(strict_types=1);
 ?>
 <header class="ch-cc-head">
     <div class="ch-cc-head__brand">
-        <h1 class="ch-cc-title"><?= e(__t('Cinema Control Center', 'Cinema Control Center')) ?></h1>
+        <h1 class="ch-cc-title"><?= e(__t('CinemaControlSystem Center', 'CinemaControlSystem Center')) ?></h1>
         <p class="ch-cc-sub"><?= e(__t(
             'Kontrollraum für Säle, Technik und Simulationen',
             'Control room for halls, hardware and simulators'

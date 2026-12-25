@@ -53,29 +53,29 @@ foreach ($argv as $arg) {
 // Rev. 39 (TD-18/F-22): idempotenter Lauf – eigene Zeilen vorher entfernen.
 if (!$behalten) {
     $treffer = [];
-    $res = pdo()->query("SELECT ID_Reservierung FROM Reservierung WHERE Mail LIKE 'sim.kunde.%'");
+    $res = pdo()->query("SELECT reservation_id FROM reservations WHERE mail LIKE 'sim.kunde.%'");
     while ($zeile = $res->fetch(PDO::FETCH_ASSOC)) {
-        $treffer[] = (int)$zeile['ID_Reservierung'];
+        $treffer[] = (int)$zeile['reservation_id'];
     }
     if ($treffer !== []) {
-        pdo()->query('DELETE FROM Res_position WHERE ID_Reservierung IN ('
+        pdo()->query('DELETE FROM reservation_items WHERE reservation_id IN ('
             . implode(',', $treffer) . ')');
-        pdo()->query('DELETE FROM Res_beinh_Platz WHERE ID_Reservierung IN ('
+        pdo()->query('DELETE FROM reservation_seats WHERE reservation_id IN ('
             . implode(',', $treffer) . ')');
-        pdo()->query('DELETE FROM Zahlung WHERE ID_Reservierung IN ('
+        pdo()->query('DELETE FROM payments WHERE reservation_id IN ('
             . implode(',', $treffer) . ')');
-        pdo()->query('DELETE FROM Rechnung WHERE ID_Reservierung IN ('
+        pdo()->query('DELETE FROM invoices WHERE reservation_id IN ('
             . implode(',', $treffer) . ')');
     }
-    pdo()->query("DELETE FROM Reservierung WHERE Mail LIKE 'sim.kunde.%'");
+    pdo()->query("DELETE FROM reservations WHERE mail LIKE 'sim.kunde.%'");
     echo "Cleanup: " . count($treffer) . " frühere Simulations-Reservierungen entfernt.\n";
 }
 
 // Ensure the simulation is active + Stripe as default provider
 // (im Admin-Interface → System jederzeit umschaltbar).
 $stmt = pdo()->prepare(
-    'INSERT INTO `Konfiguration` (`Schlüssel`, `Wert`) VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE `Wert` = VALUES(`Wert`)'
+    'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
 );
 foreach (
     [
@@ -96,7 +96,7 @@ $erzeugeReservierung = function (int $i) use ($namen): int {
     $mail  = sprintf('sim.kunde.%02d@example.org', $i + 1);
     $preis = round(8.5 + ($i % 7) * 1.5, 2);
     $stmt = pdo()->prepare(
-        'INSERT INTO Reservierung (Name, Mail, Anzahl, GesamtPreis, Status)
+        'INSERT INTO reservations (name, mail, quantity, total_price, status)
          VALUES (?, ?, ?, ?, \'reserviert\')'
     );
     $menge   = 1 + $i % 3;
@@ -116,19 +116,19 @@ if ($benutzerAnzahl > 0) {
     for ($i = 1; $i <= $benutzerAnzahl; $i++) {
         $mail = sprintf('simtest.%03d@example.org', $i);
         $name = sprintf('Simkunde %03d', $i);
-        $pruef = pdo()->prepare('SELECT ID_Benutzer FROM Benutzer WHERE Email = ?');
+        $pruef = pdo()->prepare('SELECT member_id FROM members WHERE email = ?');
         $pruef->execute([$mail]);
         $vorhanden = ($pruef->fetch(PDO::FETCH_ASSOC) ?: null);
         if ($vorhanden === null) {
             $ins = pdo()->prepare(
-                'INSERT INTO Benutzer (Email, Name, PassHash, Rolle) VALUES (?, ?, ?, \'kunde\')'
+                'INSERT INTO members (email, name, password_hash, role) VALUES (?, ?, ?, \'kunde\')'
             );
             $ins->execute([$mail, $name, $passHash]);
         }
-        $benId = (int)(($vorhanden['ID_Benutzer'] ?? null) ?: (int)pdo()->lastInsertId());
+        $benId = (int)(($vorhanden['member_id'] ?? null) ?: (int)pdo()->lastInsertId());
         $resId = $erzeugeReservierung($i + 1000);
         // Assign the reservation to the test customer → run creates customer number + receipts.
-        $zuord = pdo()->prepare('UPDATE Reservierung SET ID_Benutzer = ? WHERE ID_Reservierung = ?');
+        $zuord = pdo()->prepare('UPDATE reservations SET member_id = ? WHERE reservation_id = ?');
         $zuord->execute([$benId, $resId]);
         beleg_nach_buchung($resId);
     }

@@ -58,8 +58,8 @@
 | Feature | Status | Evidence |
 |---|---|---|
 | `services/pos_payment_simulator/` (`server.py`, `Dockerfile`, `requirements.txt`) | ✅ | stdlib Python 3.12, non-root `possim`, HEALTHCHECK |
-| Compose service `pos-simulator` (profile `sim`, 127.0.0.1:9090, healthcheck) | ✅ | `dev_and_test/docker_dev/docker-compose.yml` |
-| Env contract (`POS_SIM_*`, `CINEHAUS_INTEGRATION_POS_SIM`, flag `pos_sim`) | ✅ | `.env.example` (root + docker_dev); `integrations.example.json` |
+| Compose service `pos-simulator` (profile `sim`, 127.0.0.1:9090, healthcheck) | ✅ | `dev_and_test/docker_containers/docker-compose.yml` |
+| Env contract (`POS_SIM_*`, `CINEHAUS_INTEGRATION_POS_SIM`, flag `pos_sim`) | ✅ | `.env.example` (root + docker_containers); `integrations.example.json` |
 | PHP gateway `PosPaymentClient` + `pos_zahlung_gateway()` (fallback local, core-first) | ✅ | `app/includes/pos_payment_client.php`; `pos_booking.php` |
 | Admin test panel (health, 1-cent card test, preset switch, JSON result) | ✅ | `controllers/admin_pos_config.php`; `views/admin_pos_config.php` |
 | GUI: registry entry `pos-simulator` (group `tools`), sidebar Sim ▶/■ | ✅ | `stack_registry.json`; `cinehaus_control_gui.py` |

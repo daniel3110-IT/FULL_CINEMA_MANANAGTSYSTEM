@@ -58,19 +58,19 @@ $ztQuery = ($bVon !== '' ? '&von=' . rawurlencode($bVon) : '')
                 <tbody>
                 <?php foreach ($zeitEintraege as $ze) : ?>
                     <tr>
-                        <td><?= e(date('d.m.Y', (int)strtotime((string)$ze['GestartetAm']))) ?></td>
-                        <td><?= e((string)($ze['BenutzerName'] ?? ('#' . (int)$ze['ID_Benutzer']))) ?>
-                            <?php if (!empty($ze['PersonalNummer'])) : ?>
-                                <small class="ch-text-muted">(<?= e((string)$ze['PersonalNummer']) ?>)</small>
+                        <td><?= e(date('d.m.Y', (int)strtotime((string)$ze['started_at']))) ?></td>
+                        <td><?= e((string)($ze['BenutzerName'] ?? ('#' . (int)$ze['member_id']))) ?>
+                            <?php if (!empty($ze['employee_number'])) : ?>
+                                <small class="ch-text-muted">(<?= e((string)$ze['employee_number']) ?>)</small>
                             <?php endif; ?></td>
-                        <td><?= e(substr((string)$ze['GestartetAm'], 11, 5)) ?></td>
-                        <td><?= !empty($ze['BeendetAm'])
-                            ? e(substr((string)$ze['BeendetAm'], 11, 5))
+                        <td><?= e(substr((string)$ze['started_at'], 11, 5)) ?></td>
+                        <td><?= !empty($ze['ended_at'])
+                            ? e(substr((string)$ze['ended_at'], 11, 5))
                             : '<em>' . e(__t('läuft', 'running')) . '</em>' ?></td>
-                        <td><?= (int)round(((int)($ze['PauseSekunden'] ?? 0)) / 60) ?> min</td>
+                        <td><?= (int)round(((int)($ze['break_seconds'] ?? 0)) / 60) ?> min</td>
                         <td><strong><?= number_format(time_tracking_net_hours($ze), 2, ',', '.') ?> h</strong></td>
-                        <td><?= e((string)($ze['Projekt'] ?? '–')) ?></td>
-                        <td class="ch-hide-sm"><?= e((string)($ze['Quelle'] ?? 'lokal')) ?></td>
+                        <td><?= e((string)($ze['project'] ?? '–')) ?></td>
+                        <td class="ch-hide-sm"><?= e((string)($ze['source'] ?? 'lokal')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -56,9 +56,9 @@ declare(strict_types=1);
                 <tbody>
                 <?php foreach ($erpLog as $zeile) : ?>
                     <tr>
-                        <td><?= e((string)($zeile['Aktion'] ?? '')) ?></td>
-                        <td><?= e((string)($zeile['Objekt'] ?? '')) ?></td>
-                        <td><?= e((string)($zeile['Detail'] ?? '')) ?></td>
+                        <td><?= e((string)($zeile['action'] ?? '')) ?></td>
+                        <td><?= e((string)($zeile['object'] ?? '')) ?></td>
+                        <td><?= e((string)($zeile['detail'] ?? '')) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

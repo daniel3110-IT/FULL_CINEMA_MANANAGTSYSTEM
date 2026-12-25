@@ -65,11 +65,11 @@ function seed_massive_reset(PDO $pdo, int $target): void
 {
     $maxCustomer = 50000 + $target - 1;
     $stmts = [
-        'DELETE FROM Reservierung WHERE ID_Benutzer BETWEEN 50000 AND ' . $maxCustomer,
-        'DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN 50000 AND ' . $maxCustomer,
-        'DELETE FROM MitarbeiterRolle WHERE ID_Benutzer BETWEEN 80000 AND 84999',
-        'DELETE FROM Benutzer WHERE ID_Benutzer BETWEEN 80000 AND 84999',
-        'DELETE FROM Film WHERE ID_Film BETWEEN 90000 AND 90017',
+        'DELETE FROM reservations WHERE member_id BETWEEN 50000 AND ' . $maxCustomer,
+        'DELETE FROM members WHERE member_id BETWEEN 50000 AND ' . $maxCustomer,
+        'DELETE FROM member_roles WHERE member_id BETWEEN 80000 AND 84999',
+        'DELETE FROM members WHERE member_id BETWEEN 80000 AND 84999',
+        'DELETE FROM films WHERE film_id BETWEEN 90000 AND 90017',
     ];
     foreach ($stmts as $sql) {
         try {

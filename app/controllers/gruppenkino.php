@@ -101,26 +101,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $gruppenFilme = [];
 try {
     $zeilen = pdo()->query(
-        'SELECT f.ID_Film, f.Titel, f.FSK, f.Laenge,
-                a.ID_Auffuehrung, a.Datum, a.Uhrzeit, s.Name AS SaalName
-           FROM Auffuehrung a
-           JOIN Film f ON f.ID_Film = a.ID_Film
-           LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-          WHERE f.Aktiv = 1 AND a.Datum >= CURDATE()
-          ORDER BY a.Datum, a.Uhrzeit LIMIT 80'
+        'SELECT f.film_id, f.title, f.age_rating, f.duration,
+                a.screening_id, a.date, a.screening_time, s.name AS SaalName
+           FROM screenings a
+           JOIN films f ON f.film_id = a.film_id
+           LEFT JOIN halls s ON s.hall_id = a.hall_id
+          WHERE f.is_active = 1 AND a.date >= CURDATE()
+          ORDER BY a.date, a.screening_time LIMIT 80'
     )->fetchAll(PDO::FETCH_ASSOC);
     foreach ($zeilen as $z) {
-        $fid = (int)$z['ID_Film'];
+        $fid = (int)$z['film_id'];
         if (!isset($gruppenFilme[$fid])) {
             $gruppenFilme[$fid] = [
-                'id' => $fid, 'titel' => (string)$z['Titel'],
-                'fsk' => (int)$z['FSK'], 'laenge' => (string)$z['Laenge'],
+                'id' => $fid, 'titel' => (string)$z['title'],
+                'fsk' => (int)$z['age_rating'], 'laenge' => (string)$z['duration'],
                 'vorstellungen' => [],
             ];
         }
         $gruppenFilme[$fid]['vorstellungen'][] = [
-            'id' => (int)$z['ID_Auffuehrung'],
-            'datum' => (string)$z['Datum'], 'uhrzeit' => (string)$z['Uhrzeit'],
+            'id' => (int)$z['screening_id'],
+            'datum' => (string)$z['date'], 'uhrzeit' => (string)$z['screening_time'],
             'saal' => (string)($z['SaalName'] ?? '–'),
         ];
     }
@@ -132,11 +132,11 @@ $meineGruppen = [];
 if ($benutzerId !== null) {
     try {
         $stmt = pdo()->prepare(
-            'SELECT DISTINCT g.Code, g.Titel, g.Status, g.GesamtBetrag
-               FROM GruppenBuchung g
-               LEFT JOIN GruppenTeilnehmer t ON t.ID_Gruppe = g.ID_Gruppe
-              WHERE g.ID_Ersteller = ? OR t.ID_Benutzer = ?
-              ORDER BY g.ID_Gruppe DESC LIMIT 20'
+            'SELECT DISTINCT g.code, g.title, g.status, g.total_amount
+               FROM group_bookings g
+               LEFT JOIN group_participants t ON t.group_id = g.group_id
+              WHERE g.creator_member_id = ? OR t.member_id = ?
+              ORDER BY g.group_id DESC LIMIT 20'
         );
         $stmt->execute([$benutzerId, $benutzerId]);
         $meineGruppen = $stmt->fetchAll(PDO::FETCH_ASSOC);

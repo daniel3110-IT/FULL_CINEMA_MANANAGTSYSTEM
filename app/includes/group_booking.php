@@ -19,7 +19,7 @@ require_once __DIR__ . '/seats_lock.php';
 /** Generate a unique group code GRP-XXXXXX (retries on collision). */
 function gruppe_code_erzeugen(): string
 {
-    $stmt = pdo()->prepare('SELECT COUNT(*) FROM GruppenBuchung WHERE Code = ?');
+    $stmt = pdo()->prepare('SELECT COUNT(*) FROM group_bookings WHERE code = ?');
     for ($i = 0; $i < 8; $i++) {
         $code = 'GRP-' . strtoupper(bin2hex(random_bytes(3)));
         $stmt->execute([$code]);
@@ -38,40 +38,40 @@ function gruppe_erstellen(int $benutzerId, int $auffuehrungId, int $anzahl, stri
         return ['ok' => false, 'msg' => 'Teilnehmerzahl muss zwischen 2 und ' . $max . ' liegen.'];
     }
     $stmt = pdo()->prepare(
-        'SELECT a.ID_Auffuehrung, f.Preis, f.Titel
-           FROM Auffuehrung a JOIN Film f ON f.ID_Film = a.ID_Film
-          WHERE a.ID_Auffuehrung = ?'
+        'SELECT a.screening_id, f.price, f.title
+           FROM screenings a JOIN films f ON f.film_id = a.film_id
+          WHERE a.screening_id = ?'
     );
     $stmt->execute([$auffuehrungId]);
     $vo = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($vo === false) {
         return ['ok' => false, 'msg' => 'Vorstellung nicht gefunden.'];
     }
-    $anteil = (float)$vo['Preis'];
+    $anteil = (float)$vo['price'];
     $gesamt = round($anteil * $anzahl, 2);
     $titel = mb_substr(trim($titel), 0, 120);
     if ($titel === '') {
-        $titel = 'Gruppenkino: ' . (string)$vo['Titel'];
+        $titel = 'Gruppenkino: ' . (string)$vo['title'];
     }
-    $stmt = pdo()->prepare('SELECT Name, Email FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT name, email FROM members WHERE member_id = ?');
     $stmt->execute([$benutzerId]);
-    $wer = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['Name' => 'Mitglied', 'Email' => null];
+    $wer = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['name' => 'Mitglied', 'email' => null];
     $code = gruppe_code_erzeugen();
     try {
         pdo()->beginTransaction();
         pdo()->prepare(
-            'INSERT INTO GruppenBuchung (ID_Ersteller, ID_Auffuehrung, Code, Titel, Status,
-                                         GesamtBetrag)
+            'INSERT INTO group_bookings (creator_member_id, screening_id, code, title, status,
+                                         total_amount)
              VALUES (?, ?, ?, ?, ?, ?)'
         )->execute([$benutzerId, $auffuehrungId, $code, $titel, 'offen', $gesamt]);
         $gruppId = (int)pdo()->lastInsertId();
         $insTeil = pdo()->prepare(
-            'INSERT INTO GruppenTeilnehmer (ID_Gruppe, ID_Benutzer, Name, Email, Anteil,
-                                            Status, BeigetretenAm)
+            'INSERT INTO group_participants (group_id, member_id, name, email, share_amount,
+                                            status, joined_at)
              VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
         $insTeil->execute([
-            $gruppId, $benutzerId, (string)$wer['Name'], $wer['Email'],
+            $gruppId, $benutzerId, (string)$wer['name'], $wer['email'],
             $anteil, 'beigetreten', date('Y-m-d H:i:s'),
         ]);
         for ($i = 1; $i < $anzahl; $i++) {
@@ -94,14 +94,14 @@ function gruppe_details(string $code): ?array
 {
     $code = strtoupper(trim($code));
     $stmt = pdo()->prepare(
-        'SELECT g.ID_Gruppe, g.ID_Ersteller, g.ID_Auffuehrung, g.Code, g.Titel,
-                g.Status, g.GesamtBetrag, g.ErstelltAm,
-                a.Datum, a.Uhrzeit, s.Name AS SaalName, f.Titel AS FilmTitel
-           FROM GruppenBuchung g
-           JOIN Auffuehrung a ON a.ID_Auffuehrung = g.ID_Auffuehrung
-           LEFT JOIN Saal s ON s.ID_Saal = a.ID_Saal
-           LEFT JOIN Film f ON f.ID_Film = a.ID_Film
-          WHERE g.Code = ?'
+        'SELECT g.group_id, g.creator_member_id, g.screening_id, g.code, g.title,
+                g.status, g.total_amount, g.created_at,
+                a.date, a.screening_time, s.name AS SaalName, f.title AS FilmTitel
+           FROM group_bookings g
+           JOIN screenings a ON a.screening_id = g.screening_id
+           LEFT JOIN halls s ON s.hall_id = a.hall_id
+           LEFT JOIN films f ON f.film_id = a.film_id
+          WHERE g.code = ?'
     );
     $stmt->execute([$code]);
     $gruppe = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -109,19 +109,19 @@ function gruppe_details(string $code): ?array
         return null;
     }
     $stmt = pdo()->prepare(
-        'SELECT ID_Teilnehmer, ID_Benutzer, Name, Anteil, Status, BeigetretenAm, BezahltAm
-           FROM GruppenTeilnehmer WHERE ID_Gruppe = ? ORDER BY ID_Teilnehmer'
+        'SELECT id, member_id, name, share_amount, status, joined_at, paid_at
+           FROM group_participants WHERE group_id = ? ORDER BY id'
     );
-    $stmt->execute([(int)$gruppe['ID_Gruppe']]);
+    $stmt->execute([(int)$gruppe['group_id']]);
     $teilnehmer = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $stmt = pdo()->prepare(
-        'SELECT Reihe, Spalte FROM GruppenSitz WHERE ID_Gruppe = ? ORDER BY Reihe, Spalte'
+        'SELECT seat_row, seat_column FROM group_seats WHERE group_id = ? ORDER BY seat_row, seat_column'
     );
-    $stmt->execute([(int)$gruppe['ID_Gruppe']]);
+    $stmt->execute([(int)$gruppe['group_id']]);
     $sitze = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $bezahlt = 0;
     foreach ($teilnehmer as $t) {
-        if ((string)$t['Status'] === 'bezahlt') {
+        if ((string)$t['status'] === 'bezahlt') {
             $bezahlt++;
         }
     }
@@ -133,7 +133,7 @@ function gruppe_details(string $code): ?array
         'anzahl'      => $gesamt,
         'bezahlt'     => $bezahlt,
         'aller_bezahlt' => $gesamt > 0 && $bezahlt >= $gesamt,
-        'offen_betrag'  => round((float)$gruppe['GesamtBetrag'] / max(1, $gesamt)
+        'offen_betrag'  => round((float)$gruppe['total_amount'] / max(1, $gesamt)
             * ($gesamt - $bezahlt), 2),
     ];
 }
@@ -146,36 +146,36 @@ function gruppe_beitreten(int $benutzerId, string $code): array
         return ['ok' => false, 'msg' => 'Gruppe nicht gefunden.'];
     }
     $gruppe = $d['gruppe'];
-    if (in_array((string)$gruppe['Status'], ['storniert', 'bezahlt'], true)) {
+    if (in_array((string)$gruppe['status'], ['storniert', 'bezahlt'], true)) {
         return ['ok' => false, 'msg' => 'Dieser Gruppe kann nicht mehr beigetreten werden.'];
     }
-    $gruppId = (int)$gruppe['ID_Gruppe'];
+    $gruppId = (int)$gruppe['group_id'];
     $stmt = pdo()->prepare(
-        'SELECT COUNT(*) FROM GruppenTeilnehmer WHERE ID_Gruppe = ? AND ID_Benutzer = ?'
+        'SELECT COUNT(*) FROM group_participants WHERE group_id = ? AND member_id = ?'
     );
     $stmt->execute([$gruppId, $benutzerId]);
     if ((int)$stmt->fetchColumn() > 0) {
         return ['ok' => false, 'msg' => 'Du bist bereits Teilnehmer dieser Gruppe.'];
     }
     $stmt = pdo()->prepare(
-        'SELECT ID_Teilnehmer FROM GruppenTeilnehmer
-          WHERE ID_Gruppe = ? AND Status = ? AND ID_Benutzer IS NULL
-          ORDER BY ID_Teilnehmer LIMIT 1'
+        'SELECT id FROM group_participants
+          WHERE group_id = ? AND status = ? AND member_id IS NULL
+          ORDER BY id LIMIT 1'
     );
     $stmt->execute([$gruppId, 'eingeladen']);
     $platzId = $stmt->fetchColumn();
     if ($platzId === false) {
         return ['ok' => false, 'msg' => 'Die Gruppe ist voll.'];
     }
-    $stmt = pdo()->prepare('SELECT Name FROM Benutzer WHERE ID_Benutzer = ?');
+    $stmt = pdo()->prepare('SELECT name FROM members WHERE member_id = ?');
     $stmt->execute([$benutzerId]);
     $name = (string)($stmt->fetchColumn() ?: 'Mitglied');
     pdo()->prepare(
-        'UPDATE GruppenTeilnehmer SET ID_Benutzer = ?, Name = ?, Status = ?, BeigetretenAm = ?
-          WHERE ID_Teilnehmer = ?'
+        'UPDATE group_participants SET member_id = ?, name = ?, status = ?, joined_at = ?
+          WHERE id = ?'
     )->execute([$benutzerId, $name, 'beigetreten', date('Y-m-d H:i:s'), (int)$platzId]);
     audit('gruppe_beigetreten', strtoupper(trim($code)), 'Teilnehmer #' . $benutzerId);
-    return ['ok' => true, 'msg' => 'Gruppe beigetreten.', 'code' => $gruppe['Code']];
+    return ['ok' => true, 'msg' => 'Gruppe beigetreten.', 'code' => $gruppe['code']];
 }
 
 /**
@@ -190,41 +190,41 @@ function gruppe_sitze_reservieren(int $benutzerId, string $code): array
         return ['ok' => false, 'msg' => 'Gruppe nicht gefunden.'];
     }
     $gruppe = $d['gruppe'];
-    if ((int)$gruppe['ID_Ersteller'] !== $benutzerId) {
+    if ((int)$gruppe['creator_member_id'] !== $benutzerId) {
         return ['ok' => false, 'msg' => 'Nur der Ersteller kann Sitze reservieren.'];
     }
-    if ((string)$gruppe['Status'] === 'storniert') {
+    if ((string)$gruppe['status'] === 'storniert') {
         return ['ok' => false, 'msg' => 'Die Gruppe wurde storniert.'];
     }
     if ($d['sitze'] !== []) {
         return ['ok' => true, 'msg' => 'Sitze sind bereits reserviert.', 'sitze' => $d['sitze']];
     }
-    $gruppId = (int)$gruppe['ID_Gruppe'];
-    $voId = (int)$gruppe['ID_Auffuehrung'];
+    $gruppId = (int)$gruppe['group_id'];
+    $voId = (int)$gruppe['screening_id'];
     $anzahl = max(1, (int)$d['anzahl']);
-    $stmt = pdo()->prepare('SELECT ID_Saal FROM Auffuehrung WHERE ID_Auffuehrung = ?');
+    $stmt = pdo()->prepare('SELECT hall_id FROM screenings WHERE screening_id = ?');
     $stmt->execute([$voId]);
     $saalId = (int)$stmt->fetchColumn();
     // Occupied = booked seats + active holds + all group blocks of this screening.
     $belegt = [];
-    $stmt = pdo()->prepare('SELECT Reihe, Spalte FROM Res_beinh_Platz WHERE ID_Auffuehrung = ?');
+    $stmt = pdo()->prepare('SELECT seat_row, seat_column FROM reservation_seats WHERE screening_id = ?');
     $stmt->execute([$voId]);
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-        $belegt[(int)$z['Reihe'] . '-' . (int)$z['Spalte']] = true;
+        $belegt[(int)$z['seat_row'] . '-' . (int)$z['seat_column']] = true;
     }
     foreach (array_keys(gesperrte_sitze_holen($voId)) as $schluessel) {
         $belegt[(string)$schluessel] = true;
     }
-    $stmt = pdo()->prepare('SELECT Reihe, Spalte FROM GruppenSitz WHERE ID_Auffuehrung = ?');
+    $stmt = pdo()->prepare('SELECT seat_row, seat_column FROM group_seats WHERE screening_id = ?');
     $stmt->execute([$voId]);
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-        $belegt[(int)$z['Reihe'] . '-' . (int)$z['Spalte']] = true;
+        $belegt[(int)$z['seat_row'] . '-' . (int)$z['seat_column']] = true;
     }
-    $stmt = pdo()->prepare('SELECT Reihe, Spalte FROM Platz WHERE ID_Saal = ? ORDER BY Reihe, Spalte');
+    $stmt = pdo()->prepare('SELECT seat_row, seat_column FROM seats WHERE hall_id = ? ORDER BY seat_row, seat_column');
     $stmt->execute([$saalId]);
     $frei = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $p) {
-        $schluessel = (int)$p['Reihe'] . '-' . (int)$p['Spalte'];
+        $schluessel = (int)$p['seat_row'] . '-' . (int)$p['seat_column'];
         if (!isset($belegt[$schluessel])) {
             $frei[] = $schluessel;
         }
@@ -242,20 +242,20 @@ function gruppe_sitze_reservieren(int $benutzerId, string $code): array
     }
     $sitze = [];
     $insSitz = pdo()->prepare(
-        'INSERT IGNORE INTO GruppenSitz (ID_Gruppe, ID_Auffuehrung, Reihe, Spalte) VALUES (?, ?, ?, ?)'
+        'INSERT IGNORE INTO group_seats (group_id, screening_id, seat_row, seat_column) VALUES (?, ?, ?, ?)'
     );
     foreach ($frei as $schluessel) {
         [$r, $c] = array_map('intval', explode('-', $schluessel));
         $insSitz->execute([$gruppId, $voId, $r, $c]);
-        $sitze[] = ['Reihe' => $r, 'Spalte' => $c];
+        $sitze[] = ['seat_row' => $r, 'seat_column' => $c];
     }
     // Rev. 63: the block is permanent via GruppenSitz now (gruppen_blockierte_sitze())
     // -> release the temporary 5-minute hold so the seats show as booked, not held.
     sitz_entsperren($voId, $frei);
     pdo()->prepare(
-        'UPDATE GruppenBuchung SET Status = ? WHERE ID_Gruppe = ? AND Status = ?'
+        'UPDATE group_bookings SET status = ? WHERE group_id = ? AND status = ?'
     )->execute(['reserviert', $gruppId, 'offen']);
-    audit('gruppe_sitze_reserviert', (string)$gruppe['Code'], count($sitze) . ' Sitze');
+    audit('gruppe_sitze_reserviert', (string)$gruppe['code'], count($sitze) . ' Sitze');
     return ['ok' => true, 'msg' => 'Sitze reserviert.', 'sitze' => $sitze];
 }
 
@@ -266,38 +266,38 @@ function gruppe_anteil_zahlen(int $benutzerId, string $code): array
     if ($d === null) {
         return ['ok' => false, 'msg' => 'Gruppe nicht gefunden.'];
     }
-    if ((string)$d['gruppe']['Status'] === 'storniert') {
+    if ((string)$d['gruppe']['status'] === 'storniert') {
         return ['ok' => false, 'msg' => 'Die Gruppe wurde storniert.'];
     }
-    $gruppId = (int)$d['gruppe']['ID_Gruppe'];
+    $gruppId = (int)$d['gruppe']['group_id'];
     $stmt = pdo()->prepare(
-        'SELECT ID_Teilnehmer, Status, Anteil FROM GruppenTeilnehmer
-          WHERE ID_Gruppe = ? AND ID_Benutzer = ?'
+        'SELECT id, status, share_amount FROM group_participants
+          WHERE group_id = ? AND member_id = ?'
     );
     $stmt->execute([$gruppId, $benutzerId]);
     $teil = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($teil === false) {
         return ['ok' => false, 'msg' => 'Du bist nicht Teilnehmer dieser Gruppe.'];
     }
-    if ((string)$teil['Status'] === 'bezahlt') {
+    if ((string)$teil['status'] === 'bezahlt') {
         return ['ok' => true, 'msg' => 'Anteil ist bereits bezahlt.',
                 'aller_bezahlt' => $d['aller_bezahlt']];
     }
     pdo()->prepare(
-        'UPDATE GruppenTeilnehmer SET Status = ?, BezahltAm = ? WHERE ID_Teilnehmer = ?'
-    )->execute(['bezahlt', date('Y-m-d H:i:s'), (int)$teil['ID_Teilnehmer']]);
+        'UPDATE group_participants SET status = ?, paid_at = ? WHERE id = ?'
+    )->execute(['bezahlt', date('Y-m-d H:i:s'), (int)$teil['id']]);
     // Rev. 63 (open question 2): record the simulated share payment in the
     // Zahlung ledger (offline/simulation) so accounting sees the split-pay rows.
     try {
         pdo()->prepare(
-            'INSERT INTO Zahlung (ID_Reservierung, Anbieter, Modus, TransaktionId, Betrag,
-                                  Waehrung, Status, Grund)
+            'INSERT INTO payments (reservation_id, provider, mode, transaction_id, amount,
+                                  currency, status, reason)
              VALUES (NULL, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([
             'offline', 'simulation',
-            $d['gruppe']['Code'] . '-T' . (int)$teil['ID_Teilnehmer'],
-            (float)($teil['Anteil'] ?? 0), 'EUR', 'bestätigt',
-            'Gruppenkino ' . $d['gruppe']['Code'] . ' – Anteil (Simulation)',
+            $d['gruppe']['code'] . '-T' . (int)$teil['id'],
+            (float)($teil['share_amount'] ?? 0), 'EUR', 'bestätigt',
+            'Gruppenkino ' . $d['gruppe']['code'] . ' – Anteil (Simulation)',
         ]);
     } catch (PDOException) {
         // Zahlung ledger optional (table missing) – split-pay still succeeds.
@@ -305,10 +305,10 @@ function gruppe_anteil_zahlen(int $benutzerId, string $code): array
     $d2 = gruppe_details($code);
     if ($d2 !== null && $d2['aller_bezahlt']) {
         pdo()->prepare(
-            'UPDATE GruppenBuchung SET Status = ? WHERE ID_Gruppe = ? AND Status <> ?'
+            'UPDATE group_bookings SET status = ? WHERE group_id = ? AND status <> ?'
         )->execute(['bezahlt', $gruppId, 'storniert']);
     }
-    audit('gruppe_anteil_bezahlt', (string)$d['gruppe']['Code'], 'Anteil simuliert beglichen');
+    audit('gruppe_anteil_bezahlt', (string)$d['gruppe']['code'], 'Anteil simuliert beglichen');
     return [
         'ok' => true,
         'msg' => 'Anteil bezahlt (Simulation).',
@@ -327,15 +327,15 @@ function gruppen_blockierte_sitze(int $auffuehrungId): array
 {
     try {
         $stmt = pdo()->prepare(
-            'SELECT gs.Reihe, gs.Spalte
-               FROM GruppenSitz gs
-               JOIN GruppenBuchung g ON g.ID_Gruppe = gs.ID_Gruppe
-              WHERE gs.ID_Auffuehrung = ? AND g.Status IN (?, ?)'
+            'SELECT gs.seat_row, gs.seat_column
+               FROM group_seats gs
+               JOIN group_bookings g ON g.group_id = gs.group_id
+              WHERE gs.screening_id = ? AND g.status IN (?, ?)'
         );
         $stmt->execute([$auffuehrungId, 'reserviert', 'bezahlt']);
         $blockiert = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $z) {
-            $blockiert[(int)$z['Reihe'] . '-' . (int)$z['Spalte']] = true;
+            $blockiert[(int)$z['seat_row'] . '-' . (int)$z['seat_column']] = true;
         }
         return $blockiert;
     } catch (PDOException) {

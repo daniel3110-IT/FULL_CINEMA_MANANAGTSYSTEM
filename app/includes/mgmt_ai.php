@@ -35,13 +35,13 @@ function mgmt_ai_kontext(string $frage = ''): array
     // Organisational structure (roles + permission counts) — mgmt endpoint.
     try {
         $rollen = pdo()->query(
-            'SELECT r.Schluessel, r.Bezeichnung,
-                    (SELECT COUNT(*) FROM RolleRecht rr WHERE rr.ID_Rolle = r.ID_Rolle) AS Rechte
-               FROM PersonalRolle r ORDER BY r.Sortierung'
+            'SELECT r.key_name, r.label,
+                    (SELECT COUNT(*) FROM role_permissions rr WHERE rr.role_id = r.role_id) AS Rechte
+               FROM roles r ORDER BY r.sort_order'
         )->fetchAll(PDO::FETCH_ASSOC);
         $zeilen = [];
         foreach ($rollen as $r) {
-            $zeilen[] = '- ' . $r['Bezeichnung'] . ' (' . $r['Schluessel'] . '), '
+            $zeilen[] = '- ' . $r['label'] . ' (' . $r['key_name'] . '), '
                 . (int)$r['Rechte'] . ' Rechte';
         }
         $teile[] = "## Rollen & Berechtigungen\n" . implode("\n", $zeilen);
@@ -54,16 +54,16 @@ function mgmt_ai_kontext(string $frage = ''): array
     if (function_exists('hat_recht') && hat_recht('employees.manage')) {
         try {
             $zeilen = pdo()->query(
-                "SELECT COALESCE(Zone, 'kino') AS Zone, COUNT(*) AS n FROM Schicht
-                  WHERE Status <> 'abgesagt' AND Beginn >= NOW()
-                  GROUP BY COALESCE(Zone, 'kino') ORDER BY Zone"
+                "SELECT COALESCE(zone, 'kino') AS zone, COUNT(*) AS n FROM shifts
+                  WHERE status <> 'abgesagt' AND start_time >= NOW()
+                  GROUP BY COALESCE(zone, 'kino') ORDER BY zone"
             )->fetchAll(PDO::FETCH_ASSOC);
             $txt = [];
             foreach ($zeilen as $z) {
-                $txt[] = '- ' . $z['Zone'] . ': ' . (int)$z['n'] . ' kommende Schichten';
+                $txt[] = '- ' . $z['zone'] . ': ' . (int)$z['n'] . ' kommende Schichten';
             }
             $teile[] = "## Schichtabdeckung\n" . ($txt !== [] ? implode("\n", $txt) : 'keine Daten');
-            $quellen[] = 'Schicht';
+            $quellen[] = 'shifts';
         } catch (Throwable) {
             // table missing → section skipped
         }
@@ -74,12 +74,12 @@ function mgmt_ai_kontext(string $frage = ''): array
         && (hat_recht('accounting.view') || hat_recht('accounting.export'))) {
         try {
             $zeilen = pdo()->query(
-                "SELECT COALESCE(CostCenter, 'kino') AS cc,
-                        COALESCE(SUM(GREATEST(TIMESTAMPDIFF(SECOND, GestartetAm,
-                            COALESCE(BeendetAm, NOW())) - PauseSekunden, 0)), 0) AS sek
-                   FROM MitarbeiterZeiterfassung
-                  WHERE DATE_FORMAT(GestartetAm, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')
-                  GROUP BY COALESCE(CostCenter, 'kino')"
+                "SELECT COALESCE(cost_center, 'kino') AS cc,
+                        COALESCE(SUM(GREATEST(TIMESTAMPDIFF(SECOND, started_at,
+                            COALESCE(ended_at, NOW())) - break_seconds, 0)), 0) AS sek
+                   FROM time_entries
+                  WHERE DATE_FORMAT(started_at, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')
+                  GROUP BY COALESCE(cost_center, 'kino')"
             )->fetchAll(PDO::FETCH_ASSOC);
             $txt = [];
             foreach ($zeilen as $z) {
@@ -88,7 +88,7 @@ function mgmt_ai_kontext(string $frage = ''): array
                     . ' Std (laufender Monat)';
             }
             $teile[] = "## Kostenstellen (Stunden)\n" . ($txt !== [] ? implode("\n", $txt) : 'keine Daten');
-            $quellen[] = 'MitarbeiterZeiterfassung';
+            $quellen[] = 'time_entries';
         } catch (Throwable) {
             // table missing → section skipped
         }

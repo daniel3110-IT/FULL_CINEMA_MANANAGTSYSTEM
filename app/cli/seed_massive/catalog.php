@@ -43,9 +43,9 @@ function seed_massive_catalog(PDO $pdo, bool $dryRun): int
         return count($filme);
     }
     $stmt = $pdo->prepare(
-        'INSERT IGNORE INTO Film
-          (ID_Film, Titel, TitelEn, Genre, FSK, Laenge, Preis, LogenPreis,
-           Aktiv, Beschreibung, BeschreibungEn, Format, Sprache, Premiere)
+        'INSERT IGNORE INTO films
+          (film_id, title, title_en, genre, age_rating, duration, price, loge_price,
+           is_active, description, description_en, format, language, premiere_date)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
     );
     foreach ($filme as $i => $f) {
@@ -61,7 +61,7 @@ function seed_massive_catalog(PDO $pdo, bool $dryRun): int
     // KDM traffic-light mix: +30d (green) mostly, +7d (amber) every 5th, -1d (red) every 7th.
     try {
         $kdm = $pdo->prepare(
-            'INSERT IGNORE INTO KDM (ID_KDM, ID_Film, ID_Saal, GueltigVon, GueltigBis, Status)
+            'INSERT IGNORE INTO kdm_keys (id, film_id, hall_id, valid_from, valid_until, status)
              VALUES (?,?,?,NOW(),?,?)'
         );
         foreach ($filme as $i => $f) {
