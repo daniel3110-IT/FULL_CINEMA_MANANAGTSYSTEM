@@ -35,7 +35,7 @@ class Rev71GuiTabsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.gui = (TOOLS / "cinehaus_control_gui.py").read_text(encoding="utf-8")
-        cls.cc = ROOT / "dev_and_test" / "cinema_containercontrol"
+        cls.cc = ROOT / "dev_and_test" / "cinema_containercontrol_py"
         cls.tab_files = {n: TOOLS / "gui_tabs" / f"{n}.py"
                          for n in ("scenarios", "seeds", "logs", "quicklaunch")}
 
@@ -46,14 +46,13 @@ class Rev71GuiTabsTest(unittest.TestCase):
             compile(source, str(path), "exec")   # syntax gate
 
     def test_control_center_wires_tab_windows(self) -> None:
-        # Rev. 85: moved to dev_and_test/cinema_containercontrol/; Rev. 86: Rust GUI.
-        # Rev. 87: legacy Python removed — checks the Rust UI modules.
+        # Rev. 86-py: the Rust GUI was removed — checks the Python UI modules.
         self.assertIn("cinema_containercontrol", self.gui)
-        app_src = (self.cc / "src" / "app.rs").read_text(encoding="utf-8")
-        for dialog in ("scenarios_open", "seeds_open", "quicklaunch_open"):
+        app_src = (self.cc / "app_tools.py").read_text(encoding="utf-8")
+        for dialog in ("open_scenarios", "open_seeds", "open_quicklaunch"):
             self.assertIn(dialog, app_src)
-        terminal = (self.cc / "src" / "ui" / "terminal.rs").read_text(encoding="utf-8")
-        self.assertIn("fn draw_logs_tab", terminal)      # inline logs drawer
+        drawer = (self.cc / "ui" / "drawer.py").read_text(encoding="utf-8")
+        self.assertIn("def _build_logs_tab", drawer)      # inline logs drawer
 
     def test_grouped_categories_include_sim_groups(self) -> None:
         # Rev. 85: grouping lives in container_registry.json (v2 subgroups)

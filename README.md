@@ -44,7 +44,7 @@ FULL_CINEMA_MANANAGTSYSTEM/
 ├── docker-compose.dev.yml      # Quick Dev/Test stack (web :8081 + MariaDB, project cinehaus-quickdev)
 ├── Dockerfile                  # PHP 8.5 + Apache production/dev image
 ├── dev_and_test/               # Full dev tooling: docker_containers/ (full dev stack, apps split, sim fleet),
-│                               #   tests/, simulations/, services/sim_base/, cinema_containercontrol/
+│                               #   tests/, simulations/, services/sim_base/, cinema_containercontrol_py/
 │                               #   (standalone GUI), tools_dev/ (docker proxy, code audit), credentials/
 ├── docs/                       # All project documentation (English)
 │   ├── setup/                  #   quick_start.md (clean), seed_dev_test.md (demo), troubleshooting.md

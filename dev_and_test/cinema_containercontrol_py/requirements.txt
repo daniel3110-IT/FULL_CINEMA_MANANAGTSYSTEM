@@ -1,0 +1,3 @@
+# Cinema ContainerControl — Python/CustomTkinter edition.
+# Single external dependency; everything else is Python stdlib.
+customtkinter>=5.2,<6

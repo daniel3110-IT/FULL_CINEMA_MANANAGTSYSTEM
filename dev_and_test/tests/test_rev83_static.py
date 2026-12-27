@@ -504,14 +504,13 @@ class SetupWizardAndGuiThemeTest(unittest.TestCase):
             self.assertIn(needle, view)
 
     def test_gui_palette_boutique(self):
-        # Rev. 85: palette in cinema_containercontrol; Rev. 86: Rust GUI.
-        # Rev. 87: legacy Python removed — palette lives in src/theme.rs.
+        # Rev. 86-py: palette lives in cinema_containercontrol_py/core/theme.py.
         gui = (
-            REPO / "dev_and_test" / "cinema_containercontrol" / "src" / "theme.rs"
+            REPO / "dev_and_test" / "cinema_containercontrol_py" / "core" / "theme.py"
         ).read_text(encoding="utf-8")
-        for needle in ("0xd4, 0xaf, 0x37", "0x0b, 0x0d, 0x12", "0x14, 0x18, 0x21"):
+        for needle in ("#d4af37", "#0b0d12", "#141821"):
             self.assertIn(needle, gui)
-        self.assertNotIn("0x3B, 0x8E, 0xD0", gui)
+        self.assertNotIn("#3b8ed0", gui.lower())
 
 
 class AutomationScriptsTest(unittest.TestCase):

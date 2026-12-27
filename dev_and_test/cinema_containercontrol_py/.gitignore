@@ -1,0 +1,19 @@
+# Python virtual environment + bytecode caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Packaging artifacts
+build/
+dist/
+*.egg-info/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+
+# Runtime temp files
+*.tmp
