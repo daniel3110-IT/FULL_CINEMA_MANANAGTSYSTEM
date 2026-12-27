@@ -43,14 +43,26 @@ if [ "${ALL_OK}" != "1" ]; then
     log "Run: bash bin/authentik-provision.sh   (applies the blueprints, idempotent)"
 fi
 
-# --- 3) Dolibarr + Invoice Ninja checklist --------------------------------
+# --- 2b) Rev. 106c: verify the effective Nextcloud SSO login route -----------
+NC_PATH="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
+    "http://localhost:8080/apps/user_oidc/login/authentik" || true)"
+log "Nextcloud user_oidc login (authentik) => HTTP ${NC_PATH} (30x = redirect to Authentik)"
+
+# --- 2c) Rev. 106c: Invoice Ninja auto-login hint ----------------------------
+IN_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
+    "http://localhost:8093/login" || true)"
+log "Invoice Ninja /login => HTTP ${IN_CODE} (30x with OIDC_AUTO=true when Authentik is reachable)"
+
+# --- 3) Remaining service notes (Rev. 106c) --------------------------------
 cat <<'EOF'
-[sso-downstream] Remaining manual steps (UI, Dev/Test):
-  Dolibarr   (http://localhost:8092):
-    Setup → Modules → enable LDAP; Server ldap://ldap:389, base dc=cinehaus,dc=local,
-    bind cn=svc_webapp,ou=services,dc=cinehaus,dc=local / ${LDAP_BIND_PASS} from .env,
-    enable "create user from LDAP". Optional OIDC app exists (cinehaus-dolibarr).
-  Invoice Ninja (http://localhost:8093):
-    Settings → Integrations → OAuth / SSO; use the Authentik app cinehaus-invoiceninja
-    (client id/secret from .env: INVOICE_NINJA_OIDC_CLIENT_ID / _SECRET).
+[sso-downstream] Status after provisioning (Rev. 106c):
+  Nextcloud  (:8080) — user_oidc deep-link /apps/user_oidc/login/authentik
+                       (auto-detected + cached in app/cache/nc_oidc_login_path.txt).
+                       Authentik providers now use IMPLICIT consent (no consent click).
+  Invoice Ninja (:8093) — OIDC_AUTO=true in docker-compose.yml: the login page
+                       auto-redirects to Authentik (restart invoice-ninja to apply:
+                       docker compose --profile erp up -d invoice-ninja).
+  Dolibarr   (:8092) — native LDAP login only (run bin/ldap-login-provision.sh).
+                       Zero-prompt browser SSO needs an Authentik proxy outpost
+                       (ForwardAuth sidecar) — infrastructure decision, not applied.
 EOF

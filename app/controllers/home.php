@@ -23,27 +23,44 @@ require_once __DIR__ . '/../includes/specials.php';
 require_once __DIR__ . '/../includes/poster.php';
 
 $heute = new DateTimeImmutable('today');
+$heuteIso = $heute->format('Y-m-d');
 
 $filmeRes = pdo()->query(
     'SELECT film_id, title, genre, age_rating, duration, price, format, language, premiere_date, description, poster_url
      FROM films WHERE is_active = 1 ORDER BY title'
 );
-$voRes = pdo()->query(
+// Rev. 105: curated landing — load only the next 7 days of showtimes. The seed
+// calendar spans a full year; the home page must never render a showtime wall.
+$voStmt = pdo()->prepare(
     'SELECT a.screening_id, a.film_id, a.date, a.screening_time, s.name AS SaalName
      FROM screenings a
      LEFT JOIN halls s ON s.hall_id = a.hall_id
-     WHERE a.date >= CURDATE()
+     WHERE a.date >= CURDATE() AND a.date <= DATE_ADD(CURDATE(), INTERVAL 6 DAY)
      ORDER BY a.date, a.screening_time'
 );
+$voStmt->execute();
 $slotsByFilm = [];
-while ($vo = $voRes->fetch(PDO::FETCH_ASSOC)) {
+while ($vo = $voStmt->fetch(PDO::FETCH_ASSOC)) {
     $slotsByFilm[(int)$vo['film_id']][] = $vo;
 }
 
 $filme = [];
 while ($f = $filmeRes->fetch(PDO::FETCH_ASSOC)) {
     $id = (int)$f['film_id'];
-    $filme[] = ['film' => $f, 'slots' => $slotsByFilm[$id] ?? []];
+    $slots = $slotsByFilm[$id] ?? [];
+    // Today's next showtimes (fallback: the next upcoming day).
+    $heuteSlots = array_values(array_filter(
+        $slots,
+        static fn(array $s): bool => (string)($s['date'] ?? '') === $heuteIso
+    ));
+    $naechste = array_slice($heuteSlots !== [] ? $heuteSlots : $slots, 0, 3);
+    $filme[] = [
+        'film'       => $f,
+        'slots'      => $slots,
+        'heuteSlots' => $heuteSlots,
+        'naechste'   => $naechste,
+        'anzahl'     => count($slots),
+    ];
 }
 
 // Hero stage: next upcoming premiere, otherwise the film-richest film.

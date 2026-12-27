@@ -71,7 +71,7 @@ def apply_blueprints(transport: Transport, log: LogPipeline) -> int:
     for name in names:
         args = [
             "--profile", "sso", "exec", "-T", "authentik-server",
-            "ak", "apply_blueprint", f"/blueprints/{name}",
+            "ak", "apply_blueprint", f"/blueprints/custom/{name}",
         ]
         result = transport.run(compose_argv(files, paths.dev_env_file(), args), 120, cwd)
         if result.rc == 0:

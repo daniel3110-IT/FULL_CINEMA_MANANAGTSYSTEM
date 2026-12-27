@@ -49,6 +49,13 @@ $svcTile = static function (array $entry): void {
 <h1 class="ch-title"><?= e(__t('Services & Launcher', 'Services & launcher')) ?></h1>
 <?php endif; ?>
 
+<?php // Rev. 103: Admin Overview ("Admin-Übersicht") as the primary block of
+      // Start & Übersicht for admin roles — system health, user/sync stats,
+      // quick admin actions and service status cards (RBAC-gated). ?>
+<?php if (!empty($adminUebersicht)) : ?>
+    <?php require __DIR__ . '/_management_admin_overview.php'; ?>
+<?php endif; ?>
+
 <?php // Rev. 92/95: card-based launcher split into Internal Services / Apps,
       // External Systems & Portals and Nextcloud Apps (registry: service_launcher.php). ?>
 <?php if ($launcherIntern === [] && $launcherExtern === [] && empty($ncPortale)) : ?>

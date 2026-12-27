@@ -25,7 +25,8 @@ require_once __DIR__ . '/auth.php';
 function app_modus(): string
 {
     $m = strtolower(trim((string)(getenv('CINEHAUS_APP_MODE') ?: 'all')));
-    return in_array($m, ['all', 'api', 'public', 'admin', 'pos', 'control'], true) ? $m : 'all';
+    // Rev. 107: + kiosk_display (public, zero-auth Digital Signage container).
+    return in_array($m, ['all', 'api', 'public', 'admin', 'pos', 'control', 'kiosk_display'], true) ? $m : 'all';
 }
 
 /**
@@ -39,6 +40,8 @@ function modus_routen(string $modus): array
         'seats', 'reservation_ticket', 'write_review', 'reviews', 'imprint', 'privacy',
         'register', 'login', 'logout', 'account', 'specials', 'deals', 'vouchers',
         'snacks', 'combo', 'film', 'accessibility', 'gallery', 'gruppenkino', 'news', 'faq',
+        // Rev. 105: unified public Gallery (5 subcategories incl. interactive 2D floor plan).
+        'galerie',
         'gastronomie', 'bar',
         // Rev. 98: cinema merchandise shop (Gastronomie & Shop -> Shop).
         'shop',
@@ -51,14 +54,21 @@ function modus_routen(string $modus): array
         // redirect URI (http://localhost:8081/?seite=sso_callback); sso is the
         // cross-container hand-off redemption target (Rev. 89 seamless SSO).
         'sso', 'sso_callback',
+        // Rev. 107: public localized RSS feed of the internal cinema news.
+        'news_rss',
+        // Rev. 107: public zero-auth Digital Signage (kiosk page + public API).
+        'display', 'api_public_display',
     ];
     $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback'];
+    // Rev. 107: public zero-auth Digital Signage container (kiosk display).
+    $kioskDisplay = ['display', 'api_public_display', 'news_rss'];
     $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback'];
     return match ($modus) {
         'public'  => $public,
         'api'     => [],
         'pos'     => $pos,
         'control' => $control,
+        'kiosk_display' => $kioskDisplay,
         // Admin-Suite: Internal Management + Website-Admin + SSO entry, but NOT
         // the POS workspace and NOT the Cinema Control Center (own containers).
         // Rev. 87: the management AI chat endpoints (JSON, dispatched before the
@@ -111,6 +121,7 @@ function modus_start_route(?string $modus = null): string
         'admin'   => ist_webadmin() ? 'admin_panel' : 'management',
         'pos'     => 'admin_pos',
         'control' => 'cinema_control',
+        'kiosk_display' => 'display',
         default   => 'home',
     };
 }

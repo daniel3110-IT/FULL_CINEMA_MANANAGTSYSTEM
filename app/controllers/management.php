@@ -158,5 +158,11 @@ foreach ($mcWidgetKatalog as [$mcRoute, $mcRecht, [$mcDe, $mcEn], $mcIco]) {
 // the Management-Interface navigation is rendered by the unified panel shell
 // from includes/management_nav.php (see includes/admin_panel_shell.php).
 
+// Rev. 103: restore the Admin Overview ("Admin-Übersicht") as the primary
+// block of Start & Übersicht — system health, user/sync stats, quick admin
+// actions and service status cards. RBAC-gated (mgmt or admin rights only).
+require_once __DIR__ . '/../includes/admin_overview.php';
+$adminUebersicht = admin_overview_darf() ? admin_overview_daten() : null;
+
 // G8-02 Phase 3: render the view only when the controller did not abort early.
 $renderView = true;

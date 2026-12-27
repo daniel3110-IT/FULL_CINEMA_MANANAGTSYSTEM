@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="VIP Lounge &amp; Recliner">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#251536"/><stop offset="1" stop-color="#0b0714"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e5c158" stop-opacity=".55"/><stop offset="1" stop-color="#e5c158" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<circle cx="1200" cy="280" r="240" fill="url(#glow)"/>
+<rect x="1150" y="150" width="8" height="420" fill="#3a2f55"/>
+<circle cx="1154" cy="140" r="34" fill="#e5c158" opacity=".9"/>
+<path d="M240,560 q0,-90 80,-90 l60,0 q80,0 80,90 l0,170 q0,30 -30,30 l-160,0 q-30,0 -30,-30 z" fill="#2a2140" stroke="#5b5480" stroke-width="4"/>
+<rect x="300" y="470" width="140" height="56" rx="22" fill="#3a2c5c"/>
+<rect x="264" y="690" width="172" height="26" rx="12" fill="#1c1530"/>
+<path d="M760,560 q0,-90 80,-90 l60,0 q80,0 80,90 l0,170 q0,30 -30,30 l-160,0 q-30,0 -30,-30 z" fill="#2a2140" stroke="#5b5480" stroke-width="4"/>
+<rect x="820" y="470" width="140" height="56" rx="22" fill="#3a2c5c"/>
+<rect x="784" y="690" width="172" height="26" rx="12" fill="#1c1530"/>
+<rect x="580" y="600" width="110" height="14" rx="6" fill="#4a3f6d"/>
+<rect x="626" y="614" width="18" height="120" fill="#4a3f6d"/>
+<rect x="612" y="548" width="46" height="56" rx="6" fill="#ff8c00" opacity=".9"/>
+<line x1="635" y1="548" x2="635" y2="500" stroke="#ffd9a0" stroke-width="5"/>
+<rect x="0" y="760" width="1600" height="140" fill="#080611" opacity=".8"/>
+<text x="1552" y="52" text-anchor="end" font-family="system-ui, sans-serif" font-size="20" letter-spacing="7" fill="#e5c158" opacity=".85">CINEHAUS</text>
+</svg>

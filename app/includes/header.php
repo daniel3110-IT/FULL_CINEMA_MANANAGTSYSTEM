@@ -285,7 +285,10 @@ $mcWebsiteUrl = $mcHandoff
                 // Rev. 65 (OT-003): "Classics and film collections" live EXCLUSIVELY
                 // in the Management-Interface Filmarchiv (admin_films_archive) — no
                 // public/main-navigation entries here.
-                'gallery'      => [__t('Galerie', 'Gallery'), 'image'],
+                // Rev. 105c: Galerie is ONE flat nav link — every subcategory
+                // (Lageplan/Map, Kinosäle, Foyer, Bar, Technik, Fotogalerie) is
+                // reached ONLY through the Gallery page tabs (?seite=galerie&tab=…).
+                'galerie'      => [__t('Galerie', 'Gallery'), 'image'],
                 'news'         => [__t('News', 'News'), 'mail'],
             ];
             $angeboteNav = [
@@ -302,7 +305,9 @@ $mcWebsiteUrl = $mcHandoff
                 'shop' => [__t('Shop', 'Shop'), 'shop'],
             ];
             $infoNav = [
-                'seating_chart'        => [__t('Saalplan', 'Seating chart'), 'seat'],
+                // Rev. 106b (client order): "Saalplan" removed from the Info menu —
+                // the seat plans now live under Galerie → Kinosäle & Lounges
+                // (the ?seite=seating_chart route stays reachable directly).
                 'reviews' => [__t('Rezensionen', 'Reviews'), 'star'],
                 // Rev. 83 (S18): public FAQ / knowledge base.
                 'faq' => [__t('FAQ', 'FAQ'), 'info'],

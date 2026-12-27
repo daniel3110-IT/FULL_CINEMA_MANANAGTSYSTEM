@@ -73,6 +73,8 @@ enum Seite: string
     case Accessibility     = 'accessibility';
     // Rev. 48 (M1): public photo gallery (Fotogalerie)
     case Gallery              = 'gallery';
+    // Rev. 105: unified public Gallery (5 subcategories incl. interactive 2D floor plan).
+    case Galerie              = 'galerie';
     // Rev. 80: public Gruppenkino — universal access (guest, logged-in, POS).
     case Gruppenkino          = 'gruppenkino';
     // Rev. 48.1: Film archive direct nav entry
@@ -128,6 +130,10 @@ enum Seite: string
     case AdminTimeline        = 'admin_timeline';
     // Rev. 48 (M1): photo gallery admin CRUD (mgmt)
     case AdminGallery         = 'admin_gallery';
+    // Rev. 103: Management Center Galerie subcategories — Vector Map, VectorCraft, PhotoCraft.
+    case GalleryVectorMap     = 'gallery_vector_map';
+    case GalleryVectorCraft   = 'gallery_vectorcraft';
+    case GalleryPhotoCraft    = 'gallery_photocraft';
     // Rev. 53: SaaS extensions — dynamic pricing, loyalty, webhook queue (mgmt)
     case AdminPricingRules    = 'admin_pricing_rules';
     case AdminLoyalty         = 'admin_loyalty';
@@ -191,6 +197,14 @@ enum Seite: string
     case AdminSimContainers = 'admin_sim_containers';
     // Rev. 94: dark-mode Groups & Roles manager (Management Center).
     case AdminGroupsRoles   = 'admin_groups_roles';
+    // Rev. 107: Digital Signage kiosk display (public, zero-auth) + public API.
+    case Display            = 'display';
+    case ApiPublicDisplay   = 'api_public_display';
+    // Rev. 107: public localized RSS feed of the internal cinema news.
+    case NewsRss            = 'news_rss';
+    // Rev. 107: protected Signage admin + VectorCraft/PhotoCraft generator API.
+    case AdminSignage       = 'admin_signage';
+    case AdminCraft         = 'admin_craft';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
@@ -226,6 +240,7 @@ enum Seite: string
             self::Film               => 'Filmdetails – CINEHAUS',
             self::Accessibility   => 'Accessibility – CINEHAUS',
             self::Gallery            => 'Fotogalerie – CINEHAUS',
+            self::Galerie            => 'Galerie – CINEHAUS',
             self::Gruppenkino        => 'Gruppenkino – CINEHAUS',
             self::AdminSnacks        => 'Admin-Interface: Snacks – CINEHAUS',
             self::AdminSpecials      => 'Admin-Interface: Specials & Deals – CINEHAUS',
@@ -261,6 +276,10 @@ enum Seite: string
             self::AdminPanel         => 'Admin-Interface – CINEHAUS',
             self::AdminTimeline      => 'Admin-Interface: Vorführungs-Zeitplan – CINEHAUS',
             self::AdminGallery       => 'Admin-Interface: Fotogalerie – CINEHAUS',
+            // Rev. 103: Galerie subcategories.
+            self::GalleryVectorMap   => 'Galerie: Interaktiver Kino-Lageplan (Vector Map) – CINEHAUS',
+            self::GalleryVectorCraft => 'Galerie: VectorCraft Technik-Grafiken – CINEHAUS',
+            self::GalleryPhotoCraft  => 'Galerie: PhotoCraft Kino-Impressionen – CINEHAUS',
             self::AdminPricingRules  => 'Admin-Interface: Preisregeln – CINEHAUS',
             self::AdminLoyalty       => 'Admin-Interface: Treuepunkte – CINEHAUS',
             self::AdminLoyaltyTiers  => 'Management-Interface: Treue-Stufen & Prämien – CINEHAUS',
@@ -304,6 +323,12 @@ enum Seite: string
             self::AdminSimContainers => 'Management Center: Simulation & Test Containers – CINEHAUS',
             // Rev. 94: Groups & Roles manager.
             self::AdminGroupsRoles   => 'Management Center: Gruppen & Rollen – CINEHAUS',
+            // Rev. 107: Digital Signage + craft generators.
+            self::Display            => 'Kino-Display – CINEHAUS',
+            self::ApiPublicDisplay   => 'Kino-Display API – CINEHAUS',
+            self::NewsRss            => 'News RSS – CINEHAUS',
+            self::AdminSignage       => 'Management Center: Kino-Display (Signage) – CINEHAUS',
+            self::AdminCraft         => 'Management Center: VectorCraft & PhotoCraft – CINEHAUS',
         };
     }
 }
@@ -326,8 +351,12 @@ $altRouten = [
     'restaurant' => 'gastronomie',
     // Rev. 84 (S3): public bar & lounge route alias.
     'lounge-bar' => 'bar',
-    // Rev. 48 (M1): legacy alias for the photo gallery + its admin page
-    'galerie' => 'gallery', 'admin_galerie' => 'admin_gallery',
+    // Rev. 105: 'galerie' is now its own unified Gallery route (was an alias to
+    // the photo gallery before); the photo gallery keeps its 'gallery' route.
+    'admin_galerie' => 'admin_gallery',
+    // Rev. 103: Galerie subcategory short aliases (Vector Map / VectorCraft / PhotoCraft).
+    'vectormap' => 'gallery_vector_map', 'vectorcraft' => 'gallery_vectorcraft',
+    'photocraft' => 'gallery_photocraft',
     'admin_filme_archiv' => 'admin_films_archive',
     'admin_films_archiv' => 'admin_films_archive',   // Rev. 70: legacy alias
     'admin_filme' => 'admin_films', 'admin_kinoplan' => 'admin_schedule',
@@ -455,6 +484,37 @@ if ($gueltig && $roh === 'admin_sim_containers' && isset($_GET['api'])) {
     exit;
 }
 
+// Rev. 107: public localized RSS feed (raw XML, no layout, no auth).
+if ($gueltig && $roh === 'news_rss') {
+    include __DIR__ . '/pages/news_rss.php';
+    exit;
+}
+
+// Rev. 107: public unauthenticated Digital Signage API (JSON, no layout).
+if ($gueltig && $roh === 'api_public_display') {
+    include __DIR__ . '/pages/api_public_display.php';
+    exit;
+}
+
+// Rev. 107: standalone zero-auth kiosk display shell (own HTML document, no
+// header/nav/footer) — /display (and ?seite=display).
+if ($gueltig && $roh === 'display') {
+    include __DIR__ . '/pages/display.php';
+    exit;
+}
+
+// Rev. 107: protected signage JSON API (screens/pairing/playlist/live ops).
+if ($gueltig && $roh === 'admin_signage' && isset($_GET['api'])) {
+    include __DIR__ . '/pages/admin_signage_api.php';
+    exit;
+}
+
+// Rev. 107: protected VectorCraft & PhotoCraft generator JSON API.
+if ($gueltig && $roh === 'admin_craft') {
+    include __DIR__ . '/pages/admin_craft_api.php';
+    exit;
+}
+
 // Navigation im Header anzeigen; reine Teilseiten brauchen kein eigenes Layout.
 $navigation = true;
 
@@ -480,6 +540,8 @@ $adminShellRoutes = [
     'admin_system', 'admin_ai', 'admin_knowledge',
     'admin_api', 'admin_nextcloud', 'admin_api_view',
     'admin_gallery',
+    // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft) in the panel shell.
+    'gallery_vector_map', 'gallery_vectorcraft', 'gallery_photocraft',
     'admin_films_archive',
     'admin_pricing_rules',
     'admin_loyalty',
@@ -514,6 +576,8 @@ $adminShellRoutes = [
     'admin_sim_containers',  // Simulation & Test Containers (admins only)
     // Rev. 94: dark-mode Groups & Roles manager.
     'admin_groups_roles',
+    // Rev. 107: Digital Signage admin (screens, pairing, playlist, live ops).
+    'admin_signage',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

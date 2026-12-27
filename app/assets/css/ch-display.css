@@ -1,0 +1,214 @@
+/* ===========================================================================
+   CINEHAUS – Kiosk Display (Rev. 107)
+   Fullscreen, zero-chrome Digital Signage styling. Uses the CineHouse brand
+   tokens (obsidian canvas, crimson→amber gradient, champagne gold). Hides
+   scrollbars + mouse cursor for Smart-TV / kiosk browsers.
+   =========================================================================== */
+:root {
+    --dsp-bg: #090a0f;
+    --dsp-surface: #12141d;
+    --dsp-surface2: #1a1d28;
+    --dsp-text: #eef1f8;
+    --dsp-muted: #9aa3b5;
+    --dsp-gold: #e5c158;
+    --dsp-crimson: #ff2a5f;
+    --dsp-amber: #ff8c00;
+    --dsp-green: #34d399;
+    --dsp-red: #f87171;
+    --dsp-gradient: linear-gradient(135deg, #ff2a5f 0%, #ff8c00 100%);
+}
+
+html, body { margin: 0; height: 100%; }
+
+.dsp-body {
+    background:
+        radial-gradient(1200px 800px at 85% -10%, rgba(255, 140, 0, 0.18), transparent 60%),
+        radial-gradient(900px 700px at 0% 110%, rgba(255, 42, 95, 0.14), transparent 60%),
+        var(--dsp-bg);
+    color: var(--dsp-text);
+    font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    overflow: hidden;
+    cursor: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.dsp-body::-webkit-scrollbar { display: none; }
+
+.dsp-app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+/* --- Pairing view ---------------------------------------------------------- */
+.dsp-pair {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    text-align: center;
+    padding: 2rem;
+}
+.dsp-pair__brand {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    letter-spacing: 0.12em;
+    background: var(--dsp-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.dsp-pair__hint { margin: 0; color: var(--dsp-muted); font-size: 1.3rem; }
+.dsp-pair__code {
+    font-family: 'Courier New', monospace;
+    font-size: clamp(3rem, 12vw, 9rem);
+    font-weight: 800;
+    letter-spacing: 0.35em;
+    color: var(--dsp-gold);
+    padding: 0.4em 0.6em;
+    border: 2px dashed rgba(229, 193, 88, 0.5);
+    border-radius: 24px;
+}
+.dsp-pair__status { margin: 0; color: var(--dsp-muted); font-size: 1.2rem; }
+
+/* --- Main frame ------------------------------------------------------------ */
+.dsp-frame { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.dsp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid rgba(229, 193, 88, 0.18);
+    background: rgba(9, 10, 15, 0.7);
+}
+.dsp-brand {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    letter-spacing: 0.08em;
+    background: var(--dsp-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.dsp-clock { font-variant-numeric: tabular-nums; font-size: clamp(1.4rem, 2.6vw, 2.4rem); font-weight: 700; color: var(--dsp-gold); }
+
+.dsp-main { flex: 1; min-height: 0; display: grid; gap: 1.4rem; padding: 1.4rem 2rem; overflow: hidden; }
+.dsp-main[data-layout="FOYER_SPLIT"] { grid-template-columns: 1.35fr 1fr; }
+.dsp-main[data-layout="BOX_OFFICE_COLS"],
+.dsp-main[data-layout="CONCESSION_BOARD"],
+.dsp-main[data-layout="AUDITORIUM_DOOR"] { grid-template-columns: 1fr; }
+
+.dsp-media {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--dsp-surface);
+    border: 1px solid rgba(229, 193, 88, 0.25);
+}
+.dsp-media img, .dsp-media video, .dsp-media iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+}
+.dsp-media__cap {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 1rem 1.2rem;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), transparent);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* --- Showtime list (foyer) ------------------------------------------------- */
+.dsp-shows { display: flex; flex-direction: column; gap: 0.9rem; overflow: hidden; }
+.dsp-show {
+    display: grid;
+    grid-template-columns: 84px 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    border-radius: 16px;
+    background: var(--dsp-surface);
+    border: 1px solid rgba(148, 163, 204, 0.16);
+}
+.dsp-show__poster { width: 84px; height: 120px; object-fit: cover; border-radius: 10px; background: #0b0e15; }
+.dsp-show__title { font-size: 1.35rem; font-weight: 700; }
+.dsp-show__meta { color: var(--dsp-muted); font-size: 1rem; margin-top: 0.2rem; }
+.dsp-show__time { font-variant-numeric: tabular-nums; font-size: 1.9rem; font-weight: 800; color: var(--dsp-gold); text-align: right; }
+.dsp-show.is-next { border-color: var(--dsp-amber); box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.35); }
+.dsp-badge-soon {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--dsp-gradient);
+    color: #0b0e15;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+/* --- Box office columns ---------------------------------------------------- */
+.dsp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; overflow: hidden; }
+.dsp-col { background: var(--dsp-surface); border-radius: 16px; padding: 0.9rem; border: 1px solid rgba(229, 193, 88, 0.2); overflow: hidden; }
+.dsp-col__hall { font-size: 1.3rem; font-weight: 800; color: var(--dsp-gold); margin-bottom: 0.6rem; }
+.dsp-col__item { display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid rgba(148, 163, 204, 0.12); }
+.dsp-col__item img { width: 44px; height: 64px; object-fit: cover; border-radius: 6px; }
+.dsp-col__t { font-weight: 700; font-size: 0.98rem; }
+.dsp-col__m { color: var(--dsp-muted); font-size: 0.82rem; }
+
+/* --- Auditorium door + traffic light --------------------------------------- */
+.dsp-door { display: flex; flex-direction: column; gap: 1.2rem; }
+.dsp-door__film { display: flex; gap: 1.4rem; align-items: center; }
+.dsp-door__poster { width: 180px; height: 260px; object-fit: cover; border-radius: 16px; }
+.dsp-door__title { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 800; margin: 0; }
+.dsp-door__times { color: var(--dsp-muted); font-size: 1.4rem; margin-top: 0.6rem; }
+.dsp-light {
+    margin-top: auto;
+    border-radius: 22px;
+    padding: 1.6rem;
+    text-align: center;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+.dsp-light.is-open { background: rgba(52, 211, 153, 0.16); border: 3px solid var(--dsp-green); color: var(--dsp-green); }
+.dsp-light.is-closed { background: rgba(248, 113, 113, 0.12); border: 3px solid var(--dsp-red); color: var(--dsp-red); }
+
+/* --- Concession board ------------------------------------------------------ */
+.dsp-conc { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; overflow: hidden; }
+.dsp-conc__cat { background: var(--dsp-surface); border-radius: 16px; padding: 1rem; border: 1px solid rgba(229, 193, 88, 0.2); }
+.dsp-conc__cat h3 { margin: 0 0 0.6rem; color: var(--dsp-gold); font-size: 1.3rem; }
+.dsp-conc__row { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.35rem 0; border-top: 1px solid rgba(148, 163, 204, 0.12); font-size: 1.05rem; }
+.dsp-conc__row.is-out { opacity: 0.5; text-decoration: line-through; }
+.dsp-conc__out { color: var(--dsp-red); font-weight: 800; font-size: 0.85rem; margin-left: 0.4rem; }
+
+/* --- Ticker ---------------------------------------------------------------- */
+.dsp-ticker {
+    height: 54px;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid rgba(229, 193, 88, 0.18);
+    background: rgba(9, 10, 15, 0.85);
+    display: flex;
+    align-items: center;
+}
+.dsp-ticker__track { display: inline-block; padding-left: 100%; animation: dsp-scroll 28s linear infinite; font-size: 1.3rem; color: var(--dsp-gold); }
+@keyframes dsp-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+/* --- Portrait orientation -------------------------------------------------- */
+.dsp-body[data-orientation="PORTRAIT"] .dsp-main[data-layout="FOYER_SPLIT"] { grid-template-columns: 1fr; grid-template-rows: 1.3fr 1fr; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dsp-ticker__track { animation: none; padding-left: 0; }
+}
+
+/* --- Layout content column + media visibility (Rev. 107) ------------------- */
+.dsp-content { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dsp-main[data-layout="BOX_OFFICE_COLS"] .dsp-media,
+.dsp-main[data-layout="CONCESSION_BOARD"] .dsp-media,
+.dsp-main[data-layout="AUDITORIUM_DOOR"] .dsp-media { display: none; }
+

@@ -1,0 +1,20 @@
+{
+  "modules": {
+    "nextcloud_files": {
+      "next_index": 2500
+    },
+    "nextcloud_events": {
+      "done": {
+        "completed": 350,
+        "current": 300,
+        "future": 250
+      }
+    },
+    "dolibarr_records": {
+      "next_index": 220
+    },
+    "talk_messages": {
+      "next_index": 500
+    }
+  }
+}

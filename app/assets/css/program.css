@@ -2,6 +2,11 @@
  * Rev. 101: collapsible programme schedule ("Aktuelles Programm", seite=program).
  * Day → film → hall accordion cards with time-slot badges and auditorium tags.
  * All colours come from the shared --ch-* design tokens.
+ *
+ * Rev. 104 (UI/UX redesign): readable typography + scannability —
+ *   - sticky day header while an open day is scrolled
+ *   - larger tabular time badges (the primary booking trigger)
+ *   - pill hall chips, wider meta spacing, reduced-motion guard
  */
 
 .prog-toolbar {
@@ -22,7 +27,7 @@
     border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
     border-radius: 14px;
     background: var(--ch-color-surface-2, var(--ch-color-surface, transparent));
-    overflow: hidden;
+    /* Rev. 104: no overflow clip so the open day header can stick. */
 }
 
 .prog-day__summary {
@@ -34,6 +39,17 @@
     list-style: none;
     font-weight: 600;
     color: var(--ch-color-text);
+    border-radius: 14px;
+}
+
+.prog-day[open] > .prog-day__summary {
+    position: sticky;
+    top: 60px;                       /* clears the sticky .ch-nav */
+    z-index: 2;
+    border-radius: 14px 14px 0 0;
+    border-bottom: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+    background: var(--ch-color-surface-2, #1a1d28);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .prog-day__summary::-webkit-details-marker { display: none; }
@@ -47,20 +63,27 @@
 
 .prog-day[open] > .prog-day__summary::before { transform: rotate(90deg); }
 
-.prog-day__date { font-size: 1.02rem; }
+.prog-day__date {
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
 
 .prog-day__count {
     margin-left: auto;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--ch-color-muted, #9aa0b4);
     white-space: nowrap;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.14));
+    border-radius: var(--ch-radius-pill, 999px);
 }
 
 .prog-day__body {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 0 1rem 1rem;
+    gap: 0.65rem;
+    padding: 0.25rem 1rem 1rem;
 }
 
 /* ---- Film accordion ------------------------------------------------------ */
@@ -75,7 +98,7 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
-    padding: 0.65rem 0.85rem;
+    padding: 0.7rem 0.9rem;
     cursor: pointer;
     list-style: none;
     color: var(--ch-color-text);
@@ -92,54 +115,107 @@
 
 .prog-film[open] > .prog-film__summary::before { transform: rotate(90deg); }
 
-.prog-film__title { flex: 1 1 auto; font-weight: 600; }
+.prog-film__title {
+    flex: 1 1 auto;
+    font-weight: 600;
+    font-size: 1.04rem;
+}
 
 .prog-film__count {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--ch-color-muted, #9aa0b4);
     white-space: nowrap;
 }
 
-.prog-film__body { padding: 0 0.85rem 0.85rem; }
+.prog-film__body { padding: 0.1rem 0.9rem 0.95rem; }
 
 /* ---- Hall rows + time-slot badges ---------------------------------------- */
 .prog-hall {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     flex-wrap: wrap;
-    padding-block: 0.3rem;
+    padding-block: 0.35rem;
 }
 
 .prog-hall__tag { white-space: nowrap; }
 
-.prog-hall__slots { margin: 0; }
+.prog-hall__tag .ch-saal-chip {
+    padding: 0.22rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.14));
+    border-radius: var(--ch-radius-pill, 999px);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.prog-hall__slots {
+    margin: 0;
+    gap: 0.5rem;
+}
+
+/* Rev. 104: time badge = the primary booking trigger — larger, tabular, gold. */
+.prog-slot {
+    padding: 0.42rem 0.95rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-color: rgba(229, 193, 88, 0.30);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+        var(--ch-color-surface-2, #1a1d28);
+}
+
+.prog-slot:hover,
+.prog-slot:focus-visible {
+    background: var(--ch-color-accent);
+    border-color: var(--ch-color-accent);
+    color: var(--ch-color-on-accent);
+}
 
 .prog-slot__time {
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
 }
 
 .prog-film__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
+    gap: 0.5rem 0.9rem;
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
     color: var(--ch-color-muted, #9aa0b4);
 }
 
-.prog-film__desc { margin: 0.4rem 0 0; }
+.prog-film__desc { margin: 0.45rem 0 0; }
 
 .prog-film__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.65rem;
+    margin-top: 0.7rem;
+}
+
+/* Rev. 104: "+N weitere" slot chip (home + programme premiere previews). */
+.ch-slot--mehr {
+    border-style: dashed;
+    color: var(--ch-color-muted, #9aa0b4);
+    font-weight: 600;
+}
+
+.ch-slot--mehr:hover {
+    color: var(--ch-color-on-accent);
 }
 
 @media (max-width: 640px) {
     .prog-day__summary { flex-wrap: wrap; }
     .prog-day__count { margin-left: 0; }
+    .prog-hall { align-items: flex-start; }
+    .prog-slot { padding: 0.38rem 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prog-day__summary::before,
+    .prog-film__summary::before { transition: none; }
 }

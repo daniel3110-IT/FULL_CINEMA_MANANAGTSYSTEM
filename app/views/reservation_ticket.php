@@ -5,8 +5,16 @@
  * Variables are provided by the controller (app/controllers/reservation_ticket.php).
  */
 
+require_once __DIR__ . '/../includes/media_paths.php';
+
 ?>
 <h1 class="ch-title">Ticket reservieren</h1>
+<?php
+// Rev. 99: optional generated VIP pass artwork (renders only when the asset exists).
+$ticketArtwork = cinema_asset_url('media/gallery/vip-pass-artwork.webp');
+if ($ticketArtwork !== null) : ?>
+    <img class="ch-img" src="<?= e($ticketArtwork) ?>" alt="" loading="lazy">
+<?php endif; ?>
 
 <?php if ($erfolg && $zusammenfassung !== null) : ?>
     <div class="ch-alert ch-alert--success" role="status">

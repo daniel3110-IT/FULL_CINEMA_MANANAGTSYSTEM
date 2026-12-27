@@ -98,7 +98,10 @@ body:has(.ch-meganav) {
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 0.75rem;
     min-width: 280px;
-    max-width: min(760px, 92vw);
+    /* Rev. 106d: wider panel (was 760px) so the 4 "System & Infrastruktur"
+     * groups (Infrastruktur & Status · KI & Logs · Inhalte & Katalog ·
+     * Galerie) fit without cutting the right column. */
+    max-width: min(980px, 95vw);
     max-height: 70vh;
     overflow: auto;
     padding: 0.8rem;
@@ -106,6 +109,13 @@ body:has(.ch-meganav) {
     border: 1px solid var(--mc-border);
     border-radius: 12px;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Rev. 106d: right-hand categories (Benutzer & HR · System & Infrastruktur)
+ * anchor their panel to the right edge — it no longer overflows the viewport. */
+.ch-meganav__cat:nth-last-child(-n+2) .ch-meganav__panel {
+    left: auto;
+    right: 0;
 }
 
 .ch-meganav__sublabel {

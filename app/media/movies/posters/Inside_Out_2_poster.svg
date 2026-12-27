@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Poster: Inside Out 2">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#3a2a6c"/><stop offset="1" stop-color="#101a3c"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="372" height="572" rx="10" fill="none" stroke="#7cf2c4" stroke-width="1.5" opacity="0.55"/>
+  <g><circle cx="120" cy="140" r="46" fill="#7cf2c4" opacity="0.55"/><circle cx="290" cy="110" r="34" fill="#7cf2c4" opacity="0.55"/><circle cx="210" cy="250" r="70" fill="#7cf2c4" opacity="0.3"/><circle cx="320" cy="330" r="28" fill="#ff6f91" opacity="0.5"/><path d="M 70 400 Q 200 340 330 400" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.25"/></g>
+  <rect x="14" y="430" width="372" height="156" fill="#101a3c" opacity="0.78"/>
+  <text x="200" y="478" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="35" fill="#f4fbff" letter-spacing="1">Inside Out 2</text>
+  <text x="200" y="536" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#7cf2c4">ANIMATION · 2024</text>
+  <text x="200" y="572" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10" letter-spacing="5" fill="#9aa4b8">CINEHAUS · ORIGINAL POSTER</text>
+</svg>

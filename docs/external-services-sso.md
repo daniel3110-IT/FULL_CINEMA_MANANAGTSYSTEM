@@ -273,3 +273,46 @@ Afterwards: `bash dev_and_test/docker_containers/bin/authentik-provision.sh`
 `dolibarr` + `invoice-ninja` so the new compose env/network applies.
 
 Full change log: `docs/01_project_topics/00_OPEN_TOPICS/Rev100_Remediation/01_sso_ai_pos_ui_fix.md`.
+
+## 9. Rev. 106c: "kein automatisches SSO" — 404 on `/apps/user_oidc/login/1` fixed
+
+Symptoms seen in the browser:
+
+| URL | Symptom | Root cause | Fix |
+|---|---|---|---|
+| `localhost:8080/apps/user_oidc/login/1` | Nextcloud "Seite nicht gefunden" (404) | The `user_oidc` provider is registered with the **identifier `authentik`** (`occ user_oidc:provider authentik …`) — the login route is `/apps/user_oidc/login/authentik`. The numeric `1` route only exists for numeric provider ids. | `externe_portale_oidc_login_path()` default → identifier path; `bin/nc-oidc-provision.sh` probes the live route and persists the working path (app/cache + .env). |
+| `localhost:8092` (Dolibarr) | Login form (no SSO) | Dolibarr has no native OIDC; LDAP login only. | `bin/ldap-login-provision.sh` (LDAP form, same OpenLDAP creds). Zero-prompt needs an Authentik proxy outpost (ForwardAuth sidecar) — infrastructure decision, not applied automatically. |
+| `localhost:8093/login` (Invoice Ninja) | "Sign in with Authentik SSO" button — not automatic | compose had `OIDC_AUTO: "false"` | compose now sets `OIDC_AUTO: "true"` → the login page redirects to Authentik automatically (recreate `invoice-ninja`). |
+
+Additional change: **all Authentik OIDC providers (blueprints 01–05) now use
+`default-provider-authorization-implicit-consent`** (was `…-explicit-consent`).
+The explicit-consent flow showed an extra consent screen per application on
+first login — implicit consent is what makes the cross-application handshake
+silent (zero prompts) once the Authentik session exists.
+
+### 9.1 Apply the fix (host, Dev/Test)
+
+```bash
+# 1) Authentik blueprints (implicit consent) + discovery check
+bash dev_and_test/docker_containers/bin/authentik-provision.sh
+# 2) Nextcloud user_oidc provider + login-route probe (writes the path cache)
+bash dev_and_test/docker_containers/bin/nc-oidc-provision.sh
+# 3) Invoice Ninja: recreate to pick up OIDC_AUTO=true
+cd dev_and_test/docker_containers && docker compose --profile erp up -d invoice-ninja
+# 4) Verify (expects 30x redirects)
+bash dev_and_test/docker_containers/bin/sso-downstream-provision.sh
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/apps/user_oidc/login/authentik
+```
+
+### 9.2 How the portal resolves the Nextcloud OIDC path (Rev. 106c)
+
+1. `CINEHAUS_NC_OIDC_LOGIN_PATH` env (docker-compose `x-app-env` / stack `.env`)
+2. `app/cache/nc_oidc_login_path.txt` — written by `nc-oidc-provision.sh` after
+   probing (bind-mounted app dir → effective without container restart)
+3. Fallback `/apps/user_oidc/login/authentik`
+
+`service_launcher.php` (nextcloud tile) and `externe_portale.php` (all
+Nextcloud app cards) share this helper — no hardcoded `/login/1` remains.
+The browser still needs `127.0.0.1 authentik-server` in `/etc/hosts`
+(added by `bin/ldap-login-provision.sh`) so Authentik's compose-internal
+authorize URL resolves in the browser.

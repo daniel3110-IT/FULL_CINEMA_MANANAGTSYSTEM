@@ -54,8 +54,8 @@ x-app-env: &app-env
   CINEHAUS_INTEGRATIONS_FILE: /etc/cinehaus/integrations.json
   CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
   # Rev. 94: default 300 s (was 120) — launcher hand-off links stay valid longer.
-  # Rev. 101: default 3600 s — SSO hand-off tokens live for a full hour.
-  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-3600}
+  # Rev. 106e: default 72000 s (20 h) — SSO hand-off tokens live 20 hours.
+  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-72000}
   CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
   # Rev. 101: Authentik OIDC env defaults — server-side discovery uses the
   # docker-internal hostname; the authorize redirect targets the browser-facing
@@ -74,6 +74,12 @@ x-app-env: &app-env
   CINEHAUS_URL_NEXTCLOUD: ${CINEHAUS_URL_NEXTCLOUD:-http://localhost:8080}
   CINEHAUS_URL_DOLIBARR: ${CINEHAUS_URL_DOLIBARR:-http://localhost:8092}
   CINEHAUS_URL_INVOICE_NINJA: ${CINEHAUS_URL_INVOICE_NINJA:-http://localhost:8093}
+  # Rev. 107: public zero-auth Digital Signage kiosk display (Foyer-TV :8101).
+  CINEHAUS_URL_KIOSK_DISPLAY: ${CINEHAUS_URL_KIOSK_DISPLAY:-http://localhost:8101}
+  # Rev. 106c: Nextcloud user_oidc login route (written by bin/nc-oidc-provision.sh
+  # after probing: identifier "authentik" or numeric provider id). Empty = PHP
+  # falls back to app/cache/nc_oidc_login_path.txt then the identifier default.
+  CINEHAUS_NC_OIDC_LOGIN_PATH: ${CINEHAUS_NC_OIDC_LOGIN_PATH:-}
 
 # Rev. 39 (N-09/§3.1): explicit networks instead of implicit *_default.
 #   ch_core        internal – web <-> db <-> phpMyAdmin (no host egress)
@@ -111,8 +117,8 @@ services:
       # Rev. 72 (Slice 3): LDAP SSO bridge — shared HMAC secret + handoff
       # target. Values come from .env (secrets never leave the env store).
       CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
-      # Rev. 101: default 3600 s — SSO hand-off tokens live for a full hour.
-      CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-3600}
+      # Rev. 106e: default 72000 s (20 h) — SSO hand-off tokens live 20 hours.
+      CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-72000}
       CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
     volumes:
       - ../../app:/var/www/html
@@ -121,6 +127,9 @@ services:
       # file is missing, Docker creates a DIRECTORY (R-09) -> preflight.sh copies
       # integrations.example.json on first start.
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     logging: *dev-logging
     depends_on:
       db:
@@ -454,6 +463,16 @@ services:
     profiles: ["mail"]
     networks: [ch_integration, ch_edge]
     logging: *dev-logging
+    environment:
+      # Rev. 106l: wizard-less declarative first-run setup (bin/stalwart-provision.sh).
+      # "1" (exported by the script) starts recovery mode; "0"/unset = normal mode.
+      # STALWART_RECOVERY_ADMIN is accepted in every mode (full-access credential,
+      # dev only) and lets stalwart-cli apply stalwart/plan.ndjson.
+      STALWART_RECOVERY_MODE: "${STALWART_RECOVERY_MODE:-0}"
+      STALWART_RECOVERY_ADMIN: "admin:${STALWART_RECOVERY_ADMIN_PASS:-}"
+      # Bind secret for the LDAP Directory object (plan.ndjson references it via
+      # {"@type":"EnvironmentVariable","variableName":"LDAP_BIND_PASSWORD"}).
+      LDAP_BIND_PASSWORD: "${LDAP_ADMIN_PASS:-}"
     ports:
       - "127.0.0.1:8091:8080"
       - "127.0.0.1:8025:25"
@@ -537,7 +556,10 @@ services:
       INVOICE_NINJA_OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
     volumes:
       - cinemagsys_authentik_media:/media
-      - ./authentik/blueprints:/blueprints:ro
+      # Rev. 106f: mount as /blueprints/custom — mounting at /blueprints would
+      # SHADOW the image's built-in system blueprints (default flows!) and the
+      # Authentik DB would never be bootstrapped (discovery 404 everywhere).
+      - ./authentik/blueprints:/blueprints/custom:ro
     depends_on:
       authentik-db:
         condition: service_healthy
@@ -582,7 +604,10 @@ services:
       INVOICE_NINJA_OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
     volumes:
       - cinemagsys_authentik_media:/media
-      - ./authentik/blueprints:/blueprints:ro
+      # Rev. 106f: mount as /blueprints/custom — mounting at /blueprints would
+      # SHADOW the image's built-in system blueprints (default flows!) and the
+      # Authentik DB would never be bootstrapped (discovery 404 everywhere).
+      - ./authentik/blueprints:/blueprints/custom:ro
     depends_on:
       authentik-db:
         condition: service_healthy
@@ -729,7 +754,9 @@ services:
       OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
       OIDC_SCOPES: openid profile email
       OIDC_PROVIDER_LABEL: Authentik SSO
-      OIDC_AUTO: "false"
+      # Rev. 106c: auto-redirect the login page to Authentik (seamless SSO,
+      # no "Sign in with Authentik SSO" click needed).
+      OIDC_AUTO: "true"
     volumes:
       # Rev. 94: persist app storage (Laravel needs a writable storage dir;
       # an unwritable/absent mount makes the container exit → CONNECTION_REFUSED).
@@ -775,6 +802,9 @@ services:
       - ../../app:/var/www/html
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     environment:
       <<: *app-env
       CINEHAUS_APP_MODE: api
@@ -807,6 +837,9 @@ services:
       - ../../app:/var/www/html
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     environment:
       <<: *app-env
       CINEHAUS_APP_MODE: public
@@ -844,6 +877,9 @@ services:
       - ../../app:/var/www/html
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     environment:
       <<: *app-env
       CINEHAUS_APP_MODE: admin
@@ -881,6 +917,9 @@ services:
       - ../../app:/var/www/html
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     environment:
       <<: *app-env
       CINEHAUS_APP_MODE: pos
@@ -918,6 +957,9 @@ services:
       - ../../app:/var/www/html
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      # Rev. 106d: ContainerControl registry (simulation & test containers) for
+      # the Management Center Simulation & Test-Container page (read-only).
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
     environment:
       <<: *app-env
       CINEHAUS_APP_MODE: control
@@ -941,6 +983,66 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  # --- Rev. 107: Digital Signage kiosk display (public, zero-auth) -----------
+  # Standalone kiosk display frontend (:8101) serving /display + /api/public/display/*.
+  # No login required — open http://localhost:8101/?seite=display in a Smart-TV
+  # or kiosk browser (also embeddable via iframe). Health probe on /healthz.php.
+  kiosk-display:
+    build: ./apache
+    container_name: cinemagsys-kiosk-display
+    restart: unless-stopped
+    networks: [ch_core, ch_edge, ch_integration]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8101:80"
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../../app:/var/www/html
+      - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
+      - ./integrations.json:/etc/cinehaus/integrations.json:ro
+      - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro
+    environment:
+      <<: *app-env
+      CINEHAUS_APP_MODE: kiosk_display
+      CINEHAUS_CORE_API_URL: http://core-api:80
+      CINEHAUS_DATA_MODE: direct
+      CINEHAUS_SERVICE_NAME: kiosk-display
+    labels:
+      de.cinehaus.service.name: "Kino-Display (Foyer-TV)"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/healthz.php -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # Rev. 106: coturn TURN server for Nextcloud Talk (was removed in Rev. 51).
+  # Loopback publishing only — dev/Test use.
+  talk-turn:
+    image: coturn/coturn:4.6.2
+    container_name: cinemagsys-talk-turn
+    restart: "no"
+    profiles: ["talk"]
+    networks: [ch_integration, ch_edge]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:3478:3478/udp"
+      - "127.0.0.1:3478:3478/tcp"
+    command:
+      - "--lt-cred-mech"
+      - "--fingerprint"
+      - "--realm=cinehaus.local"
+      - "--user=talk:${TALK_TURN_PASS:-talk-dev-pass}"
+      - "--no-tls"
+      - "--no-dtls"
+      - "--min-port=49160"
+      - "--max-port=49200"
 
 volumes:
   cinemagsys_db_data:

@@ -72,6 +72,23 @@ Per user directive (approved 2026-12-24), the Deepdrift audit cycle of 2026-12-2
 
 The `Report_<DDMMYYYY>/` folder scheme (§1) continues to apply to future cycles.
 
+## 2c. 2026-12-27 Deepdrift audit set (`Report_27122026/`, 8 reports)
+
+Cycle delivered as one folder per §1 (8 `.md` files, within the 10-file cap; every file < 350 lines):
+
+- `Report_27122026/01_Executive_Summary_and_Baseline_Drift.md`
+- `Report_27122026/02_Architecture_and_TechStack_Audit.md`
+- `Report_27122026/03_Database_and_Persistence_Audit.md`
+- `Report_27122026/04_Backend_APIs_and_Domain_Logic_Audit.md`
+- `Report_27122026/05_Frontend_UI_Integration_Audit.md`
+- `Report_27122026/06_Security_Auth_and_Configuration_Audit.md`
+- `Report_27122026/07_Documentation_Drift_Audit.md`
+- `Report_27122026/08_Dead_Code_File_Limits_and_Test_Data_Scatter.md`
+
+Measured baseline 2026-12-27: **112** enum routes · **91** tables · **48** CLI entries ·
+**31 CSS / 30 JS** · container registry **60** services (v2, rev 87). Docs-only cycle
+(no code/compose/schema edits, no deletions, no Git writes).
+
 ## 3. Phase 2 — Planning & Implementation (later)
 
 1. The Markdown documents of the current `Report_<DDMMYYYY>/` folder are
@@ -101,6 +118,8 @@ The `Report_<DDMMYYYY>/` folder scheme (§1) continues to apply to future cycles
 | Folder | Analysis date | Reports |
 |---|---|---:|
 | `Report_19122026/` | 19 December 2026 | 10 |
+| `Report_24.12.2026/` | 24 December 2026 | 6 (flat set per §2b) |
+| `Report_27122026/` | 27 December 2026 | 8 |
 
 ---
 

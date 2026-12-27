@@ -67,7 +67,9 @@ $galerieAlt = static function (array $e) use ($galerieWort): string {
         <?php foreach ($eintraege as $e) : ?>
             <?php $titel = $galerieWort($e, 'titel'); $text = $galerieWort($e, 'text'); ?>
             <figure class="ch-photo">
-                <a class="ch-photo__link" href="<?= e(seite('gallery', ['bild' => $e['id']])) ?>">
+                <a class="ch-photo__link" href="<?= e(seite('gallery', ['bild' => $e['id']])) ?>"
+                   data-gal-lightbox="<?= e(GALERIE_WEB . $e['datei']) ?>"
+                   data-gal-title="<?= e($galerieAlt($e)) ?>">
                     <picture>
                         <?php if (!empty($e['webp'])) : ?>
                             <source srcset="<?= e(GALERIE_WEB . $e['webp']) ?>" type="image/webp">
@@ -86,3 +88,7 @@ $galerieAlt = static function (array $e) use ($galerieWort): string {
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+
+<?php /* Rev. 104: lightbox preview for gallery photos (same script as the management gallery). */ ?>
+<?php $vGalLb = (int)(@filemtime(__DIR__ . '/../assets/js/gallery_lightbox.js') ?: 1); ?>
+<script src="assets/js/gallery_lightbox.js?v=<?= $vGalLb ?>" defer></script>

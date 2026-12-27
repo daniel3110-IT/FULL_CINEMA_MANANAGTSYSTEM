@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Popcorn &amp; Concessions">
+<defs><radialGradient id="bg" cx="45%" cy="30%" r="90%"><stop offset="0" stop-color="#3a1d08"/><stop offset="1" stop-color="#0a0609"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<polygon points="620,470 904,470 962,850 562,850" fill="#ff2a5f"/>
+<polygon points="660,470 690,470 672,850 640,850" fill="#ffffff" opacity=".82"/>
+<polygon points="732,470 762,470 750,850 718,850" fill="#ffffff" opacity=".82"/>
+<polygon points="804,470 834,470 828,850 796,850" fill="#ffffff" opacity=".82"/>
+<polygon points="876,470 906,470 906,850 874,850" fill="#ffffff" opacity=".82"/>
+<ellipse cx="762" cy="470" rx="142" ry="26" fill="#8f1730"/>
+<circle cx="650" cy="420" r="34" fill="#f7d070"/>
+<circle cx="639" cy="409" r="11" fill="#ffe9a8" opacity=".8"/>
+<circle cx="720" cy="392" r="40" fill="#f7d070"/>
+<circle cx="707" cy="379" r="13" fill="#ffe9a8" opacity=".8"/>
+<circle cx="800" cy="400" r="36" fill="#f7d070"/>
+<circle cx="788" cy="388" r="12" fill="#ffe9a8" opacity=".8"/>
+<circle cx="870" cy="428" r="32" fill="#f7d070"/>
+<circle cx="860" cy="418" r="10" fill="#ffe9a8" opacity=".8"/>
+<circle cx="690" cy="350" r="30" fill="#f7d070"/>
+<circle cx="680" cy="340" r="10" fill="#ffe9a8" opacity=".8"/>
+<circle cx="770" cy="336" r="34" fill="#f7d070"/>
+<circle cx="759" cy="325" r="11" fill="#ffe9a8" opacity=".8"/>
+<circle cx="840" cy="356" r="28" fill="#f7d070"/>
+<circle cx="831" cy="347" r="9" fill="#ffe9a8" opacity=".8"/>
+<circle cx="600" cy="452" r="24" fill="#f7d070"/>
+<circle cx="592" cy="444" r="8" fill="#ffe9a8" opacity=".8"/>
+<circle cx="920" cy="452" r="26" fill="#f7d070"/>
+<circle cx="912" cy="444" r="8" fill="#ffe9a8" opacity=".8"/>
+<circle cx="735" cy="300" r="22" fill="#f7d070"/>
+<circle cx="728" cy="293" r="7" fill="#ffe9a8" opacity=".8"/>
+<circle cx="810" cy="296" r="22" fill="#f7d070"/>
+<circle cx="803" cy="289" r="7" fill="#ffe9a8" opacity=".8"/>
+<rect x="1090" y="540" width="140" height="240" rx="14" fill="#1f3b8a"/>
+<rect x="1078" y="512" width="164" height="34" rx="16" fill="#e9edf7"/>
+<line x1="1180" y1="512" x2="1226" y2="420" stroke="#e9edf7" stroke-width="12"/>
+<rect x="1090" y="628" width="140" height="44" fill="#ff8c00" opacity=".9"/>
+<path d="M330,224 l8,18 l18,8 l-18,8 l-8,18 l-8,-18 l-18,-8 l18,-8 z" fill="#e5c158" opacity=".8"/>
+<path d="M1280,294 l8,18 l18,8 l-18,8 l-8,18 l-8,-18 l-18,-8 l18,-8 z" fill="#e5c158" opacity=".8"/>
+<path d="M420,614 l8,18 l18,8 l-18,8 l-8,18 l-8,-18 l-18,-8 l18,-8 z" fill="#e5c158" opacity=".8"/>
+<path d="M1420,614 l8,18 l18,8 l-18,8 l-8,18 l-8,-18 l-18,-8 l18,-8 z" fill="#e5c158" opacity=".8"/>
+<text x="1552" y="52" text-anchor="end" font-family="system-ui, sans-serif" font-size="20" letter-spacing="7" fill="#e5c158" opacity=".85">CINEHAUS</text>
+</svg>

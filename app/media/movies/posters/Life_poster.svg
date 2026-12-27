@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Poster: Life">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#15265e"/><stop offset="1" stop-color="#05081c"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="372" height="572" rx="10" fill="none" stroke="#7fb2ff" stroke-width="1.5" opacity="0.55"/>
+  <g><circle cx="200" cy="230" r="120" fill="#7fb2ff" opacity="0.28"/><ellipse cx="200" cy="238" rx="168" ry="40" fill="none" stroke="#eaf2ff" stroke-width="5" opacity="0.6"/><circle cx="138" cy="90" r="3" fill="#eaf2ff"/><circle cx="320" cy="130" r="2.5" fill="#eaf2ff"/><circle cx="140" cy="60" r="2" fill="#eaf2ff"/><circle cx="350" cy="300" r="3" fill="#eaf2ff"/><path d="M 40 420 L 360 360" stroke="#7fb2ff" stroke-width="4" opacity="0.5"/></g>
+  <rect x="14" y="430" width="372" height="156" fill="#05081c" opacity="0.78"/>
+  <text x="200" y="478" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="35" fill="#eaf2ff" letter-spacing="1">Life</text>
+  <text x="200" y="536" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#7fb2ff">SCI-FI · 2017</text>
+  <text x="200" y="572" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10" letter-spacing="5" fill="#9aa4b8">CINEHAUS · ORIGINAL POSTER</text>
+</svg>

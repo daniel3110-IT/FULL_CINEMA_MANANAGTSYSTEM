@@ -131,6 +131,35 @@ else
     # URL and locked users out of the LDAP login form → switch it OFF.
     occ config:app:set user_oidc auto_redirect_on_login --value 0 >/dev/null 2>&1 || true
     log "Nextcloud: user_oidc auto_redirect_on_login = 0 (login form reachable)."
+    # Rev. 106e: register the Authentik user_oidc provider + probe the live
+    # login route (fixes "Seite nicht gefunden" on /apps/user_oidc/login/1).
+    # Part of the automatic post-start bootstrap (stack.sh + ContainerControl).
+    if [ -f "${SCRIPT_DIR}/nc-oidc-provision.sh" ]; then
+        bash "${SCRIPT_DIR}/nc-oidc-provision.sh" \
+            || log "WARN: nc-oidc-provision.sh reported errors (details above)"
+    fi
+    # Rev. 106l: Stalwart v1.3 wizard-less first-run setup (LDAP directory,
+    # domain cinehaus.local, SMTP/IMAP listeners) — must run before Mail.
+    if [ -f "${SCRIPT_DIR}/stalwart-provision.sh" ]; then
+        bash "${SCRIPT_DIR}/stalwart-provision.sh" \
+            || log "WARN: stalwart-provision.sh reported errors (details above)"
+    fi
+    # Rev. 106g: Nextcloud Mail ↔ Stalwart auto-provisioning (mail account
+    # appears automatically when a cinehaus.local user opens Mail).
+    if [ -f "${SCRIPT_DIR}/mail-provision.sh" ]; then
+        bash "${SCRIPT_DIR}/mail-provision.sh" \
+            || log "WARN: mail-provision.sh reported errors (details above)"
+    fi
+    # Rev. 106n: organise the Nextcloud seed data by area — group shares for
+    # Cinehaus/<area> + department groups in the Talk rooms (idempotent).
+    # Runs in the background: the first run takes ~30-60 min because Talk
+    # expands every group through user_ldap member by member.
+    NC_ORG_SCRIPT="${SCRIPT_DIR}/../../tools_dev/nc_area_org.py"
+    if [ "${CINEHAUS_SKIP_NC_AREA_ORG:-0}" != "1" ] && [ -f "${NC_ORG_SCRIPT}" ] \
+            && command -v python3 >/dev/null 2>&1; then
+        mkdir -p "${SCRIPT_DIR}/../.cache" 2>/dev/null || true
+        nohup python3 "${NC_ORG_SCRIPT}" >> "${SCRIPT_DIR}/../.cache/nc-area-org.log" 2>&1 &
+    fi
 fi
 
 # --- 3) Dolibarr: LDAP password login (conf.php) + module constants + users --
@@ -265,10 +294,14 @@ if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'cinemagsys-authentik-
     log "Authentik: waiting for API (max 120 s) ..."
     wait_until 120 docker exec cinemagsys-authentik-server ak healthcheck \
         || log "WARN: Authentik API not ready – applying blueprints anyway."
-    log "Authentik: applying blueprints (idempotent) ..."
-    for bp in 01_oidc_cinehaus.yaml 04_oidc_invoice_ninja.yaml; do
+    log "Authentik: applying blueprints (idempotent, all mounted files) ..."
+    # Rev. 106e: apply EVERY blueprint (incl. 02_nextcloud, 03_dolibarr,
+    # 05_matrix) — previously only 01 + 04 were re-applied automatically.
+    for bp_path in "${SCRIPT_DIR}/../authentik/blueprints"/*.yaml; do
+        [ -f "${bp_path}" ] || continue
+        bp="$(basename "${bp_path}")"
         if docker compose --profile sso exec -T authentik-server \
-            ak apply_blueprint "/blueprints/${bp}" >/dev/null 2>&1; then
+            ak apply_blueprint "/blueprints/custom/${bp}" >/dev/null 2>&1; then
             log "  blueprint applied: ${bp}"
         else
             log "  WARN: blueprint ${bp} failed (docker compose logs authentik-server)"
@@ -276,6 +309,23 @@ if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'cinemagsys-authentik-
     done
 else
     log "HINWEIS: authentik-server läuft nicht – Blueprint-Apply übersprungen."
+fi
+
+# --- 5) Rev. 106h: RBAC sync — OpenLDAP role groups → Dolibarr / Invoice Ninja --
+# Dolibarr: admin=1 for cn=cinema_management + super_admin; 16 role groups
+#           mirrored into llx_usergroup (+ memberships).
+# Invoice Ninja: admin identities get users + company_user (is_admin=1).
+if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'cinemagsys-erp-db'; then
+    if [ -f "${SCRIPT_DIR}/dolibarr-rbac-sync.sh" ]; then
+        bash "${SCRIPT_DIR}/dolibarr-rbac-sync.sh" \
+            || log "WARN: dolibarr-rbac-sync.sh reported errors"
+    fi
+    if [ -f "${SCRIPT_DIR}/invoice-ninja-rbac-sync.sh" ]; then
+        bash "${SCRIPT_DIR}/invoice-ninja-rbac-sync.sh" \
+            || log "WARN: invoice-ninja-rbac-sync.sh reported errors"
+    fi
+else
+    log "HINWEIS: erp-db läuft nicht – RBAC-Sync übersprungen."
 fi
 
 echo

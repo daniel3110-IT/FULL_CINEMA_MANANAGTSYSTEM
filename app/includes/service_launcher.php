@@ -17,6 +17,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/service_urls.php';
+// Rev. 106c: shared user_oidc login-path helper (env → probed cache → identifier).
+require_once __DIR__ . '/externe_portale.php';
 
 /**
  * Launcher catalogue. Each entry: label pair [de, en], absolute URL, icon key,
@@ -60,13 +62,25 @@ function service_launcher_katalog(): array
             'gruppe' => 'internal',
             'sso'   => true,
         ],
+        'kino_display' => [
+            'label' => ['Kino-Display / Foyer-TV', 'Cinema display / Foyer TV'],
+            'desc'  => ['Öffentliches Digital-Signage-Display – ohne Login', 'Public digital signage display – no login'],
+            'url'   => service_url('kiosk_display') . '/?seite=display',
+            'icon'  => 'image',
+            'permission' => null,
+            'gruppe' => 'internal',
+            'sso'   => false,
+            'newtab' => true,
+        ],
         'nextcloud' => [
             'label' => ['Nextcloud 35 (Groupware & Dateien)', 'Nextcloud 35 (groupware & files)'],
             'desc'  => ['Groupware, Dateien und Kalender', 'Groupware, files & calendar'],
             // Rev. 101: deep-link into the user_oidc SSO entry (docs/external-
             // services-sso.md §3.4) so the Authentik handshake starts directly
             // instead of landing on the plain Nextcloud login form.
-            'url'   => service_url('nextcloud') . '/apps/user_oidc/login/1',
+            // Rev. 106c: resolved via externe_portale_oidc_login_path()
+            // (identifier "authentik", env override or probed cache file).
+            'url'   => service_url('nextcloud') . externe_portale_oidc_login_path(),
             'icon'  => 'key',
             'permission' => 'nextcloud.use',
             'gruppe' => 'external',
@@ -126,6 +140,7 @@ function service_launcher_sichtbar(): array
             'url'    => $url,
             'icon'   => (string)$eintrag['icon'],
             'gruppe' => (string)$eintrag['gruppe'],
+            'newtab' => !empty($eintrag['newtab']),
         ];
     }
     return $out;

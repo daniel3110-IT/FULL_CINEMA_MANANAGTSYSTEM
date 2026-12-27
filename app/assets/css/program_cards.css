@@ -1,0 +1,332 @@
+/*
+ * Rev. 105: programme movie cards + sticky filter bar (seite=program).
+ * Replaces the Rev. 101 showtime wall: date-grouped preview pills (max 6)
+ * and a collapsed <details> drawer per movie. Tokens only; WCAG AA+ contrast;
+ * pill text >= 14px. Companion sheet to program.css (still loaded first).
+ */
+
+/* --- Sticky filter bar ------------------------------------------------------ */
+.pf-bar {
+    /* Rev. 107: sticky removed — the bar froze over movie previews on scroll. */
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--ch-color-surface-2, #1a1d28);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.pf-bar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.6rem 0.9rem;
+}
+
+.pf-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 8.5rem; }
+.pf-field--search { flex: 1 1 16rem; }
+
+.pf-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ch-color-muted, #9ba6bc);
+    letter-spacing: 0.02em;
+}
+
+.pf-search { position: relative; display: flex; }
+.pf-search__input {
+    flex: 1 1 auto;
+    min-height: 42px;
+    padding-right: 2.4rem;
+}
+.pf-search__clear {
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--ch-color-text, #e8ecf5);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.pf-search__clear:hover { background: var(--ch-color-accent, #e8a33d); color: #0b0e15; }
+
+.pf-select { min-height: 42px; }
+
+.pf-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pf-chip {
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: var(--ch-radius-pill, 999px);
+}
+
+.pf-count {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ch-color-accent-gold, #e8c15a);
+}
+
+.pf-empty {
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    border: 1px dashed var(--ch-color-line, rgba(255, 255, 255, 0.2));
+    border-radius: 14px;
+    text-align: center;
+}
+.pf-empty p { margin: 0 0 0.7rem; }
+
+/* --- Card grid -------------------------------------------------------------- */
+.fp-toolbar { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+
+.fp-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 1rem;
+}
+
+.fp-card {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--ch-lux-hairline, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--ch-color-surface-2, #1a1d28);
+}
+
+.fp-card[hidden] { display: none; }
+
+/* --- Rev. 107: collapsible movie cards (Ein-/Ausklappbar) -------------------- */
+html { scrollbar-gutter: stable; }
+
+.fp-card--acc {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+}
+.fp-card--acc[hidden] { display: none; }
+
+/* The summary already shows the poster thumbnail — hide the body duplicate. */
+.fp-card--acc > .fp-card__media { display: none; }
+
+.fp-card__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+}
+.fp-card__summary::-webkit-details-marker { display: none; }
+
+.fp-card__thumb {
+    flex: 0 0 auto;
+    width: 56px;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0b0e15;
+}
+.fp-card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.fp-card__headline {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+.fp-card__summary .fp-card__title { font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+.fp-card__summary .fp-card__meta { margin: 0; }
+
+.fp-card__next { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.fp-nextpill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid rgba(229, 193, 88, 0.32);
+    border-radius: var(--ch-radius-pill, 999px);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.82rem;
+    color: var(--ch-color-text, #e8ecf5);
+}
+.fp-nextpill__time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fp-nextpill__hall { color: var(--ch-color-muted, #9ba6bc); }
+.fp-nextpill--more { color: var(--ch-color-accent-gold, #e8c15a); }
+
+.fp-card__chevron {
+    flex: 0 0 auto;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-right: 2px solid var(--ch-color-accent-gold, #e8c15a);
+    border-bottom: 2px solid var(--ch-color-accent-gold, #e8c15a);
+    transform: rotate(45deg);
+    transition: transform 0.18s ease;
+}
+.fp-card--acc[open] .fp-card__chevron { transform: rotate(-135deg); }
+
+.fp-card--acc .fp-card__body {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+}
+
+.fp-card__media {
+    display: block;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b0e15;
+    align-self: start;
+}
+.fp-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fp-card__media-ersatz {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%;
+    font-size: 2rem; font-weight: 800; color: #e8c15a;
+}
+
+.fp-card__body { min-width: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.fp-card__title { margin: 0; font-size: 1.18rem; line-height: 1.25; }
+.fp-card__title a { color: var(--ch-color-text, #edf1fa); }
+.fp-card__meta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0 0; }
+.fp-card__genres { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--ch-color-muted, #9ba6bc); }
+.fp-card__desc { margin: 0; font-size: 0.95rem; color: var(--ch-color-muted, #9ba6bc); }
+
+/* --- Date pills + preview pills --------------------------------------------- */
+.fp-card__dates { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.fp-datepill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    min-height: 34px;
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.16));
+    border-radius: var(--ch-radius-pill, 999px);
+    background: transparent;
+    color: var(--ch-color-text, #e8ecf5);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fp-datepill:hover, .fp-datepill:focus-visible { border-color: var(--ch-color-accent-gold, #e8a33d); }
+.fp-datepill.is-active {
+    background-image: var(--ch-gradient-brand, linear-gradient(90deg, #e11d48, #f97316));
+    color: #ffffff;
+    border-color: transparent;
+}
+.fp-datepill__count { font-size: 0.875rem; opacity: 0.85; }
+
+.fp-card__previews { display: flex; flex-direction: column; gap: 0.45rem; }
+.fp-preview { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.fp-preview[hidden] { display: none; }
+
+.fp-slot {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 8.75rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgba(229, 193, 88, 0.32);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+        var(--ch-color-surface-2, #1a1d28);
+    color: var(--ch-color-text, #e8ecf5);
+    text-decoration: none;
+    font-size: 0.875rem;
+    line-height: 1.3;
+}
+.fp-slot:hover, .fp-slot:focus-visible {
+    background: var(--ch-color-accent, #e8a33d);
+    border-color: var(--ch-color-accent, #e8a33d);
+    color: #0b0e15;
+    text-decoration: none;
+}
+.fp-slot__time { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.fp-slot__hall { font-size: 0.875rem; font-weight: 600; }
+.fp-slot__fmt { font-size: 0.875rem; opacity: 0.9; }
+.fp-slot__seats { font-size: 0.875rem; font-weight: 600; color: var(--ch-color-accent-gold, #e8c15a); }
+.fp-slot__seats.is-low { color: #ff9d76; }
+.fp-slot__special { font-size: 0.875rem; font-style: italic; opacity: 0.85; }
+.fp-preview__more { align-self: center; font-size: 0.875rem; color: var(--ch-color-muted, #9ba6bc); }
+
+/* --- Collapsible details drawer --------------------------------------------- */
+.fp-drawer {
+    border-top: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+    padding-top: 0.5rem;
+}
+
+.fp-drawer__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ch-color-accent-gold, #e8c15a);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.3rem 0;
+}
+.fp-drawer__summary::-webkit-details-marker { display: none; }
+.fp-drawer__summary::before { content: '\25B8'; transition: transform 0.15s ease; }
+.fp-drawer[open] > .fp-drawer__summary::before { transform: rotate(90deg); }
+.fp-drawer__count { margin-left: auto; font-size: 0.875rem; color: var(--ch-color-muted, #9ba6bc); }
+
+.fp-drawer__body { padding: 0.5rem 0 0.25rem; display: flex; flex-direction: column; gap: 0.7rem; }
+
+.fp-daygroup__title { margin: 0 0 0.35rem; font-size: 1rem; }
+.fp-daygroup__title span { font-weight: 400; font-size: 0.85rem; color: var(--ch-color-muted, #9ba6bc); }
+
+.fp-slotgrid { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.fp-slot--mini {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.28rem 0.6rem;
+    border-radius: var(--ch-radius-pill, 999px);
+    font-size: 0.875rem;
+}
+.fp-slot--mini .fp-slot__time { font-size: 0.95rem; }
+
+.fp-drawer__synopsis { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--ch-color-muted, #9ba6bc); }
+.fp-drawer__specs {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 0.8rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.92rem;
+}
+.fp-drawer__specs dt { color: var(--ch-color-muted, #9ba6bc); }
+.fp-drawer__specs dd { margin: 0; font-weight: 600; }
+.fp-drawer__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+
+@media (max-width: 720px) {
+    .fp-cards { grid-template-columns: 1fr; }
+    .fp-card { grid-template-columns: 88px minmax(0, 1fr); }
+    .pf-bar { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fp-drawer__summary::before { transition: none; }
+}

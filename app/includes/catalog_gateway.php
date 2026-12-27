@@ -78,22 +78,36 @@ function catalog_vorstellungen(int $filmId): array
     });
 }
 
-/** Upcoming programme slots (all films), optionally filtered to one Special. */
-function catalog_programm_vorstellungen(?int $specialId = null): array
+/**
+ * Upcoming programme slots (all films), optionally filtered to one Special.
+ * Rev. 104: $tage > 0 limits the window to the next N days. The seed calendar
+ * spans a full year — without the window the programme page rendered 34 MB.
+ */
+function catalog_programm_vorstellungen(?int $specialId = null, int $tage = 0): array
 {
     if (gateway_aktiv()) {
+        $query = [];
+        if ($specialId !== null) {
+            $query[] = 'special=' . $specialId;
+        }
+        if ($tage > 0) {
+            $query[] = 'days=' . $tage;
+        }
         return gateway_request(
             'GET',
-            'internal/v1/catalog/programme' . ($specialId !== null ? '?special=' . $specialId : '')
+            'internal/v1/catalog/programme' . ($query !== [] ? '?' . implode('&', $query) : '')
         );
     }
-    return catalog_direkt(static function () use ($specialId): array {
+    return catalog_direkt(static function () use ($specialId, $tage): array {
         $sql = 'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
                        s.name AS SaalName, sp.name AS SpecialName
                 FROM screenings a
                 LEFT JOIN halls s ON s.hall_id = a.hall_id
                 LEFT JOIN specials sp ON sp.id = a.special_id
                 WHERE a.date >= CURDATE()';
+        if ($tage > 0) {
+            $sql .= ' AND a.date <= DATE_ADD(CURDATE(), INTERVAL ' . (int)$tage . ' DAY)';
+        }
         if ($specialId !== null) {
             $stmt = pdo()->prepare($sql . ' AND a.special_id = ? ORDER BY a.date, a.screening_time');
             $stmt->execute([$specialId]);

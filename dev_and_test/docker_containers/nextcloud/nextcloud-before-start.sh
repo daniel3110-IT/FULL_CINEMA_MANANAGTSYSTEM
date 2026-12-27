@@ -53,4 +53,11 @@ log "mail -> smtp stalwart-mail:8025, phone DE, maintenance 01:00 UTC, http over
 # --- HSTS header (mounted Apache conf: /etc/apache2/conf-enabled/cinehaus-hsts.conf)
 log "HSTS header provided by mounted Apache conf (apache-hsts.conf)"
 
+# --- Rev. 106l: Nextcloud Mail ↔ Stalwart (dev self-signed TLS) --------------
+# The Stalwart plan uses a self-signed certificate (no ACME in Dev), so the
+# Mail app must not verify TLS peers. Both IMAP/SMTP factories honour
+# app.mail.verify-tls-peer (documented NC Mail setting, default true).
+$OCC config:system:set app.mail.verify-tls-peer --type=boolean --value=false >/dev/null 2>&1 || true
+log "app.mail.verify-tls-peer=false (dev: Stalwart self-signed)"
+
 log "zero-touch provisioning complete"

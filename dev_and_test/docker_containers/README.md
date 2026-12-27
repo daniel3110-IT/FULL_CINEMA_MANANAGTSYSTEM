@@ -97,6 +97,15 @@ sets `COMPOSE_PROFILES=sso,nextcloud,erp`. A plain `docker compose up -d --build
 | `sso` | authentik-server/-worker/-db/-redis | :9000 |
 | `nextcloud` | nextcloud + nextcloud-db + redis | :8080 |
 | `erp` | erp-db · **dolibarr** · **invoice-ninja** | :8092 · :8093 |
+| `talk` (Rev. 106) | **talk-turn** (coturn for Nextcloud Talk) | :3478 |
+
+Rev. 106e: Matrix chat was removed again (currently not needed) — registry,
+compose services, Authentik blueprint 05 and the portal chat UI are gone.
+Nextcloud Talk TURN stays:
+
+```bash
+docker compose --profile talk up -d talk-turn
+```
 
 Cinema ContainerControl starts the same set: every service whose switch is ON
 (`erp-db`, `dolibarr`, `invoice-ninja` are `default_on: true` in

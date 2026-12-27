@@ -282,6 +282,7 @@ if docker compose ps --status running ldap 2>/dev/null | grep -q ldap; then
     occ user:list --output=json >/dev/null 2>&1 || true
 
     # --- Groupfolders je Rolle (idempotent) ---------------------------------
+    install_app groupfolders
     if occ app:list 2>/dev/null | grep -q groupfolders; then
         ensure_folder() {   # name, group, permission(read|write)
             local name="$1" group="$2" perm="$3" folder_id
@@ -343,3 +344,38 @@ fi
 
 log "Fertig. Nextcloud: http://localhost:8080 · LDAP-UI: http://localhost:8085"
 log "NCAdmin: ${NEXTCLOUD_ADMIN_USER} / Passwort siehe test_credentials.md"
+
+# =============================================================================
+# 12) Rev. 106: Nextcloud 35 hardening — skeleton OFF + automated tagging
+# =============================================================================
+# 12a) Disable the default skeleton (manual, sample photos, intro video) for
+#      ALL new/synced accounts. Configured via occ — never by editing
+#      /var/www/nextcloud/core/skeleton directly (survives image upgrades).
+log "Disabling skeleton files for new accounts (skeletondirectory = empty) ..."
+occ config:system:set skeletondirectory --value="" >/dev/null 2>&1 || true
+
+# 12b) Automated tagging (Flow) — classification rules based on filename
+#      patterns; persisted declaratively so re-provisioning re-applies them.
+log "Enabling automated tagging (files_automatedtagging) ..."
+install_app files_automatedtagging
+RULE_JSON='[{"pattern":"^INV-","tag":"Rechnung"},{"pattern":"^CONTRACT-","tag":"Vertrag"},{"pattern":"^SCHEDULE-","tag":"Spielplan"},{"pattern":"^DCP-","tag":"DCP-Technik"},{"pattern":"^HR-","tag":"Personal"},{"pattern":"^POSTER-","tag":"Marketing-Assets"}]'
+occ config:app:set files_automatedtagging mapping --value "$RULE_JSON" >/dev/null 2>&1 || true
+# Alternative fallback: Nextcloud Flow (workflowengine) file-tagging workflows
+# for the same patterns when the app exposes the flow API.
+for rule in \
+    "^INV-|Rechnung" "^CONTRACT-|Vertrag" "^SCHEDULE-|Spielplan" \
+    "^DCP-|DCP-Technik" "^HR-|Personal" "^POSTER-|Marketing-Assets"; do
+    pat="${rule%%|*}"; tag="${rule##*|}"
+    occ config:app:set files_automatedtagging "rule_${tag}" \
+        --value "{\"pattern\":\"${pat}\",\"tag\":\"${tag}\"}" >/dev/null 2>&1 || true
+done
+log "Automated tagging rules applied (INV/CONTRACT/SCHEDULE/DCP/HR/POSTER)."
+
+# 12c) Talk (spreed) — TURN server from the Rev. 106 talk-turn container.
+if occ app:list 2>/dev/null | grep -q spreed; then
+    TURN_PASS="$(env_get TALK_TURN_PASS)"; TURN_PASS="${TURN_PASS:-talk-dev-pass}"
+    occ config:app:set spreed turn_servers --value \
+        "[{\"schemes\":\"turn\",\"server\":\"talk-turn:3478\",\"secret\":\"${TURN_PASS}\",\"protocols\":\"udp,tcp\"}]" \
+        >/dev/null 2>&1 || true
+    log "Talk TURN server configured (talk-turn:3478)."
+fi

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="CINEHAUS – Interaktiver 2D-Kino-Lageplan">
+  <title>CINEHAUS – Interaktiver 2D-Kino-Lageplan / Interactive 2D cinema floor plan</title>
+  <defs>
+    <style>
+      .z-foh { fill: #16202f; stroke: #3d4a62; stroke-width: 2; }
+      .z-gastro { fill: #211a2b; stroke: #5a4468; stroke-width: 2; }
+      .z-halls { fill: #1b2438; stroke: #4a5a80; stroke-width: 2.5; }
+      .z-tech { fill: #15171d; stroke: #3a3f4c; stroke-width: 2; }
+      .z-rest { fill: #14201e; stroke: #2f4a44; stroke-width: 2; }
+      .zlabel { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #edf1fa; letter-spacing: .04em; }
+      .zsub { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; fill: #9ba6bc; }
+      .zscreen { fill: #e8a33d; opacity: .85; }
+      .seat { fill: #30405f; stroke: #4c6088; stroke-width: 1; rx: 3; }
+      .seat:hover { fill: #e8a33d; }
+      .door { fill: none; stroke: #e8a33d; stroke-width: 2.5; stroke-linecap: round; }
+      .fire { fill: #e11d48; }
+      .firetxt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 9px; font-weight: 700; fill: #ffd7de; letter-spacing: .08em; }
+      .dim { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #77819a; letter-spacing: .18em; }
+      .flow { fill: none; stroke: #e8a33d; stroke-width: 3; stroke-dasharray: 10 7; stroke-linecap: round; opacity: .8; }
+      .note { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #aab4c8; }
+    </style>
+    <pattern id="grid40" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e8a33d"/>
+    </marker>
+  </defs>
+
+  <!-- 01 · base canvas, grid, dimensions -->
+  <g id="01_Background_Grid" data-layer="grid">
+    <rect x="0" y="0" width="1600" height="1000" fill="#0b0e15"/>
+    <rect x="40" y="40" width="1520" height="920" fill="#0f1320"/>
+    <rect x="40" y="40" width="1520" height="920" fill="url(#grid40)"/>
+    <text x="800" y="26" text-anchor="middle" class="dim">CINEHAUS · MULTIPLEX · EG · 1.520 m²</text>
+  </g>
+
+  <!-- 02 · structural walls, doors, fire exits -->
+  <g id="02_Walls_Doors_FireExits" data-layer="walls">
+    <rect x="40" y="40" width="1520" height="920" fill="none" stroke="#5b678a" stroke-width="6"/>
+    <g class="fire-exit" data-fire-exit="fx-west-1"><rect x="28" y="150" width="24" height="60" rx="3" class="fire"/><text x="64" y="176" class="firetxt">NOTAUSGANG</text></g>
+    <g class="fire-exit" data-fire-exit="fx-west-2"><rect x="28" y="800" width="24" height="60" rx="3" class="fire"/><text x="64" y="826" class="firetxt">NOTAUSGANG</text></g>
+    <g class="fire-exit" data-fire-exit="fx-east-1"><rect x="1548" y="150" width="24" height="60" rx="3" class="fire"/><text x="1536" y="176" text-anchor="end" class="firetxt">NOTAUSGANG</text></g>
+    <g class="fire-exit" data-fire-exit="fx-east-2"><rect x="1548" y="800" width="24" height="60" rx="3" class="fire"/><text x="1536" y="826" text-anchor="end" class="firetxt">NOTAUSGANG</text></g>
+    <g class="fire-exit" data-fire-exit="fx-north"><rect x="230" y="28" width="60" height="24" rx="3" class="fire"/><text x="298" y="42" class="firetxt">NOTAUSGANG</text></g>
+    <path class="door" d="M 150 960 a 44 44 0 0 1 44 -44"/>
+    <path class="door" d="M 238 960 a 44 44 0 0 0 -44 -44"/>
+    <path class="door" d="M 820 548 q 46 0 46 46"/>
+    <path class="door" d="M 320 548 q 46 0 46 46"/>
+    <path class="door" d="M 700 700 v -46 q 0 -46 -46 -46"/>
+    <path class="door" d="M 960 480 v 44 q 0 40 40 40"/>
+    <path class="door" d="M 1100 540 q 44 0 44 44"/>
+    <path class="door" d="M 1340 540 q 44 0 44 44"/>
+    <path class="door" d="M 1100 760 q 44 0 44 44"/>
+  </g>
+
+  <!-- 03 · public zones: foyer, service, gastro, restrooms -->
+  <g id="03_Zones_Foyer_Lounge_VIP_Restrooms" data-layer="zones">
+    <g data-zone="box-office" data-layer="foh" role="button" tabindex="0" aria-label="Kasse und POS-Terminals">
+      <rect x="40" y="480" width="280" height="220" rx="6" class="z-foh"/>
+      <text x="180" y="565" text-anchor="middle" class="zlabel">KASSE &amp; POS</text>
+      <text x="180" y="588" text-anchor="middle" class="zsub">4 Schalter · Self-Service-Terminals</text>
+    </g>
+    <g data-zone="foyer" data-layer="foh" role="button" tabindex="0" aria-label="Foyer und Aufenthaltsbereich">
+      <rect x="320" y="480" width="500" height="220" rx="6" class="z-foh"/>
+      <text x="570" y="575" text-anchor="middle" class="zlabel">FOYER &amp; PRE-SHOW-LOUNGE</text>
+      <text x="570" y="598" text-anchor="middle" class="zsub">Sitzinseln · Ladestationen · Trailer-Screens</text>
+    </g>
+    <g data-zone="concessions" data-layer="gastro" role="button" tabindex="0" aria-label="Concessions und Snack-Bar">
+      <rect x="820" y="480" width="280" height="220" rx="6" class="z-gastro"/>
+      <text x="960" y="565" text-anchor="middle" class="zlabel">CONCESSIONS</text>
+      <text x="960" y="588" text-anchor="middle" class="zsub">Popcorn · Nachos · Getränke</text>
+    </g>
+    <g data-zone="fan-shop" data-layer="gastro" role="button" tabindex="0" aria-label="Merchandising Fanshop">
+      <rect x="1100" y="480" width="240" height="220" rx="6" class="z-gastro"/>
+      <text x="1220" y="565" text-anchor="middle" class="zlabel">FANSHOP</text>
+      <text x="1220" y="588" text-anchor="middle" class="zsub">Merchandising · Collectibles</text>
+    </g>
+    <g data-zone="cloakroom" data-layer="foh" role="button" tabindex="0" aria-label="Garderobe und Schließfächer">
+      <rect x="1340" y="480" width="220" height="220" rx="6" class="z-foh"/>
+      <text x="1450" y="565" text-anchor="middle" class="zlabel">GARDEROBE</text>
+      <text x="1450" y="588" text-anchor="middle" class="zsub">Schließfächer · Cloakroom</text>
+    </g>
+    <g data-zone="entrance" data-layer="foh" role="button" tabindex="0" aria-label="Windfang und Haupteingang">
+      <rect x="40" y="700" width="260" height="260" rx="6" class="z-foh"/>
+      <text x="170" y="815" text-anchor="middle" class="zlabel">WINDFANG</text>
+      <text x="170" y="838" text-anchor="middle" class="zsub">Thermik-/Akustikschleuse</text>
+      <text x="170" y="858" text-anchor="middle" class="zsub">Haupteingang Süd</text>
+    </g>
+    <g data-zone="wc-women" data-layer="foh" role="button" tabindex="0" aria-label="Damen-WC">
+      <rect x="300" y="700" width="170" height="260" rx="6" class="z-rest"/>
+      <text x="385" y="822" text-anchor="middle" class="zlabel">WC ♀</text>
+      <text x="385" y="844" text-anchor="middle" class="zsub">Damen</text>
+    </g>
+    <g data-zone="wc-men" data-layer="foh" role="button" tabindex="0" aria-label="Herren-WC">
+      <rect x="470" y="700" width="170" height="260" rx="6" class="z-rest"/>
+      <text x="555" y="822" text-anchor="middle" class="zlabel">WC ♂</text>
+      <text x="555" y="844" text-anchor="middle" class="zsub">Herren</text>
+    </g>
+    <g data-zone="wc-accessible" data-layer="foh" role="button" tabindex="0" aria-label="Barrierefreies WC">
+      <rect x="640" y="700" width="180" height="260" rx="6" class="z-rest"/>
+      <text x="730" y="812" text-anchor="middle" class="zlabel">WC ♿</text>
+      <text x="730" y="834" text-anchor="middle" class="zsub">Barrierefrei · Wickelraum</text>
+    </g>
+    <g data-zone="waste-return" data-layer="gastro" role="button" tabindex="0" aria-label="Waste und Cup-Return-Stationen">
+      <rect x="820" y="700" width="280" height="260" rx="6" class="z-gastro"/>
+      <text x="960" y="815" text-anchor="middle" class="zlabel">WASTE &amp; CUP-RETURN</text>
+      <text x="960" y="838" text-anchor="middle" class="zsub">Mehrweg-Rückgabe · Wertstoffinseln</text>
+    </g>
+    <g data-zone="bar-lounge" data-layer="gastro" role="button" tabindex="0" aria-label="CineHouse Bar und Lounge">
+      <rect x="1100" y="700" width="460" height="260" rx="6" class="z-gastro"/>
+      <text x="1330" y="815" text-anchor="middle" class="zlabel">CINEHOUSE BAR &amp; LOUNGE</text>
+      <text x="1330" y="838" text-anchor="middle" class="zsub">Cocktails · Longdrinks · Finger Food · Booths</text>
+    </g>
+  </g>
+
+  <!-- 04 · auditoriums, VIP night suite, tech & back of house -->
+  <g id="04_Auditoriums_Tech_BackOfHouse" data-layer="zones">
+    <g data-zone="hall-1" data-layer="halls" role="button" tabindex="0" aria-label="Saal 1 – Dolby Atmos Großsaal">
+      <rect x="40" y="40" width="380" height="300" rx="6" class="z-halls"/>
+      <rect x="110" y="52" width="240" height="7" class="zscreen"/>
+      <text x="230" y="82" text-anchor="middle" class="zsub">LEINWAND 18 m · DOLBY ATMOS</text>
+      <text x="230" y="322" text-anchor="middle" class="zlabel">SAAL 1 · 240 PLÄTZE</text>
+    </g>
+    <g data-zone="hall-2" data-layer="halls" role="button" tabindex="0" aria-label="Saal 2 – Laser 4K">
+      <rect x="420" y="40" width="360" height="300" rx="6" class="z-halls"/>
+      <rect x="480" y="52" width="240" height="7" class="zscreen"/>
+      <text x="600" y="82" text-anchor="middle" class="zsub">LEINWAND 14 m · LASER 4K</text>
+      <text x="600" y="322" text-anchor="middle" class="zlabel">SAAL 2 · 180 PLÄTZE</text>
+    </g>
+    <g data-zone="hall-3" data-layer="halls" role="button" tabindex="0" aria-label="Saal 3 – 3D und 2D">
+      <rect x="780" y="40" width="320" height="300" rx="6" class="z-halls"/>
+      <rect x="840" y="52" width="200" height="7" class="zscreen"/>
+      <text x="940" y="82" text-anchor="middle" class="zsub">LEINWAND 02 m · 3D/2D</text>
+      <text x="940" y="322" text-anchor="middle" class="zlabel">SAAL 3 · 120 PLÄTZE</text>
+    </g>
+    <g data-zone="vip-suite" data-layer="halls" role="button" tabindex="0" aria-label="Member Club Lounge – zentral gelegene Club-Lounge">
+      <rect x="1100" y="40" width="460" height="300" rx="6" class="z-halls"/>
+      <rect x="1220" y="52" width="220" height="7" class="zscreen"/>
+      <text x="1330" y="82" text-anchor="middle" class="zsub">ZENTRAL · NUR FÜR CLUB-MITGLIEDER</text>
+      <text x="1330" y="322" text-anchor="middle" class="zlabel">MEMBER CLUB LOUNGE</text>
+    </g>
+    <g data-zone="bwr" data-layer="tech" role="button" tabindex="0" aria-label="Vorführraum BWR">
+      <rect x="40" y="340" width="360" height="140" rx="6" class="z-tech"/>
+      <text x="220" y="402" text-anchor="middle" class="zlabel">VORFÜHRRAUM / BWR</text>
+      <text x="220" y="425" text-anchor="middle" class="zsub">Laser-Projektoren 1–4 · DCP-Server</text>
+    </g>
+    <g data-zone="halltech" data-layer="tech" role="button" tabindex="0" aria-label="Saaltechnik und Dolby-Atmos-Racks">
+      <rect x="400" y="340" width="320" height="140" rx="6" class="z-tech"/>
+      <text x="560" y="402" text-anchor="middle" class="zlabel">SAALTECHNIK</text>
+      <text x="560" y="425" text-anchor="middle" class="zsub">Dolby-Atmos-Racks · DSP · ADA</text>
+    </g>
+    <g data-zone="it-rack" data-layer="tech" role="button" tabindex="0" aria-label="IT-Infrastruktur und Netzwerk">
+      <rect x="720" y="340" width="260" height="140" rx="6" class="z-tech"/>
+      <text x="850" y="402" text-anchor="middle" class="zlabel">IT &amp; NETZWERK</text>
+      <text x="850" y="425" text-anchor="middle" class="zsub">Kassen-Server · POS · WLAN</text>
+    </g>
+    <g data-zone="storage" data-layer="tech" role="button" tabindex="0" aria-label="Trocken- und Kühllager">
+      <rect x="980" y="340" width="260" height="140" rx="6" class="z-tech"/>
+      <text x="1110" y="402" text-anchor="middle" class="zlabel">TROCKEN-/KÜHLLAGER</text>
+      <text x="1110" y="425" text-anchor="middle" class="zsub">Rückseitiger Zugang Concessions</text>
+    </g>
+    <g data-zone="staff" data-layer="tech" role="button" tabindex="0" aria-label="Betriebsraum und Team">
+      <rect x="1240" y="340" width="320" height="140" rx="6" class="z-tech"/>
+      <text x="1400" y="402" text-anchor="middle" class="zlabel">BETRIEBSRAUM</text>
+      <text x="1400" y="425" text-anchor="middle" class="zsub">Staff · Schließfächer · Pausenraum</text>
+    </g>
+  </g>
+
+  <!-- 05 · interactive seats (data-seat IDs: <hall>-r<row>-s<seat>) -->
+  <g id="05_Interactive_Seats_SVG_IDs" data-layer="seats">
+    <g data-hall="h1" data-row="r01"><rect x="70" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s01"/><rect x="97" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s02"/><rect x="124" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s03"/><rect x="151" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s04"/><rect x="178" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s05"/><rect x="205" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s06"/><rect x="232" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s07"/><rect x="259" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s08"/><rect x="286" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s09"/><rect x="313" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s10"/><rect x="340" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s11"/><rect x="367" y="130" width="22" height="18" class="seat" data-seat="h1-r01-s12"/></g>
+    <g data-hall="h1" data-row="r02"><rect x="70" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s01"/><rect x="97" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s02"/><rect x="124" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s03"/><rect x="151" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s04"/><rect x="178" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s05"/><rect x="205" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s06"/><rect x="232" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s07"/><rect x="259" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s08"/><rect x="286" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s09"/><rect x="313" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s10"/><rect x="340" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s11"/><rect x="367" y="172" width="22" height="18" class="seat" data-seat="h1-r02-s12"/></g>
+    <g data-hall="h1" data-row="r03"><rect x="70" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s01"/><rect x="97" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s02"/><rect x="124" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s03"/><rect x="151" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s04"/><rect x="178" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s05"/><rect x="205" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s06"/><rect x="232" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s07"/><rect x="259" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s08"/><rect x="286" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s09"/><rect x="313" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s10"/><rect x="340" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s11"/><rect x="367" y="214" width="22" height="18" class="seat" data-seat="h1-r03-s12"/></g>
+    <g data-hall="h1" data-row="r04"><rect x="70" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s01"/><rect x="97" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s02"/><rect x="124" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s03"/><rect x="151" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s04"/><rect x="178" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s05"/><rect x="205" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s06"/><rect x="232" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s07"/><rect x="259" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s08"/><rect x="286" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s09"/><rect x="313" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s10"/><rect x="340" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s11"/><rect x="367" y="256" width="22" height="18" class="seat" data-seat="h1-r04-s12"/></g>
+    <g data-hall="h2" data-row="r01"><rect x="452" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s01"/><rect x="483" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s02"/><rect x="514" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s03"/><rect x="545" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s04"/><rect x="576" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s05"/><rect x="607" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s06"/><rect x="638" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s07"/><rect x="669" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s08"/><rect x="700" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s09"/><rect x="731" y="140" width="22" height="18" class="seat" data-seat="h2-r01-s10"/></g>
+    <g data-hall="h2" data-row="r02"><rect x="452" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s01"/><rect x="483" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s02"/><rect x="514" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s03"/><rect x="545" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s04"/><rect x="576" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s05"/><rect x="607" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s06"/><rect x="638" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s07"/><rect x="669" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s08"/><rect x="700" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s09"/><rect x="731" y="182" width="22" height="18" class="seat" data-seat="h2-r02-s10"/></g>
+    <g data-hall="h2" data-row="r03"><rect x="452" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s01"/><rect x="483" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s02"/><rect x="514" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s03"/><rect x="545" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s04"/><rect x="576" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s05"/><rect x="607" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s06"/><rect x="638" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s07"/><rect x="669" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s08"/><rect x="700" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s09"/><rect x="731" y="224" width="22" height="18" class="seat" data-seat="h2-r03-s10"/></g>
+    <g data-hall="h3" data-row="r01"><rect x="812" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s01"/><rect x="837" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s02"/><rect x="862" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s03"/><rect x="887" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s04"/><rect x="912" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s05"/><rect x="937" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s06"/><rect x="962" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s07"/><rect x="987" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s08"/><rect x="1012" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s09"/><rect x="1037" y="150" width="22" height="18" class="seat" data-seat="h3-r01-s10"/></g>
+    <g data-hall="h3" data-row="r02"><rect x="812" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s01"/><rect x="837" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s02"/><rect x="862" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s03"/><rect x="887" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s04"/><rect x="912" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s05"/><rect x="937" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s06"/><rect x="962" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s07"/><rect x="987" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s08"/><rect x="1012" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s09"/><rect x="1037" y="192" width="22" height="18" class="seat" data-seat="h3-r02-s10"/></g>
+    <g data-hall="v1" data-row="r01"><rect x="1150" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s01"/><rect x="1196" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s02"/><rect x="1242" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s03"/><rect x="1288" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s04"/><rect x="1334" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s05"/><rect x="1380" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s06"/><rect x="1426" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s07"/><rect x="1472" y="150" width="38" height="22" class="seat" data-seat="v1-r01-s08"/></g>
+    <g data-hall="v1" data-row="r02"><rect x="1150" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s01"/><rect x="1196" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s02"/><rect x="1242" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s03"/><rect x="1288" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s04"/><rect x="1334" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s05"/><rect x="1380" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s06"/><rect x="1426" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s07"/><rect x="1472" y="200" width="38" height="22" class="seat" data-seat="v1-r02-s08"/></g>
+  </g>
+
+  <!-- 06 · crowd flow, annotations, legend -->
+  <g id="06_CrowdFlow_Annotations" data-layer="annotations">
+    <path class="flow" d="M 240 745 L 240 662 L 368 620" marker-end="url(#arrowhead)"/>
+    <path class="flow" d="M 800 590 L 838 590" marker-end="url(#arrowhead)"/>
+    <path class="flow" d="M 960 700 L 960 726" marker-end="url(#arrowhead)"/>
+    <path class="flow" d="M 740 700 L 740 726" marker-end="url(#arrowhead)"/>
+    <path class="flow" d="M 1080 760 L 1098 760" marker-end="url(#arrowhead)"/>
+    <g class="legend" aria-label="Legende">
+      <rect x="46" y="970" width="14" height="14" rx="2" class="z-foh"/>
+      <text x="66" y="981" class="note">Foyer / Service</text>
+      <rect x="186" y="970" width="14" height="14" rx="2" class="z-gastro"/>
+      <text x="206" y="981" class="note">Gastronomie</text>
+      <rect x="310" y="970" width="14" height="14" rx="2" class="z-halls"/>
+      <text x="330" y="981" class="note">Kinosäle</text>
+      <rect x="414" y="970" width="14" height="14" rx="2" class="z-tech"/>
+      <text x="434" y="981" class="note">Technik / BOH</text>
+      <rect x="544" y="970" width="14" height="14" rx="2" class="z-rest"/>
+      <text x="564" y="981" class="note">Sanitär</text>
+    </g>
+    <text x="1548" y="981" text-anchor="end" class="note">N ↑ · Maßstab 1:200 · Datenquelle: cinehaus_floorplan.svg</text>
+  </g>
+</svg>

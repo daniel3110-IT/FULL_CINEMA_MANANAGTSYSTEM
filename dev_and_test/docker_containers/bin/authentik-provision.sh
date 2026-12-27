@@ -124,7 +124,7 @@ apply_blueprints() {
         [ -f "authentik/blueprints/$bp" ] || continue
         log "Applying blueprint $bp ..."
         docker compose --profile sso exec -T authentik-server \
-            ak apply_blueprint "/blueprints/$bp" >/dev/null 2>&1 \
+            ak apply_blueprint "/blueprints/custom/$bp" >/dev/null 2>&1 \
             || log "WARN: apply_blueprint $bp failed – see docker compose logs authentik-server"
     done
 }

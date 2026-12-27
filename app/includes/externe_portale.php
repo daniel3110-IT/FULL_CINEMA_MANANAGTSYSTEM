@@ -48,15 +48,21 @@ function ist_ldap_benutzer(?int $benutzerId = null): bool
 }
 
 /**
- * Extensible portal registry (Rev. 72; RBAC gates Rev. 89).
+ * Extensible portal registry (Rev. 72; RBAC gates Rev. 89; Rev. 106 multi-base).
  * Each entry: ['label' => [de, en], 'path' => relative to the base URL,
- * 'icon' => icon() key, 'permission' => string|null].
+ * 'icon' => icon() key, 'permission' => string|null, 'base' => optional
+ * service_url() key (default 'nextcloud')].
  *
  * `permission` = role-based visibility gate for the Management Center ↔
  * Nextcloud cross-links: null = every LDAP staff account; otherwise mgmt
  * short-circuit OR hat_recht(permission) (fail-closed). Add new portals here.
  *
- * @return array<string, array{label: array{0: string, 1: string}, path: string, icon: string, permission: ?string}>
+ * Rev. 106: `base` selects the environment-portable service URL
+ * (service_url('<base>')); entries with base 'nextcloud' keep the user_oidc
+ * deep-link handshake, all other bases render the plain service URL (their
+ * own SSO handshake runs on click, e.g. Dolibarr / Invoice Ninja via Authentik).
+ *
+ * @return array<string, array{label: array{0: string, 1: string}, path: string, icon: string, permission: ?string, base?: string}>
  */
 function externe_portale_katalog(): array
 {
@@ -92,18 +98,70 @@ function externe_portale_katalog(): array
         // Rev. 89: groupware contacts (all LDAP staff).
         'nc_contacts' => ['label' => ['Kontakte', 'Contacts'], 'path' => '/apps/contacts',
                           'icon' => 'users', 'permission' => null],
+        // Rev. 106: external systems beyond Nextcloud (own base URL each).
+        'dolibarr'    => [
+            'label' => ['Dolibarr ERP/CRM', 'Dolibarr ERP/CRM'],
+            'path'  => '/',
+            'icon'  => 'dashboard',
+            'permission' => null,
+            'base'  => 'dolibarr',
+        ],
+        'invoice_ninja' => [
+            'label' => ['Invoice Ninja', 'Invoice Ninja'],
+            'path'  => '/',
+            'icon'  => 'file',
+            'permission' => null,
+            'base'  => 'invoice_ninja',
+        ],
     ];
+}
+
+/**
+ * Rev. 103: Nextcloud user_oidc SSO entry path (provider id "1") used to
+ * deep-link every Nextcloud app through the Authentik OIDC handshake so an
+ * active Management Center session auto-authenticates the target app.
+ * Override via env CINEHAUS_NC_OIDC_LOGIN_PATH if the provider id differs.
+ *
+ * Rev. 106c: a live Nextcloud returned the standard 404 page for
+ * /apps/user_oidc/login/1 — the user_oidc provider is registered with the
+ * identifier "authentik" (occ user_oidc:provider authentik …), so the
+ * route is /apps/user_oidc/login/authentik. Resolution order now:
+ *   1) env CINEHAUS_NC_OIDC_LOGIN_PATH (authoritative override)
+ *   2) app/cache/nc_oidc_login_path.txt — written by bin/nc-oidc-provision.sh
+ *      after it probed the live login route (identifier vs. numeric id)
+ *   3) identifier default /apps/user_oidc/login/authentik
+ */
+function externe_portale_oidc_login_path(): string
+{
+    $p = trim((string)(getenv('CINEHAUS_NC_OIDC_LOGIN_PATH') ?: ''));
+    if ($p !== '') {
+        return '/' . ltrim($p, '/');
+    }
+    $zustand = __DIR__ . '/../cache/nc_oidc_login_path.txt';
+    if (is_file($zustand) && is_readable($zustand)) {
+        $gespeichert = trim((string)@file_get_contents($zustand));
+        if ($gespeichert !== '' && str_starts_with($gespeichert, '/apps/user_oidc/login/')) {
+            return $gespeichert;
+        }
+    }
+    return '/apps/user_oidc/login/authentik';
 }
 
 /**
  * Resolved portal list for the current configuration (absolute URLs),
  * filtered by the current session's role-based visibility gates (Rev. 89).
  *
+ * Rev. 103: for LDAP sessions every app entry deep-links through the
+ * user_oidc SSO entry (?redirect_url=<app path>) — the Authentik handshake
+ * runs automatically and lands directly inside the target app.
+ *
  * @return list<array{key: string, label: string, url: string, icon: string}>
  */
 function externe_portale(): array
 {
     $basis = rtrim(trim((string)konfiguration('nextcloud_url', service_url('nextcloud'))), '/');
+    $oidcLogin = externe_portale_oidc_login_path();
+    $istLdap = function_exists('ist_ldap_benutzer') && ist_ldap_benutzer();
     $liste = [];
     foreach (externe_portale_katalog() as $key => $p) {
         $permission = $p['permission'] ?? null;
@@ -116,10 +174,26 @@ function externe_portale(): array
         if (!$erlaubt) {
             continue;
         }
+        // Rev. 106: multi-base — 'nextcloud' entries keep the user_oidc
+        // deep-link; all other bases resolve via service_url('<base>').
+        $baseKey = (string)($p['base'] ?? 'nextcloud');
+        if ($baseKey === 'nextcloud') {
+            $url = $basis . $p['path'];
+            if ($istLdap) {
+                $ziel = $p['path'] !== '' ? $p['path'] : '/apps/files/';
+                $url = $basis . $oidcLogin . '?redirect_url=' . rawurlencode(ltrim($ziel, '/'));
+            }
+        } else {
+            $url = service_url($baseKey) . $p['path'];
+            if ($url === $p['path']) {
+                // Unknown base key (env not set) — fall back to nextcloud base.
+                $url = $basis . $p['path'];
+            }
+        }
         $liste[] = [
             'key'   => (string)$key,
             'label' => __t($p['label'][0], $p['label'][1]),
-            'url'   => $basis . $p['path'],
+            'url'   => $url,
             'icon'  => (string)$p['icon'],
         ];
     }

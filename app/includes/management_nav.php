@@ -117,6 +117,21 @@ $managementNavConfig = [
             'admin_guestbook'  => ['label' => ['Gästebuch / Rezensionen', 'Guestbook / Reviews'], 'icon' => 'mail', 'requires' => null],
             'admin_news'       => ['label' => ['News-CMS', 'News CMS'], 'icon' => 'mail', 'requires' => null],
             'admin_gallery'    => ['label' => ['Fotogalerie', 'Photo gallery'], 'icon' => 'image', 'requires' => null],
+            // Rev. 108: Digital Signage admin — Kino-Display / Foyer-TV (Screens, Playlist, Live-Ops, Craft).
+            'admin_signage'    => ['label' => ['Kino-Display (Signage)', 'Cinema display (signage)'], 'icon' => 'image', 'requires' => null],
+            // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
+            'gallery_vector_map'  => [
+                'label' => ['Galerie: Lageplan (Vector Map)', 'Gallery: map (Vector Map)'],
+                'icon' => 'map-pin', 'requires' => null,
+            ],
+            'gallery_vectorcraft' => [
+                'label' => ['Galerie: VectorCraft', 'Gallery: VectorCraft'],
+                'icon' => 'image', 'requires' => null,
+            ],
+            'gallery_photocraft'  => [
+                'label' => ['Galerie: PhotoCraft', 'Gallery: PhotoCraft'],
+                'icon' => 'image', 'requires' => null,
+            ],
         ],
     ],
     [

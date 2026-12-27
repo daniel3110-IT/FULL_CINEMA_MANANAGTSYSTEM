@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Filmklappe">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a2b"/><stop offset="1" stop-color="#07080d"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect x="470" y="380" width="660" height="330" rx="18" fill="#12141d" stroke="#3a4560" stroke-width="5"/>
+<rect x="520" y="448" width="560" height="16" rx="8" fill="#2a3247"/>
+<rect x="520" y="518" width="470" height="16" rx="8" fill="#2a3247"/>
+<rect x="520" y="588" width="380" height="16" rx="8" fill="#2a3247"/>
+<text x="520" y="670" font-family="ui-monospace, monospace" font-size="30" fill="#e5c158">SZENE 12 · TAKE 3</text>
+<g transform="rotate(-12 470 360)">
+<rect x="458" y="286" width="684" height="86" rx="14" fill="#171d31" stroke="#3a4560" stroke-width="5"/>
+<polygon points="478,286 520,286 500,372 458,372" fill="#e5c158"/>
+<polygon points="560,286 602,286 582,372 540,372" fill="#1d2438"/>
+<polygon points="642,286 684,286 664,372 622,372" fill="#e5c158"/>
+<polygon points="724,286 766,286 746,372 704,372" fill="#1d2438"/>
+<polygon points="806,286 848,286 828,372 786,372" fill="#e5c158"/>
+<polygon points="888,286 930,286 910,372 868,372" fill="#1d2438"/>
+<polygon points="970,286 1012,286 992,372 950,372" fill="#e5c158"/>
+<polygon points="1052,286 1094,286 1074,372 1032,372" fill="#1d2438"/>
+</g>
+<circle cx="497" cy="380" r="16" fill="#e5c158"/>
+<text x="1552" y="52" text-anchor="end" font-family="system-ui, sans-serif" font-size="20" letter-spacing="7" fill="#e5c158" opacity=".85">CINEHAUS</text>
+</svg>

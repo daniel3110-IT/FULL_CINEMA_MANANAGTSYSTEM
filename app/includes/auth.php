@@ -406,6 +406,10 @@ function seiten_recht_map(): array
         'admin_containers'   => 'containers.view',
         // Rev. 48 (M1): photo gallery CRUD (mgmt) – new permission key, fail-closed
         'admin_gallery'      => 'gallery.manage',
+        // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
+        'gallery_vector_map'   => 'gallery.manage',
+        'gallery_vectorcraft'  => 'gallery.manage',
+        'gallery_photocraft'   => 'gallery.manage',
         'admin_films_archive' => 'films.manage',
         // Rev. 53: SaaS extension admin pages (mgmt-only rights, fail-closed)
         'admin_pricing_rules' => 'pricing.manage',
@@ -446,6 +450,9 @@ function seiten_recht_map(): array
         'admin_sim_containers' => 'containers.manage',
         // Rev. 94: dark-mode Groups & Roles manager (IAM permission, mgmt short-circuit).
         'admin_groups_roles'   => 'iam.manage',
+        // Rev. 107: Digital Signage admin + VectorCraft/PhotoCraft generator API.
+        'admin_signage'        => 'signage.manage',
+        'admin_craft'          => 'craft.generate',
     ];
 }
 

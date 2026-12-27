@@ -155,6 +155,8 @@ if ($methode === 'GET' && $pfad === 'internal/v1/catalog/screenings') {
 
 if ($methode === 'GET' && $pfad === 'internal/v1/catalog/programme') {
     $specialId = filter_var($_GET['special'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    // Rev. 104: optional date window (days) — programme page uses 7/14/30.
+    $tage = filter_var($_GET['days'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 365]]);
     try {
         $sql = 'SELECT a.screening_id, a.film_id, a.date, a.screening_time,
                        s.name AS SaalName, sp.name AS SpecialName
@@ -162,6 +164,9 @@ if ($methode === 'GET' && $pfad === 'internal/v1/catalog/programme') {
                 LEFT JOIN halls s ON s.hall_id = a.hall_id
                 LEFT JOIN specials sp ON sp.id = a.special_id
                 WHERE a.date >= CURDATE()';
+        if ($tage !== false) {
+            $sql .= ' AND a.date <= DATE_ADD(CURDATE(), INTERVAL ' . (int)$tage . ' DAY)';
+        }
         if ($specialId !== false) {
             $stmt = pdo()->prepare($sql . ' AND a.special_id = ? ORDER BY a.date, a.screening_time');
             $stmt->execute([(int)$specialId]);

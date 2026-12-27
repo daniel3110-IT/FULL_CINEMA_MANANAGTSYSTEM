@@ -47,7 +47,10 @@ function sso_aktiv(): bool
  */
 function sso_ttl(): int
 {
-    $ttl = (int)(getenv('CINEHAUS_SSO_TTL') ?: 3600);
+    // Rev. 106e (client order): default 72000 s = 20 hours — the SSO hand-off
+    // token previously expired after 1 h ("SSO token too short"). Clamp keeps
+    // the 24 h ceiling (CINEHAUS_SSO_TTL env overrides).
+    $ttl = (int)(getenv('CINEHAUS_SSO_TTL') ?: 72000);
     return max(30, min(86400, $ttl));
 }
 

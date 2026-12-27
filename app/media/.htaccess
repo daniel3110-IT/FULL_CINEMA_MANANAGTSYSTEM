@@ -1,0 +1,8 @@
+# Rev. 107: public read access for generated signage & craft media assets.
+# Referenced by /display kiosk, PDFs/Tickets and the public web-promos API.
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(svg|png|jpe?g|webp|gif|mp4|webm)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+Options -Indexes

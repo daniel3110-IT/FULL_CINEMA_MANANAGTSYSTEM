@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Poster: Alien: Romulus">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#2a0508"/><stop offset="1" stop-color="#0a0506"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="372" height="572" rx="10" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.55"/>
+  <g><circle cx="200" cy="200" r="95" fill="#e11d48" opacity="0.35"/><path d="M 40 100 L 160 450 L 110 460 Z" fill="#e11d48" opacity="0.55"/><path d="M 360 80 L 250 460 L 300 470 Z" fill="#000000" opacity="0.55"/><path d="M 60 470 L 340 430" stroke="#e11d48" stroke-width="5" opacity="0.7"/></g>
+  <rect x="14" y="430" width="372" height="156" fill="#0a0506" opacity="0.78"/>
+  <text x="200" y="478" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="35" fill="#ffe9ee" letter-spacing="1">Alien: Romulus</text>
+  <text x="200" y="536" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#e11d48">HORROR · 2024</text>
+  <text x="200" y="572" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10" letter-spacing="5" fill="#9aa4b8">CINEHAUS · ORIGINAL POSTER</text>
+</svg>

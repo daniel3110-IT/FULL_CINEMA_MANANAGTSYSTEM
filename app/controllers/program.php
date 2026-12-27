@@ -31,11 +31,21 @@ if ($specialId !== false) {
 // Rev. 83 (S12): catalogue + programme slots via the catalog gateway
 // (direct SQL in dev, core-api internal REST in CINEHAUS_DATA_MODE=service).
 require_once __DIR__ . '/../includes/catalog_gateway.php';
+
+// Rev. 104: date window for the programme (7 | 14 | 30 days, default 14).
+// The seed calendar spans a full year — without the window the page rendered
+// 1,818 day accordions / 34 MB HTML (see screenshot audit 2026-12-27).
+$tageOptionen = [7, 14, 30];
+$tage = (int)($_GET['tage'] ?? 14);
+if (!in_array($tage, $tageOptionen, true)) {
+    $tage = 14;
+}
+
 $filmeAntwort = catalog_filme();
 $filmeListe = $filmeAntwort['ok'] && is_array($filmeAntwort['data']) ? $filmeAntwort['data'] : [];
 
-// Upcoming screenings (optionally filtered to a special)
-$voAntwort = catalog_programm_vorstellungen($specialId !== false ? (int)$specialId : null);
+// Upcoming screenings (optionally filtered to a special, limited to the date window)
+$voAntwort = catalog_programm_vorstellungen($specialId !== false ? (int)$specialId : null, $tage);
 $slotsByFilm = [];
 foreach (($voAntwort['ok'] && is_array($voAntwort['data']) ? $voAntwort['data'] : []) as $vo) {
     $slotsByFilm[(int)$vo['film_id']][] = $vo;
@@ -74,81 +84,172 @@ foreach ($programm as &$eintrag) {
     foreach ($genres as $g) {
         $genreOptionen[$g] = true;
     }
-    $tage = [];
+    // Rev. 105: renamed from $tage → $tageFlags — the Rev. 48.3 block used to
+    // clobber the date-window int $tage (Zeitraum chips lost their active state).
+    $tageFlags = [];
     foreach ($eintrag['slots'] as $slot) {
         $datum = (string)($slot['date'] ?? '');
         if ($datum === '') {
             continue;
         }
         if ($datum === $heuteIso) {
-            $tage['heute'] = true;
+            $tageFlags['heute'] = true;
         }
         if ($datum === $morgenIso) {
-            $tage['morgen'] = true;
+            $tageFlags['morgen'] = true;
         }
         $dow = (int)date('N', strtotime($datum));
         if ($dow === 6 || $dow === 7) {
-            $tage['wochenende'] = true;
+            $tageFlags['wochenende'] = true;
         }
     }
-    $eintrag['tage'] = array_keys($tage);
+    $eintrag['tage'] = array_keys($tageFlags);
 }
 unset($eintrag);
 ksort($genreOptionen);
 $genreOptionen = array_keys($genreOptionen);
 
-// Rev. 101: collapsible programme — group the slots by day → film → hall so
-// the view renders scannable accordions instead of one flat, cramped list.
+// Rev. 105: movie-card programme model — every film chronologically grouped by
+// date with a compact preview (max 6 pills) + a collapsed <details> drawer.
+// Replaces the Rev. 101 day → film → hall accordion (flat showtime wall).
 $wochentageKurz = [1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So'];
-$tageRoh = [];
+
+// Best-effort seat hints (capacity from `seats`, occupancy from
+// `reservation_seats`). Missing data → null (pill renders without the hint).
+$saalKapazitaet = [];
+$belegtByScreening = [];
+try {
+    $kapRes = pdo()->query(
+        'SELECT h.name, COUNT(p.hall_id) AS kap
+           FROM halls h LEFT JOIN seats p ON p.hall_id = h.hall_id
+          GROUP BY h.hall_id, h.name'
+    );
+    while ($k = $kapRes->fetch(PDO::FETCH_ASSOC)) {
+        $saalKapazitaet[(string)$k['name']] = (int)$k['kap'];
+    }
+    $belegtRes = pdo()->query(
+        'SELECT rs.screening_id, COUNT(*) AS belegt
+           FROM reservation_seats rs
+           JOIN screenings a ON a.screening_id = rs.screening_id
+          WHERE a.date >= CURDATE()
+          GROUP BY rs.screening_id'
+    );
+    while ($b = $belegtRes->fetch(PDO::FETCH_ASSOC)) {
+        $belegtByScreening[(int)$b['screening_id']] = (int)$b['belegt'];
+    }
+} catch (Throwable) {
+    // optional hints only — never break the programme page
+}
+
+// Time-of-day buckets: Nachmittag (< 17:00) · Abend (17:00–21:30) · Spät (> 21:30).
+$zeitFlag = static function (string $zeit): string {
+    $teile = explode(':', substr($zeit, 0, 5));
+    $minuten = ((int)($teile[0] ?? 0)) * 60 + (int)($teile[1] ?? 0);
+    if ($minuten < 17 * 60) {
+        return 'nachmittag';
+    }
+    return $minuten <= 21 * 60 + 30 ? 'abend' : 'spaet';
+};
+
+$filmKarten = [];
+$filterTage = [];
+$filterSaelle = [];
+$filterFormate = [];
+$filterSprachen = [];
+$filterFsk = [];
+
 foreach ($programm as $eintrag) {
     $film = $eintrag['film'];
     $filmId = (int)($film['film_id'] ?? 0);
-    foreach ($eintrag['slots'] as $slot) {
+    $slots = $eintrag['slots'] ?? [];
+
+    $byDate = [];
+    $zeitenFlags = [];
+    $saalFlags = [];
+    $slotCount = 0;
+    foreach ($slots as $slot) {
         $datum = (string)($slot['date'] ?? '');
         if ($datum === '') {
             continue;
         }
-        $saalName = trim((string)($slot['SaalName'] ?? '')) !== ''
-            ? (string)$slot['SaalName'] : '–';
-        if (!isset($tageRoh[$datum]['filme'][$filmId])) {
-            $tageRoh[$datum]['filme'][$filmId] = [
-                'film'   => $film,
-                'genres' => implode('|', $eintrag['genres'] ?? []),
-                'tage'   => implode(' ', $eintrag['tage'] ?? []),
-                'slots'  => [],
-                'erste'  => '99:99',
-                'anzahl' => 0,
-            ];
+        $kap = $saalKapazitaet[(string)($slot['SaalName'] ?? '')] ?? 0;
+        $slot['frei'] = $kap > 0
+            ? max(0, $kap - ($belegtByScreening[(int)$slot['screening_id']] ?? 0))
+            : null;
+        $byDate[$datum][] = $slot;
+        $slotCount++;
+        $zeitenFlags[$zeitFlag((string)($slot['screening_time'] ?? '00:00'))] = true;
+        $saalName = trim((string)($slot['SaalName'] ?? ''));
+        if ($saalName !== '') {
+            $saalFlags[$saalName] = true;
+            $filterSaelle[$saalName] = true;
         }
-        $tageRoh[$datum]['filme'][$filmId]['slots'][$saalName][] = $slot;
-        $tageRoh[$datum]['filme'][$filmId]['erste'] = min(
-            $tageRoh[$datum]['filme'][$filmId]['erste'],
-            (string)($slot['screening_time'] ?? '99:99')
-        );
-        $tageRoh[$datum]['filme'][$filmId]['anzahl']++;
-        $tageRoh[$datum]['anzahl'] = (int)($tageRoh[$datum]['anzahl'] ?? 0) + 1;
     }
-}
-ksort($tageRoh);
-$tagesListe = [];
-foreach ($tageRoh as $datum => $tag) {
-    $filme = array_values($tag['filme']);
-    usort(
-        $filme,
-        static fn(array $a, array $b): int => strcmp((string)$a['erste'], (string)$b['erste'])
-    );
-    $dow = (int)date('N', strtotime((string)$datum));
-    $tagesListe[] = [
-        'datum'      => (string)$datum,
-        'label'      => ($wochentageKurz[$dow] ?? '') . ', ' . date('d.m.Y', strtotime((string)$datum)),
-        'ist_heute'  => (string)$datum === $heuteIso,
-        'ist_morgen' => (string)$datum === $morgenIso,
-        'wochenende' => $dow >= 6,
-        'anzahl'     => (int)($tag['anzahl'] ?? 0),
-        'filme'      => $filme,
+    ksort($byDate);
+
+    $dateGroups = [];
+    foreach ($byDate as $datum => $daySlots) {
+        usort($daySlots, static fn(array $a, array $b): int => strcmp(
+            (string)($a['screening_time'] ?? ''),
+            (string)($b['screening_time'] ?? '')
+        ));
+        $dow = (int)date('N', strtotime((string)$datum));
+        $subLabel = ($wochentageKurz[$dow] ?? '') . ', ' . date('d.m.', strtotime((string)$datum));
+        if ((string)$datum === $heuteIso) {
+            $dateLabel = __t('Heute', 'Today');
+        } elseif ((string)$datum === $morgenIso) {
+            $dateLabel = __t('Morgen', 'Tomorrow');
+        } else {
+            $dateLabel = $subLabel;
+        }
+        $dateGroups[] = [
+            'date'       => (string)$datum,
+            'label'      => $dateLabel,
+            'subLabel'   => $subLabel,
+            'isHeute'    => (string)$datum === $heuteIso,
+            'isMorgen'   => (string)$datum === $morgenIso,
+            'wochenende' => $dow >= 6,
+            'slots'      => $daySlots,
+        ];
+        $filterTage[(string)$datum] = [
+            'label'      => $dateLabel,
+            'isHeute'    => (string)$datum === $heuteIso,
+            'isMorgen'   => (string)$datum === $morgenIso,
+            'wochenende' => $dow >= 6,
+        ];
+    }
+
+    // Default preview: today's group when available, else the first date group.
+    $previewIndex = 0;
+    foreach ($dateGroups as $i => $g) {
+        if ($g['isHeute']) {
+            $previewIndex = $i;
+            break;
+        }
+    }
+
+    $filmKarten[] = [
+        'film'         => $film,
+        'filmId'       => $filmId,
+        'genres'       => $eintrag['genres'] ?? [],
+        'tage'         => $eintrag['tage'] ?? [],
+        'dateGroups'   => $dateGroups,
+        'previewIndex' => $previewIndex,
+        'slotCount'    => $slotCount,
+        'zeitFlags'    => implode(' ', array_keys($zeitenFlags)),
+        'hallFlags'    => implode(' ', array_keys($saalFlags)),
     ];
+
+    $filterFormate[trim((string)($film['format'] ?? ''))] = true;
+    $filterSprachen[trim((string)($film['language'] ?? ''))] = true;
+    $filterFsk[(int)($film['age_rating'] ?? 0)] = true;
 }
+ksort($filterTage);
+ksort($filterSaelle);
+ksort($filterFormate);
+ksort($filterSprachen);
+ksort($filterFsk);
+unset($filterFormate[''], $filterSprachen['']);
 
 // Rev. 46 (M4): approved rating aggregate per film (server-side truth).
 $bewertungenByFilm = [];

@@ -62,6 +62,19 @@ require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion c
         </small></p>
     <?php endif; ?>
 
+    <?php if (empty($simDockerOk)) : ?>
+        <p class="ch-text-muted"><small>
+            <?= e(__t(
+                'Hinweis: Live-Status und Start/Stop benötigen die Docker-CLI auf dem Web-Host (Host-LAMP). '
+                . 'Im Container-Stack kommt die Liste aus der ContainerControl-Registry (Simulation & Test) '
+                . '— Aktionen und Live-Logs bitte über das Cinema ContainerControl auf dem Host ausführen.',
+                'Note: live status and start/stop require the Docker CLI on the web host (host LAMP). '
+                . 'In the container stack the list comes from the ContainerControl registry (simulation & test) '
+                . '— run actions and live logs via the Cinema ContainerControl on the host.'
+            )) ?>
+        </small></p>
+    <?php endif; ?>
+
     <?php if ($simAllowlist === []) : ?>
         <p class="ch-text-muted">
             <?= e(__t('Keine Simulatoren registriert.', 'No simulators registered.')) ?>
@@ -87,7 +100,8 @@ require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion c
                 <details class="mc-acc ch-card sim-card" data-mc-acc="sim-<?= e($simKey) ?>">
                     <summary class="mc-acc__summary">
                         <span class="mc-acc__icon" aria-hidden="true"><?= icon('menu') ?></span>
-                        <span class="mc-acc__title"><?= e($simKey) ?></span>
+                        <?php // Rev. 106d: friendly label from the ContainerControl registry. ?>
+                        <span class="mc-acc__title"><?= e((string)($simMeta['label'] ?? $simKey)) ?></span>
                         <span class="sim-badge sim-badge--<?= e($simBadge) ?>"><?= e($simBadgeText) ?></span>
                         <?php if ($simMeta['port'] !== '') : ?>
                             <span class="mc-acc__badge">:<?= e($simMeta['port']) ?></span>

@@ -91,7 +91,16 @@ function mgmt_nav_categories(): array
                     'items' => [
                         'admin_pos_config', 'admin_templates', 'admin_floors',
                         'admin_restaurant', 'admin_bar', 'admin_guestbook',
-                        'admin_news', 'admin_gallery',
+                        'admin_news',
+                    ],
+                ],
+                // Rev. 103: "Galerie" section with three clear subcategories
+                // (Vector Map, VectorCraft, PhotoCraft) + photo gallery admin.
+                [
+                    'label' => ['Galerie', 'Gallery'],
+                    'items' => [
+                        'gallery_vector_map', 'gallery_vectorcraft',
+                        'gallery_photocraft', 'admin_gallery',
                     ],
                 ],
             ],

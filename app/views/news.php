@@ -29,6 +29,17 @@ declare(strict_types=1);
             'Important information about CINEHAUS – premieres, specials and house news.'
         ) ?>
     </p>
+    <?php
+    // Rev. 107: localized RSS feed link (respects the active UI language).
+    $rssFeedLang = in_array((string)($_GET['lang'] ?? ''), ['de', 'en'], true)
+        ? (string)$_GET['lang'] : i18n_sprache();
+    ?>
+    <p class="ch-mb">
+        <a class="ch-btn ch-btn--small" target="_blank" rel="noopener"
+           href="<?= e(seite('news_rss', ['lang' => $rssFeedLang])) ?>">
+            RSS · <?= e(__t('News-Feed', 'News feed')) ?> (<?= e(strtoupper($rssFeedLang)) ?>)
+        </a>
+    </p>
 
     <?php // Rev. 57: two-column split view — left: internal news articles · right: RSS feed. ?>
     <div class="ch-news-split">
@@ -40,7 +51,7 @@ declare(strict_types=1);
                     <?php foreach ($eintraege as $n) :
                         $titel = news_feld($n, 'title');
                         $text  = news_feld($n, 'text');
-                        $kuerze = mb_substr(preg_replace('/\s+/u', ' ', $text) ?? $text, 0, 160);
+                        $kuerze = news_summary($n);
                         ?>
                         <article class="ch-card ch-card--film">
                             <p class="ch-text-muted">
@@ -48,7 +59,7 @@ declare(strict_types=1);
                                 <?= e(i18n_relativ((string)$n['published_at'])) ?>
                             </p>
                             <h2 class="ch-card__title"><?= e($titel) ?></h2>
-                            <p class="ch-text-muted"><?= e($kuerze) ?>…</p>
+                            <p class="ch-text-muted"><?= e($kuerze) ?></p>
                             <p class="ch-mb">
                             <small class="ch-text-muted"><?= e(date(
                                 'd.m.Y',
@@ -69,7 +80,7 @@ declare(strict_types=1);
         <?php if ($rssMeldungen !== []) : ?>
             <!-- Rev. 21 (R4): Live-News aus dem konfigurierten RSS-Feed (server-seitig,
                  Cache 60 min). Links öffnen in neuem Tab; kein Tracking durch uns. -->
-            <h2 class="ch-subtitle">Aktuelle Meldungen aus dem Netz</h2>
+            <h2 class="ch-subtitle"><?= e(__t('Aktuelle Meldungen aus dem Netz', 'Latest news from the web')) ?></h2>
             <p class="ch-text-muted ch-mb">
                 <?= __t(
                     'Automatisch eingebundene News per RSS (server-seitiger Abruf, 60-Minuten-Cache).',

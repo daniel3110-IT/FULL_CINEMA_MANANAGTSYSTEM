@@ -37,6 +37,9 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | Management Center redesign & SSO audit (Rev. 92) | [`01_project_requirements/requirement_mgmt_center_redesign/`](01_project_requirements/requirement_mgmt_center_redesign/) |
 | Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`01_project_requirements/requirement_webadmin_rbac_and_main_test_account/`](01_project_requirements/requirement_webadmin_rbac_and_main_test_account/) |
 | Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/) |
+| Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`comfyui-asset-spec.md`](comfyui-asset-spec.md) |
+| Asset generation routes, fallbacks & ComfyUI recovery (Rev. 99) | [`asset_generation/README.md`](asset_generation/README.md) |
+| 2D vector floor plan & interactive seat-map blueprint spec (Rev. 104) | [`02_architecture_and_design/09_vector_floorplan_spec/README.md`](02_architecture_and_design/09_vector_floorplan_spec/README.md) |
 
 ---
 

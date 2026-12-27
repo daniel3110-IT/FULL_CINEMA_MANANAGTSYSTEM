@@ -38,3 +38,19 @@ const MEDIA_ADS_WEB = 'media/ads';
 
 /** Dev/Test seed media store (exists only in Dev/Test checkouts, never in production). */
 const DEV_TEST_MEDIA_ROOT = __DIR__ . '/../../dev_and_test/assets/dev_test_media';
+
+/**
+ * Rev. 99: resolve a generated cinema asset (relative to app/) to its web path.
+ * Returns null when the file does not exist - callers keep their CSS fallback.
+ */
+function cinema_asset_url(string $relative): ?string
+{
+    $clean = ltrim($relative, '/');
+    if (!str_starts_with($clean, 'assets/') && !str_starts_with($clean, 'media/')) {
+        return null;
+    }
+    if (str_contains($clean, '..')) {
+        return null;
+    }
+    return is_file(__DIR__ . '/../' . $clean) ? $clean : null;
+}

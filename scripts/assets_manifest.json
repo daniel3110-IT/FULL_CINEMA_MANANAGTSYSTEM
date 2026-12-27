@@ -1,0 +1,348 @@
+{
+  "schema": "cinehaus.assets_manifest.v1",
+  "project": "FULL_CINEMA_MANANAGTSYSTEM",
+  "revision": "Rev. 99",
+  "spec": "docs/comfyui-asset-spec.md",
+  "style": {
+    "aesthetic": "cinema-grade dark craft",
+    "background": "#090a0f",
+    "surface": "#12141d",
+    "accent": "#d4af37",
+    "brand_gradient": "#ff2a5f -> #ff8c00",
+    "rule": "no rendered text or logos inside raster output - UI copy comes from __t()"
+  },
+  "memory_budget_gb": { "window_min": 25, "window_max": 30, "execution": "strictly sequential, batch_size 1" },
+  "tools": {
+    "comfyui": { "kind": "http", "endpoint": "http://127.0.0.1:8188", "env": "COMFYUI_URL" },
+    "photocraft": { "kind": "flatpak", "app_id": "ai.storyteller.photocraft" },
+    "vectorcraft": { "kind": "flatpak", "app_id": "ai.storyteller.vectorcraft" },
+    "pdfcraft": { "kind": "flatpak", "app_id": "ai.storyteller.pdfcraft" }
+  },
+  "prompt_style": {
+    "positive_suffix": ", deep obsidian black background, champagne gold accents, subtle crimson to amber rim light, luxury boutique cinema mood, cinematic volumetric lighting, high contrast, refined minimal composition, no text, no watermark, no logo",
+    "negative": "text, words, letters, watermark, logo, signature, people, faces, blurry, low quality, jpeg artifacts, oversaturated, daylight, cluttered"
+  },
+  "assets": [
+    {
+      "id": "seat_icon_available", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-available.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema seat, available state, 24 px grid, 1.6 px stroke, currentColor, dark-mode UI icon", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_selected", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-selected.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema seat with a check mark, selected state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_occupied", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-occupied.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema seat with a diagonal strike, occupied state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_held", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-held.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema seat with a small hourglass, 5-minute booking hold state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_couple", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-couple.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of two adjacent cinema seats, couple seat state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_accessible", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-accessible.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a wheelchair accessible cinema seat, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_vip", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-vip.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema lounge seat with a small crown, VIP state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "seat_icon_broken", "tool": "vectorcraft", "category": "seat_state",
+      "target": "app/assets/img/cinema_assets/icons/seats/seat-broken.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a cinema seat with a small wrench, maintenance state, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "screen_curvature", "tool": "vectorcraft", "category": "hall_schematic",
+      "target": "app/assets/img/cinema_assets/icons/screen/screen-curved.svg",
+      "format": "svg", "width": 128, "height": 48,
+      "positive": "minimal schematic of a curved cinema screen arc, IMAX curvature indicator, 1.6 px stroke, currentColor, transparent background", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "room_status_ok", "tool": "vectorcraft", "category": "room_status",
+      "target": "app/assets/img/cinema_assets/icons/status/status-ok.svg",
+      "format": "svg", "width": 24, "height": 24,
+      "positive": "minimal line icon of a running cinema projector with a small play glyph, operational hall status, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "room_status_maintenance", "tool": "vectorcraft", "category": "room_status",
+      "target": "app/assets/img/cinema_assets/icons/status/status-maintenance.svg",
+      "format": "svg", "width": 24, "height": 24,
+      "positive": "minimal line icon of a cinema projector with a small warning triangle, maintenance hall status, 24 px grid, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "badge_imax", "tool": "vectorcraft", "category": "ui_badge",
+      "target": "app/assets/img/cinema_assets/badges/badge-imax.svg",
+      "format": "svg", "width": 64, "height": 24,
+      "positive": "crisp pill-shaped UI badge outline with a wide-screen glyph, IMAX hall format badge, 1.6 px stroke, currentColor, no lettering", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "badge_lounge", "tool": "vectorcraft", "category": "ui_badge",
+      "target": "app/assets/img/cinema_assets/badges/badge-lounge.svg",
+      "format": "svg", "width": 64, "height": 24,
+      "positive": "crisp pill-shaped UI badge outline with an armchair glyph, luxury lounge badge, 1.6 px stroke, currentColor, no lettering", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "badge_3d", "tool": "vectorcraft", "category": "ui_badge",
+      "target": "app/assets/img/cinema_assets/badges/badge-3d.svg",
+      "format": "svg", "width": 64, "height": 24,
+      "positive": "crisp pill-shaped UI badge outline with a stacked glasses glyph, 2D plus 3D format badge, 1.6 px stroke, currentColor, no lettering", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "screen_flat", "tool": "vectorcraft", "category": "hall_schematic",
+      "target": "app/assets/img/cinema_assets/icons/screen/screen-flat.svg",
+      "format": "svg", "width": 128, "height": 48,
+      "positive": "minimal schematic of a flat cinema screen bar, standard hall indicator, 1.6 px stroke, currentColor, transparent background", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "hall_type_imax", "tool": "vectorcraft", "category": "hall_type",
+      "target": "app/assets/img/cinema_assets/icons/halls/type-imax.svg",
+      "format": "svg", "width": 48, "height": 48,
+      "positive": "minimal line pictogram of an IMAX hall, wide curved screen with tall seat rows, 1.6 px stroke, currentColor", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "hall_type_lounge", "tool": "vectorcraft", "category": "hall_type",
+      "target": "app/assets/img/cinema_assets/icons/halls/type-lounge.svg",
+      "format": "svg", "width": 48, "height": 48,
+      "positive": "minimal line pictogram of a luxury lounge hall, armchair facing a small screen, 1.6 px stroke, currentColor", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "hall_type_club", "tool": "vectorcraft", "category": "hall_type",
+      "target": "app/assets/img/cinema_assets/icons/halls/type-club.svg",
+      "format": "svg", "width": 48, "height": 48,
+      "positive": "minimal line pictogram of a cinema club hall, high tables and bar counter silhouette, 1.6 px stroke, currentColor", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "hall_type_standard", "tool": "vectorcraft", "category": "hall_type",
+      "target": "app/assets/img/cinema_assets/icons/halls/type-standard.svg",
+      "format": "svg", "width": 48, "height": 48,
+      "positive": "minimal line pictogram of a classic cinema hall, flat screen with neat seat rows, 1.6 px stroke, currentColor", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "aisle_accessible", "tool": "vectorcraft", "category": "hall_schematic",
+      "target": "app/assets/img/cinema_assets/icons/halls/aisle-accessible.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a wheelchair accessible aisle step, hall accessibility marker, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "ticket_qr_frame", "tool": "vectorcraft", "category": "ticket",
+      "target": "app/assets/img/cinema_assets/icons/tickets/qr-frame.svg",
+      "format": "svg", "width": 160, "height": 160,
+      "positive": "minimal corner-bracket frame for a QR code placeholder, rounded corners, empty centre, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "ticket_perforation", "tool": "vectorcraft", "category": "ticket",
+      "target": "app/assets/img/cinema_assets/icons/tickets/ticket-perforation.svg",
+      "format": "svg", "width": 512, "height": 8,
+      "positive": "horizontal ticket perforation divider, dashed cut line with small circular notch markers, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "payment_cash", "tool": "vectorcraft", "category": "payment",
+      "target": "app/assets/img/cinema_assets/icons/payment/payment-cash.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a euro banknote with a small coin, cash payment method, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "payment_card", "tool": "vectorcraft", "category": "payment",
+      "target": "app/assets/img/cinema_assets/icons/payment/payment-card.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a credit card with stripe and chip, card payment method, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "payment_voucher", "tool": "vectorcraft", "category": "payment",
+      "target": "app/assets/img/cinema_assets/icons/payment/payment-voucher.svg",
+      "format": "svg", "width": 32, "height": 32,
+      "positive": "minimal line icon of a gift voucher with a small bow, voucher payment method, 1.6 px stroke, currentColor", "negative": "text, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "badge_vip", "tool": "vectorcraft", "category": "ui_badge",
+      "target": "app/assets/img/cinema_assets/badges/badge-vip.svg",
+      "format": "svg", "width": 64, "height": 24,
+      "positive": "crisp pill-shaped UI badge outline with a small crown and star, VIP badge, 1.6 px stroke, currentColor, no lettering", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "badge_couple", "tool": "vectorcraft", "category": "ui_badge",
+      "target": "app/assets/img/cinema_assets/badges/badge-couple.svg",
+      "format": "svg", "width": 64, "height": 24,
+      "positive": "crisp pill-shaped UI badge outline with two linked seat glyphs, couple seat badge, 1.6 px stroke, currentColor, no lettering", "negative": "text, letters, watermark, photorealistic, gradients"
+    },
+    {
+      "id": "hall_banner_imax", "tool": "comfyui", "category": "auditorium_banner",
+      "target": "app/media/gallery/auditorium-imax.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "model": "sd_image/sd_xl_turbo_1.0_fp16.safetensors",
+      "steps": 4, "cfg": 1.5, "sampler": "euler", "scheduler": "normal", "seed": 8101,
+      "positive": "wide cinematic banner of a luxury IMAX auditorium, giant gently curved screen glowing softly, rows of dark velvet seats, subtle champagne gold aisle lights, deep obsidian ambience"
+    },
+    {
+      "id": "hall_banner_lounge", "tool": "comfyui", "category": "auditorium_banner",
+      "target": "app/media/gallery/auditorium-lounge.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "model": "sd_image/sd_xl_turbo_1.0_fp16.safetensors",
+      "steps": 4, "cfg": 1.5, "sampler": "euler", "scheduler": "normal", "seed": 8102,
+      "positive": "intimate luxury lounge cinema with velvet armchairs, warm champagne gold lamp glow, small round side tables, deep obsidian shadows, premium boutique atmosphere"
+    },
+    {
+      "id": "hall_banner_standard", "tool": "comfyui", "category": "auditorium_banner",
+      "target": "app/media/gallery/auditorium-standard.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "model": "sd_image/sd_xl_turbo_1.0_fp16.safetensors",
+      "steps": 4, "cfg": 1.5, "sampler": "euler", "scheduler": "normal", "seed": 8103,
+      "positive": "classic boutique cinema auditorium, neat rows of dark seats facing a softly lit wide screen, deep obsidian ambience, subtle champagne gold accents"
+    },
+    {
+      "id": "concession_popcorn", "tool": "comfyui", "category": "concession",
+      "target": "app/media/gallery/concession-popcorn.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8201,
+      "positive": "studio photograph of a striped popcorn bucket overflowing with fresh popcorn on a dark obsidian surface, dramatic champagne gold rim light, shallow depth of field"
+    },
+    {
+      "id": "concession_drinks", "tool": "comfyui", "category": "concession",
+      "target": "app/media/gallery/concession-drinks.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8202,
+      "positive": "studio photograph of two chilled soft drink cups with straws and condensation droplets, dark obsidian background, champagne gold rim light"
+    },
+    {
+      "id": "concession_combo", "tool": "comfyui", "category": "concession",
+      "target": "app/media/gallery/concession-combo.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8203,
+      "positive": "studio photograph of a cinema combo meal, popcorn bucket, nachos with cheese dip and a soda cup arranged together on a dark obsidian surface, warm gold rim light"
+    },
+    {
+      "id": "concession_cocktails", "tool": "comfyui", "category": "concession",
+      "target": "app/media/gallery/concession-cocktails.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8204,
+      "positive": "studio photograph of an elegant cocktail in a coupe glass with amber glow, blurred bar silhouette behind, dark obsidian background, champagne gold rim light"
+    },
+    {
+      "id": "ticket_vip_artwork", "tool": "comfyui", "category": "ticket_artwork",
+      "target": "app/media/gallery/vip-pass-artwork.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8301,
+      "positive": "abstract luxury cinema VIP pass artwork, elegant dark card shape with ornamental champagne gold frame, crimson to amber gradient ribbon accent, soft bokeh lights, no lettering"
+    },
+    {
+      "id": "empty_state_no_screenings", "tool": "comfyui", "category": "empty_state",
+      "target": "app/media/gallery/empty-state-no-screenings.webp",
+      "format": "webp", "width": 768, "height": 512,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8401,
+      "positive": "minimal dark illustration of a vintage cinema projector idling in a dark auditorium, soft gold light cone, calm abstract composition with few details"
+    },
+    {
+      "id": "empty_state_no_reservations", "tool": "comfyui", "category": "empty_state",
+      "target": "app/media/gallery/empty-state-no-reservations.webp",
+      "format": "webp", "width": 768, "height": 512,
+      "unet": "flux/flux1-schnell-fp8.safetensors",
+      "clip_l": "clip_l.safetensors", "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "flux_vae.safetensors",
+      "steps": 8, "cfg": 1.0, "sampler": "euler", "scheduler": "simple", "seed": 8402,
+      "positive": "minimal dark illustration of a single empty cinema seat row with a paper ticket stub floating above, calm abstract composition, soft champagne gold glow"
+    },
+    {
+      "id": "photocraft_concession_combo", "tool": "photocraft", "category": "concession",
+      "optional": true,
+      "target": "app/media/gallery/concession-combo-photocraft.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "positive": "photoreal product photo of a cinema combo meal, popcorn bucket, nachos and soda cup, dark obsidian surface, warm champagne gold rim light", "negative": "text, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_concession_popcorn", "tool": "photocraft", "category": "concession",
+      "optional": true,
+      "target": "app/media/gallery/concession-popcorn-photocraft.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "positive": "photoreal product photo of a striped popcorn bucket overflowing with fresh popcorn, dark obsidian surface, champagne gold rim light", "negative": "text, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_concession_drinks", "tool": "photocraft", "category": "concession",
+      "optional": true,
+      "target": "app/media/gallery/concession-drinks-photocraft.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "positive": "photoreal product photo of two chilled soft drink cups with straws and condensation droplets, dark obsidian background, champagne gold rim light", "negative": "text, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_concession_cocktails", "tool": "photocraft", "category": "concession",
+      "optional": true,
+      "target": "app/media/gallery/concession-cocktails-photocraft.webp",
+      "format": "webp", "width": 768, "height": 768,
+      "positive": "photoreal product photo of an elegant cocktail in a coupe glass with amber glow, blurred bar silhouette behind, dark obsidian background, champagne gold rim light", "negative": "text, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_banner_lounge_luxe", "tool": "photocraft", "category": "auditorium_banner",
+      "optional": true,
+      "target": "app/media/gallery/auditorium-lounge-luxe.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "positive": "photoreal wide banner of a luxury lounge cinema with velvet armchairs, champagne gold lamp glow and a crystal chandelier, deep obsidian shadows", "negative": "text, watermark, logo, people, faces, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_ticket_vip_back", "tool": "photocraft", "category": "ticket_artwork",
+      "optional": true,
+      "target": "app/media/gallery/vip-pass-back-artwork.webp",
+      "format": "webp", "width": 1024, "height": 512,
+      "positive": "photoreal dark VIP pass back artwork, ornamental champagne gold border, subtle crimson to amber gradient ribbon, fine paper texture, no lettering", "negative": "text, letters, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "photocraft_empty_state_reservations", "tool": "photocraft", "category": "empty_state",
+      "optional": true,
+      "target": "app/media/gallery/empty-state-no-reservations-photocraft.webp",
+      "format": "webp", "width": 768, "height": 512,
+      "positive": "photoreal moody still life of an empty cinema seat with a paper ticket stub on the armrest, dark obsidian ambience, soft champagne gold light", "negative": "text, watermark, logo, people, blurry, oversaturated",
+      "flatpak_argv": null
+    },
+    {
+      "id": "pdfcraft_vip_pass", "tool": "pdfcraft", "category": "print",
+      "optional": true,
+      "target": "app/media/tickets/vip-pass-template.pdf",
+      "format": "pdf", "page": "A4 landscape",
+      "positive": "printable CINEHAUS VIP pass layout: obsidian background, champagne gold ornamental frame, crimson to amber ribbon, QR placeholder field, no lorem ipsum", "negative": "clipart, rainbow colors, drop shadows, lorem ipsum",
+      "flatpak_argv": null
+    },
+    {
+      "id": "pdfcraft_seat_plan_export", "tool": "pdfcraft", "category": "print",
+      "optional": true,
+      "target": "app/media/halls/seat-plan-export.pdf",
+      "format": "pdf", "page": "A4 portrait",
+      "positive": "printable auditorium seat plan export: numbered seat grid on obsidian background, gold category legend, curved screen marker, print-safe margins", "negative": "clipart, rainbow colors, unreadable small print",
+      "flatpak_argv": null
+    }
+  ]
+}

@@ -22,21 +22,47 @@ if (is_file(__DIR__ . '/../includes/rss.php')) {
     require_once __DIR__ . '/../includes/rss.php';
 }
 
-$en = i18n_sprache() === 'en';
+// Rev. 107: optional non-persistent ?lang=de|en override (RSS deep links).
+$newsLangParam = (string)($_GET['lang'] ?? '');
+$newsLocale = in_array($newsLangParam, ['de', 'en'], true) ? $newsLangParam : i18n_sprache();
+$en = $newsLocale === 'en';
 
 // Rev. 21 (R4): active RSS messages (cached; empty = section omitted).
-// Rev. 43: locale-aware RSS — uses locale-specific feed sources.
-$locale = i18n_sprache();
+// Rev. 43/107: locale-aware RSS — external sources or the internal bilingual feed.
+$locale = $newsLocale;
 $rssMeldungen = function_exists('rss_news_holen') ? rss_news_holen(6, $locale) : [];
 
-/** Titel/Text in aktueller Sprache (EN → Fallback DE). */
-function news_feld(array $zeile, string $basis): string
+/** Rev. 107: title/text for the active locale (EN → DE fallback); fixed columns. */
+function news_feld(array $zeile, string $basis, ?string $locale = null): string
 {
-    $enWert = trim((string)($zeile[$basis . 'EN'] ?? ''));
-    if ($enWert !== '' && i18n_sprache() === 'en') {
-        return $enWert;
+    $loc = $locale;
+    if ($loc === null) {
+        $lang = (string)($_GET['lang'] ?? '');
+        $loc = in_array($lang, ['de', 'en'], true) ? $lang : i18n_sprache();
     }
-    return (string)($zeile[$basis . 'DE'] ?? '');
+    if ($loc === 'en') {
+        $enWert = trim((string)($zeile[$basis . '_en'] ?? ''));
+        if ($enWert !== '') {
+            return $enWert;
+        }
+    }
+    return (string)($zeile[$basis . '_de'] ?? '');
+}
+
+/** Rev. 107: short summary (summary_* column if present, else trimmed body). */
+function news_summary(array $zeile, string $basis = 'text'): string
+{
+    $loc = in_array((string)($_GET['lang'] ?? ''), ['de', 'en'], true)
+        ? (string)$_GET['lang'] : i18n_sprache();
+    $sum = trim((string)($zeile['summary_' . $loc] ?? ''));
+    if ($sum === '') {
+        $sum = trim((string)($zeile['summary_de'] ?? ''));
+    }
+    if ($sum !== '') {
+        return $sum;
+    }
+    $text = (string)preg_replace('/\s+/u', ' ', news_feld($zeile, $basis, $loc));
+    return mb_strimwidth($text, 0, 160, '…');
 }
 
 $detailId = filter_var($_GET['news'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -66,13 +92,26 @@ try {
         $text  = news_feld($eintrag, 'text');
     } else {
         // ----- Liste -----
-        $eintraege = pdo()->query(
-            'SELECT id, category, title_de, title_en, text_de, text_en, published_at, valid_until
-             FROM news
-             WHERE is_active = 1 AND (valid_until IS NULL OR valid_until >= CURDATE())
-             ORDER BY published_at DESC
-             LIMIT 50'
-        )->fetchAll(PDO::FETCH_ASSOC);
+        // Rev. 107: include summary/tags when the migration columns exist; fall
+        // back to the legacy column set for un-migrated databases.
+        try {
+            $eintraege = pdo()->query(
+                'SELECT id, category, title_de, title_en, text_de, text_en, published_at, valid_until,
+                        summary_de, summary_en, tags
+                 FROM news
+                 WHERE is_active = 1 AND (valid_until IS NULL OR valid_until >= CURDATE())
+                 ORDER BY published_at DESC
+                 LIMIT 50'
+            )->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException) {
+            $eintraege = pdo()->query(
+                'SELECT id, category, title_de, title_en, text_de, text_en, published_at, valid_until
+                 FROM news
+                 WHERE is_active = 1 AND (valid_until IS NULL OR valid_until >= CURDATE())
+                 ORDER BY published_at DESC
+                 LIMIT 50'
+            )->fetchAll(PDO::FETCH_ASSOC);
+        }
     }
 } catch (PDOException) {
     // Tabelle fehlt (Bestands-DB ohne Migration): sauberer Hinweis statt Fehler.

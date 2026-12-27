@@ -30,6 +30,12 @@ require_once __DIR__ . '/../includes/ui_accordion.php';
      section is an independent collapsible accordion card (collapsed by default),
      with a compact summary badge in the collapsed header. -->
 <div class="mc-dashboard">
+    <?php // Rev. 103: Admin Overview ("Admin-Übersicht") restored as the primary
+          // block of Start & Übersicht — RBAC-gated (mgmt or admin rights). ?>
+    <?php if (!empty($adminUebersicht)) : ?>
+        <?php require __DIR__ . '/_management_admin_overview.php'; ?>
+    <?php endif; ?>
+
     <?php // Rev. 94/95: unified KPI grid in a collapsible card. ?>
     <?php if ($kennzahlen !== []) : ?>
     <?php

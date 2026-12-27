@@ -42,6 +42,8 @@ function css_kette(): array
         'mc_components.css',
         // Rev. 101: collapsible programme schedule (day → film → hall accordions).
         'program.css',
+        // Rev. 105: programme movie cards + sticky filter bar (date previews, drawers).
+        'program_cards.css',
     ];
 }
 
@@ -53,7 +55,10 @@ function css_links(): string
     foreach (array_merge(
         css_kette(),
         // Rev. 102: UI/UX overhaul layers load LAST so their overrides win.
-        ['cinehaus.css', 'mgmt_nav.css', 'profile_modal.css', 'sim_containers.css']
+        // Rev. 103: ch-gallery.css for the Galerie subcategories (Vector Map/Craft).
+        // Rev. 105: ch-galerie.css for the public Gallery (?seite=galerie) and
+        // ch-home.css for the curated home landing page.
+        ['cinehaus.css', 'mgmt_nav.css', 'profile_modal.css', 'sim_containers.css', 'ch-gallery.css', 'ch-galerie.css', 'ch-home.css']
     ) as $datei) {
         $version = (int)(@filemtime($verzeichnis . $datei) ?: 1);
         $html .= '    <link rel="stylesheet" href="assets/css/' . e($datei) . '?v=' . $version . '">' . "\n";

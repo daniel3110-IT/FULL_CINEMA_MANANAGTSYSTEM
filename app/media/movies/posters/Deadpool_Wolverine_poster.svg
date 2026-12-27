@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="Poster: Deadpool &amp; Wolverine">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#5a2408"/><stop offset="1" stop-color="#1a0c02"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="372" height="572" rx="10" fill="none" stroke="#ffb02e" stroke-width="1.5" opacity="0.55"/>
+  <g><polygon points="40,460 210,60 250,60 120,460" fill="#ffb02e" opacity="0.5"/><polygon points="230,460 360,120 396,140 300,460" fill="#ffb02e" opacity="0.3"/><circle cx="290" cy="120" r="40" fill="#ffb02e" opacity="0.5"/></g>
+  <rect x="14" y="430" width="372" height="156" fill="#1a0c02" opacity="0.78"/>
+  <text x="200" y="478" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="35" fill="#fff4e0" letter-spacing="1">Deadpool &amp; Wolverine</text>
+  <text x="200" y="536" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#ffb02e">ACTION · 2024</text>
+  <text x="200" y="572" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10" letter-spacing="5" fill="#9aa4b8">CINEHAUS · ORIGINAL POSTER</text>
+</svg>

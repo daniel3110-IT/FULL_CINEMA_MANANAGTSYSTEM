@@ -201,19 +201,82 @@ function cinema_control_handover(int $limit = 20): array
 }
 
 /**
- * Simulator matrix rows from dev_and_test/tools_dev/stack_registry.json.
+ * Simulator matrix rows — Rev. 106d: primary source is the ContainerControl
+ * registry v2 (dev_and_test/cinema_containercontrol_py/container_registry.json
+ * — the same data as the ContainerControl GUI: 36 simulation & test targets).
+ * Rev. 106e (client order): the Matrix/Talk chat containers were REMOVED from
+ * this matrix — only simulation & test targets (group "simulation") remain.
+ *
+ * Inside the app containers the registry is mounted read-only at
+ * /etc/cinehaus/container_registry.json; a host LAMP install reads the repo
+ * path directly. Legacy fallback (Rev. 71): tools_dev/stack_registry.json.
  *
  * @return list<array<string,string>>
  */
 function cinema_control_sim_matrix(): array
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $pfade = [
+        '/etc/cinehaus/container_registry.json',
+        __DIR__ . '/../../dev_and_test/cinema_containercontrol_py/container_registry.json',
+        // Fallback snapshot in the bind-mounted app dir — effective immediately
+        // (no container recreate needed).
+        __DIR__ . '/../cache/container_registry.json',
+    ];
+    foreach ($pfade as $pfad) {
+        if (!is_file($pfad) || !is_readable($pfad)) {
+            continue;
+        }
+        $json = json_decode((string)file_get_contents($pfad), true);
+        if (!is_array($json) || !is_array($json['services'] ?? null)) {
+            continue;
+        }
+        $rows = [];
+        foreach ($json['services'] as $svc) {
+            $id = (string)($svc['id'] ?? '');
+            $gruppe = (string)($svc['group'] ?? '');
+            // Rev. 106e: ONLY simulation & test containers (no Matrix/Talk).
+            $istSim = $gruppe === 'simulation' || str_starts_with($id, 'sim-');
+            if (!$istSim) {
+                continue;
+            }
+            $name = trim((string)($svc['container_name'] ?? ''));
+            if ($name === '') {
+                $name = $id;
+            }
+            if ($name === '') {
+                continue;
+            }
+            $endpoint = (string)($svc['endpoint'] ?? '');
+            $port = '';
+            if (preg_match('/localhost:(\d+)/', $endpoint, $m) === 1) {
+                $port = $m[1];
+            }
+            $rows[] = [
+                'id'    => $id,
+                'name'  => $name,
+                'label' => (string)($svc['label'] ?? $name),
+                'group' => (string)($svc['subgroup'] ?? ($gruppe !== '' ? $gruppe : 'sim')),
+                'port'  => $port,
+                'url'   => $port !== '' ? 'http://127.0.0.1:' . $port . '/state' : '',
+            ];
+        }
+        if ($rows !== []) {
+            return $cache = $rows;
+        }
+    }
+
+    // --- Legacy fallback (Rev. 71): tools_dev/stack_registry.json -----------
     $pfad = __DIR__ . '/../../dev_and_test/tools_dev/stack_registry.json';
     if (!is_file($pfad) || !is_readable($pfad)) {
-        return [];
+        return $cache = [];
     }
     $json = json_decode((string)file_get_contents($pfad), true);
     if (!is_array($json) || !is_array($json['services'] ?? null)) {
-        return [];
+        return $cache = [];
     }
     $rows = [];
     foreach ($json['services'] as $svc) {
@@ -227,11 +290,13 @@ function cinema_control_sim_matrix(): array
             $port = $m[1];
         }
         $rows[] = [
+            'id'    => $id,
             'name'  => $id,
+            'label' => (string)($svc['label'] ?? $id),
             'group' => (string)($svc['group'] ?? 'tools'),
             'port'  => $port,
             'url'   => $port !== '' ? 'http://127.0.0.1:' . $port . '/state' : '',
         ];
     }
-    return $rows;
+    return $cache = $rows;
 }

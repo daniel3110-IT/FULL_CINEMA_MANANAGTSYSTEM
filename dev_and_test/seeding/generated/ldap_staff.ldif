@@ -1,0 +1,1140 @@
+dn: uid=d.bergmann00,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: d.bergmann00
+cn: David Bergmann
+sn: Bergmann
+givenName: David
+mail: d.bergmann00@cinehaus.local
+title: Cinema Manager
+departmentNumber: management
+employeeNumber: CH1000
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/d.bergmann00
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.bauer01,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.bauer01
+cn: Ida Bauer
+sn: Bauer
+givenName: Ida
+mail: i.bauer01@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1001
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.bauer01
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=h.keller02,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: h.keller02
+cn: Hannes Keller
+sn: Keller
+givenName: Hannes
+mail: h.keller02@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1002
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/h.keller02
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=d.berger03,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: d.berger03
+cn: David Berger
+sn: Berger
+givenName: David
+mail: d.berger03@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1003
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/d.berger03
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=c.winkler04,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: c.winkler04
+cn: Clara Winkler
+sn: Winkler
+givenName: Clara
+mail: c.winkler04@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1004
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/c.winkler04
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=n.schneider05,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: n.schneider05
+cn: Nils Schneider
+sn: Schneider
+givenName: Nils
+mail: n.schneider05@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1005
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/n.schneider05
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=a.wagner06,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: a.wagner06
+cn: Anna Wagner
+sn: Wagner
+givenName: Anna
+mail: a.wagner06@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1006
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/a.wagner06
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=g.bauer07,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: g.bauer07
+cn: Greta Bauer
+sn: Bauer
+givenName: Greta
+mail: g.bauer07@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1007
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/g.bauer07
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=q.roth08,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: q.roth08
+cn: Quirin Roth
+sn: Roth
+givenName: Quirin
+mail: q.roth08@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1008
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/q.roth08
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=a.berger09,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: a.berger09
+cn: Anna Berger
+sn: Berger
+givenName: Anna
+mail: a.berger09@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1009
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/a.berger09
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=g.berger10,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: g.berger10
+cn: Greta Berger
+sn: Berger
+givenName: Greta
+mail: g.berger10@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1010
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/g.berger10
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=n.bauer11,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: n.bauer11
+cn: Nils Bauer
+sn: Bauer
+givenName: Nils
+mail: n.bauer11@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1011
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/n.bauer11
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=o.winkler12,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: o.winkler12
+cn: Olga Winkler
+sn: Winkler
+givenName: Olga
+mail: o.winkler12@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1012
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/o.winkler12
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.bergmann13,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.bergmann13
+cn: Ida Bergmann
+sn: Bergmann
+givenName: Ida
+mail: i.bergmann13@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1013
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.bergmann13
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=f.braun14,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: f.braun14
+cn: Felix Braun
+sn: Braun
+givenName: Felix
+mail: f.braun14@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1014
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/f.braun14
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=k.richter15,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: k.richter15
+cn: Katja Richter
+sn: Richter
+givenName: Katja
+mail: k.richter15@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1015
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/k.richter15
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=e.scholz16,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: e.scholz16
+cn: Elena Scholz
+sn: Scholz
+givenName: Elena
+mail: e.scholz16@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1016
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/e.scholz16
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=k.zimmermann17,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: k.zimmermann17
+cn: Katja Zimmermann
+sn: Zimmermann
+givenName: Katja
+mail: k.zimmermann17@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1017
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/k.zimmermann17
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=c.schwarz18,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: c.schwarz18
+cn: Clara Schwarz
+sn: Schwarz
+givenName: Clara
+mail: c.schwarz18@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1018
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/c.schwarz18
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=d.neumann19,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: d.neumann19
+cn: David Neumann
+sn: Neumann
+givenName: David
+mail: d.neumann19@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1019
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/d.neumann19
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=l.roth20,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: l.roth20
+cn: Lukas Roth
+sn: Roth
+givenName: Lukas
+mail: l.roth20@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1020
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/l.roth20
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.schneider21,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.schneider21
+cn: Ida Schneider
+sn: Schneider
+givenName: Ida
+mail: i.schneider21@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1021
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.schneider21
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=o.berger22,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: o.berger22
+cn: Olga Berger
+sn: Berger
+givenName: Olga
+mail: o.berger22@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1022
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/o.berger22
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=d.schwarz23,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: d.schwarz23
+cn: David Schwarz
+sn: Schwarz
+givenName: David
+mail: d.schwarz23@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1023
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/d.schwarz23
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=c.berger24,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: c.berger24
+cn: Clara Berger
+sn: Berger
+givenName: Clara
+mail: c.berger24@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1024
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/c.berger24
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=j.roth25,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: j.roth25
+cn: Jonas Roth
+sn: Roth
+givenName: Jonas
+mail: j.roth25@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1025
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/j.roth25
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=l.winkler26,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: l.winkler26
+cn: Lukas Winkler
+sn: Winkler
+givenName: Lukas
+mail: l.winkler26@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1026
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/l.winkler26
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=g.wagner27,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: g.wagner27
+cn: Greta Wagner
+sn: Wagner
+givenName: Greta
+mail: g.wagner27@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1027
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/g.wagner27
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=b.bauer28,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: b.bauer28
+cn: Bastian Bauer
+sn: Bauer
+givenName: Bastian
+mail: b.bauer28@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1028
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/b.bauer28
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=j.wagner29,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: j.wagner29
+cn: Jonas Wagner
+sn: Wagner
+givenName: Jonas
+mail: j.wagner29@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1029
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/j.wagner29
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=h.zimmermann30,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: h.zimmermann30
+cn: Hannes Zimmermann
+sn: Zimmermann
+givenName: Hannes
+mail: h.zimmermann30@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1030
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/h.zimmermann30
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=m.richter31,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: m.richter31
+cn: Mira Richter
+sn: Richter
+givenName: Mira
+mail: m.richter31@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1031
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/m.richter31
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=o.neumann32,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: o.neumann32
+cn: Olga Neumann
+sn: Neumann
+givenName: Olga
+mail: o.neumann32@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1032
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/o.neumann32
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=f.neumann33,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: f.neumann33
+cn: Felix Neumann
+sn: Neumann
+givenName: Felix
+mail: f.neumann33@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1033
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/f.neumann33
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=l.scholz34,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: l.scholz34
+cn: Lukas Scholz
+sn: Scholz
+givenName: Lukas
+mail: l.scholz34@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1034
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/l.scholz34
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.wagner35,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.wagner35
+cn: Ida Wagner
+sn: Wagner
+givenName: Ida
+mail: i.wagner35@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1035
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.wagner35
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=t.hofmann36,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: t.hofmann36
+cn: Tina Hofmann
+sn: Hofmann
+givenName: Tina
+mail: t.hofmann36@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1036
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/t.hofmann36
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=r.bauer37,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: r.bauer37
+cn: Rosa Bauer
+sn: Bauer
+givenName: Rosa
+mail: r.bauer37@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1037
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/r.bauer37
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=f.krüger38,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: f.krüger38
+cn: Felix Krüger
+sn: Krüger
+givenName: Felix
+mail: f.krüger38@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1038
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/f.krüger38
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=m.richter39,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: m.richter39
+cn: Mira Richter
+sn: Richter
+givenName: Mira
+mail: m.richter39@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1039
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/m.richter39
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=r.bauer40,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: r.bauer40
+cn: Rosa Bauer
+sn: Bauer
+givenName: Rosa
+mail: r.bauer40@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1040
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/r.bauer40
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=k.schneider41,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: k.schneider41
+cn: Katja Schneider
+sn: Schneider
+givenName: Katja
+mail: k.schneider41@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1041
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/k.schneider41
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=h.schneider42,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: h.schneider42
+cn: Hannes Schneider
+sn: Schneider
+givenName: Hannes
+mail: h.schneider42@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1042
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/h.schneider42
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=k.schwarz43,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: k.schwarz43
+cn: Katja Schwarz
+sn: Schwarz
+givenName: Katja
+mail: k.schwarz43@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1043
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/k.schwarz43
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.wagner44,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.wagner44
+cn: Ida Wagner
+sn: Wagner
+givenName: Ida
+mail: i.wagner44@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1044
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.wagner44
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=g.winkler45,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: g.winkler45
+cn: Greta Winkler
+sn: Winkler
+givenName: Greta
+mail: g.winkler45@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1045
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/g.winkler45
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=k.scholz46,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: k.scholz46
+cn: Katja Scholz
+sn: Scholz
+givenName: Katja
+mail: k.scholz46@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1046
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/k.scholz46
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=p.schwarz47,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: p.schwarz47
+cn: Paul Schwarz
+sn: Schwarz
+givenName: Paul
+mail: p.schwarz47@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1047
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/p.schwarz47
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=o.keller48,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: o.keller48
+cn: Olga Keller
+sn: Keller
+givenName: Olga
+mail: o.keller48@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1048
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/o.keller48
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=i.keller49,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: i.keller49
+cn: Ida Keller
+sn: Keller
+givenName: Ida
+mail: i.keller49@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1049
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/i.keller49
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=h.berger50,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: h.berger50
+cn: Hannes Berger
+sn: Berger
+givenName: Hannes
+mail: h.berger50@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1050
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/h.berger50
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=r.richter51,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: r.richter51
+cn: Rosa Richter
+sn: Richter
+givenName: Rosa
+mail: r.richter51@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1051
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/r.richter51
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=s.braun52,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: s.braun52
+cn: Stefan Braun
+sn: Braun
+givenName: Stefan
+mail: s.braun52@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1052
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/s.braun52
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=s.schwarz53,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: s.schwarz53
+cn: Stefan Schwarz
+sn: Schwarz
+givenName: Stefan
+mail: s.schwarz53@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1053
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/s.schwarz53
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=l.bauer54,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: l.bauer54
+cn: Lukas Bauer
+sn: Bauer
+givenName: Lukas
+mail: l.bauer54@cinehaus.local
+title: management staff
+departmentNumber: management
+employeeNumber: CH1054
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/l.bauer54
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=e.frank55,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: e.frank55
+cn: Elena Frank
+sn: Frank
+givenName: Elena
+mail: e.frank55@cinehaus.local
+title: boxoffice staff
+departmentNumber: boxoffice
+employeeNumber: CH1055
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/e.frank55
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=p.wagner56,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: p.wagner56
+cn: Paul Wagner
+sn: Wagner
+givenName: Paul
+mail: p.wagner56@cinehaus.local
+title: projection staff
+departmentNumber: projection
+employeeNumber: CH1056
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/p.wagner56
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=b.zimmermann57,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: b.zimmermann57
+cn: Bastian Zimmermann
+sn: Zimmermann
+givenName: Bastian
+mail: b.zimmermann57@cinehaus.local
+title: finance staff
+departmentNumber: finance
+employeeNumber: CH1057
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/b.zimmermann57
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=e.hofmann58,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: e.hofmann58
+cn: Elena Hofmann
+sn: Hofmann
+givenName: Elena
+mail: e.hofmann58@cinehaus.local
+title: marketing staff
+departmentNumber: marketing
+employeeNumber: CH1058
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/e.hofmann58
+uidNumber: 3000
+gidNumber: 3000
+
+dn: uid=n.roth59,ou=people,dc=cinehaus,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: n.roth59
+cn: Nils Roth
+sn: Roth
+givenName: Nils
+mail: n.roth59@cinehaus.local
+title: hr staff
+departmentNumber: hr
+employeeNumber: CH1059
+telephoneNumber: +49 69 555-0100
+postalAddress: Kinogasse 1, 60311 Frankfurt am Main
+userPassword: {SSHA}changeme-seed-placeholder
+loginShell: /bin/bash
+homeDirectory: /home/n.roth59
+uidNumber: 3000
+gidNumber: 3000
+

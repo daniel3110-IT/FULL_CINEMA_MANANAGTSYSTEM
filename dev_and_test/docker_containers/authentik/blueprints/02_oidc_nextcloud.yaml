@@ -30,9 +30,10 @@ entries:
       sub_mode: user_email
       include_claims_in_id_token: true
       # Rev. 97: 4-hour access tokens (was 1 h) for seamless Nextcloud SSO.
-      access_token_validity: hours=4
+      access_token_validity: hours=20
       refresh_token_validity: days=30
-      authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
+      # Rev. 106c: implicit consent = seamless SSO (no consent page click).
+      authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]
   - model: authentik_core.application
     identifiers:

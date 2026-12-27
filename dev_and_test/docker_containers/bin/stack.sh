@@ -101,8 +101,8 @@ cmd_start() {
     # Ninja :8093) profiles are started too — previously only `sso` was passed,
     # so Dolibarr/Invoice Ninja stayed unreachable after a fresh start
     # (ERR_CONNECTION_REFUSED on :8092/:8093).
-    info "docker compose --profile sso --profile nextcloud --profile erp up -d --build"
-    docker compose --profile sso --profile nextcloud --profile erp up -d --build
+    info "docker compose --profile sso --profile nextcloud --profile erp --profile mail up -d --build"
+    docker compose --profile sso --profile nextcloud --profile erp --profile mail up -d --build
 
     # 4b) Rev. 101: automatic post-start bootstrap — identical to the
     #     ContainerControl hook: Authentik blueprints re-applied + OpenLDAP

@@ -36,4 +36,9 @@ $launcherExtern  = array_values(array_filter(
 // LDAP staff only (same visibility rule as the "Externe Portale" page).
 $ncPortale = ist_ldap_benutzer() ? externe_portale() : [];
 
+// Rev. 103: Admin Overview data for the top of Services & Launcher (Start &
+// Übersicht category) — RBAC-gated, null for plain staff.
+require_once __DIR__ . '/../includes/admin_overview.php';
+$adminUebersicht = admin_overview_darf() ? admin_overview_daten() : null;
+
 $renderView = true;

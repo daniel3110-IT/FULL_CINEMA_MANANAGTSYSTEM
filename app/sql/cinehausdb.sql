@@ -1234,6 +1234,124 @@ CREATE TABLE IF NOT EXISTS `news` (
   KEY `idx_news_active_valid` (`is_active`, `valid_until`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Rev. 107: guarded ALTERs for the bilingual news summary + tags (legacy DBs).
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'news' AND COLUMN_NAME = 'summary_de') = 0,
+  'ALTER TABLE `news` ADD COLUMN `summary_de` varchar(300) DEFAULT NULL AFTER `text_de`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'news' AND COLUMN_NAME = 'summary_en') = 0,
+  'ALTER TABLE `news` ADD COLUMN `summary_en` varchar(300) DEFAULT NULL AFTER `text_en`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'news' AND COLUMN_NAME = 'tags') = 0,
+  'ALTER TABLE `news` ADD COLUMN `tags` varchar(255) DEFAULT NULL AFTER `category`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- ---------------------------------------------------------------------------
+-- Rev. 107: Digital Signage (public kiosk displays, playlist, craft assets).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `signage_screens` (
+  `id`                bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`              varchar(120) NOT NULL,
+  `slug`              varchar(120) NOT NULL,
+  `pairing_code`      char(6)      DEFAULT NULL,
+  `is_paired`         tinyint(1)   NOT NULL DEFAULT 0,
+  `layout_mode`       enum('FOYER_SPLIT','BOX_OFFICE_COLS','AUDITORIUM_DOOR','CONCESSION_BOARD') NOT NULL DEFAULT 'FOYER_SPLIT',
+  `orientation`       enum('LANDSCAPE','PORTRAIT') NOT NULL DEFAULT 'LANDSCAPE',
+  `auditorium_id`     bigint(20) UNSIGNED DEFAULT NULL,
+  `lead_time_min`     int(11)      NOT NULL DEFAULT 15,
+  `grace_period_min`  int(11)      NOT NULL DEFAULT 10,
+  `ticker_text`       text         DEFAULT NULL,
+  `doors_open_override` tinyint(1) NOT NULL DEFAULT 0,
+  `sync_version`      bigint(20) UNSIGNED NOT NULL DEFAULT 1,
+  `last_ping_at`      datetime     DEFAULT NULL,
+  `created_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_signage_screen_slug` (`slug`),
+  UNIQUE KEY `uq_signage_screen_pairing` (`pairing_code`),
+  KEY `idx_signage_screen_auditorium` (`auditorium_id`),
+  CONSTRAINT `fk_signage_screen_auditorium` FOREIGN KEY (`auditorium_id`)
+    REFERENCES `halls` (`hall_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `brand_craft_assets` (
+  `id`                bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`              varchar(160) NOT NULL,
+  `engine`            enum('VECTORCRAFT','PHOTOCRAFT') NOT NULL DEFAULT 'VECTORCRAFT',
+  `target_channel`    enum('DISPLAY_AD','TICKET_TEMPLATE','INVOICE_TEMPLATE','VOUCHER_FLYER','WEB_PROMO') NOT NULL DEFAULT 'DISPLAY_AD',
+  `style_preset`      enum('CARTOON_COMIC','RETRO_POSTER','3D_STYLIZED','ULTRA_REALISTIC','MINIMAL_THERMAL','CORPORATE_CLEAN') NOT NULL DEFAULT 'CORPORATE_CLEAN',
+  `asset_url`         varchar(255) NOT NULL,
+  `template_markup`   text         DEFAULT NULL,
+  `config_json`       text         DEFAULT NULL,
+  `is_active_default` tinyint(1)   NOT NULL DEFAULT 0,
+  `created_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_craft_target` (`target_channel`),
+  KEY `idx_craft_engine` (`engine`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `signage_playlist_items` (
+  `id`                bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title`             varchar(160) NOT NULL,
+  `media_type`        enum('COMING_SOON','CONCESSION_AD','TRAILER_VIDEO','SPONSOR_SLIDE','CRAFT_CAMPAIGN') NOT NULL DEFAULT 'SPONSOR_SLIDE',
+  `media_url`         varchar(255) DEFAULT NULL,
+  `craft_asset_id`    bigint(20) UNSIGNED DEFAULT NULL,
+  `duration_sec`      int(11)      NOT NULL DEFAULT 10,
+  `release_date`      date         DEFAULT NULL,
+  `active_from`       datetime     DEFAULT NULL,
+  `active_until`      datetime     DEFAULT NULL,
+  `daily_start_time`  time         DEFAULT NULL,
+  `daily_end_time`    time         DEFAULT NULL,
+  `sort_order`        int(11)      NOT NULL DEFAULT 0,
+  `is_active`         tinyint(1)   NOT NULL DEFAULT 1,
+  `created_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_playlist_media_type` (`media_type`),
+  KEY `idx_playlist_active` (`is_active`),
+  CONSTRAINT `fk_playlist_craft_asset` FOREIGN KEY (`craft_asset_id`)
+    REFERENCES `brand_craft_assets` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `signage_screen_playlists` (
+  `screen_id`         bigint(20) UNSIGNED NOT NULL,
+  `playlist_item_id`  bigint(20) UNSIGNED NOT NULL,
+  `sort_order`        int(11)      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`screen_id`, `playlist_item_id`),
+  KEY `idx_ssp_item` (`playlist_item_id`),
+  CONSTRAINT `fk_ssp_screen` FOREIGN KEY (`screen_id`)
+    REFERENCES `signage_screens` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_ssp_item` FOREIGN KEY (`playlist_item_id`)
+    REFERENCES `signage_playlist_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `signage_admission_state` (
+  `auditorium_id` bigint(20) UNSIGNED NOT NULL,
+  `doors_open`    tinyint(1)   NOT NULL DEFAULT 0,
+  `updated_at`    datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`auditorium_id`),
+  CONSTRAINT `fk_admission_hall` FOREIGN KEY (`auditorium_id`)
+    REFERENCES `halls` (`hall_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Rev. 107: real-time "Sold Out" toggle for concession items (display board).
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'snacks' AND COLUMN_NAME = 'is_sold_out') = 0,
+  'ALTER TABLE `snacks` ADD COLUMN `is_sold_out` tinyint(1) NOT NULL DEFAULT 0 AFTER `combinable`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- Configuration values for P11/P13/P14 (keys/secrets never in the DB itself).
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('ki_embedding_modell', '',                'Eigenes Embedding-Modell für RAG (zwingend für RAG; Rev. 48: kein Fallback aufs Chat-Modell)'),

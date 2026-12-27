@@ -13,6 +13,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/media_paths.php';
+
 /**
  * Build the centralized legend markup.
  *
@@ -35,13 +37,20 @@ function sitz_legende_rendern(array $klassen, ?float $paarZuschlag = null, bool 
         $html .= '</span>';
     }
     if ($mitStatus) {
+        // Rev. 99: generated seat-state icons when present, CSS swatch otherwise.
+        $occupiedIcon = cinema_asset_url('assets/img/cinema_assets/icons/seats/seat-occupied.svg');
+        $heldIcon = cinema_asset_url('assets/img/cinema_assets/icons/seats/seat-held.svg');
         $html .= '<span class="sitz-legende-eintrag" role="listitem">'
-            . '<span class="sitz-legende-farbe sitz-legende-belegt"></span> '
-            . e(__t('belegt', 'occupied')) . '</span>';
+            . ($occupiedIcon !== null
+                ? '<img class="sitz-legende-icon" src="' . e($occupiedIcon) . '" alt="" aria-hidden="true">'
+                : '<span class="sitz-legende-farbe sitz-legende-belegt"></span>')
+            . ' ' . e(__t('belegt', 'occupied')) . '</span>';
         $html .= '<span class="sitz-legende-eintrag" role="listitem">'
-            . '<span class="sitz-legende-farbe" style="--sitz-farbe: rgba(245,158,11,0.9);'
-            . ' background: rgba(245,158,11,0.25);"></span> '
-            . e(__t('vorübergehend reserviert', 'temporarily held')) . '</span>';
+            . ($heldIcon !== null
+                ? '<img class="sitz-legende-icon" src="' . e($heldIcon) . '" alt="" aria-hidden="true">'
+                : '<span class="sitz-legende-farbe" style="--sitz-farbe: rgba(245,158,11,0.9);'
+                    . ' background: rgba(245,158,11,0.25);"></span>')
+            . ' ' . e(__t('vorübergehend reserviert', 'temporarily held')) . '</span>';
     }
     if ($paarZuschlag !== null) {
         $html .= '<span class="sitz-legende-eintrag" role="listitem">'

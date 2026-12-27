@@ -108,7 +108,15 @@ function rss_news_holen(int $max = 6, string $locale = 'de'): array
         static fn (array $q): bool => $q['aktiv']
     ));
     if ($quellen === []) {
-        return [];   // no active source configured
+        // Rev. 107: no external sources for this locale → serve the internal
+        // localized cinema news (bilingual DE/EN) as the RSS feed.
+        if (is_file(__DIR__ . '/news_rss.php')) {
+            require_once __DIR__ . '/news_rss.php';
+            if (function_exists('news_rss_items_internal')) {
+                return news_rss_items_internal($max, $locale);
+            }
+        }
+        return [];
     }
 
     // ----- Cache (60 min fresh, locale-aware; stale cache as network fallback) -----

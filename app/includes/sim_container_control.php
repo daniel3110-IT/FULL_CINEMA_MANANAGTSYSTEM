@@ -27,7 +27,14 @@ const SIM_CONTAINER_ACTION_STOP = 'stop';
 const SIM_CONTAINER_ACTION_RESTART = 'restart';
 
 /**
- * Allowlisted simulation containers: key (= container name) => metadata.
+ * Allowlisted simulation/test containers: key (= docker container name) => meta.
+ *
+ * Rev. 106d: the ContainerControl registry v2 supplies the keys — sim-*
+ * containers and the POS payment simulator (cinemagsys-pos-simulator).
+ * Rev. 106e (client order): Matrix/Talk chat containers are NOT part of the
+ * allowlist — only simulation & test targets. The keys still come EXCLUSIVELY
+ * from the registry file (never from user input); the name guard allows
+ * docker container name characters.
  *
  * @return array<string,array{name:string,label:string,group:string,port:string,url:string}>
  */
@@ -36,12 +43,16 @@ function sim_container_allowlist(): array
     $out = [];
     foreach (cinema_control_sim_matrix() as $row) {
         $name = (string)($row['name'] ?? '');
-        if (preg_match('/^sim-[a-z0-9-]+$/', $name) !== 1) {
+        if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$/', $name) !== 1) {
             continue;
+        }
+        $label = trim((string)($row['label'] ?? ''));
+        if ($label === '') {
+            $label = ucwords(str_replace('-', ' ', (string)preg_replace('/^sim-/', '', $name)));
         }
         $out[$name] = [
             'name'  => $name,
-            'label' => ucwords(str_replace('-', ' ', substr($name, 4))),
+            'label' => $label,
             'group' => (string)($row['group'] ?? 'tools'),
             'port'  => (string)($row['port'] ?? ''),
             'url'   => (string)($row['url'] ?? ''),

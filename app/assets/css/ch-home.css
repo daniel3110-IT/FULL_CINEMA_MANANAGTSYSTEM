@@ -1,0 +1,153 @@
+/* ===========================================================================
+   Rev. 105: Home landing page (?seite=home) — hero spotlight, compact
+   "Aktuell im Kino" poster grid (2:3, next 3 showtimes, collapsed drawer) and
+   the collapsible "Unsere Säle & Highlights" overview. Prefix `hs-`.
+   Token-consuming; WCAG AA+ contrast; pill text >= 14px.
+   =========================================================================== */
+
+.hs-hero__badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.6rem; }
+.hs-hero__cta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0; }
+
+/* --- Quick-filter pills (deep-link into the pre-filtered programme) -------- */
+.hs-quickfilters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.9rem; }
+.hs-quickpill { min-height: 36px; padding: 0.3rem 0.75rem; font-size: 0.875rem; border-radius: var(--ch-radius-pill, 999px); }
+
+/* --- Poster grid (compact, uniform) ---------------------------------------- */
+.hs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.hs-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ch-lux-hairline, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: var(--ch-color-surface-2, #1a1d28);
+  overflow: hidden;
+}
+
+.hs-card__media {
+  display: block;
+  aspect-ratio: 2 / 3;
+  background: #0b0e15;
+}
+.hs-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hs-card__media-ersatz {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  font-size: 2.4rem; font-weight: 800; color: #e8c15a;
+}
+
+.hs-card__body { padding: 0.75rem 0.85rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.hs-card__title { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.hs-card__title a { color: var(--ch-color-text, #edf1fa); }
+.hs-card__meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; }
+.hs-card__sub { margin: 0; font-size: 0.875rem; color: var(--ch-color-muted, #9ba6bc); }
+.hs-card__none { margin: 0; font-size: 0.875rem; color: var(--ch-color-muted, #9ba6bc); }
+
+.hs-card__times { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.hs-time {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  min-width: 4.6rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(229, 193, 88, 0.32);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    var(--ch-color-surface-2, #1a1d28);
+  color: var(--ch-color-text, #e8ecf5);
+  text-decoration: none;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.hs-time:hover, .hs-time:focus-visible {
+  background: var(--ch-color-accent, #e8a33d);
+  border-color: var(--ch-color-accent, #e8a33d);
+  color: #0b0e15;
+  text-decoration: none;
+}
+.hs-time__clock { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hs-time__hall { font-size: 0.875rem; opacity: 0.9; }
+
+.hs-time--mini { flex-direction: row; align-items: baseline; gap: 0.35rem; min-width: 0; padding: 0.24rem 0.55rem; border-radius: var(--ch-radius-pill, 999px); }
+.hs-time--mini .hs-time__clock { font-size: 0.95rem; }
+
+/* --- Collapsed details drawer ---------------------------------------------- */
+.hs-drawer { border-top: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12)); padding-top: 0.4rem; }
+
+.hs-drawer__summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--ch-color-accent-gold, #e8c15a);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hs-drawer__summary::-webkit-details-marker { display: none; }
+.hs-drawer__summary::before { content: '\25B8'; margin-right: 0.35rem; transition: transform 0.15s ease; display: inline-block; }
+.hs-drawer[open] > .hs-drawer__summary::before { transform: rotate(90deg); }
+
+.hs-drawer__body { padding: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.hs-drawer__synopsis { margin: 0; font-size: 0.9rem; color: var(--ch-color-muted, #9ba6bc); }
+
+.hs-drawer__specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.hs-drawer__specs dt { color: var(--ch-color-muted, #9ba6bc); }
+.hs-drawer__specs dd { margin: 0; font-weight: 600; }
+
+.hs-drawer__label { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.hs-drawer__slots { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.hs-drawer__actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0; }
+
+/* --- Collapsible "Unsere Säle & Highlights" -------------------------------- */
+.hs-highlights {
+  margin-top: 0.5rem;
+  border: 1px solid var(--ch-lux-hairline, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: var(--ch-color-surface-2, #1a1d28);
+  padding: 0.25rem 1rem 1rem;
+}
+
+.hs-highlights__summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.65rem 0 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hs-highlights__summary::-webkit-details-marker { display: none; }
+.hs-highlights__summary::before { content: '\25B8'; color: var(--ch-color-accent-gold, #e8c15a); transition: transform 0.15s ease; }
+.hs-highlights[open] > .hs-highlights__summary::before { transform: rotate(90deg); }
+.hs-highlights__summary .ch-subtitle { margin: 0; }
+
+.hs-highlights__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.4rem;
+}
+
+.hs-hl-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.hs-hl-card__title { margin: 0 0 0.4rem; font-size: 1.05rem; display: flex; align-items: center; gap: 0.4rem; }
+.hs-hl-card__text { margin: 0 0 0.6rem; font-size: 0.92rem; color: var(--ch-color-muted, #9ba6bc); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-drawer__summary::before,
+  .hs-highlights__summary::before { transition: none; }
+}
