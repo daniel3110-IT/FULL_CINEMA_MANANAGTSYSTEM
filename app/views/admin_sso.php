@@ -113,6 +113,11 @@ require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable
                    value="<?= e((string)($ssoKonfig['issuer'] ?? '')) ?>"
                    placeholder="http://authentik-server:9000/application/o/cinehaus/">
         </label>
+        <label><?= e(__t('Öffentliche Issuer-URL (Browser)', 'Public issuer URL (browser)')) ?>
+            <input class="ch-input" type="text" name="sso_public_issuer"
+                   value="<?= e((string)($ssoKonfig['public_issuer'] ?? '')) ?>"
+                   placeholder="http://localhost:9000">
+        </label>
         <label><?= e(__t('Client-ID', 'Client ID')) ?>
             <input class="ch-input" type="text" name="sso_client_id"
                    value="<?= e((string)($ssoKonfig['client_id'] ?? '')) ?>">

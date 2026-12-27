@@ -170,6 +170,10 @@ endforeach; ?>
                     )) ?> Ollama <code>:11434/v1</code> · LM Studio <code>:1234/v1</code> ·
                     llama.cpp <code>:8080/v1</code> · vLLM <code>:8000/v1</code>.
                     <strong><?= e(__t(
+                        'Ein Pfad ohne „/v1“ (z. B. http://192.168.178.71:1234) wird automatisch zu …/v1 ergänzt (Rev. 100) – LM Studio erwartet /v1/models, /v1/chat/completions und /v1/embeddings.',
+                        'A path without “/v1” (e.g. http://192.168.178.71:1234) is automatically extended to …/v1 (Rev. 100) – LM Studio expects /v1/models, /v1/chat/completions and /v1/embeddings.'
+                    )) ?></strong>
+                    <strong><?= e(__t(
                         'Im Docker-Stack wird „localhost“/„127.0.0.1“ automatisch zu',
                         'In the Docker stack, “localhost”/“127.0.0.1” is automatically rewritten to'
                     )) ?>
@@ -203,10 +207,10 @@ endforeach; ?>
                 <label class="ch-label" for="ki-modell"><?= e(__t('Modell', 'Model')) ?></label>
                 <input class="ch-input" id="ki-modell" name="ki_modell"
                        list="ki-modell-liste"
-                       value="<?= e(ki_config('ki_modell')) ?>" placeholder="z. B. qwen4-35b-a2b">
+                       value="<?= e(ki_config('ki_modell')) ?>" placeholder="z. B. google/gemma-4-e2b">
                 <datalist id="ki-modell-liste">
-                    <option value="qwen4-35b-a2b"></option>
                     <option value="google/gemma-4-e2b"></option>
+                    <option value="qwen4-35b-a2b"></option>
                     <option value="dolphin3:8b"></option>
                     <option value="mistral:7b-instruct-v0.3-q4_K_M"></option>
                 </datalist>
@@ -297,6 +301,7 @@ endforeach; ?>
                        value="<?= e(ki_config('ki_embedding_modell')) ?>"
                        placeholder="<?= e(__t('z. B. nomic-embed-text', 'e.g. nomic-embed-text')) ?>">
                 <datalist id="ki-embedmodell-liste">
+                    <option value="text-embedding-nomic-embed-text-v1.5"></option>
                     <option value="text-embedding-nomic-embed-text"></option>
                     <option value="nomic-embed-text"></option>
                     <option value="mxbai-embed-large"></option>

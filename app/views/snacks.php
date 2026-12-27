@@ -53,7 +53,7 @@ declare(strict_types=1);
 <?php endif; ?>
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="snacks-catalog-title">
-    <h2 class="ch-title" id="snacks-catalog-title"><?= e(__t('Sortiment', 'Range')) ?></h2>
+    <h2 class="ch-title" id="snacks-catalog-title"><?= icon('popcorn') ?> <?= e(__t('Sortiment', 'Range')) ?></h2>
     <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 

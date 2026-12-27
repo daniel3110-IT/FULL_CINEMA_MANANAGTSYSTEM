@@ -29,7 +29,8 @@ declare(strict_types=1);
     <div class="ch-alert ch-alert--success" role="status"><?= e($okMeldung) ?></div>
 <?php endif; ?>
 
-<section class="ch-card ch-mb">
+<?php // Rev. 100: actions card is now a collapsible accordion card too. ?>
+<?php mc_accordion_start('webhooks-actions', __t('Aktionen', 'Actions'), '', 'key'); ?>
     <form method="post" style="display:inline">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="run_now">
@@ -44,7 +45,7 @@ declare(strict_types=1);
         <input type="hidden" name="aktion" value="clear">
         <button class="ch-btn ch-btn--danger" type="submit"><?= e(__t('Queue leeren', 'Clear queue')) ?></button>
     </form>
-</section>
+<?php mc_accordion_end(); ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= e(__t('Warteschlange', 'Queue')) ?> (<?= count($queue) ?>)</h2>

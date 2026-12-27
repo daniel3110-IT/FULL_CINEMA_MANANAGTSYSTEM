@@ -31,9 +31,11 @@ $posSnackPanel = $posSnackPanel ?? 'snacks';
                         'food'   => __t('Snacks & Food', 'Snacks & Food'),
                     ];
                     $snackGruppen = ['drinks' => [], 'food' => []];
+                    // Rev. 99: bar beverage categories join the "Drinks & Bar" group.
+                    $drinkKats = ['getraenk', 'bar_cocktail', 'bar_alkoholfrei'];
                     foreach ($snacks as $sn) {
                         $kat = (string)($sn['category'] ?? 'snack');
-                        $gruppe = $kat === 'getraenk' ? 'drinks' : 'food';
+                        $gruppe = in_array($kat, $drinkKats, true) ? 'drinks' : 'food';
                         $snackGruppen[$gruppe][] = $sn;
                     }
                     ?>
@@ -42,11 +44,13 @@ $posSnackPanel = $posSnackPanel ?? 'snacks';
                     <div class="ch-pos-snack-groups">
                         <?php foreach ($snackGruppen as $kat => $items) : ?>
                             <?php if ($items === []) { continue; } ?>
-                            <section class="ch-pos-snack-group" data-snack-group="<?= e($kat) ?>">
-                                <h3 class="ch-pos-snack-group__title">
+                            <details class="ch-pos-snack-group" data-snack-group="<?= e($kat) ?>"
+                                     data-pos-acc="snacks-<?= e((string)$posSnackPanel) ?>-<?= e($kat) ?>" open>
+                                <summary class="ch-pos-snack-group__title">
                                     <?= e($snackKatLabels[$kat]) ?>
                                     <span class="ch-pos-snack-group__count"><?= count($items) ?></span>
-                                </h3>
+                                    <span class="ch-pos-chevron" aria-hidden="true">&#9662;</span>
+                                </summary>
                                 <div class="ch-pos-snack-grid">
                                     <?php foreach ($items as $sn) : ?>
                                         <?php
@@ -77,7 +81,7 @@ $posSnackPanel = $posSnackPanel ?? 'snacks';
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
-                            </section>
+                            </details>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>

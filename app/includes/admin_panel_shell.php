@@ -45,59 +45,20 @@ require_once __DIR__ . '/management_nav.php';
 // Rev. 95: reusable accordion cards + workspace toolbar (UI/UX refactor).
 require_once __DIR__ . '/ui_accordion.php';
 require_once __DIR__ . '/panel_titles.php';
+// Rev. 102 (Slice 1/3): two-tier mega-menu navigation + "Mein Profil" modal shell.
+require_once __DIR__ . '/mgmt_nav_categories.php';
+require_once __DIR__ . '/mgmt_meganav.php';
+require_once __DIR__ . '/profile_modal.php';
 
 // Rev. 48.5 / Rev. 57: route ownership is derived from management_nav.php
-// (single source of truth). Routes listed there render inside this shared
-// panel shell with the Management-Interface sidebar; all other panel routes
-// render with the Admin-Interface sidebar (admin_nav.php).
-$mgmtTabSeiten = [];
+// (single source of truth). Rev. 102: the left sidebar is gone — the Tier-2
+// mega-menu (6 categories) is built from the same declarative registry.
+$mgmtTabSeiten = ['admin_collections', 'employee_profile'];   // revoked nav entries keep mgmt ownership
 foreach ($managementGruppen as $eintraege) {
     $mgmtTabSeiten = array_merge($mgmtTabSeiten, array_keys($eintraege));
 }
 $istMgmtBereich = in_array($panelAktiv, $mgmtTabSeiten, true);
-
-// Rev. 95: unified sidebar sections ([id, label, items]) built from the
-// declarative management config or the legacy admin_nav groups. Visibility is
-// role-filtered (Admin short-circuit OR seiten_recht_map()); empty groups are
-// dropped.
-$navSections = [];
-if ($istMgmtBereich) {
-    $rechtMap = seiten_recht_map();
-    foreach ($managementNavConfig as $gruppe) {
-        if (($gruppe['requires'] ?? null) === 'mgmt' && !hat_rolle('mgmt')) {
-            continue;
-        }
-        $sichtbar = [];
-        foreach ($gruppe['items'] as $seiteKey => $meta) {
-            $recht = $meta['requires'] ?? ($rechtMap[$seiteKey] ?? null);
-            // Rev. 89: "Mein Konto" and the service launcher are staff self-service
-            // pages — visible for every staff member regardless of role seeds.
-            $staffFrei = in_array($seiteKey, ['my_account', 'admin_launcher'], true) && ist_personal();
-            if (hat_rolle('mgmt') || $staffFrei || ($recht !== null && hat_recht((string)$recht))) {
-                $sichtbar[$seiteKey] = [
-                    __t($meta['label'][0], $meta['label'][1]),
-                    $meta['icon'],
-                ];
-            }
-        }
-        if ($sichtbar !== []) {
-            $navSections[] = [
-                'id'    => (string)$gruppe['group_id'],
-                'label' => __t($gruppe['label'][0], $gruppe['label'][1]),
-                'items' => $sichtbar,
-            ];
-        }
-    }
-} else {
-    $nr = 0;
-    foreach ($adminGruppen as $gruppe => $eintraege) {
-        $navSections[] = [
-            'id'    => 'adm-' . $nr++,
-            'label' => (string)$gruppe,
-            'items' => $eintraege,
-        ];
-    }
-}
+$megaKats = mgmt_meganav_build(mgmt_nav_categories(), (string)$panelAktiv);
 $panelName = $istMgmtBereich
     ? __t('Management Center', 'Management Center')
     : __t('Website-Admin', 'Website Admin');
@@ -120,17 +81,18 @@ $panelName = $istMgmtBereich
     <?php endif; ?>
 </div>
 <?php
-// Rev. 95: command-palette data derived from the visible sidebar sections.
-// The breadcrumb bar and duplicated page H1 were removed — the active view is
-// already highlighted in the sidebar.
+// Rev. 102: command-palette data derived from the visible mega-menu categories
+// (the old sidebar filter input was replaced by the global ⌘K command palette).
 $paletteEintraege = [];
-foreach ($navSections as $section) {
-    foreach ($section['items'] as $seiteKey => [$label, $ico]) {
-        $paletteEintraege[] = [
-            'label'  => (string)$label,
-            'gruppe' => (string)$section['label'],
-            'url'    => seite($seiteKey),
-        ];
+foreach ($megaKats as $cat) {
+    foreach ($cat['groups'] as $group) {
+        foreach ($group['items'] as $seiteKey => $item) {
+            $paletteEintraege[] = [
+                'label'  => (string)$item['label'],
+                'gruppe' => (string)$cat['label'],
+                'url'    => seite((string)$seiteKey),
+            ];
+        }
     }
 }
 $cmdPlatzhalter = $istMgmtBereich
@@ -219,63 +181,11 @@ $cmdPlatzhalter = $istMgmtBereich
 })();
 </script>
 
-<div class="ch-panel-layout">
-    <!-- Linke Spalte: persistente Seitenleiste (Rev. 59: <aside> + KI-Leiste-Platzhalter) -->
-    <aside class="ch-panel-aside" aria-label="<?= e($panelName . '-Seitenleiste') ?>">
-        <nav class="ch-panel-nav ch-card" aria-label="<?= e($panelName . '-Navigation') ?>">
-            <?php // Rev. 95: heading + global expand/collapse toggle next to the navigation filter. ?>
-            <div class="ch-panel-nav__head">
-                <h2 class="ch-panel-nav__kopf"><?= e(__t('Module', 'Modules')) ?></h2>
-                <button type="button" class="ch-panel-nav__allbtn" data-nav-all-toggle
-                        data-label-open="<?= e(__t('Alle aufklappen', 'Expand all')) ?>"
-                        data-label-close="<?= e(__t('Alle zuklappen', 'Collapse all')) ?>">
-                    <?= e(__t('Alle aufklappen', 'Expand all')) ?>
-                </button>
-            </div>
-            <input class="ch-input ch-input--search ch-panel-nav__suche" id="panel-suche" type="search"
-                   placeholder="<?= e(__t('Navigation filtern …', 'Filter navigation …')) ?>"
-                   aria-label="<?= e(__t('Navigation filtern', 'Filter navigation')) ?>"
-                   autocomplete="off">
-            <?php foreach ($navSections as $section) : ?>
-                <?php
-                $gruppeAktiv = false;
-                foreach (array_keys($section['items']) as $seiteKeyPruef) {
-                    if ($seiteKeyPruef === $panelAktiv) {
-                        $gruppeAktiv = true;
-                        break;
-                    }
-                }
-                ?>
-                <?php // Rev. 95: every nav group defaults COLLAPSED; open/closed state
-                      // is persisted in localStorage by the script below. ?>
-                <details class="ch-panel-group<?= $gruppeAktiv ? ' is-active' : '' ?>"
-                         data-nav-group="<?= e($section['id']) ?>">
-                    <summary class="ch-panel-nav__gruppe"><?= e($section['label']) ?></summary>
-                    <ul>
-                        <?php foreach ($section['items'] as $seiteKey => [$label, $ico]) : ?>
-                            <?php
-                            $navKlasse = 'ch-panel-nav__link' . ($seiteKey === $panelAktiv ? ' is-active' : '');
-                            // Rev. 48.6: the standalone "Kasse & Verkauf" window opens in a new browser tab.
-                            $neuTab = $seiteKey === 'admin_pos'
-                                ? ' target="_blank" rel="noopener noreferrer" aria-label="'
-                                  . e($label . ' – ' . __t('öffnet in einem neuen Tab', 'opens in a new tab')) . '"'
-                                : '';
-                            ?>
-                            <li><a class="<?= $navKlasse ?>" href="<?= e(seite($seiteKey)) ?>"<?= $neuTab ?>
-                                   <?= $seiteKey === $panelAktiv ? ' aria-current="page"' : '' ?>>
-                                <?= icon($ico) ?> <?= e($label) ?></a></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </details>
-            <?php endforeach; ?>
-        </nav>
-        <section class="ch-panel-ai-slot" id="ki-leiste" aria-label="<?= e(__t('KI-Leiste', 'AI bar')) ?>">
-            <h2 class="ch-panel-nav__gruppe"><?= e(__t('KI-Leiste', 'AI bar')) ?></h2>
-            <p class="ch-panel-ai-slot__hinweis"><?= e(__t('Platzhalter – folgt in einem späteren Schritt.', 'Placeholder – coming in a later step.')) ?></p>
-        </section>
-    </aside>
+<?php // Rev. 102 (Slice 1): Tier-2 categorized module navigation replaces the
+      // left sidebar — the workspace reclaims the full horizontal width. ?>
+<?php mgmt_meganav_render($megaKats, (string)$panelAktiv); ?>
 
-    <!-- Rechte Spalte: Sub-Page Content -->
+<div class="ch-panel-layout ch-panel-layout--horizontal">
     <div class="ch-panel-content" data-mc-page="<?= e((string)$panelAktiv) ?>">
         <?php mc_accordion_toolbar(); // Rev. 95: global Expand/Collapse All (top-right) ?>
         <?php
@@ -289,50 +199,9 @@ $cmdPlatzhalter = $istMgmtBereich
         ?>
     </div>
 </div>
+<?php profile_modal_shell_render(); // Rev. 102 (Slice 3): self-service modal shell ?>
+
 <script src="assets/js/mc_accordion.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/mc_accordion.js') ?: 1) ?>" defer></script>
-
-<?php $mcNavFilterVer = (int)(@filemtime(__DIR__ . '/../assets/js/mc_nav_filter.js') ?: 1); ?>
-<script src="assets/js/mc_nav_filter.js?v=<?= $mcNavFilterVer ?>" defer></script>
-
-<script>
-/* Rev. 59 + Rev. 95: persist open/closed state of the sidebar nav groups (all
-   groups default collapsed) and provide the global expand/collapse toggle. */
-(function () {
-    var schluessel = 'ch-nav-open';
-    var gruppen = document.querySelectorAll('.ch-panel-group');
-    if (!gruppen.length) { return; }
-    var zustand = {};
-    try { zustand = JSON.parse(window.localStorage.getItem(schluessel) || '{}') || {}; } catch (err) { zustand = {}; }
-    gruppen.forEach(function (g) {
-        var id = g.getAttribute('data-nav-group');
-        if (Object.prototype.hasOwnProperty.call(zustand, id)) { g.open = !!zustand[id]; }
-        g.addEventListener('toggle', function () {
-            zustand[id] = g.open;
-            try { window.localStorage.setItem(schluessel, JSON.stringify(zustand)); } catch (err) {}
-            aktualisieren();
-        });
-    });
-    var btn = document.querySelector('[data-nav-all-toggle]');
-    function alleOffen() {
-        return Array.prototype.every.call(gruppen, function (g) { return g.open; });
-    }
-    function aktualisieren() {
-        if (!btn) { return; }
-        btn.textContent = alleOffen()
-            ? btn.getAttribute('data-label-close')
-            : btn.getAttribute('data-label-open');
-    }
-    if (btn) {
-        btn.addEventListener('click', function () {
-            var aufklappen = !alleOffen();
-            gruppen.forEach(function (g) {
-                g.open = aufklappen;
-                zustand[g.getAttribute('data-nav-group')] = aufklappen;
-            });
-            try { window.localStorage.setItem(schluessel, JSON.stringify(zustand)); } catch (err) {}
-            aktualisieren();
-        });
-        aktualisieren();
-    }
-})();
-</script>
+<script src="assets/js/mgmt_nav.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/mgmt_nav.js') ?: 1) ?>" defer></script>
+<script src="assets/js/profile_modal.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/profile_modal.js') ?: 1) ?>" defer></script>
+<script src="assets/js/sim_containers.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/sim_containers.js') ?: 1) ?>" defer></script>

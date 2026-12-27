@@ -19,18 +19,29 @@ declare(strict_types=1);
 
 requireRolle('mgmt');
 
+require_once __DIR__ . '/../includes/employee_ldap_admin.php';   // Rev. 99: OpenLDAP employee admin
+
 $fehler = [];
 $erfolg = [];
 $meineId = benutzer_id();
 
-/** Next free employee number in the pattern P-######. */
+/** Next free employee number in the pattern P-###### (from the LDAP employeeNumber values). */
 function naechste_personalnummer(): string
 {
-    $n = (int)pdo()->query(
-        "SELECT COALESCE(MAX(CAST(SUBSTRING(employee_number, 3) AS UNSIGNED)), 0) + 1
-           FROM employees WHERE employee_number LIKE 'P-%'"
-    )->fetchColumn();
-    return 'P-' . str_pad((string)$n, 6, '0', STR_PAD_LEFT);
+    // Rev. 99: the employees table was removed — the sequence is derived from
+    // the OpenLDAP employeeNumber values (P-###### only; CH-EMP-* seeds ignored).
+    $max = 0;
+    try {
+        $res = (new LdapClient())->benutzer('(objectClass=inetOrgPerson)', 500);
+        foreach ((array)($res['data'] ?? []) as $zeile) {
+            if (preg_match('/^P-(\d+)$/', (string)($zeile['employeenumber'] ?? ''), $treffer) === 1) {
+                $max = max($max, (int)$treffer[1]);
+            }
+        }
+    } catch (Throwable) {
+        // LDAP offline → start at P-000001 (core-first)
+    }
+    return 'P-' . str_pad((string)($max + 1), 6, '0', STR_PAD_LEFT);
 }
 
 /** Rev. 39 (I-03): role catalogue (PersonalRolle) as id → key/name. */
@@ -94,9 +105,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name      = trim((string)($_POST['benutzername'] ?? ''));
         $passwort  = (string)($_POST['passwort'] ?? '');
         $rolle     = ($_POST['rolle'] ?? '') === 'admin' ? 'admin' : 'mitarbeiter';
-        $abteilung = trim((string)($_POST['abteilung'] ?? '')) ?: null;
         $email     = trim((string)($_POST['email'] ?? '')) ?: null;   // OPTIONAL (Rev. 30)
         $rollen    = formular_rollen();                               // Rev. 39 (I-03)
+        $profilCheck = employee_profil_aus_post();                    // Rev. 99: Dolibarr + Standort
+        $profilWerte = $profilCheck['werte'];
 
         if ($name === '' || mb_strlen($name) > 150) {
             $fehler[] = __t('Benutzername fehlt (oder ist zu lang).', 'Username missing (or too long).');
@@ -108,6 +120,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($rolle !== 'admin' && $rollen === []) {
             // R-4: mitarbeiter ⇔ at least one role (1..n).
             $fehler[] = __t('Bitte mindestens eine Rolle (1–8) auswählen.', 'Please select at least one role (1–8).');
+        } elseif ($profilCheck['fehler'] !== []) {
+            $fehler = array_merge($fehler, $profilCheck['fehler']);
         } else {
             // Benutzername/E-Mail eindeutig? (Login akzeptiert Username ODER E-Mail)
             $pruef = pdo()->prepare(
@@ -130,11 +144,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($pn === '') {
                     $pn = naechste_personalnummer();
                 }
-                pdo()->prepare(
-                    'INSERT INTO employees (member_id, employee_number, role, department, created_by_member_id)
-                     VALUES (?, ?, ?, ?, ?)'
-                )->execute([$neueId, $pn, $rolle, $abteilung, $meineId]);
-
+                // Rev. 99: no `employees` row — the personal number travels to the
+                // OpenLDAP entry as employeeNumber (provisioning below).
                 if ($rolle !== 'admin' && $rollen !== []) {
                     rollen_setzen($neueId, $rollen);
                 }
@@ -150,8 +161,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Rev. 89: automated provisioning — create the linked OpenLDAP
                 // account (incl. group membership for Authentik SSO) and the
                 // Dolibarr ERP/CRM employee record (best effort, never throws).
-                require_once __DIR__ . '/../includes/employee_provisioning.php';
-                $provisioning = provisioning_employee($name, $email, $passwort, $rolle, $rollen);
+                // Rev. 99: employee master data lives in OpenLDAP (NOT in the database):
+                // the profile becomes inetOrgPerson + cineHausEmployee attributes.
+                $provisioning = employee_provisioning_ausfuehren(
+                    $name, $email, $passwort, $rolle, $rollen, $profilWerte, $pn, $neueId
+                );
                 if (($provisioning['ldap']['ok'] ?? false) === true) {
                     $erfolg[] = 'OpenLDAP: ' . $name . ' ✓';
                 } elseif (($provisioning['ldap']['error'] ?? '') !== ''
@@ -160,13 +174,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 if (($provisioning['dolibarr']['ok'] ?? false) === true) {
                     $erfolg[] = 'Dolibarr: ' . $name . ' ✓';
+                } elseif ((string)($provisioning['dolibarr']['sync_status'] ?? '') === 'pending') {
+                    $erfolg[] = 'Dolibarr: ' . __t(
+                        'Sync ausstehend (ERP offline/aus) – manueller Retry im Verzeichnis.',
+                        'sync pending (ERP offline/off) – manual retry in the directory.'
+                    );
                 } elseif (($provisioning['dolibarr']['error'] ?? '') !== ''
                     && !str_starts_with((string)$provisioning['dolibarr']['error'], 'Dolibarr integration is off')) {
                     $erfolg[] = 'Dolibarr: ' . (string)$provisioning['dolibarr']['error'];
                 }
                 audit('mitarbeiter_provisioning', $pn,
                     'ldap=' . (($provisioning['ldap']['ok'] ?? false) ? '1' : '0')
-                    . ' dolibarr=' . (($provisioning['dolibarr']['ok'] ?? false) ? '1' : '0'));
+                    . ' dolibarr=' . (($provisioning['dolibarr']['ok'] ?? false) ? '1' : '0')
+                    . ' sync=' . (string)($provisioning['dolibarr']['sync_status'] ?? ''));
             }
         }
     }
@@ -184,14 +204,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // --- Rolle wechseln (admin ↔ mitarbeiter; beide Tabellen synchron) -----
+    // --- Rolle wechseln (admin ↔ mitarbeiter; members.role is the only source)
     if ($aktion === 'rolle' && $zielId > 0 && $zielId !== $meineId) {
         $neu = ($_POST['rolle'] ?? '') === 'admin' ? 'admin' : 'mitarbeiter';
         $benutzerRolle = $neu === 'admin' ? 'mgmt' : 'mitarbeiter';
         pdo()->prepare('UPDATE members SET role = ? WHERE member_id = ?')
              ->execute([$benutzerRolle, $zielId]);
-        pdo()->prepare('UPDATE employees SET role = ? WHERE member_id = ?')
-             ->execute([$neu, $zielId]);
         audit('mitarbeiter_rolle_geaendert', '#' . $zielId, 'Neue Rolle: ' . $neu);
         $erfolg[] = __t('Rolle geändert.', 'Role changed.');
     }
@@ -221,58 +239,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // --- Bestandskonto (mgmt/Mitarbeiter) ins Mitarbeiter-Verzeichnis aufnehmen
-    if ($aktion === 'sync' && $zielId > 0) {
-        $zeile = pdo()->prepare(
-            "SELECT name, role FROM members
-              WHERE member_id = ? AND role IN ('mgmt','mitarbeiter')"
-        );
-        $zeile->execute([$zielId]);
-        $b = $zeile->fetch();
-        if ($b === false) {
-            $fehler[] = __t('Kein Personal-Konto gefunden.', 'No staff account found.');
+    // --- Rev. 99: Dolibarr sync retry (manual trigger, reads the LDAP entry) --
+    if ($aktion === 'dolibarr_retry' && $zielId > 0) {
+        $retry = employee_dolibarr_retry(employee_member_ldap_uid($zielId));
+        audit('mitarbeiter_dolibarr_retry', '#' . $zielId, $retry['ok'] ? 'OK' : 'FAIL: ' . $retry['error']);
+        if ($retry['ok']) {
+            $erfolg[] = __t('Dolibarr-Sync erfolgreich.', 'Dolibarr sync succeeded.');
         } else {
-            $hat = pdo()->prepare('SELECT id FROM employees WHERE member_id = ?');
-            $hat->execute([$zielId]);
-            if ($hat->fetch() !== false) {
-                $fehler[] = __t('Steht bereits im Mitarbeiter-Verzeichnis.', 'Already in the staff directory.');
-            } else {
-                $rolle = $b['role'] === 'mgmt' ? 'admin' : 'mitarbeiter';
-                pdo()->prepare(
-                    'INSERT INTO employees (member_id, employee_number, role, created_by_member_id)
-                     VALUES (?, ?, ?, ?)'
-                )->execute([$zielId, naechste_personalnummer(), $rolle, $meineId]);
-                audit('mitarbeiter_sync', (string)$b['name'], 'Bestandskonto aufgenommen (' . $rolle . ')');
-                $erfolg[] = '„' . $b['name'] . '“ ' . __t(
-                    'ins Mitarbeiter-Verzeichnis aufgenommen.',
-                    'added to the staff directory.'
-                );
-            }
+            $fehler[] = 'Dolibarr: ' . (string)$retry['error'];
         }
     }
+
 }
 
-// --- Ansicht: Verzeichnis + Bestandskonten ohne Eintrag ---------------------
+// --- Ansicht: Mitarbeiter-Verzeichnis (members + OpenLDAP; no `employees` table) ---
 $mitarbeiter = pdo()->query(
-    'SELECT m.member_id, m.employee_number, m.role, m.department, m.created_at,
-            b.name, b.is_active,
-            erst.name AS ErstelltVonName
-       FROM employees m
-       JOIN members b ON b.member_id = m.member_id
-       LEFT JOIN members erst ON erst.member_id = m.created_by_member_id
-      ORDER BY m.employee_number'
-)->fetchAll(PDO::FETCH_ASSOC);
-
-$ohneEintrag = pdo()->query(
-    "SELECT b.member_id, b.name, b.role
+    "SELECT b.member_id, b.role, b.created_at, b.ldap_uid, b.name, b.is_active
        FROM members b
-       LEFT JOIN employees m ON m.member_id = b.member_id
-      WHERE b.role IN ('mgmt','mitarbeiter') AND m.id IS NULL
+      WHERE b.role IN ('mgmt','mitarbeiter')
       ORDER BY b.name"
 )->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: Rollen vorab laden (View fuehrt keine DB-Helfer aus).
 $rollenKatalog = rollen_katalog();
+// Rev. 99: form options for the Dolibarr profile + Standort groups (view stays DB-free).
+$abteilungsGruppen = employee_abteilungsgruppen();
+$standortOptionen  = employee_standort_optionen();
+
+// Rev. 99: LDAP employee directory index (uid + employeeNumber → sync status).
+// OpenLDAP is the employee master — the directory renders sync state from it.
+$ldapIndex = employee_ldap_verzeichnis_index();
+$ldapNachUid = $ldapIndex['nach_uid'];
+$ldapNachNummer = $ldapIndex['nach_nummer'];
+$vorgesetzteUids = $ldapIndex['vorgesetzte'];
 $rollenJeNutzer = [];
 foreach ($mitarbeiter as $mZeile) {
     $rollenJeNutzer[(int)$mZeile['member_id']] = rollen_ids((int)$mZeile['member_id']);

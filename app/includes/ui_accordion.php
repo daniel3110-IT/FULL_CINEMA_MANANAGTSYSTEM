@@ -22,7 +22,8 @@ function mc_accordion_start(
     string $title,
     string $badge = '',
     string $icon = '',
-    bool $open = false
+    bool $open = false,
+    string $preview = ''
 ): void {
     ?>
     <details class="mc-acc ch-card ch-mb" data-mc-acc="<?= e($id) ?>"<?= $open ? ' open' : '' ?>>
@@ -31,6 +32,9 @@ function mc_accordion_start(
                 <span class="mc-acc__icon" aria-hidden="true"><?= icon($icon) ?></span>
             <?php endif; ?>
             <span class="mc-acc__title"><?= e($title) ?></span>
+            <?php if ($preview !== '') : ?>
+                <span class="mc-acc__preview"><?= e($preview) ?></span>
+            <?php endif; ?>
             <?php if ($badge !== '') : ?>
                 <span class="mc-acc__badge"><?= e($badge) ?></span>
             <?php endif; ?>

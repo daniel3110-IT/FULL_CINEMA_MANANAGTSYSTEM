@@ -59,6 +59,10 @@ function authentik_env_standard(): array
 {
     return [
         'issuer'        => rtrim(trim((string)(getenv('CINEHAUS_SSO_ISSUER') ?: '')), '/'),
+        // Rev. 101: browser-facing issuer base (e.g. http://localhost:9000). The
+        // server-side discovery runs on the docker-internal hostname, while the
+        // authorize redirect must target a host the user's browser can resolve.
+        'public_issuer' => rtrim(trim((string)(getenv('CINEHAUS_SSO_PUBLIC_ISSUER') ?: '')), '/'),
         'client_id'     => trim((string)(getenv('CINEHAUS_SSO_CLIENT_ID') ?: '')),
         'client_secret' => (string)getenv('CINEHAUS_SSO_CLIENT_SECRET'),
         'redirect_uri'  => trim((string)(getenv('CINEHAUS_SSO_REDIRECT_URI') ?: '')),
@@ -78,6 +82,8 @@ function authentik_manuell_werte(): array
     $decoded = $map !== '' ? json_decode($map, true) : null;
     return [
         'issuer'        => trim(konfiguration('sso_issuer', '')),
+        // Rev. 101: optional manual browser-facing issuer base (Admin -> SSO).
+        'public_issuer' => trim(konfiguration('sso_public_issuer', '')),
         'client_id'     => trim(konfiguration('sso_client_id', '')),
         'client_secret' => secret_entschluesseln(konfiguration('sso_client_secret', '')),
         'redirect_uri'  => trim(konfiguration('sso_redirect_uri', '')),

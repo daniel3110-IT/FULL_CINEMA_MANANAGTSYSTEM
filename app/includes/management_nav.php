@@ -27,7 +27,9 @@ $managementNavConfig = [
         'requires' => null,
         'items'    => [
             'management'     => ['label' => ['Management Center', 'Management Center'], 'icon' => 'menu', 'requires' => null],
-            'my_account'     => ['label' => ['Mein Konto', 'My Account'], 'icon' => 'user', 'requires' => null],
+            // Rev. 102 (Slice 3): employee_profile is no longer a nav entry —
+            // "Mein Profil" exists exactly once: the self-service modal in the
+            // top-right user profile dropdown (route stays for no-JS fallback).
             // Rev. 98: the redundant standalone "Kassensystem" entry was removed —
             // the POS (admin_pos) is launched via "Services & Launcher" (service
             // launcher registry). The route/controller stays fully intact.
@@ -51,7 +53,9 @@ $managementNavConfig = [
             'admin_films_archive' => ['label' => ['Filmarchiv', 'Film archive'], 'icon' => 'film', 'requires' => null],
             'admin_schedule'      => ['label' => ['Kinoplan & Zeitplan', 'Cinema schedule & timeline'], 'icon' => 'calendar', 'requires' => null],
             'admin_specials'      => ['label' => ['Specials, Deals & Events', 'Specials, Deals & Events'], 'icon' => 'star', 'requires' => null],
-            'admin_collections'   => ['label' => ['Film-Kollektionen', 'Film collections'], 'icon' => 'film', 'requires' => null],
+            // Rev. 102 (Slice 4): admin_collections removed from navigation —
+            // Film-Kollektionen are merged into the Filmarchiv sub-tab
+            // (admin_films_archive&tab=kollektionen); route stays for bookmarks.
         ],
     ],
     [

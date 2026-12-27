@@ -295,10 +295,10 @@ function time_tracking_all_open(): array
 function time_tracking_all_entries(array $filter = [], int $limit = 500): array
 {
     try {
-        $sql = 'SELECT z.*, b.name AS BenutzerName, m.employee_number
+        // Rev. 99: the employees table was removed — the name comes from members only.
+        $sql = 'SELECT z.*, b.name AS BenutzerName
                   FROM time_entries z
                   JOIN members b ON b.member_id = z.member_id
-                  LEFT JOIN employees m ON m.member_id = z.member_id
                  WHERE 1 = 1';
         $params = [];
         if (($filter['user_id'] ?? 0) > 0) {
@@ -333,10 +333,10 @@ function time_tracking_all_entries(array $filter = [], int $limit = 500): array
 function time_tracking_staff(): array
 {
     try {
+        // Rev. 99: the employees table was removed — staff come from members (+ LDAP).
         return pdo()->query(
-            "SELECT b.member_id, b.name, b.role, m.employee_number, m.department
+            "SELECT b.member_id, b.name, b.role
                FROM members b
-               LEFT JOIN employees m ON m.member_id = b.member_id
               WHERE b.role IN ('mgmt','mitarbeiter') AND b.is_active = 1
               ORDER BY b.name"
         )->fetchAll(PDO::FETCH_ASSOC);

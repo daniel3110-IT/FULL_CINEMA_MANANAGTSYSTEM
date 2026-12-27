@@ -52,7 +52,6 @@ try {
         'DELETE FROM audit_log WHERE member_id BETWEEN 110 AND 141',
         "DELETE FROM login_attempts WHERE email IN ($emailsSql)",
         'DELETE FROM subscriptions WHERE member_id BETWEEN 110 AND 141',
-        'DELETE FROM employees WHERE member_id BETWEEN 110 AND 141',
         'DELETE FROM members WHERE member_id BETWEEN 110 AND 141',
     ];
     foreach ($cleanup as $sql) {

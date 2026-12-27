@@ -150,3 +150,87 @@
 }
 
 .svc-tile__action { align-self: flex-start; margin-top: 0.25rem; }
+
+/* ---- Rev. 100: chevron for native <details class="ch-card"> accordions ---- */
+/* admin_sso / admin_nextcloud / admin_ai use <details class="ch-card"> with a
+   <summary class="ch-card__title">. Give them the same chevron affordance as
+   the .mc-acc cards so every Management Center panel behaves identically. */
+details.ch-card > summary.ch-card__title {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+details.ch-card > summary.ch-card__title::-webkit-details-marker { display: none; }
+
+details.ch-card > summary.ch-card__title::before {
+    content: '\25B8';
+    display: inline-block;
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+details.ch-card[open] > summary.ch-card__title::before { transform: rotate(90deg); }
+
+/* The champagne-gold rule (luxury.css .ch-card__title::after) becomes an
+   inline decoration inside the flex summary instead of a block below it. */
+details.ch-card > summary.ch-card__title::after {
+    display: inline-block;
+    margin-top: 0;
+    margin-left: 0.35rem;
+    width: 2.25rem;
+    height: 2px;
+}
+
+/* ---- Rev. 102 (Slice 2): KPI preview when collapsed + nested level-2 ----- */
+.mc-acc__preview {
+    flex: 0 1 auto;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ch-color-muted, #9aa0b4);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 48ch;
+}
+
+.mc-acc[open] > .mc-acc__summary .mc-acc__preview { display: none; }
+
+/* Level-2 cards nested inside a group card keep the same accordion language
+   with a tighter rhythm (individual collapse per card). */
+.mc-acc .mc-acc {
+    margin: 0.6rem 0;
+    border-radius: 12px;
+}
+
+.mc-acc__body > .mc-acc:last-child { margin-bottom: 0; }
+
+/* Collapsible service tiles (launcher level-2, Rev. 102). */
+details.svc-tile { padding: 0; }
+
+details.svc-tile > summary.svc-tile__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+details.svc-tile > summary.svc-tile__summary::-webkit-details-marker { display: none; }
+
+details.svc-tile > summary.svc-tile__summary::before {
+    content: '\25B8';
+    font-size: 0.75rem;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+details.svc-tile[open] > summary.svc-tile__summary::before { transform: rotate(90deg); }
+
+details.svc-tile .svc-tile__body { padding: 0 1rem 1rem; }
+

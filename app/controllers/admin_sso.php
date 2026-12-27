@@ -55,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ----- save manual endpoints + role mapping -----
     if ($aktion === 'sso_speichern') {
         $issuer = trim((string)($_POST['sso_issuer'] ?? ''));
+        $pubIssuer = trim((string)($_POST['sso_public_issuer'] ?? ''));   // Rev. 101: browser-facing issuer
         $cid    = trim((string)($_POST['sso_client_id'] ?? ''));
         $secret = (string)($_POST['sso_client_secret'] ?? '');
         $redir  = trim((string)($_POST['sso_redirect_uri'] ?? ''));
@@ -64,6 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($issuer !== '' && !authentik_issuer_gueltig($issuer)) {
             $fehler[] = __t('Die Issuer-URL ist ungültig.', 'The issuer URL is invalid.');
+        }
+        if ($pubIssuer !== '' && !authentik_issuer_gueltig($pubIssuer)) {
+            $fehler[] = __t(
+                'Die öffentliche Issuer-URL ist ungültig.',
+                'The public issuer URL is invalid.'
+            );
         }
         if ($redir !== '' && filter_var($redir, FILTER_VALIDATE_URL) === false) {
             $fehler[] = __t('Die Redirect-URI ist ungültig.', 'The redirect URI is invalid.');
@@ -83,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($fehler === []) {
             admin_sso_config_set('sso_manuell_aktiv', '1');
             admin_sso_config_set('sso_issuer', $issuer);
+            admin_sso_config_set('sso_public_issuer', $pubIssuer);   // Rev. 101
             admin_sso_config_set('sso_client_id', $cid);
             if ($secret !== '') {   // empty = keep existing secret
                 admin_sso_config_set('sso_client_secret', secret_verschluesseln($secret));

@@ -14,26 +14,34 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/ui_accordion.php';
 
-/** Clean service tile: icon, title, 1-line description, status, action link. */
+/** Clean service tile: icon, title, 1-line description, status, action link.
+ *  Rev. 102 (Slice 2): level-2 collapsible card — individual collapse/expand
+ *  toggle per tile (native <details>, state persisted by mc_accordion.js). */
 $svcTile = static function (array $entry): void {
     $url = (string)($entry['url'] ?? '');
     $online = trim($url) !== '';
     $desc = (string)($entry['desc'] ?? '');
+    $label = (string)$entry['label'];
+    $tid = 'svc-' . substr(md5($url . '|' . $label), 0, 10);
     ?>
-    <article class="svc-tile">
-        <span class="svc-tile__head">
-            <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$entry['icon']) ?></span>
-            <span class="svc-tile__status<?= $online ? ' svc-tile__status--online' : '' ?>">
-                <?= e($online ? __t('Online', 'Online') : __t('Nicht konfiguriert', 'Not configured')) ?>
+    <details class="svc-tile" data-mc-acc="<?= e($tid) ?>" open>
+        <summary class="svc-tile__summary">
+            <span class="svc-tile__head">
+                <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$entry['icon']) ?></span>
+                <span class="svc-tile__status<?= $online ? ' svc-tile__status--online' : '' ?>">
+                    <?= e($online ? __t('Online', 'Online') : __t('Nicht konfiguriert', 'Not configured')) ?>
+                </span>
             </span>
-        </span>
-        <h3 class="svc-tile__name"><?= e((string)$entry['label']) ?></h3>
-        <?php if ($desc !== '') : ?><p class="svc-tile__desc"><?= e($desc) ?></p><?php endif; ?>
-        <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e($url) ?>"
-           target="_blank" rel="noopener noreferrer">
-            <?= e(__t('App öffnen', 'Open app')) ?> ↗
-        </a>
-    </article>
+            <span class="svc-tile__name"><?= e($label) ?></span>
+        </summary>
+        <div class="svc-tile__body">
+            <?php if ($desc !== '') : ?><p class="svc-tile__desc"><?= e($desc) ?></p><?php endif; ?>
+            <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e($url) ?>"
+               target="_blank" rel="noopener noreferrer">
+                <?= e(__t('App öffnen', 'Open app')) ?> ↗
+            </a>
+        </div>
+    </details>
     <?php
 };
 ?>
@@ -94,17 +102,22 @@ $svcTile = static function (array $entry): void {
 ); ?>
     <div class="svc-launcher">
         <?php foreach ($ncPortale as $portal) : ?>
-            <article class="svc-tile">
-                <span class="svc-tile__head">
-                    <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$portal['icon']) ?></span>
-                    <span class="svc-tile__status svc-tile__status--online"><?= e(__t('Online', 'Online')) ?></span>
-                </span>
-                <h3 class="svc-tile__name"><?= e((string)$portal['label']) ?></h3>
-                <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e((string)$portal['url']) ?>"
-                   target="_blank" rel="noopener noreferrer">
-                    <?= e(__t('App öffnen', 'Open app')) ?> ↗
-                </a>
-            </article>
+            <?php $ncTid = 'svc-nc-' . substr(md5((string)$portal['url']), 0, 10); ?>
+            <details class="svc-tile" data-mc-acc="<?= e($ncTid) ?>" open>
+                <summary class="svc-tile__summary">
+                    <span class="svc-tile__head">
+                        <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$portal['icon']) ?></span>
+                        <span class="svc-tile__status svc-tile__status--online"><?= e(__t('Online', 'Online')) ?></span>
+                    </span>
+                    <span class="svc-tile__name"><?= e((string)$portal['label']) ?></span>
+                </summary>
+                <div class="svc-tile__body">
+                    <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e((string)$portal['url']) ?>"
+                       target="_blank" rel="noopener noreferrer">
+                        <?= e(__t('App öffnen', 'Open app')) ?> ↗
+                    </a>
+                </div>
+            </details>
         <?php endforeach; ?>
     </div>
 <?php mc_accordion_end(); ?>

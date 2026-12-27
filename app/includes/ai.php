@@ -52,6 +52,11 @@ function ki_provider_typen(): array
  * Rev. 45: Docker-aware endpoint normalisation.
  * Rev. 48: `ki_provider_default_endpoint()` entfernt – es gibt KEINE
  * endpoint presets anymore; the operator enters provider/endpoint themselves.
+ * Rev. 100: OpenAI-compatible runtimes (LM Studio, Ollama, llama.cpp, vLLM)
+ * serve /chat/completions, /models and /embeddings ONLY under the /v1 prefix.
+ * An endpoint entered without a path (e.g. http://192.168.178.71:1234) is
+ * normalised to .../v1 automatically, so the runtime stops logging
+ * "Unexpected endpoint or method" for /chat/completions and /models.
  *
  * Inside the web container, `localhost` / `127.0.0.1` / `0.0.0.0` resolve to
  * the container itself — NOT to the host where Ollama (:11434), LM Studio
@@ -66,7 +71,15 @@ function ki_normalize_endpoint(string $url): string
     if ($url === '') {
         return $url;
     }
-    // Only rewrite when actually running inside a container.
+    // Rev. 100: append /v1 when no path is given (bare host:port endpoint).
+    $teile = parse_url($url);
+    if (is_array($teile)) {
+        $pfad = trim((string)($teile['path'] ?? ''), '/');
+        if ($pfad === '') {
+            $url = rtrim($url, '/') . '/v1';
+        }
+    }
+    // Only rewrite loopback hostnames when actually running inside a container.
     $inContainer = is_file('/.dockerenv') || getenv('CINEHAUS_INTEGRATIONS_FILE') !== false;
     if (!$inContainer) {
         return $url;

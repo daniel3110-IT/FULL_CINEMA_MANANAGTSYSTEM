@@ -54,8 +54,17 @@ x-app-env: &app-env
   CINEHAUS_INTEGRATIONS_FILE: /etc/cinehaus/integrations.json
   CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
   # Rev. 94: default 300 s (was 120) — launcher hand-off links stay valid longer.
-  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-300}
+  # Rev. 101: default 3600 s — SSO hand-off tokens live for a full hour.
+  CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-3600}
   CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
+  # Rev. 101: Authentik OIDC env defaults — server-side discovery uses the
+  # docker-internal hostname; the authorize redirect targets the browser-facing
+  # public issuer (loopback-published port). Prevents unresolvable redirects.
+  CINEHAUS_SSO_ISSUER: ${CINEHAUS_SSO_ISSUER:-http://authentik-server:9000/application/o/cinehaus/}
+  CINEHAUS_SSO_PUBLIC_ISSUER: ${CINEHAUS_SSO_PUBLIC_ISSUER:-http://localhost:9000}
+  CINEHAUS_SSO_CLIENT_ID: ${CINEHAUS_SSO_CLIENT_ID:-cinehaus-web}
+  CINEHAUS_SSO_CLIENT_SECRET: ${CINEHAUS_SSO_CLIENT_SECRET:-}
+  CINEHAUS_SSO_AUTO_REDIRECT: ${CINEHAUS_SSO_AUTO_REDIRECT:-0}
   # Rev. 90: env-portable service base URLs — read by app/config.php via
   # service_url(). Dev defaults = loopback ports; Test/Prod override in .env.
   CINEHAUS_URL_CINEMA_WEBSITE: ${CINEHAUS_URL_CINEMA_WEBSITE:-http://localhost:8081}
@@ -102,7 +111,8 @@ services:
       # Rev. 72 (Slice 3): LDAP SSO bridge — shared HMAC secret + handoff
       # target. Values come from .env (secrets never leave the env store).
       CINEHAUS_SSO_SECRET: ${CINEHAUS_SSO_SECRET:-}
-      CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-120}
+      # Rev. 101: default 3600 s — SSO hand-off tokens live for a full hour.
+      CINEHAUS_SSO_TTL: ${CINEHAUS_SSO_TTL:-3600}
       CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
     volumes:
       - ../../app:/var/www/html
@@ -520,6 +530,11 @@ services:
       CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_SSO_REDIRECT_URI:-http://localhost:8081/?seite=sso_callback}
       NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-cinehaus-nextcloud}
       NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
+      # Rev. 100: Dolibarr + Invoice Ninja OIDC blueprints (03/04).
+      DOLIBARR_OIDC_CLIENT_ID: ${DOLIBARR_OIDC_CLIENT_ID:-cinehaus-dolibarr}
+      DOLIBARR_OIDC_CLIENT_SECRET: ${DOLIBARR_OIDC_CLIENT_SECRET:-}
+      INVOICE_NINJA_OIDC_CLIENT_ID: ${INVOICE_NINJA_OIDC_CLIENT_ID:-cinehaus-invoiceninja}
+      INVOICE_NINJA_OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
     volumes:
       - cinemagsys_authentik_media:/media
       - ./authentik/blueprints:/blueprints:ro
@@ -560,6 +575,11 @@ services:
       CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_SSO_REDIRECT_URI:-http://localhost:8081/?seite=sso_callback}
       NEXTCLOUD_OIDC_CLIENT_ID: ${NEXTCLOUD_OIDC_CLIENT_ID:-cinehaus-nextcloud}
       NEXTCLOUD_OIDC_CLIENT_SECRET: ${NEXTCLOUD_OIDC_CLIENT_SECRET:-}
+      # Rev. 100: Dolibarr + Invoice Ninja OIDC blueprints (03/04).
+      DOLIBARR_OIDC_CLIENT_ID: ${DOLIBARR_OIDC_CLIENT_ID:-cinehaus-dolibarr}
+      DOLIBARR_OIDC_CLIENT_SECRET: ${DOLIBARR_OIDC_CLIENT_SECRET:-}
+      INVOICE_NINJA_OIDC_CLIENT_ID: ${INVOICE_NINJA_OIDC_CLIENT_ID:-cinehaus-invoiceninja}
+      INVOICE_NINJA_OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
     volumes:
       - cinemagsys_authentik_media:/media
       - ./authentik/blueprints:/blueprints:ro
@@ -634,7 +654,9 @@ services:
     # Rev. 98: ERR_CONNECTION_REFUSED fix — Docker 28+ does NOT publish ports for
     # containers attached ONLY to an internal network (ch_core is internal:true).
     # ch_edge (bridge) is required so 127.0.0.1:8092 is actually bound.
-    networks: [ch_core, ch_edge]
+    # Rev. 101: ch_integration added — Dolibarr must reach ldap:389 /
+    # authentik-server:9000 by Docker DNS for LDAP login.
+    networks: [ch_core, ch_edge, ch_integration]
     logging: *dev-logging
     ports:
       - "127.0.0.1:8092:80"
@@ -680,7 +702,9 @@ services:
     restart: "no"
     profiles: ["erp"]
     # Rev. 98: ch_edge (bridge) required for port publishing — see dolibarr note.
-    networks: [ch_core, ch_edge]
+    # Rev. 101: ch_integration added — Invoice Ninja reaches authentik-server:9000
+    # for the generic OIDC login (OpenLDAP accounts via the Authentik LDAP source).
+    networks: [ch_core, ch_edge, ch_integration]
     logging: *dev-logging
     ports:
       # Rev. 98: the Alpine image is php-fpm-only (FastCGI on :9000, no HTTP
@@ -697,6 +721,15 @@ services:
       DB_USERNAME: ${ERP_DB_USER:-erp_app}
       DB_PASSWORD: ${ERP_DB_USER_PASS:-erp-app-dev}
       REQUIRE_HTTPS: "false"
+      # Rev. 101: generic OIDC login via Authentik (its LDAP source federates the
+      # OpenLDAP accounts). Callback is fixed: {APP_URL}/auth/oidc — registered in
+      # blueprint 04_oidc_invoice_ninja.yaml.
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://authentik-server:9000/application/o/cinehaus-invoiceninja}
+      OIDC_CLIENT_ID: ${INVOICE_NINJA_OIDC_CLIENT_ID:-cinehaus-invoiceninja}
+      OIDC_CLIENT_SECRET: ${INVOICE_NINJA_OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: openid profile email
+      OIDC_PROVIDER_LABEL: Authentik SSO
+      OIDC_AUTO: "false"
     volumes:
       # Rev. 94: persist app storage (Laravel needs a writable storage dir;
       # an unwritable/absent mount makes the container exit → CONNECTION_REFUSED).
@@ -781,6 +814,8 @@ services:
       CINEHAUS_DATA_MODE: direct
       CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_PUBLIC:-}
       CINEHAUS_SERVICE_NAME: public-web
+      # Rev. 101: per-container OIDC callback URI (overrides the shared .env value).
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_URL_CINEMA_WEBSITE:-http://localhost:8081}/?seite=sso_callback
     # Rev. 89: display name "Cinema Website" (:8081).
     labels:
       de.cinehaus.service.name: "Cinema Website"
@@ -816,6 +851,8 @@ services:
       CINEHAUS_DATA_MODE: direct
       CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_ADMIN:-}
       CINEHAUS_SERVICE_NAME: admin-suite
+      # Rev. 101: per-container OIDC callback URI (Management Center :8098).
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_URL_MANAGEMENT_CENTER:-http://localhost:8098}/?seite=sso_callback
     # Rev. 89: display name "Management Center" (:8098).
     labels:
       de.cinehaus.service.name: "Management Center"
@@ -851,6 +888,8 @@ services:
       CINEHAUS_DATA_MODE: direct
       CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_POS:-}
       CINEHAUS_SERVICE_NAME: pos-kiosk
+      # Rev. 101: per-container OIDC callback URI (POS Kiosk :8099).
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_URL_POS_KIOSK:-http://localhost:8099}/?seite=sso_callback
     # Rev. 89: display name "POS Kiosk" (:8099).
     labels:
       de.cinehaus.service.name: "POS Kiosk"
@@ -886,6 +925,8 @@ services:
       CINEHAUS_DATA_MODE: direct
       CINEHAUS_SERVICE_TOKEN: ${CINEHAUS_SERVICE_TOKEN_CONTROL:-}
       CINEHAUS_SERVICE_NAME: cinema-control
+      # Rev. 101: per-container OIDC callback URI (CinemaControlSystem Center :8100).
+      CINEHAUS_SSO_REDIRECT_URI: ${CINEHAUS_URL_CONTROL_CENTER:-http://localhost:8100}/?seite=sso_callback
     # Rev. 89: display name "CinemaControlSystem Center" (:8100).
     labels:
       de.cinehaus.service.name: "CinemaControlSystem Center"

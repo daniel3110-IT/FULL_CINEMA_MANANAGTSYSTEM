@@ -1,0 +1,145 @@
+/*
+ * Rev. 101: collapsible programme schedule ("Aktuelles Programm", seite=program).
+ * Day → film → hall accordion cards with time-slot badges and auditorium tags.
+ * All colours come from the shared --ch-* design tokens.
+ */
+
+.prog-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-block: 0.5rem 0.9rem;
+}
+
+.prog-days {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* ---- Day accordion ------------------------------------------------------ */
+.prog-day {
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--ch-color-surface-2, var(--ch-color-surface, transparent));
+    overflow: hidden;
+}
+
+.prog-day__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--ch-color-text);
+}
+
+.prog-day__summary::-webkit-details-marker { display: none; }
+
+.prog-day__summary::before {
+    content: '\25B8';
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: transform 0.15s ease;
+}
+
+.prog-day[open] > .prog-day__summary::before { transform: rotate(90deg); }
+
+.prog-day__date { font-size: 1.02rem; }
+
+.prog-day__count {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--ch-color-muted, #9aa0b4);
+    white-space: nowrap;
+}
+
+.prog-day__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0 1rem 1rem;
+}
+
+/* ---- Film accordion ------------------------------------------------------ */
+.prog-film {
+    border: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.prog-film__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.85rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ch-color-text);
+}
+
+.prog-film__summary::-webkit-details-marker { display: none; }
+
+.prog-film__summary::before {
+    content: '\25B8';
+    font-size: 0.75rem;
+    opacity: 0.6;
+    transition: transform 0.15s ease;
+}
+
+.prog-film[open] > .prog-film__summary::before { transform: rotate(90deg); }
+
+.prog-film__title { flex: 1 1 auto; font-weight: 600; }
+
+.prog-film__count {
+    font-size: 0.78rem;
+    color: var(--ch-color-muted, #9aa0b4);
+    white-space: nowrap;
+}
+
+.prog-film__body { padding: 0 0.85rem 0.85rem; }
+
+/* ---- Hall rows + time-slot badges ---------------------------------------- */
+.prog-hall {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding-block: 0.3rem;
+}
+
+.prog-hall__tag { white-space: nowrap; }
+
+.prog-hall__slots { margin: 0; }
+
+.prog-slot__time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.prog-film__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--ch-color-muted, #9aa0b4);
+}
+
+.prog-film__desc { margin: 0.4rem 0 0; }
+
+.prog-film__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
+@media (max-width: 640px) {
+    .prog-day__summary { flex-wrap: wrap; }
+    .prog-day__count { margin-left: 0; }
+}

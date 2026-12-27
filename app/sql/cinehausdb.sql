@@ -1573,28 +1573,14 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
 -- "Neu_Kunde_Anfforderung"). Details + research:
 -- docs/01_project_requirements/requirement_rev30_employees_management_pos.md
 -- ---------------------------------------------------------------------------
--- Employee table: admins AND employees live here (client order: admins are
--- employees too; employees are subordinate and can only be created by admins).
--- The login account itself stays in `members` (role 'mgmt'/'mitarbeiter');
--- administrators/employees log in with USERNAME only (email is optional).
-CREATE TABLE IF NOT EXISTS `employees` (
-  `id`  bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `member_id`     bigint(20) UNSIGNED NOT NULL,          -- login account (FK)
-  `employee_number`  varchar(20) DEFAULT NULL,              -- e.g. P-000001
-  `role`           enum('admin','mitarbeiter') NOT NULL DEFAULT 'mitarbeiter',
-  `department`       varchar(60) DEFAULT NULL,              -- e.g. Kasse, Betrieb, Service
-  `note`           varchar(255) DEFAULT NULL,
-  `created_by_member_id`  bigint(20) UNSIGNED DEFAULT NULL,      -- creating admin (FK)
-  `created_at`        datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_employee_member` (`member_id`),
-  UNIQUE KEY `uq_employee_employee_number` (`employee_number`),
-  KEY `idx_employee_role` (`role`),
-  CONSTRAINT `fk_employee_member` FOREIGN KEY (`member_id`)
-    REFERENCES `members` (`member_id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_employee_created_by_member` FOREIGN KEY (`created_by_member_id`)
-    REFERENCES `members` (`member_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Rev. 99: the `employees` table was REMOVED — employee master data lives in
+-- OpenLDAP (inetOrgPerson + auxiliary objectClass cineHausEmployee under
+-- ou=people; personal number = employeeNumber, Standort = chStandort …).
+-- The database keeps only the login/role rows in `members`
+-- (role 'mgmt'/'mitarbeiter'); administrators/employees log in with USERNAME
+-- only (email is optional). Existing installations: the DROP removes the
+-- legacy table (no foreign keys point to it).
+DROP TABLE IF EXISTS `employees`;
 
 -- Admin Interface: ordered list of management areas reachable from the
 -- website after staff login (client order: a list that can grow by future

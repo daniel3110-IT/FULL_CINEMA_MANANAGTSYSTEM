@@ -116,6 +116,12 @@ require_once __DIR__ . '/../includes/service_urls.php';
             <button type="button" class="ch-pos-cat-chip" data-snack-filter="food"><?= e(__t('Snacks & Food', 'Snacks & Food')) ?></button>
             <button type="button" class="ch-pos-cat-chip" data-cat-filter="shop" data-cat-jump="shop"><?= e(__t('Shop', 'Shop')) ?></button>
         </div>
+        <?php // Rev. 100: universal POS accordion toggle (all categories/panels). ?>
+        <button type="button" class="ch-pos-btn ch-pos-btn--small ch-pos-acc-all" data-pos-acc-all
+                data-label-open="<?= e(__t('Alle aufklappen', 'Expand all')) ?>"
+                data-label-close="<?= e(__t('Alle einklappen', 'Collapse all')) ?>">
+            <?= e(__t('Alle aufklappen', 'Expand all')) ?>
+        </button>
     </div>
 
     <div class="ch-pos-layout">

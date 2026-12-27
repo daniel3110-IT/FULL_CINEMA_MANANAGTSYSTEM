@@ -129,6 +129,8 @@ if ($posSeite) {
     <script src="assets/js/pos_checkout.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_checkout.js') ?: 1) ?>" defer></script>
     <?php // Rev. 97: touch numpad, live search, unified category chips. ?>
     <script src="assets/js/pos_numpad.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_numpad.js') ?: 1) ?>" defer></script>
+    <?php // Rev. 100: collapsible POS sections (accordion state + Expand/Collapse all). ?>
+    <script src="assets/js/pos_collapse.js?v=<?= (int)(@filemtime(__DIR__ . '/../assets/js/pos_collapse.js') ?: 1) ?>" defer></script>
 <?php endif; ?>
 <?php
     return;
@@ -191,25 +193,29 @@ $mcWebsiteUrl = $mcHandoff
 <?php if ($istMgmtCenter) : ?>
 <header class="ch-header ch-header--mgmtcenter">
     <div class="ch-header__logo">
+        <?php // Rev. 101: redundant "Management Center" header badge removed —
+              // the label lives strictly in the module navigation
+              // (Rev. 102: Tier-2 mega-menu, management_nav.php registry). ?>
         <a href="<?= e(seite($mcZielRoute)) ?>" class="ch-brand" aria-label="Management Center">
             <?= icon('cinehouse') ?>
             <span class="ch-wordmark">CineHouse</span>
-            <span class="ch-badge"><?= e(__t('Management Center', 'Management Center')) ?></span>
         </a>
-    </div>
-    <div class="ch-header__tools">
-        <?php // Rev. 92: command palette trigger (opens the Ctrl/⌘+K palette on panel pages). ?>
+        <?php // Rev. 102: global command palette trigger — Tier 1 left, next to the brand. ?>
         <?php if (!empty($inAdminShell)) : ?>
             <button class="ch-btn ch-btn--small ch-cmd-trigger" type="button" data-cmd-open
                     title="<?= e(__t('Befehlspalette (Strg/⌘ + K)', 'Command palette (Ctrl/⌘ + K)')) ?>">
                 ⌘K <?= e(__t('Befehlspalette', 'Command palette')) ?>
             </button>
         <?php endif; ?>
+    </div>
+    <div class="ch-header__tools">
         <a class="ch-btn ch-btn--small ch-lang-toggle" hreflang="<?= e($mcSprache) ?>"
            href="<?= e(i18n_sprachlink($mcSprache, $mcZielRoute)) ?>">
             <?= i18n_flagge($mcSprache) ?> <?= e($mcSprache === 'en' ? 'EN · English' : 'DE · Deutsch') ?>
         </a>
         <?php if ($mcName !== '') : ?>
+            <?php // Rev. 102 (Slice 3): standalone profile icon removed — "Mein Profil"
+                  // exists exactly once, inside the user dropdown below. ?>
             <?php // Rev. 92: profile badge with role indicator + profile/logout dropdown. ?>
             <details class="ch-nav__details ch-konto-chip-details">
                 <summary class="ch-konto-chip" aria-label="<?= e(__t('Konto', 'Account') . ': ' . $mcName) ?>">
@@ -218,9 +224,13 @@ $mcWebsiteUrl = $mcHandoff
                     <span class="ch-konto-chip__rolle"><?= e($mcRolleLabel) ?></span>
                 </summary>
                 <ul class="ch-nav__sub">
+                    <?php // Rev. 101: "Mein Profil" + "Mein Konto" merged into one page.
+                          // Rev. 102 (Slice 3): single entry point — opens the modal
+                          // (href stays as no-JS fallback to the full profile page). ?>
                     <li>
-                        <a class="ch-nav__link" href="<?= e(seite('my_account')) ?>">
-                            <?= icon('user') ?><?= __t('Mein Konto', 'My account') ?>
+                        <a class="ch-nav__link" href="<?= e(seite('employee_profile')) ?>"
+                           data-profile-modal-open>
+                            <?= icon('shield') ?><?= __t('Mein Profil', 'My profile') ?>
                         </a>
                     </li>
                     <li>
@@ -238,13 +248,8 @@ $mcWebsiteUrl = $mcHandoff
                 <?= icon('lock') ?> <?= __t('Anmelden', 'Log in') ?>
             </a>
         <?php endif; ?>
-        <?php // Rev. 89: quick window-switch Management Center ↔ Nextcloud (LDAP staff, new window). ?>
-        <?php if ($mcHandoff) : ?>
-            <a class="ch-btn ch-btn--small" target="_blank" rel="noopener noreferrer"
-               href="<?= e(rtrim((string)konfiguration('nextcloud_url', service_url('nextcloud')), '/')) ?>/">
-                <?= icon('key') ?> Nextcloud
-            </a>
-        <?php endif; ?>
+        <?php // Rev. 102 (Slice 1): standalone Nextcloud header button removed — Nextcloud
+              // stays reachable via the Services & Launcher cards only. ?>
         <a class="ch-btn ch-btn--small ch-btn--primary" href="<?= e($mcWebsiteUrl) ?>">
             ← <?= __t('Zurück zur Cinema Website', 'Back to Cinema Website') ?>
         </a>

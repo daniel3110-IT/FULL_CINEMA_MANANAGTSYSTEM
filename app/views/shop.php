@@ -47,13 +47,13 @@ declare(strict_types=1);
 <?php endif; ?>
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="shop-catalog-title">
-    <h2 class="ch-title" id="shop-catalog-title"><?= e(__t('Sortiment', 'Range')) ?></h2>
+    <h2 class="ch-title" id="shop-catalog-title"><?= icon('shop') ?> <?= e(__t('Sortiment', 'Range')) ?></h2>
     <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 
 <section id="shop-cart" class="ch-card ch-glass ch-scope-lux ch-shop-cart" data-reveal
          data-shop-cart hidden aria-labelledby="shop-cart-title">
-    <h2 class="ch-title" id="shop-cart-title"><?= e(__t('Ihre Auswahl', 'Your selection')) ?></h2>
+    <h2 class="ch-title" id="shop-cart-title"><?= icon('gift') ?> <?= e(__t('Ihre Auswahl', 'Your selection')) ?></h2>
     <div class="ch-shop-cart__lines" data-shop-cart-lines></div>
     <form method="post" action="<?= e(seite('shop')) ?>#shop-cart" data-shop-cart-form>
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">

@@ -99,6 +99,9 @@ foreach ($barGetraenke as $barItems) {
 // Rev. 88: unified catalog — Dolibarr REST (cached) first, legacy DB fallback.
 require_once __DIR__ . '/../includes/gastro_catalog.php';
 $gastroKatalog = gastro_catalog_load('bar');
+// Rev. 100: the complete "Snacks & Getränke" catalog (snacks scope) is merged
+// into the Bar & Lounge menu so food and snacks are orderable at the bar too.
+$gastroKatalog = gastro_catalog_merge_snacks($gastroKatalog);
 $gastroPills   = gastro_scope_pills('bar');
 
 $renderView = true;

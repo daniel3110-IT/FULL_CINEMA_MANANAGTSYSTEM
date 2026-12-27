@@ -97,6 +97,59 @@ unset($eintrag);
 ksort($genreOptionen);
 $genreOptionen = array_keys($genreOptionen);
 
+// Rev. 101: collapsible programme — group the slots by day → film → hall so
+// the view renders scannable accordions instead of one flat, cramped list.
+$wochentageKurz = [1 => 'Mo', 2 => 'Di', 3 => 'Mi', 4 => 'Do', 5 => 'Fr', 6 => 'Sa', 7 => 'So'];
+$tageRoh = [];
+foreach ($programm as $eintrag) {
+    $film = $eintrag['film'];
+    $filmId = (int)($film['film_id'] ?? 0);
+    foreach ($eintrag['slots'] as $slot) {
+        $datum = (string)($slot['date'] ?? '');
+        if ($datum === '') {
+            continue;
+        }
+        $saalName = trim((string)($slot['SaalName'] ?? '')) !== ''
+            ? (string)$slot['SaalName'] : '–';
+        if (!isset($tageRoh[$datum]['filme'][$filmId])) {
+            $tageRoh[$datum]['filme'][$filmId] = [
+                'film'   => $film,
+                'genres' => implode('|', $eintrag['genres'] ?? []),
+                'tage'   => implode(' ', $eintrag['tage'] ?? []),
+                'slots'  => [],
+                'erste'  => '99:99',
+                'anzahl' => 0,
+            ];
+        }
+        $tageRoh[$datum]['filme'][$filmId]['slots'][$saalName][] = $slot;
+        $tageRoh[$datum]['filme'][$filmId]['erste'] = min(
+            $tageRoh[$datum]['filme'][$filmId]['erste'],
+            (string)($slot['screening_time'] ?? '99:99')
+        );
+        $tageRoh[$datum]['filme'][$filmId]['anzahl']++;
+        $tageRoh[$datum]['anzahl'] = (int)($tageRoh[$datum]['anzahl'] ?? 0) + 1;
+    }
+}
+ksort($tageRoh);
+$tagesListe = [];
+foreach ($tageRoh as $datum => $tag) {
+    $filme = array_values($tag['filme']);
+    usort(
+        $filme,
+        static fn(array $a, array $b): int => strcmp((string)$a['erste'], (string)$b['erste'])
+    );
+    $dow = (int)date('N', strtotime((string)$datum));
+    $tagesListe[] = [
+        'datum'      => (string)$datum,
+        'label'      => ($wochentageKurz[$dow] ?? '') . ', ' . date('d.m.Y', strtotime((string)$datum)),
+        'ist_heute'  => (string)$datum === $heuteIso,
+        'ist_morgen' => (string)$datum === $morgenIso,
+        'wochenende' => $dow >= 6,
+        'anzahl'     => (int)($tag['anzahl'] ?? 0),
+        'filme'      => $filme,
+    ];
+}
+
 // Rev. 46 (M4): approved rating aggregate per film (server-side truth).
 $bewertungenByFilm = [];
 try {

@@ -1,0 +1,102 @@
+/**
+ * Rev. 102 (Slice 5): Simulation & Test Container cards + log drawer styles.
+ */
+
+.sim-grid {
+    display: grid;
+    gap: var(--mc-gap-card, 16px);
+}
+
+.sim-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.sim-badge--running {
+    color: #46d68b;
+    border-color: rgba(70, 214, 139, 0.45);
+    background: rgba(70, 214, 139, 0.08);
+}
+
+.sim-badge--stopped {
+    color: #9aa0b4;
+    border-color: rgba(154, 160, 180, 0.35);
+}
+
+.sim-badge--starting {
+    color: #f0b429;
+    border-color: rgba(240, 180, 41, 0.45);
+    background: rgba(240, 180, 41, 0.08);
+}
+
+.sim-badge--error {
+    color: #ff5c5c;
+    border-color: rgba(255, 92, 92, 0.45);
+    background: rgba(255, 92, 92, 0.08);
+}
+
+.sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+}
+
+.sim-actions .ch-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.sim-logs {
+    border: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.sim-logs[hidden] { display: none; }
+
+.sim-logs__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    background: var(--mc-section, #111827);
+    border-bottom: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    font-size: 0.8rem;
+}
+
+.sim-logs__ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.sim-logs__pre {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    max-height: 320px;
+    overflow: auto;
+    background: #05080e;
+    color: #c8f7d4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+@media (max-width: 640px) {
+    .sim-grid { gap: 0.6rem; }
+    .sim-logs__bar { font-size: 0.74rem; }
+}

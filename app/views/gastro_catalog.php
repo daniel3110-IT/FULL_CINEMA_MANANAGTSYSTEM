@@ -28,6 +28,7 @@ $gcatCountTpl = '%d ' . __t('Artikel', 'items');
                 <button type="button" class="ch-chip<?= $i === 0 ? ' ch-chip--active' : '' ?>"
                         data-gastro-filter="<?= e((string)$pill[0]) ?>"
                         aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>">
+                    <?= icon(gastro_pill_icon($gcatScope, (string)$pill[0])) ?>
                     <?= e(__t((string)$pill[1], (string)$pill[2])) ?>
                 </button>
             <?php endforeach; ?>
@@ -55,10 +56,11 @@ $gcatCountTpl = '%d ' . __t('Artikel', 'items');
     <div class="ch-acc-list" data-gastro-acc-list>
         <?php foreach ($gcatGroups as $gcatGroup) : ?>
             <?php $gcatKey = (string)($gcatGroup['key'] ?? ''); ?>
+            <?php $gcatIcon = gastro_category_icon($gcatScope, $gcatKey); // Rev. 99: shared per-category icon ?>
             <section class="ch-acc" data-gastro-acc data-cat="<?= e($gcatKey) ?>">
                 <button type="button" class="ch-acc__head" data-gastro-acc-toggle
                         aria-expanded="false" aria-controls="gastro-acc-<?= e($gcatScope . '-' . $gcatKey) ?>">
-                    <span class="ch-acc__icon" aria-hidden="true"><?= icon(gastro_category_icon($gcatScope, $gcatKey)) ?></span>
+                    <span class="ch-acc__icon" aria-hidden="true"><?= icon($gcatIcon) ?></span>
                     <span class="ch-acc__title"><?= e((string)($gcatGroup['label'] ?? '')) ?></span>
                     <?php if (!empty($gcatGroup['shared'])) : ?>
                         <span class="ch-badge ch-badge--lux ch-acc__tag"><?= e(__t('Bar-Karte', 'Bar menu')) ?></span>
@@ -78,7 +80,7 @@ $gcatCountTpl = '%d ' . __t('Artikel', 'items');
                                      data-price="<?= e(number_format((float)$item['price'], 2, '.', '')) ?>"
                                      data-name="<?= e(mb_strtolower((string)$item['name'])) ?>">
                                 <div class="ch-gastro-item__main">
-                                    <h4 class="ch-gastro-item__name"><?= e((string)$item['name']) ?></h4>
+                                    <h4 class="ch-gastro-item__name"><?= icon($gcatIcon) ?> <?= e((string)$item['name']) ?></h4>
                                     <?php if ((string)($item['description'] ?? '') !== '') : ?>
                                         <p class="ch-text-muted ch-gastro-item__desc">
                                             <?= e((string)$item['description']) ?>

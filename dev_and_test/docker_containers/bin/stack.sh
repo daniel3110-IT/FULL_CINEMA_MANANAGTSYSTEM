@@ -5,7 +5,8 @@
 # Usage:  bash dev_and_test/docker_containers/bin/stack.sh <start|stop|clean|status|help>
 #
 #   start   legacy cleanup + LDAP LDIF render + docker compose --profile sso
-#           --profile nextcloud --profile erp up -d --build + status + HTTP
+#           --profile nextcloud --profile erp up -d --build + post-start
+#           bootstrap (blueprints + OpenLDAP login, Rev. 101) + status + HTTP
 #           checks (:8081 :8098 :8099 :8100 :9000 :8080 :8092 :8093)
 #   stop    docker compose --profile "*" down --remove-orphans     (volumes kept)
 #   clean   docker compose --profile "*" down --remove-orphans -v  (WIPES volumes)
@@ -102,6 +103,19 @@ cmd_start() {
     # (ERR_CONNECTION_REFUSED on :8092/:8093).
     info "docker compose --profile sso --profile nextcloud --profile erp up -d --build"
     docker compose --profile sso --profile nextcloud --profile erp up -d --build
+
+    # 4b) Rev. 101: automatic post-start bootstrap — identical to the
+    #     ContainerControl hook: Authentik blueprints re-applied + OpenLDAP
+    #     login settings (Nextcloud user_ldap, Dolibarr LDAP + users, Invoice
+    #     Ninja OIDC pointer, /etc/hosts). Idempotent; the script waits for the
+    #     containers' readiness itself. Skip with CINEHAUS_SKIP_POST_BOOTSTRAP=1.
+    if [ "${CINEHAUS_SKIP_POST_BOOTSTRAP:-0}" != "1" ]; then
+        info "Post-start bootstrap (blueprints + OpenLDAP login) ..."
+        bash "$SCRIPT_DIR/ldap-login-provision.sh" \
+            || warn "post-start bootstrap returned non-zero (details above)."
+    else
+        info "Post-start bootstrap skipped (CINEHAUS_SKIP_POST_BOOTSTRAP=1)."
+    fi
 
     # 5) read-only status
     docker compose ps

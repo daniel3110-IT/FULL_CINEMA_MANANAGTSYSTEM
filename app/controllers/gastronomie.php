@@ -87,6 +87,9 @@ $gastroKatalog = gastro_catalog_load('restaurant');
 // page merges the Bar & Lounge beverage groups so food AND shared bar drinks
 // can be browsed/ordered here (the bar page itself stays drinks-only).
 $gastroKatalog = gastro_catalog_merge_beverages($gastroKatalog);
+// Rev. 100: the complete "Snacks & Getränke" catalog (snacks scope) is merged
+// into the restaurant menu too — all snacks & drinks are orderable here.
+$gastroKatalog = gastro_catalog_merge_snacks($gastroKatalog);
 $gastroPills   = gastro_scope_pills('restaurant');
 
 // Rev. 98: In-Seat Dining (Halls 11–15) — in-seat dishes + shared bar drinks.

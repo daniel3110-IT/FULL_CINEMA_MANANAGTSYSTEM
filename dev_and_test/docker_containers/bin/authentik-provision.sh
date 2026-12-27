@@ -48,6 +48,9 @@ ensure_secret AUTHENTIK_SECRET_KEY 32
 ensure_secret AUTHENTIK_BOOTSTRAP_TOKEN 24
 ensure_secret CINEHAUS_SSO_CLIENT_SECRET 24
 ensure_secret NEXTCLOUD_OIDC_CLIENT_SECRET 24
+# Rev. 100: downstream OIDC clients (Dolibarr + Invoice Ninja blueprints).
+ensure_secret DOLIBARR_OIDC_CLIENT_SECRET 24
+ensure_secret INVOICE_NINJA_OIDC_CLIENT_SECRET 24
 
 [ -n "$(env_get AUTHENTIK_BOOTSTRAP_EMAIL || true)" ] || set_env AUTHENTIK_BOOTSTRAP_EMAIL "admin@cinehaus.local"
 [ -n "$(env_get AUTHENTIK_POSTGRES_DB || true)" ] || set_env AUTHENTIK_POSTGRES_DB "authentik_db"
@@ -102,13 +105,55 @@ for _ in $(seq 1 60); do
     sleep 3
 done
 
+# --- 4) verify OIDC discovery; apply blueprints explicitly when missing ----
+# Rev. 100: the 404 "OIDC discovery failed" in the CineHouse admin panel means
+# the Authentik application/provider (blueprint) was never applied. The worker
+# normally applies /blueprints automatically; when it did not (fresh worker,
+# crashed task, un-bootstrapped DB) we apply them explicitly here.
+oidc_ready() {   # slug -> 0 when the discovery document returns HTTP 200
+    local code
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 \
+        "http://127.0.0.1:9000/application/o/$1/.well-known/openid-configuration" || true)"
+    [ "$code" = "200" ]
+}
+
+apply_blueprints() {
+    local bp
+    for bp in 00_ldap_source.yaml 01_oidc_cinehaus.yaml 02_oidc_nextcloud.yaml \
+              03_oidc_dolibarr.yaml 04_oidc_invoice_ninja.yaml; do
+        [ -f "authentik/blueprints/$bp" ] || continue
+        log "Applying blueprint $bp ..."
+        docker compose --profile sso exec -T authentik-server \
+            ak apply_blueprint "/blueprints/$bp" >/dev/null 2>&1 \
+            || log "WARN: apply_blueprint $bp failed – see docker compose logs authentik-server"
+    done
+}
+
 if [ "$ready" -eq 1 ]; then
     log "Authentik API bereit."
-    log "Blueprints werden automatisch aus dem gemounteten /blueprints-Verzeichnis"
-    log "angewendet (Authentik Blueprint-Watcher). Pruefe: docker compose logs authentik-worker"
+    if oidc_ready cinehaus && oidc_ready cinehaus-nextcloud \
+       && oidc_ready cinehaus-dolibarr && oidc_ready cinehaus-invoiceninja; then
+        log "OIDC discovery OK (cinehaus, nextcloud, dolibarr, invoiceninja)."
+    else
+        log "OIDC discovery NOT 200 – applying blueprints explicitly ..."
+        apply_blueprints
+        if oidc_ready cinehaus && oidc_ready cinehaus-nextcloud \
+           && oidc_ready cinehaus-dolibarr && oidc_ready cinehaus-invoiceninja; then
+            log "OIDC discovery OK after blueprint apply."
+        else
+            log "WARN: OIDC discovery still failing (cinehaus / cinehaus-nextcloud)."
+            log "      Blueprint log: docker compose logs authentik-worker | grep -i blueprint"
+            log "      Un-bootstrapped Authentik DB (default flows missing)? Reset the"
+            log "      Authentik volumes once, then re-run this script:"
+            log "      docker compose --profile sso rm -sf authentik-server authentik-worker authentik-db"
+            log "      docker volume rm \$(docker volume ls -q --filter name=authentik_db_data)"
+            log "      bash bin/authentik-provision.sh"
+        fi
+    fi
 else
     log "HINWEIS: Authentik API noch nicht erreichbar – Logs: docker compose logs authentik-server"
 fi
 
 log "Fertig. Admin-UI: http://localhost:9000  (User: $(env_get AUTHENTIK_BOOTSTRAP_EMAIL || true))"
 log "CINEHAUS OIDC: issuer=http://authentik-server:9000/application/o/cinehaus/"
+log "Nextcloud OIDC: bash bin/nc-oidc-provision.sh (after the stack is up)"

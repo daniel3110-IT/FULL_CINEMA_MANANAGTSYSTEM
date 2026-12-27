@@ -63,7 +63,10 @@ function service_launcher_katalog(): array
         'nextcloud' => [
             'label' => ['Nextcloud 35 (Groupware & Dateien)', 'Nextcloud 35 (groupware & files)'],
             'desc'  => ['Groupware, Dateien und Kalender', 'Groupware, files & calendar'],
-            'url'   => service_url('nextcloud') . '/',
+            // Rev. 101: deep-link into the user_oidc SSO entry (docs/external-
+            // services-sso.md §3.4) so the Authentik handshake starts directly
+            // instead of landing on the plain Nextcloud login form.
+            'url'   => service_url('nextcloud') . '/apps/user_oidc/login/1',
             'icon'  => 'key',
             'permission' => 'nextcloud.use',
             'gruppe' => 'external',

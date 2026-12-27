@@ -42,6 +42,29 @@ final class LdapClient
     /** @var \LDAP\Connection|NULL */
     private $conn = null;
 
+    /** Rev. 99: employee master attributes (standard inetOrgPerson + ch* custom). */
+    public const MITARBEITER_ATTRS = [
+        'uid', 'cn', 'sn', 'givenname', 'mail', 'title', 'departmentnumber',
+        'employeenumber', 'mobile', 'homepostaladdress', 'postalcode', 'l',
+        'manager', 'chcivility', 'chbirthdate', 'chemploymentstart',
+        'chemploymentend', 'chweeklyhours', 'chhourlyrate', 'chstandort',
+        'chrefext', 'chsyncstatus', 'chdolibarruserid',
+    ];
+
+    /** Rev. 99: custom (cineHausEmployee schema) write key => LDAP attribute. */
+    private const CUSTOM_ATTRS = [
+        'civility'         => 'chCivility',
+        'birth_date'       => 'chBirthDate',
+        'employment_start' => 'chEmploymentStart',
+        'employment_end'   => 'chEmploymentEnd',
+        'weekly_hours'     => 'chWeeklyHours',
+        'hourly_rate'      => 'chHourlyRate',
+        'standort'         => 'chStandort',
+        'ref_ext'          => 'chRefExt',
+        'sync_status'      => 'chSyncStatus',
+        'dolibarr_user_id' => 'chDolibarrUserId',
+    ];
+
     public function __construct()
     {
         // Rev. 81: ldap_konfig() resolves manual admin config > container/env defaults.
@@ -157,7 +180,8 @@ final class LdapClient
             return ['ok' => false, 'data' => [], 'error' => $r['error']];
         }
         // Rev. 41: OpenLDAP has no `department` – the standard is `departmentNumber`.
-        $attr = ['uid', 'cn', 'sn', 'givenname', 'mail', 'title', 'departmentnumber'];
+        // Rev. 99: read the full employee attribute set (standard + ch* custom).
+        $attr = self::MITARBEITER_ATTRS;
         $res = @ldap_search($this->conn, 'ou=people,' . $this->baseDn, $filter, $attr, 0, $limit);
         if ($res === false) {
             return ['ok' => false, 'data' => [], 'error' => 'LDAP-Suche fehlgeschlagen.'];
@@ -250,7 +274,7 @@ final class LdapClient
             return ['ok' => true, 'data' => null, 'error' => ''];   // leere Kennung
         }
         $filter = '(&(objectClass=inetOrgPerson)(|' . implode('', $teile) . '))';
-        $attr = ['uid', 'cn', 'sn', 'givenname', 'mail', 'title', 'departmentnumber'];
+        $attr = self::MITARBEITER_ATTRS;   // Rev. 99: extended employee attributes
         $res = @ldap_search($this->conn, 'ou=people,' . $this->baseDn, $filter, $attr, 0, 2);
         if ($res === false) {
             return ['ok' => false, 'data' => null, 'error' => 'LDAP-Suche fehlgeschlagen.'];
@@ -431,20 +455,54 @@ final class LdapClient
             'mail'         => (string)($daten['mail'] ?? ''),
             'userPassword' => self::sshaHash($passwort),
         ];
-        if (($daten['titel'] ?? '') !== '') {
-            $eintrag['title'] = (string)$daten['titel'];
+        // Rev. 99: employee master attributes (standard inetOrgPerson).
+        $standard = [
+            'titel'          => 'title',
+            'abteilung'      => 'departmentNumber',
+            'personalnummer' => 'employeeNumber',
+            'mobil'          => 'mobile',
+            'adresse'        => 'homePostalAddress',
+            'plz'            => 'postalCode',
+            'ort'            => 'l',
+            'vorgesetzter'   => 'manager',
+        ];
+        foreach ($standard as $key => $ldapAttr) {
+            if (trim((string)($daten[$key] ?? '')) !== '') {
+                $eintrag[$ldapAttr] = trim((string)$daten[$key]);
+            }
         }
-        if (($daten['abteilung'] ?? '') !== '') {
-            $eintrag['departmentNumber'] = (string)$daten['abteilung'];
+        // Rev. 99: custom cineHausEmployee attributes (schema optional).
+        $custom = [];
+        foreach (self::CUSTOM_ATTRS as $key => $ldapAttr) {
+            if (trim((string)($daten[$key] ?? '')) !== '') {
+                $custom[$ldapAttr] = trim((string)$daten[$key]);
+            }
+        }
+        if ($custom !== []) {
+            $eintrag['objectClass'][] = 'cineHausEmployee';
+            $eintrag += $custom;
         }
         if (@ldap_add($this->conn, $dn, $eintrag) === false) {
+            // Core-first: custom schema not loaded → retry standard attributes only.
+            if ($custom !== []) {
+                $eintrag['objectClass'] = ['top', 'inetOrgPerson'];
+                foreach ($custom as $ldapAttr => $wert) {
+                    unset($eintrag[$ldapAttr]);
+                }
+                if (@ldap_add($this->conn, $dn, $eintrag) !== false) {
+                    if (($daten['gruppe'] ?? '') !== '') {
+                        $this->zuGruppe($uid, (string)$daten['gruppe']);
+                    }
+                    return ['ok' => true, 'data' => $dn, 'error' => '', 'custom' => false];
+                }
+            }
             return ['ok' => false, 'data' => '', 'error' => 'LDAP-Add fehlgeschlagen '
                 . '(Konto existiert ggf. schon? ' . ldap_error($this->conn) . ').'];
         }
         if (($daten['gruppe'] ?? '') !== '') {
             $this->zuGruppe($uid, (string)$daten['gruppe']);
         }
-        return ['ok' => true, 'data' => $dn, 'error' => ''];
+        return ['ok' => true, 'data' => $dn, 'error' => '', 'custom' => $custom !== []];
     }
 
     /**
@@ -466,12 +524,30 @@ final class LdapClient
         }
         $erlaubt = array_intersect_key(
             $aenderung,
-            array_flip(['cn', 'sn', 'givenName', 'mail', 'title', 'departmentNumber'])
+            array_flip([
+                'cn', 'sn', 'givenName', 'mail', 'title', 'departmentNumber',
+                // Rev. 99: employee master attributes (standard + ch* custom).
+                'employeeNumber', 'mobile', 'homePostalAddress', 'postalCode', 'l',
+                'manager', 'chCivility', 'chBirthDate', 'chEmploymentStart',
+                'chEmploymentEnd', 'chWeeklyHours', 'chHourlyRate', 'chStandort',
+                'chRefExt', 'chSyncStatus', 'chDolibarrUserId',
+            ])
         );
         if ($erlaubt === []) {
             return ['ok' => true, 'data' => true, 'error' => ''];
         }
         $ok = @ldap_modify($this->conn, $dn, $erlaubt);
+        if ($ok === false) {
+            // Core-first: custom schema not loaded → retry standard attributes only.
+            $standard = array_filter(
+                $erlaubt,
+                static fn(string $k): bool => !str_starts_with($k, 'ch'),
+                ARRAY_FILTER_USE_KEY
+            );
+            if ($standard !== [] && count($standard) !== count($erlaubt)) {
+                $ok = @ldap_modify($this->conn, $dn, $standard);
+            }
+        }
         return ['ok' => (bool)$ok, 'data' => (bool)$ok,
                 'error' => $ok ? '' : 'LDAP-Modify fehlgeschlagen: ' . ldap_error($this->conn)];
     }

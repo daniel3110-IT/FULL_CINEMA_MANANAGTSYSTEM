@@ -65,6 +65,15 @@ $istMcLogin = function_exists('app_modus') && app_modus() === 'admin';
     <?php if ($fehler !== null) : ?>
         <div class="ch-alert ch-alert--error" role="alert"><?= e($fehler) ?></div>
     <?php endif; ?>
+    <?php if ($ssoFehler ?? false) : ?>
+        <?php // Rev. 101: fail-fast notice — Authentik unreachable, local login stays open. ?>
+        <div class="ch-alert ch-alert--error" role="alert">
+            <?= e(__t(
+                'Authentik SSO ist derzeit nicht erreichbar – bitte lokale Anmeldung verwenden.',
+                'Authentik SSO is currently unreachable – please use the local sign-in.'
+            )) ?>
+        </div>
+    <?php endif; ?>
 
     <form class="ch-form" method="post" action="<?= e(seite('login')) ?>"
           data-validate>
@@ -100,6 +109,12 @@ $istMcLogin = function_exists('app_modus') && app_modus() === 'admin';
         </div>
 
         <button class="ch-btn ch-btn--primary" type="submit"><?= icon('lock') ?>Anmelden</button>
+        <?php if (($ssoAktiv ?? false) && $loginTab !== 'webadmin') : ?>
+            <?php // Rev. 101: Authentik OIDC entry — shown only while SSO is active. ?>
+            <a class="ch-btn ch-login__sso" href="<?= e(seite('sso', ['aktion' => 'oidc_start'])) ?>">
+                <?= icon('key') ?> <?= e(__t('Mit Authentik SSO anmelden', 'Sign in with Authentik SSO')) ?>
+            </a>
+        <?php endif; ?>
         <?php if ($istMcLogin) : ?>
             <a class="ch-btn ch-login__back" href="<?= e(service_url('cinema_website')) ?>/">
                 ← <?= e(__t('Zurück zur Cinema Website', 'Back to Cinema Website')) ?>

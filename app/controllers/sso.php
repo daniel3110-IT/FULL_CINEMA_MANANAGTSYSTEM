@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/sso_bridge.php';
 require_once __DIR__ . '/../includes/externe_portale.php';
+require_once __DIR__ . '/../includes/sso_config.php';   // Rev. 101: Authentik OIDC start
+require_once __DIR__ . '/../includes/sso_client.php';   // Rev. 101: Authentik OIDC start
 
 $aktion = (string)($_GET['aktion'] ?? 'status');
 
@@ -42,6 +44,33 @@ function sso_fehlerseite(string $text): void
 
 if ($aktion === 'status') {
     sso_antwort(['ok' => true] + sso_status());
+}
+
+// --- Rev. 101: Authentik OIDC login start (authorization-code + PKCE) --------
+// The login flow previously had NO initiator (authorizeUrl() was never called,
+// sso_state/sso_verifier were only read in sso_callback.php). This endpoint
+// creates state + PKCE verifier in the session and redirects to Authentik.
+// Fail-fast: any discovery problem lands on the local login with a notice —
+// never an automatic retry, so no redirect loop can occur.
+if ($aktion === 'oidc_start') {
+    if (!authentik_ist_aktiv()) {
+        umleitung(seite('login', ['local' => '1']));
+    }
+    $redirectRoh = (string)($_GET['redirect'] ?? '');
+    if ($redirectRoh !== '' && Seite::tryFrom($redirectRoh) !== null
+        && !in_array($redirectRoh, ['login', 'register', 'logout', 'sso', 'sso_callback'], true)) {
+        redirect_nach_login_merken(seite($redirectRoh));
+    }
+    $state = bin2hex(random_bytes(16));
+    $verifier = AuthentikSsoClient::pkce_verifier();
+    $client = new AuthentikSsoClient();
+    $auth = $client->authorizeUrl($state, AuthentikSsoClient::pkce_challenge($verifier));
+    if (!$auth['ok']) {
+        umleitung(seite('login', ['local' => '1', 'sso_fehler' => '1']));
+    }
+    $_SESSION['sso_state'] = $state;
+    $_SESSION['sso_verifier'] = $verifier;
+    umleitung((string)$auth['data']);
 }
 
 if ($aktion === 'token' || $aktion === 'weiter') {

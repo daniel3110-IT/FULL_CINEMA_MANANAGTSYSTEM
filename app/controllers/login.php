@@ -14,6 +14,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/sso_bridge.php';   // Rev. 72 (Slice 3): LDAP SSO handoff
 require_once __DIR__ . '/../includes/ldap_config.php';   // Rev. 81: ldap_ist_aktiv() (auto or manual)
 require_once __DIR__ . '/../includes/app_mode.php';      // Rev. 83: app-mode (allowlist, login domains, kiosk)
+require_once __DIR__ . '/../includes/sso_config.php';   // Rev. 101: Authentik OIDC auto-redirect
 
 $fehler = null;
 
@@ -40,6 +41,25 @@ if (
     && !in_array($redirect, ['login', 'register', 'logout'], true)
 ) {
     $redirectZiel = seite($redirect);
+}
+
+// Rev. 101: Authentik OIDC — optional auto-redirect (sso_auto_redirect) plus a
+// local escape. ?local=1 and the fail marker ?sso_fehler=1 suppress the
+// redirect, so the local sign-in is always reachable and no redirect loop can
+// form when the IdP is unreachable (core login stays decoupled).
+$ssoAktiv = authentik_ist_aktiv();
+$ssoFehler = isset($_GET['sso_fehler']);
+$ssoLokal = isset($_GET['local']) && (string)$_GET['local'] === '1';
+if ($_SERVER['REQUEST_METHOD'] === 'GET'
+    && $ssoAktiv && !$ssoLokal && !$ssoFehler
+    && !empty(authentik_konfig()['auto_redirect'])
+) {
+    $ssoParameter = ['aktion' => 'oidc_start'];
+    if ($redirect !== '' && Seite::tryFrom($redirect) !== null
+        && !in_array($redirect, ['login', 'register', 'logout', 'sso', 'sso_callback'], true)) {
+        $ssoParameter['redirect'] = $redirect;
+    }
+    umleitung(seite('sso', $ssoParameter));
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

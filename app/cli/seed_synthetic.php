@@ -128,7 +128,6 @@ function cleanup_band(PDO $pdo): void
     $pdo->exec("DELETE FROM vouchers WHERE id BETWEEN $lo AND $hi");
     $pdo->exec("DELETE FROM films WHERE film_id BETWEEN $lo AND $hi");
     $pdo->exec("DELETE FROM member_roles WHERE member_id BETWEEN $lo AND $hi");
-    $pdo->exec("DELETE FROM employees WHERE member_id BETWEEN $lo AND $hi");
     $pdo->exec("DELETE FROM subscriptions WHERE member_id BETWEEN $lo AND $hi");
     $pdo->exec("DELETE FROM members WHERE member_id BETWEEN $lo AND $hi");
     $pdo->exec("DELETE FROM snacks WHERE id BETWEEN $lo AND $hi");
@@ -241,15 +240,12 @@ function gen_mitglieder(PDO $pdo, int $n, int $start, string $hash): int
 function gen_admins(PDO $pdo, int $n, int $start, string $hash): int
 {
     $rows = [];
-    $ma = [];
     $rollen = [];
     for ($i = 0; $i < $n; $i++) {
         $id = $start + $i;
         $name = 'admin.' . ($id);
         $rows[] = [$id, $i % 5 === 0 ? null : $name . '@cinehaus.local',
                    'Admin ' . $name, $hash, 'mgmt', 1];
-        $ma[] = [$id, $id, 'P-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT),
-                 'admin', 'IT', null];
         if ($i % 4 !== 0) {                       // einige Admins ohne Rolle
             $rollen[] = [$id, 1, 'lokal'];
         }
@@ -260,12 +256,6 @@ function gen_admins(PDO $pdo, int $n, int $start, string $hash): int
         ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active'],
         $rows
     );
-    insert_rows(
-        $pdo,
-        'employees',
-        ['id', 'member_id', 'employee_number', 'role', 'department', 'created_by_member_id'],
-        $ma
-    );
     insert_rows($pdo, 'member_roles', ['member_id', 'role_id', 'source'], $rollen);
     return $a;
 }
@@ -274,7 +264,6 @@ function gen_admins(PDO $pdo, int $n, int $start, string $hash): int
 function gen_rollen_personal(PDO $pdo, int $n, int $startBasis, string $hash): int
 {
     $rows = [];
-    $ma = [];
     $rollen = [];
     for ($rolle = 1; $rolle <= 8; $rolle++) {
         $start = $startBasis + ($rolle - 1) * SLOT;
@@ -286,8 +275,6 @@ function gen_rollen_personal(PDO $pdo, int $n, int $startBasis, string $hash): i
             $rows[] = [$id, strtolower($vorname . '.' . $nachname) . '.' . $id . '@cinehaus.local',
                        mb_substr($name . ($i % 11 === 0 ? ' Öztürk-Çelik' : ''), 0, 150),
                        $hash, 'mitarbeiter', $i % 23 === 0 ? 0 : 1];
-            $ma[] = [$id, $id, 'P-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT),
-                     'mitarbeiter', 'Synthetic', null];
             $rollen[] = [$id, $rolle, 'lokal'];
             if ($i % 4 === 0) {                   // 25 % Mehrfachrollen (1..n)
                 $zweite = (($rolle + 2) % 8) + 1;
@@ -304,12 +291,6 @@ function gen_rollen_personal(PDO $pdo, int $n, int $startBasis, string $hash): i
         'members',
         ['member_id', 'email', 'name', 'password_hash', 'role', 'is_active'],
         $rows
-    );
-    insert_rows(
-        $pdo,
-        'employees',
-        ['id', 'member_id', 'employee_number', 'role', 'department', 'created_by_member_id'],
-        $ma
     );
     insert_rows($pdo, 'member_roles', ['member_id', 'role_id', 'source'], $rollen);
     return $a;

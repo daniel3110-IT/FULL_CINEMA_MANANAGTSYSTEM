@@ -31,6 +31,11 @@ $posEvents = [
                autocomplete="off" data-shop-pos-search>
     </div>
 
+    <details class="ch-pos-shop-merch" data-pos-acc="shop-merch" open>
+        <summary class="ch-pos-zone__name">
+            <?= e(__t('Merchandise', 'Merchandise')) ?>
+            <span class="ch-pos-chevron" aria-hidden="true">&#9662;</span>
+        </summary>
     <?php if ($posShopItems === []) : ?>
         <p class="ch-pos-sub"><?= e(__t(
             'Keine Shop-Artikel in der Datenbank — bitte cli/seed_shop_products.php ausführen.',
@@ -76,15 +81,19 @@ $posEvents = [
             </p>
         </form>
     <?php endif; ?>
+    </details>
 
-    <section class="ch-pos-events" aria-label="<?= e(__t('Events & Festivals', 'Events & festivals')) ?>">
-        <h3 class="ch-pos-zone__name"><?= e(__t('Event- & Festival-Pässe', 'Event & festival passes')) ?></h3>
+    <details class="ch-pos-events" data-pos-acc="shop-events" open>
+        <summary class="ch-pos-zone__name">
+            <?= e(__t('Event- & Festival-Pässe', 'Event & festival passes')) ?>
+            <span class="ch-pos-chevron" aria-hidden="true">&#9662;</span>
+        </summary>
         <?php foreach ($posEvents as $event) : ?>
             <button type="button" class="ch-pos-eventtile" data-event-pass="<?= e($event['typ']) ?>">
                 <?= e($event['name']) ?>
             </button>
         <?php endforeach; ?>
-    </section>
+    </details>
     <script>
     (function () {
         'use strict';

@@ -27,3 +27,9 @@ COPY generated/ /container/service/slapd/assets/config/bootstrap/ldif/custom/
 # ({{ LDAP_BASE_DN }} etc.) – dazu muss openldap die Dateien lesen/schreiben
 # koennen. 0640 genuegt dafuer (chown macht startup.sh selbst).
 RUN chmod 0640 /container/service/slapd/assets/config/bootstrap/ldif/custom/*.ldif
+
+# Rev. 99: custom employee schema (auxiliary objectClass cineHausEmployee) —
+# employee master data lives in OpenLDAP (NOT in the database). osixia v1
+# converts bootstrap/schema/*.schema via schema2ldif into cn=config on boot.
+COPY schema/ /container/service/slapd/assets/config/bootstrap/schema/
+RUN chmod 0640 /container/service/slapd/assets/config/bootstrap/schema/*.schema

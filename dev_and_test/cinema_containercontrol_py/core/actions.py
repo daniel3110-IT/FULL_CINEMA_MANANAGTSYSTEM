@@ -6,7 +6,7 @@ the host simulators.
 """
 from __future__ import annotations
 
-from core import paths
+from core import authentik_bootstrap, ldap_login_bootstrap, paths
 from core.log_pipeline import LogPipeline
 from core.registry import Registry
 from core.transport import (
@@ -143,6 +143,13 @@ def start_services(
                     f"[stack] isolated retry finished — failed service(s): "
                     f"{', '.join(failed)}\n"
                 )
+        # Rev. 100: after an Authentik start verify OIDC discovery and apply
+        # the blueprints explicitly when they were not picked up by the worker.
+        authentik_bootstrap.bootstrap_after_start(transport, log, compose_sids)
+        # Rev. 101: apply the OpenLDAP login settings for the connected services
+        # (Nextcloud user_ldap, Dolibarr LDAP + users, Invoice Ninja OIDC,
+        # browser hosts entry) — idempotent host script, see core/ldap_login_bootstrap.py.
+        ldap_login_bootstrap.bootstrap_after_start(transport, log, compose_sids)
     if "quickdev" in groups:
         files, cwd = compose_files_for("quickdev")
         args = profile_args(registry, groups["quickdev"]) + ["up", "-d"]

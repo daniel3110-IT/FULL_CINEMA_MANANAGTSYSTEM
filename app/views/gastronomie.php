@@ -48,11 +48,11 @@ declare(strict_types=1);
 <?php endif; ?>
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-menu-title">
-    <h2 class="ch-title" id="gastro-menu-title"><?= e(__t('Speisekarte', 'Menu')) ?></h2>
+    <h2 class="ch-title" id="gastro-menu-title"><?= icon('sparkle') ?> <?= e(__t('Speisekarte', 'Menu')) ?></h2>
     <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-dinner-title">
-    <h2 class="ch-title" id="gastro-dinner-title"><?= e(__t('Cinema-Dinner Combos', 'Cinema-Dinner Combos')) ?></h2>
+    <h2 class="ch-title" id="gastro-dinner-title"><?= icon('ticket') ?> <?= e(__t('Cinema-Dinner Combos', 'Cinema-Dinner Combos')) ?></h2>
     <div class="ch-acc-list">
         <section class="ch-acc" data-acc-solo>
             <button type="button" class="ch-acc__head" data-acc-solo-toggle aria-expanded="false">
@@ -95,7 +95,7 @@ declare(strict_types=1);
 <?php $gastroPlansSpecial = array_merge($gastroPremiere, $gastroSeasonal); ?>
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-special-title">
     <h2 class="ch-title" id="gastro-special-title">
-        <?= e(__t('Premieren- & Saisonmenüs', 'Premiere & Seasonal Menus')) ?>
+        <?= icon('star') ?> <?= e(__t('Premieren- & Saisonmenüs', 'Premiere & Seasonal Menus')) ?>
     </h2>
     <div class="ch-acc-list">
         <section class="ch-acc" data-acc-solo>
@@ -130,7 +130,7 @@ declare(strict_types=1);
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="gastro-innseat-title">
     <h2 class="ch-title" id="gastro-innseat-title">
-        <?= e(__t('In-Seat Dining (Halls 11–15)', 'In-Seat Dining (Halls 11–15)')) ?>
+        <?= icon('seat') ?> <?= e(__t('In-Seat Dining (Halls 11–15)', 'In-Seat Dining (Halls 11–15)')) ?>
     </h2>
     <p class="ch-text-muted"><?= e(__t(
         'Gourmet-Fingerfood und Cocktails direkt an den Sitzplatz — verfügbar in den Luxus-Lounges und im Member Club.',
@@ -200,7 +200,7 @@ declare(strict_types=1);
 </section>
 <section id="gastro-reservierung" class="ch-card ch-glass ch-scope-lux" data-reveal
          aria-labelledby="gastro-res-title">
-    <h2 class="ch-title" id="gastro-res-title"><?= e(__t('Tisch reservieren', 'Reserve a table')) ?></h2>
+    <h2 class="ch-title" id="gastro-res-title"><?= icon('calendar') ?> <?= e(__t('Tisch reservieren', 'Reserve a table')) ?></h2>
     <?php if ($gastroScreenings === []) : ?>
         <p class="ch-text-muted"><?= e(__t(
             'Derzeit sind keine kommenden Vorstellungen verfügbar — Walk-in ist jederzeit möglich.',

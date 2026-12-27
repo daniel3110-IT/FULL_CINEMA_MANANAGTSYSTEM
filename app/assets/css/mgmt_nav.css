@@ -1,0 +1,226 @@
+/**
+ * Rev. 102 (Slice 1): Tier-2 categorized module navigation bar (mega menu)
+ * replacing the left sidebar; layered dark-surface workspace hierarchy.
+ * Enforces the approved surface palette inside the Management Center:
+ *   base #0B0F17 · section #111827 · card #1A2234 · border rgba(255,255,255,0.08).
+ */
+
+:root {
+    --mc-bg: #0B0F17;
+    --mc-section: #111827;
+    --mc-card: #1A2234;
+    --mc-border: rgba(255, 255, 255, 0.08);
+    --mc-gap-card: 16px;
+    --mc-gap-section: 24px;
+}
+
+/* ---- Sticky two-tier header architecture -------------------------------- */
+.ch-header--mgmtcenter {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    min-height: 54px;
+}
+
+body:has(.ch-meganav) {
+    background: var(--mc-bg);
+}
+
+.ch-meganav {
+    position: sticky;
+    top: 54px;
+    z-index: 45;
+    background: var(--mc-section);
+    border-bottom: 1px solid var(--mc-border);
+    min-height: 46px;
+    padding: 0 1rem;
+}
+
+.ch-meganav__burger {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.45rem 0;
+    padding: 0.35rem 0.7rem;
+    background: none;
+    border: 1px solid var(--mc-border);
+    border-radius: 8px;
+    color: inherit;
+    cursor: pointer;
+}
+
+.ch-meganav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ch-meganav__cat { position: relative; }
+
+.ch-meganav__details { position: static; }
+
+.ch-meganav__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+}
+
+.ch-meganav__trigger::-webkit-details-marker { display: none; }
+
+.ch-meganav__caret { font-size: 0.7rem; opacity: 0.6; }
+
+.ch-meganav__cat.is-active > .ch-meganav__details > .ch-meganav__trigger,
+.ch-meganav__details[open] > .ch-meganav__trigger {
+    border-bottom-color: var(--ch-accent, #ff2a5f);
+}
+
+.ch-meganav__cat.is-active > .ch-meganav__details > .ch-meganav__trigger {
+    color: var(--ch-color-text, #f5f6fa);
+}
+
+.ch-meganav__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+    min-width: 280px;
+    max-width: min(760px, 92vw);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 0.8rem;
+    background: var(--mc-section);
+    border: 1px solid var(--mc-border);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ch-meganav__sublabel {
+    margin: 0 0 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ch-color-muted, #9aa0b4);
+}
+
+.ch-meganav__items {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.ch-meganav__link {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    color: inherit;
+    white-space: nowrap;
+}
+
+.ch-meganav__link:hover,
+.ch-meganav__link:focus-visible {
+    background: var(--mc-card);
+}
+
+.ch-meganav__link.is-active {
+    background: var(--mc-card);
+    color: var(--ch-accent, #ff2a5f);
+    font-weight: 600;
+}
+
+/* ---- Horizontal workspace layout (sidebar removed) ---------------------- */
+.ch-panel-layout--horizontal {
+    display: block;
+    grid-template-columns: 1fr;
+}
+
+.ch-panel-layout--horizontal .ch-panel-content {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+/* ---- Layered dark-surface hierarchy inside the workspace --------------- */
+.ch-panel-content .ch-card,
+.ch-panel-content .mc-acc {
+    background: var(--mc-card);
+    border: 1px solid var(--mc-border);
+}
+
+.ch-panel-content .mc-acc { margin-bottom: var(--mc-gap-card); }
+
+.ch-panel-content > * + * { margin-top: var(--mc-gap-card); }
+
+.ch-panel-content .ch-card + .ch-card { margin-top: var(--mc-gap-card); }
+
+/* ---- Sub-tabs (Filmarchiv: Alle Filme | Film-Kollektionen) -------------- */
+.ch-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 var(--mc-gap-card);
+    border-bottom: 1px solid var(--mc-border);
+    padding-bottom: 0.5rem;
+}
+
+.ch-subtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--mc-border);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.ch-subtab.is-active {
+    border-color: var(--ch-accent, #ff2a5f);
+    font-weight: 600;
+}
+
+/* ---- Mobile drawer below desktop breakpoints ---------------------------- */
+@media (max-width: 900px) {
+    .ch-meganav__burger { display: inline-flex; }
+
+    .ch-meganav__list { display: none; }
+
+    .ch-meganav.is-open .ch-meganav__list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding-bottom: 0.6rem;
+    }
+
+    .ch-meganav__cat { width: 100%; }
+
+    .ch-meganav__panel {
+        position: static;
+        max-width: none;
+        max-height: none;
+        grid-template-columns: 1fr;
+        box-shadow: none;
+    }
+}

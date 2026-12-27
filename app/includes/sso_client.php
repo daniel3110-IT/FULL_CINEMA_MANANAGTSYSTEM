@@ -17,6 +17,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/sso_config.php';
+require_once __DIR__ . '/sso_endpoints.php';   // Rev. 101: discovery/browser endpoint helpers
 
 final class AuthentikSsoClient
 {
@@ -60,8 +61,10 @@ final class AuthentikSsoClient
         $ch = curl_init($url);
         $opts = [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 8,
-            CURLOPT_CONNECTTIMEOUT => 3,
+            // Rev. 101: fail-fast timeouts — an unreachable IdP must never stall
+            // the login page or the admin SSO panel (core login stays decoupled).
+            CURLOPT_TIMEOUT        => 5,
+            CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTPHEADER     => $headers,
         ];
@@ -86,7 +89,11 @@ final class AuthentikSsoClient
 
     // ---- discovery ---------------------------------------------------------
 
-    /** Fetch + cache the OIDC discovery document. */
+    /** Fetch + cache the OIDC discovery document.
+     *  Rev. 100: the error now names the exact URL that returned the status —
+     *  a 404 almost always means the Authentik application/provider slug is
+     *  missing (apply the blueprints, see bin/authentik-provision.sh).
+     *  Rev. 101: candidate hosts (Docker DNS <-> loopback) + curl error detail. */
     public function discover(): array
     {
         if (self::$discovery !== null) {
@@ -96,12 +103,34 @@ final class AuthentikSsoClient
         if ($issuer === '') {
             return ['ok' => false, 'data' => null, 'error' => 'Issuer URL not configured.'];
         }
-        $res = $this->http($issuer . '/.well-known/openid-configuration');
-        if (!$res['ok'] || !is_array($res['data'])) {
-            return ['ok' => false, 'data' => null, 'error' => 'OIDC discovery failed (' . $res['code'] . ').'];
+        $kandidaten = sso_discover_kandidaten($issuer);
+        $letzteUrl = '';
+        $letzterCode = 0;
+        $letzterFehler = '';
+        foreach ($kandidaten as $basis) {
+            $discoveryUrl = $basis . '/.well-known/openid-configuration';
+            $res = $this->http($discoveryUrl);
+            if ($res['ok'] && is_array($res['data'])) {
+                self::$discovery = $res['data'];
+                return ['ok' => true, 'data' => self::$discovery, 'error' => ''];
+            }
+            $letzteUrl = $discoveryUrl;
+            $letzterCode = (int)$res['code'];
+            $letzterFehler = (string)$res['error'];
         }
-        self::$discovery = $res['data'];
-        return ['ok' => true, 'data' => self::$discovery, 'error' => ''];
+        $detail = ($letzterCode === 0 && $letzterFehler !== '') ? ' — ' . $letzterFehler : '';
+        $versucht = count($kandidaten) > 1
+            ? ' Tried: ' . implode(', ', $kandidaten) . '.' : '';
+        return [
+            'ok'    => false,
+            'data'  => null,
+            'error' => 'OIDC discovery failed (' . $letzterCode . ') at ' . $letzteUrl . $detail
+                . ($letzterCode === 404
+                    ? ' Authentik application/provider missing — apply the blueprints'
+                      . ' (/blueprints/01_oidc_cinehaus.yaml).'
+                    : '')
+                . $versucht,
+        ];
     }
 
     // ---- authorization code + PKCE ----------------------------------------
@@ -127,6 +156,13 @@ final class AuthentikSsoClient
         if ($authEndpoint === '') {
             return ['ok' => false, 'data' => '', 'error' => 'No authorization_endpoint.'];
         }
+        // Rev. 101: redirect the browser to the browser-facing issuer origin —
+        // the internal Docker hostname from the discovery document cannot be
+        // resolved by the user's browser.
+        $authEndpoint = sso_browser_endpoint(
+            $authEndpoint,
+            (string)($this->konfig['public_issuer'] ?? '')
+        );
         $params = [
             'response_type'         => 'code',
             'client_id'             => (string)$this->konfig['client_id'],

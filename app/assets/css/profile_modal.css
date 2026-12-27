@@ -1,0 +1,142 @@
+/**
+ * Rev. 102 (Slice 3): "Mein Profil" self-service modal styles
+ * (max-width 920px, max-height 85vh, backdrop blur, fixed header, 4 tabs).
+ */
+
+.ch-modal[hidden] { display: none; }
+
+.ch-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.ch-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.ch-modal__dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(920px, 100%);
+    max-height: 85vh;
+    background: var(--mc-section, #111827);
+    border: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.ch-modal__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    background: var(--mc-card, #1A2234);
+    flex: 0 0 auto;
+}
+
+.ch-modal__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--ch-accent, #ff2a5f);
+    color: #fff;
+    font-weight: 700;
+}
+
+.ch-modal__ident { flex: 1 1 auto; min-width: 0; }
+
+.ch-modal__name {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+}
+
+.ch-modal__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ch-color-muted, #9aa0b4);
+}
+
+.ch-modal__close {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.ch-modal__close:hover,
+.ch-modal__close:focus-visible {
+    border-color: var(--ch-accent, #ff2a5f);
+}
+
+.ch-modal__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.9rem 1.1rem 1.2rem;
+}
+
+html.ch-modal-open { overflow: hidden; }
+
+/* ---- Modal tabs + panes ------------------------------------------------ */
+.ch-pmodal__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    padding-bottom: 0.6rem;
+}
+
+.ch-pmodal__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
+.ch-pmodal__tab.is-active {
+    border-color: var(--ch-accent, #ff2a5f);
+    font-weight: 600;
+}
+
+.ch-pmodal__pane { display: none; }
+
+.ch-pmodal__pane.is-active { display: block; }
+
+.ch-pmodal__pane .mc-acc { background: var(--mc-card, #1A2234); }
+
+/* ---- Responsive -------------------------------------------------------- */
+@media (max-width: 640px) {
+    .ch-modal { padding: 0.4rem; }
+    .ch-modal__dialog { max-height: 94vh; }
+    .ch-pmodal__tab { font-size: 0.78rem; padding: 0.35rem 0.6rem; }
+}

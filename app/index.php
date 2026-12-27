@@ -185,6 +185,8 @@ enum Seite: string
     // Rev. 89: Management Center modules — "Mein Konto" employee self-service
     // hub, unified app launcher and the Simulation & Test Containers subpage.
     case MyAccount          = 'my_account';
+    // Rev. 101: dedicated employee profile page (comprehensive staff overview).
+    case EmployeeProfile    = 'employee_profile';
     case AdminLauncher      = 'admin_launcher';
     case AdminSimContainers = 'admin_sim_containers';
     // Rev. 94: dark-mode Groups & Roles manager (Management Center).
@@ -296,6 +298,8 @@ enum Seite: string
             self::ApiRev85           => 'API – CINEHAUS',
             // Rev. 89: Management Center modules.
             self::MyAccount          => 'Mein Konto – CINEHAUS',
+            // Rev. 101: employee profile page.
+            self::EmployeeProfile    => 'Mein Profil – CINEHAUS',
             self::AdminLauncher      => 'Management Center: Services – CINEHAUS',
             self::AdminSimContainers => 'Management Center: Simulation & Test Containers – CINEHAUS',
             // Rev. 94: Groups & Roles manager.
@@ -339,6 +343,11 @@ $altRouten = [
     'management-interface' => 'admin_panel',
     // Rev. 63: legacy/alias routes for the member center
     'mitgliederbereich' => 'member', 'cineclub' => 'member',
+    // Rev. 101: legacy/alias routes for the employee profile page.
+    // "Mein Konto" (my_account) and "Mein Profil" are ONE merged page now —
+    // old bookmarks and the self-service forms keep landing on employee_profile.
+    'profile' => 'employee_profile', 'mein_profil' => 'employee_profile',
+    'my_account' => 'employee_profile', 'mein_konto' => 'employee_profile',
     // Rev. 65 (OT-003): collection/classics public aliases removed together with
     // the public routes — managed exclusively in the Filmarchiv.
 ];
@@ -366,7 +375,8 @@ $aktiv = $gueltig ? $seite->value : '';
 
 // Rev. 58 (perf): panel/HTML responses are live data — never cached by the
 // browser (static assets use ?v=filemtime instead, Rev. 57).
-if ($gueltig && (str_starts_with($roh, 'admin_') || $roh === 'management' || $roh === 'my_account')) {
+if ($gueltig && (str_starts_with($roh, 'admin_') || $roh === 'management'
+                 || $roh === 'my_account' || $roh === 'employee_profile')) {
     header('Cache-Control: no-store, no-cache, must-revalidate');
     header('Pragma: no-cache');
 }
@@ -430,6 +440,21 @@ if ($gueltig && $roh === 'admin_statistics' && isset($_GET['csv'])) {
     exit;
 }
 
+// Rev. 102 (Slice 3): "Mein Profil" modal — AJAX body fragment (pure HTML,
+// no layout/shell). Same controller + validation as the full profile page.
+if ($gueltig && $roh === 'employee_profile' && isset($_GET['modal'])) {
+    include __DIR__ . '/pages/employee_profile_modal.php';
+    exit;
+}
+
+// Rev. 102 (Slice 5): Simulation & Test Container JSON API (logs/status) —
+// dispatched before the layout so the response is pure JSON. Server-side RBAC
+// (containers.manage) is enforced inside the included page.
+if ($gueltig && $roh === 'admin_sim_containers' && isset($_GET['api'])) {
+    include __DIR__ . '/pages/admin_sim_containers_api.php';
+    exit;
+}
+
 // Navigation im Header anzeigen; reine Teilseiten brauchen kein eigenes Layout.
 $navigation = true;
 
@@ -484,6 +509,7 @@ $adminShellRoutes = [
     'admin_ai_chat',   // Rev. 84 (S6d): embedded management AI chat (mgmt-only)
     // Rev. 89: Management Center modules in the unified panel shell.
     'my_account',            // employee self-service hub (Mein Konto)
+    'employee_profile',      // Rev. 101: comprehensive employee profile page
     'admin_launcher',        // unified app launcher (RBAC-filtered deep-links)
     'admin_sim_containers',  // Simulation & Test Containers (admins only)
     // Rev. 94: dark-mode Groups & Roles manager.

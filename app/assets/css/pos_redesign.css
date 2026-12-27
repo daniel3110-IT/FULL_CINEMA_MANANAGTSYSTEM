@@ -190,3 +190,56 @@
 @media (max-width: 760px) {
     .ch-pos-layout { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Rev. 100 — Collapsible POS sections (accordion / "einklappbar-ausklappbar")
+   Every product category, item group, sidebar and station panel is a native
+   <details data-pos-acc> accordion with a chevron indicator.
+   ========================================================================== */
+.ch-pos-view details[data-pos-acc],
+.ch-pos-view > details,
+.ch-pos-station details[data-pos-acc] {
+    border: 1px solid var(--ch-border, rgba(255, 255, 255, 0.12));
+    border-radius: 12px;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.6rem;
+    background: var(--ch-color-surface-2, transparent);
+}
+
+.ch-pos-view details[data-pos-acc] > summary,
+.ch-pos-view > details > summary,
+.ch-pos-station details[data-pos-acc] > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ch-pos-view details[data-pos-acc] > summary::-webkit-details-marker,
+.ch-pos-station details[data-pos-acc] > summary::-webkit-details-marker {
+    display: none;
+}
+
+details[data-pos-acc] > summary .ch-pos-chevron {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.75;
+    transition: transform 0.15s ease;
+}
+
+details[data-pos-acc][open] > summary .ch-pos-chevron {
+    transform: rotate(180deg);
+}
+
+/* Group headings inside the accordions keep their previous look. */
+details.ch-pos-snack-group > summary.ch-pos-snack-group__title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+details.ch-pos-snack-group > summary.ch-pos-snack-group__title .ch-pos-chevron {
+    margin-left: auto;
+}
+

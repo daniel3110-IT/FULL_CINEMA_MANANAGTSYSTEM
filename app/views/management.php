@@ -32,11 +32,20 @@ require_once __DIR__ . '/../includes/ui_accordion.php';
 <div class="mc-dashboard">
     <?php // Rev. 94/95: unified KPI grid in a collapsible card. ?>
     <?php if ($kennzahlen !== []) : ?>
+    <?php
+    // Rev. 102 (Slice 2): compact KPI summary preview while the card is collapsed.
+    $kpiVorschau = implode(' · ', array_map(
+        static fn (array $k): string => (string)$k['label'] . ': ' . (string)$k['wert'],
+        array_slice($kennzahlen, 0, 3)
+    ));
+    ?>
     <?php mc_accordion_start(
         'kpi',
         __t('Kennzahlen auf einen Blick', 'Key figures at a glance'),
         count($kennzahlen) . ' ' . __t('Kennzahlen', 'key figures'),
-        'star'
+        'star',
+        false,
+        $kpiVorschau
     ); ?>
         <div class="mc-kpis">
             <?php foreach ($kennzahlen as $k) : ?>

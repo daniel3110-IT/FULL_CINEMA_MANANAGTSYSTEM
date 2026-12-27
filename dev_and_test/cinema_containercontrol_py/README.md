@@ -144,6 +144,7 @@ Every module stays well under the 350-line cap (AGENTS.md §2d).
 [Background daemon threads]
     ├─ StatusPoller      every 3 s (10 s back-off on error) `docker ps -a --format '{{json .}}'`
     ├─ action runners     compose up/stop/restart (busy flag serializes mutations)
+    ├─ post-start bootstrap  Authentik blueprints re-applied + LDAP-login script (Rev. 101)
     ├─ log load/stream    `docker compose logs` readers → bounded LogPipeline
     ├─ stats sampler      on-demand `docker stats --no-stream`, cached 10 s
     └─ tool workers       connection tests, IAM sync, seeds, scenario POSTs
@@ -155,6 +156,12 @@ Every module stays well under the 350-line cap (AGENTS.md §2d).
   bulk/group actions run as a single compose call with explicit service lists and
   registry-derived `--profile` flags; a failed combined start retries per service
   in isolation so one bad service never blocks the rest.
+- **Post-start bootstrap (Rev. 101)**: after a start that includes Authentik the
+  blueprints are re-applied (`core/authentik_bootstrap.py`); after a start that
+  includes nextcloud / dolibarr / invoice-ninja / ldap the idempotent
+  `bin/ldap-login-provision.sh` runs (`core/ldap_login_bootstrap.py`) — Nextcloud
+  `user_ldap`, Dolibarr LDAP login + user import, Invoice Ninja OIDC pointer and
+  the `127.0.0.1 authentik-server` hosts entry. No manual follow-up needed.
 - **Log streaming**: `docker compose logs -f …` (host mocks via `docker logs -f`),
   bounded pipeline (drop-oldest 6000 lines), 250 lines drained per tick, 5000-line
   history cap; stopping the stream terminates the child processes.

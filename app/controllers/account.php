@@ -300,12 +300,14 @@ $mitarbeiterRabattBedingungen = konfiguration(
 );
 $mitarbeiterNummer = '';
 if ($showStaffPerks) {
+    // Rev. 99: the employees table was removed — the staff number lives in
+    // OpenLDAP (employeeNumber) and resolves via the member's ldap_uid.
     try {
-        $stmtM = pdo()->prepare('SELECT employee_number, department FROM employees WHERE member_id = ?');
-        $stmtM->execute([(int)$b['member_id']]);
-        $maZeile = $stmtM->fetch(PDO::FETCH_ASSOC);
-        if (is_array($maZeile)) {
-            $mitarbeiterNummer = (string)($maZeile['employee_number'] ?? '');
+        require_once __DIR__ . '/../includes/employee_ldap_admin.php';
+        $maUid = employee_member_ldap_uid((int)$b['member_id']);
+        if ($maUid !== '') {
+            $maTreffer = (new LdapClient())->findePerson($maUid);
+            $mitarbeiterNummer = (string)($maTreffer['data']['employeenumber'] ?? '');
         }
     } catch (Throwable) {
         $mitarbeiterNummer = '';

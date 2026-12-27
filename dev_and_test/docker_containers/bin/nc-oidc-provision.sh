@@ -50,11 +50,14 @@ occ user_oidc:provider authentik \
   --uid-claim=preferred_username \
   --mapping-uid=preferred_username
 
-echo "[4/4] Enabling the automatic OIDC login redirect …"
+echo "[4/4] Session lifetime + OIDC auto-redirect (opt-in) …"
 occ config:system:set allow_local_remote_servers --value true --type boolean
 # Rev. 97: 4-hour Nextcloud sessions (14400 s) — antipattern to the broken
 # "?direct=1" login loop; auto SSO login never drops users on refresh.
 occ config:system:set session_lifetime --value 14400 --type integer
-occ config:app:set user_oidc auto_redirect_on_login --value 1
+# Rev. 101: the auto-redirect pointed at the compose-internal authorize URL and
+# locked users out of the LDAP login form (user_ldap) → OFF by default; enable
+# explicitly with NC_OIDC_AUTO_REDIRECT=1 when Authentik is browser-reachable.
+occ config:app:set user_oidc auto_redirect_on_login --value "${NC_OIDC_AUTO_REDIRECT:-0}"
 
 echo "Done. Nextcloud SSO entry point: http://localhost:8080/apps/user_oidc/login/1"

@@ -41,14 +41,20 @@ endforeach; ?>
     <form class="ch-form" method="post" action="<?= e(seite('admin_employees')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="aktion" value="erstelle">
+        <p class="ch-label"><strong><?= e(__t('Konto & Sync', 'Account & Sync')) ?></strong></p>
         <div class="ch-form-row">
             <div class="ch-field">
-                <label class="ch-label" for="ma-benutzername"><?= e(__t('Benutzername*', 'Username*')) ?></label>
+                <label class="ch-label" for="ma-benutzername"><?= e(__t('Benutzername* (Dolibarr-Login)', 'Username* (Dolibarr login)')) ?></label>
                 <input class="ch-input" id="ma-benutzername" type="text" name="benutzername" maxlength="150" required>
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="ma-passwort"><?= e(__t('Passwort* (min. 8 Zeichen)', 'Password* (min. 8 characters)')) ?></label>
                 <input class="ch-input" id="ma-passwort" type="password" name="passwort" minlength="8" required>
+            </div>
+            <div class="ch-field">
+                <label class="ch-label" for="ma-refext"><?= e(__t('ref_ext (lokale Kino-ID)', 'ref_ext (local cinema ID)')) ?></label>
+                <input class="ch-input" id="ma-refext" type="text" name="ref_ext" maxlength="64"
+                       placeholder="<?= e(__t('leer = EMP-<ID>', 'empty = EMP-<ID>')) ?>">
             </div>
         </div>
         <div class="ch-form-row">
@@ -58,14 +64,6 @@ endforeach; ?>
                     <option value="mitarbeiter" selected><?= e(__t('Mitarbeiter', 'Employee')) ?></option>
                     <option value="admin"><?= e(__t('Administrator', 'Administrator')) ?></option>
                 </select>
-            </div>
-            <div class="ch-field">
-                <label class="ch-label" for="ma-abteilung"><?= e(__t('Abteilung', 'Department')) ?></label>
-                <input class="ch-input" id="ma-abteilung" type="text" name="abteilung" maxlength="60" placeholder="<?= e(__t('z. B. Kasse, Betrieb, Service', 'e.g. Box office, Operations, Service')) ?>">
-            </div>
-            <div class="ch-field">
-                <label class="ch-label" for="ma-email"><?= e(__t('E-Mail (optional)', 'Email (optional)')) ?></label>
-                <input class="ch-input" id="ma-email" type="email" name="email" maxlength="254">
             </div>
         </div>
         <div class="ch-field">
@@ -85,6 +83,8 @@ endforeach; ?>
                 'Administrators (global admin) need no roles – they automatically have all rights.'
             )) ?></small>
         </div>
+        <?php // Rev. 99: grouped Dolibarr profile sections (Personal · Standort · HR). ?>
+        <?php require __DIR__ . '/_employee_form_profile.php'; ?>
         <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t('Anlegen', 'Create')) ?></button>
     </form>
 </section>
@@ -112,16 +112,20 @@ endforeach; ?>
                     <th class="ch-hide-sm"><?= e(__t('P-Nr.', 'P-no.')) ?></th><th><?= e(__t('Benutzername', 'Username')) ?></th>
                     <th><?= e(__t('Rolle', 'Role')) ?></th><th><?= e(__t('Rollen (1–8)', 'Roles (1–8)')) ?></th>
                     <th class="ch-hide-sm"><?= e(__t('Abteilung', 'Department')) ?></th><th>Status</th>
-                    <th class="ch-hide-sm"><?= e(__t('Erstellt von', 'Created by')) ?></th><th></th>
+                    <th>Dolibarr</th>
+                    <th class="ch-hide-sm"><?= e(__t('Angelegt', 'Created')) ?></th><th></th>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($mitarbeiter as $m) :
-                    $istIch = ((int)$m['member_id'] === $meineId); ?>
+                    $istIch = ((int)$m['member_id'] === $meineId);
+                    // Rev. 99: LDAP entry for this member (OpenLDAP is the employee master).
+                    $maLdapUid = strtolower((string)($m['ldap_uid'] ?? ''));
+                    $maLdap = $maLdapUid !== '' ? ($ldapNachUid[$maLdapUid] ?? null) : null; ?>
                     <tr>
-                        <td class="ch-hide-sm"><code><?= e($m['employee_number']) ?></code></td>
+                        <td class="ch-hide-sm"><code><?= e((string)($maLdap['employeenumber'] ?? '–')) ?></code></td>
                         <td><strong><?= e($m['name'] ?? __t('(ohne Name)', '(no name)')) ?></strong>
                             <?= $istIch ? ' <em>' . e(__t('(Sie)', '(you)')) . '</em>' : '' ?></td>
-                        <td><?= $m['role'] === 'admin' ? e(__t(
+                        <td><?= $m['role'] === 'mgmt' ? e(__t(
                             'Administrator',
                             'Administrator'
                         )) : e(__t(
@@ -138,11 +142,11 @@ endforeach; ?>
                                     $labels[] = e($r['label']);
                                 }
                             }
-                            echo $m['role'] === 'admin'
+                            echo $m['role'] === 'mgmt'
                                 ? '<em>' . e(__t('alle (global admin)', 'all (global admin)')) . '</em>'
                                 : ($labels === [] ? '–' : implode(', ', $labels));
                             ?>
-                            <?php if ($m['role'] !== 'admin') : ?>
+                            <?php if ($m['role'] !== 'mgmt') : ?>
                             <form method="post"
                                   action="<?= e(seite('admin_employees')) ?>"
                                   style="margin-top:4px">
@@ -168,7 +172,7 @@ endforeach; ?>
                             </form>
                             <?php endif; ?>
                         </td>
-                        <td class="ch-hide-sm"><?= e($m['department'] ?? '–') ?></td>
+                        <td class="ch-hide-sm"><?= e((string)($maLdap['departmentnumber'] ?? '–')) ?></td>
                         <td><?= (int)$m['is_active'] === 1 ? e(__t(
                             'aktiv',
                             'active'
@@ -176,7 +180,34 @@ endforeach; ?>
                             'deaktiviert',
                             'deactivated'
                         )) ?></td>
-                        <td class="ch-hide-sm"><?= e($m['ErstelltVonName'] ?? '–') ?> (<?= e($m['created_at']) ?>)</td>
+                        <td>
+                            <?php
+                            // Rev. 99: sync state comes from the LDAP entry (computed at row start).
+                            $maSync = (string)($maLdap['chsyncstatus'] ?? '');
+                            $maSyncLabel = $maSync === 'synced'
+                                ? '✅ ' . __t('synchronisiert', 'synced')
+                                : ($maSync === 'error'
+                                    ? '⚠️ ' . __t('Fehler', 'error')
+                                    : ($maSync === 'pending'
+                                        ? '⏳ ' . __t('ausstehend', 'pending')
+                                        : '– ' . __t('kein LDAP', 'not in LDAP')));
+                            ?>
+                            <span class="ch-badge"><?= e($maSyncLabel) ?></span>
+                            <?php if (!empty($maLdap['chdolibarruserid'])) : ?>
+                                <small class="ch-text-muted">#<?= e((string)$maLdap['chdolibarruserid']) ?></small>
+                            <?php endif; ?>
+                            <?php if ($maLdap !== null && $maSync !== 'synced') : ?>
+                            <form method="post" action="<?= e(seite('admin_employees')) ?>" style="margin-top:4px">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="aktion" value="dolibarr_retry">
+                                <input type="hidden" name="id_benutzer" value="<?= (int)$m['member_id'] ?>">
+                                <button class="ch-btn ch-btn--small" type="submit">
+                                    <?= e(__t('Dolibarr-Retry', 'Dolibarr retry')) ?>
+                                </button>
+                            </form>
+                            <?php endif; ?>
+                        </td>
+                        <td class="ch-hide-sm"><?= e($m['created_at'] ?? '–') ?></td>
                         <td class="ch-table__aktionen">
                             <?php if (!$istIch) : ?>
                                 <form method="post" action="<?= e(seite('admin_employees')) ?>">
@@ -184,9 +215,9 @@ endforeach; ?>
                                     <input type="hidden" name="aktion" value="rolle">
                                     <input type="hidden" name="id_benutzer" value="<?= (int)$m['member_id'] ?>">
                                     <input type="hidden" name="rolle"
-                                           value="<?= $m['role'] === 'admin' ? 'mitarbeiter' : 'admin' ?>">
+                                           value="<?= $m['role'] === 'mgmt' ? 'mitarbeiter' : 'admin' ?>">
                                     <button class="ch-btn ch-btn--small" type="submit">
-                                        <?= $m['role'] === 'admin' ? e(__t(
+                                        <?= $m['role'] === 'mgmt' ? e(__t(
                                             'Zu Mitarbeiter machen',
                                             'Make employee'
                                         )) : e(__t(
@@ -231,32 +262,6 @@ endforeach; ?>
     <?php endif; ?>
 </details>
 
-<?php if ($ohneEintrag) : ?>
-<section class="ch-card">
-    <h2 class="ch-card__title"><?= e(__t(
-        'Bestands-Konten ohne Verzeichnis-Eintrag',
-        'Existing accounts without directory entry'
-    )) ?> (<?= count($ohneEintrag) ?>)</h2>
-    <p class="ch-text-muted"><small><?= e(__t(
-        '„Administratoren sind auch Mitarbeiter“ – vorhandene Admin-/Mitarbeiter-Konten können hier mit '
-            . 'Personalnummer aufgenommen werden.',
-        '“Administrators are also staff” – existing admin/staff accounts can be added here with a staff number.'
-    )) ?></small></p>
-    <?php foreach ($ohneEintrag as $o) : ?>
-        <form method="post" action="<?= e(seite('admin_employees')) ?>" class="ch-mb">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <input type="hidden" name="aktion" value="sync">
-            <input type="hidden" name="id_benutzer" value="<?= (int)$o['member_id'] ?>">
-            <button class="ch-btn ch-btn--small" type="submit">
-                <?= e($o['name'] ?? '#' . $o['member_id']) ?> (<?= e($o['role']) ?>) <?= e(__t(
-                    'aufnehmen',
-                    'add'
-                )) ?>
-            </button>
-        </form>
-    <?php endforeach; ?>
-</section>
-
 <?php // Rev. 73: time tracking per employee — collapsible profile blocks (data from controller). ?>
 <?php if (!empty($zeitProfil)) : ?>
 <section class="ch-mb" aria-labelledby="ma-zeit-titel">
@@ -278,6 +283,4 @@ endforeach; ?>
         require __DIR__ . '/_timetracking_profile.php';
     endforeach; ?>
 </section>
-<?php endif; ?>
-
 <?php endif; ?>

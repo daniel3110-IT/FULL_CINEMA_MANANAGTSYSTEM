@@ -75,7 +75,6 @@ $cleanup = [
     "DELETE FROM login_attempts WHERE email = 'admin.haupt@cinehaus.local'",
     'DELETE FROM audit_log WHERE member_id BETWEEN 160 AND 199',
     'DELETE FROM subscriptions  WHERE member_id BETWEEN 180 AND 199',
-    'DELETE FROM employees  WHERE member_id BETWEEN 160 AND 199',
     'DELETE FROM members     WHERE member_id BETWEEN 160 AND 199',
 ];
 pdo()->beginTransaction();
@@ -371,7 +370,6 @@ pdo()->commit();
 // ---------------------------------------------------------------------------
 $zaehler = [
     'Benutzer (160–199)'      => pdo()->query('SELECT COUNT(*) FROM members WHERE member_id BETWEEN 160 AND 199')->fetchColumn(),
-    'Mitarbeiter-Verzeichnis' => pdo()->query('SELECT COUNT(*) FROM employees WHERE member_id BETWEEN 160 AND 199')->fetchColumn(),
     'Mitglieder (Abo aktiv)'  => pdo()->query("SELECT COUNT(*) FROM members WHERE member_id BETWEEN 180 AND 199 AND membership_type IN ('jahr','monat')")->fetchColumn(),
     'Reservierungen'          => pdo()->query('SELECT COUNT(*) FROM reservations WHERE reservation_id BETWEEN 9500 AND 9799')->fetchColumn(),
     'Sitzbelegungen'          => pdo()->query('SELECT COUNT(*) FROM reservation_seats WHERE reservation_id BETWEEN 9500 AND 9799')->fetchColumn(),

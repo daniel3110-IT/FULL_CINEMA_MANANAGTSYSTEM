@@ -175,3 +175,101 @@ docker compose --profile erp ps
 Services & Launcher entries come from `app/includes/service_launcher.php` and use
 `service_url('nextcloud'|'dolibarr'|'invoice_ninja')` (env-portable via `CINEHAUS_URL_*`),
 so :8080/:8092/:8093 work in Dev and Test/Prod without code edits.
+
+## 7. Troubleshooting: `OIDC discovery failed (404)` (Rev. 100)
+
+Symptom: `admin_sso` shows `Authentik IdP (OIDC-Discovery)` = `nicht erreichbar` with
+`OIDC discovery failed (404) at http://authentik-server:9000/application/o/cinehaus/.well-known/openid-configuration`.
+
+Meaning: the Authentik server answers (`/-/health/*` = 200) but the `cinehaus`
+application/provider does not exist. Diagnose on the host:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' \
+  http://localhost:9000/application/o/cinehaus/.well-known/openid-configuration   # 404 = app missing
+curl -s -o /dev/null -w '%{http_code}\n' \
+  http://localhost:9000/api/v3/flows/executor/default-authentication-flow/        # 404 = DB not bootstrapped
+```
+
+Fix order:
+
+1. `bash dev_and_test/docker_containers/bin/authentik-provision.sh` — applies the
+   blueprints (`ak apply_blueprint /blueprints/*.yaml`) and verifies discovery for
+   `cinehaus`, `cinehaus-nextcloud`, `cinehaus-dolibarr`, `cinehaus-invoiceninja`.
+2. If the default authentication flow also returns 404, the Authentik database has
+   no default flows (un-bootstrapped volume) — reset only the Authentik volumes and
+   start the `sso` profile again (Dev/Test data only), then re-run step 1.
+3. `bash dev_and_test/docker_containers/bin/sso-downstream-provision.sh` — Nextcloud
+   `user_oidc` provisioning + discovery checks + Dolibarr/Invoice Ninja checklist.
+
+### 7.1 Rev. 101: OIDC start flow, browser-facing issuer, redirect-loop guard
+
+- **OIDC login start (was missing):** `?seite=sso&aktion=oidc_start`
+  (`app/controllers/sso.php`) creates state + PKCE verifier in the session and
+  redirects to Authentik. The login form shows an "Mit Authentik SSO anmelden"
+  button while SSO is active; `sso_auto_redirect=1` performs the redirect
+  automatically on GET.
+- **Loop guard / decoupling:** `?local=1` and the fail marker `?sso_fehler=1`
+  suppress the auto-redirect; any discovery failure lands on
+  `login?local=1&sso_fehler=1` — the local credential login always stays
+  reachable and no redirect loop can form.
+- **Internal vs. browser-facing issuer:** server-side discovery/token/userinfo
+  use `CINEHAUS_SSO_ISSUER` (docker-internal `authentik-server:9000`); the
+  authorize redirect is rewritten to `CINEHAUS_SSO_PUBLIC_ISSUER`
+  (dev default `http://localhost:9000`) so the browser never gets an
+  unresolvable hostname. Manual override: Admin → SSO → "Öffentliche
+  Issuer-URL (Browser)" (`sso_public_issuer`).
+- **Discovery fallback:** `AuthentikSsoClient::discover()` tries the configured
+  issuer, then the counterpart host (`authentik-server` ↔ `127.0.0.1`), with
+  fail-fast timeouts (2 s connect / 5 s total) and the curl error in the
+  message. `integrations.json` now ships `"authentik": true`.
+- **Split-stack redirect URIs:** each container overrides
+  `CINEHAUS_SSO_REDIRECT_URI` (`:8081/:8098/:8099/:8100`); blueprint
+  `01_oidc_cinehaus.yaml` registers all four callbacks as strict redirects.
+- After rebuilding the stack re-run `bash bin/authentik-provision.sh` (applies
+  the updated blueprint) and `bash bin/sso-downstream-provision.sh`.
+
+## 8. OpenLDAP login for Nextcloud, Dolibarr and Invoice Ninja (Rev. 101)
+
+Symptom: "can't login with OpenLDAP account" on :8080 / :8092 / :8093.
+One idempotent host script fixes all three:
+
+```bash
+bash dev_and_test/docker_containers/bin/ldap-login-provision.sh
+```
+
+**Automatic path (Rev. 101, ContainerControl):** the script runs by itself —
+`core/ldap_login_bootstrap.py` triggers it after every ContainerControl *Start*
+that includes `nextcloud`, `dolibarr`, `invoice-ninja`, `ldap` or
+`authentik-server`; `core/authentik_bootstrap.py` re-applies the blueprints
+after every Authentik start. So in the GUI a **Stop → Start** is all it takes
+(use Stop+Start, not Restart — compose `restart` does not apply new env or
+networks). The CMD path above stays the same and is fully idempotent.
+
+**Automatic path for terminal starts too (Rev. 101e):** `bash
+dev_and_test/docker_containers/bin/stack.sh start` calls the same
+`ldap-login-provision.sh` automatically after `compose up` (step "Post-start
+bootstrap"); the script now waits for container readiness itself (Nextcloud
+`occ status`, Dolibarr conf.php/llx_user, erp-db `SELECT 1`, Authentik
+`ak healthcheck`, generous timeouts) so it also works on a cold start. Skip
+via `CINEHAUS_SKIP_POST_BOOTSTRAP=1 bash bin/stack.sh start`. A raw
+`docker compose up -d` cannot hook into the host scripts — either use
+`stack.sh start`, ContainerControl, or run the provisioning script once
+afterwards.
+
+| Service | Root cause | Fix |
+|---|---|---|
+| **Nextcloud** (:8080) | `user_oidc auto_redirect_on_login=1` redirected the browser to a compose-internal authorize URL → the login form (with the LDAP backend tab) was unreachable; also `user_ldap` only configured when `nc-provision.sh` had run. | Script re-applies the `user_ldap` config (bind `svc_nextcloud`, read-only, base `ou=people,…`) and sets `auto_redirect_on_login=0`. Login = LDAP uid (e.g. `l.bergmann` + LDAP password). |
+| **Dolibarr** (:8092) | Was not on the `ch_integration` network (no route to `ldap:389`), and Dolibarr only accepts LDAP passwords when `conf.php` carries the `$dolibarr_main_auth_ldap_*` settings (wiki.dolibarr.org: Module LDAP) — plus a matching `llx_user` row must exist. | Compose: `ch_integration` added. Script patches `conf.php` (managed block, `$dolibarr_main_authentication='ldap,dolibarr'`, host `ldap://ldap:389`, login attribute `uid`, base `ou=people,…`, bind `cn=svc_webapp`), upserts the LDAP module constants (`MAIN_MODULE_LDAP`, `LDAP_SERVER_*`, `LDAP_ADMIN_*`) and imports every `ou=people` entry as `llx_user` (login = uid). |
+| **Invoice Ninja** (:8093) | Has no native LDAP. | Compose: `ch_integration` added + generic OIDC env (`OIDC_ISSUER=http://authentik-server:9000/application/o/cinehaus-invoiceninja`, `OIDC_CLIENT_ID/SECRET`, label `Authentik SSO`). Blueprint 04 registers the fixed callback `http://localhost:8093/auth/oidc` (`{APP_URL}/auth/oidc`). The Authentik LDAP source federates the OpenLDAP accounts, so the SSO button accepts the same credentials. |
+
+Browser-side SSO requirement: Authentik discovery answers with absolute URLs on
+`http://authentik-server:9000`; the script adds `127.0.0.1 authentik-server` to
+the host `/etc/hosts` (idempotent, asks for sudo; prints the one-liner if sudo
+is unavailable) so the browser follows those redirects to the loopback port.
+
+Afterwards: `bash dev_and_test/docker_containers/bin/authentik-provision.sh`
+(applies the updated blueprint 04) and rebuild note — the script recreates
+`dolibarr` + `invoice-ninja` so the new compose env/network applies.
+
+Full change log: `docs/01_project_topics/00_OPEN_TOPICS/Rev100_Remediation/01_sso_ai_pos_ui_fix.md`.

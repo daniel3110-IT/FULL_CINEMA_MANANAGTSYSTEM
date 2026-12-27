@@ -104,93 +104,39 @@ declare(strict_types=1);
             </div>
         </div>
     <?php endif; ?>
-    <div class="ch-grid ch-grid--filme">
-        <?php foreach ($programm as $eintrag) :
-            $film = $eintrag['film'];
-            $filmGenres = implode('|', $eintrag['genres'] ?? []);
-            $filmTage = implode(' ', $eintrag['tage'] ?? []); ?>
-        <article class="ch-card ch-card--film"
-                 data-format="<?= e((string)($film['format'] ?? '')) ?>"
-                 data-sprache="<?= e((string)($film['language'] ?? '')) ?>"
-                 data-genres="<?= e($filmGenres) ?>"
-                 data-tage="<?= e($filmTage) ?>">
-            <?php $poster = poster_pfad($film); ?>
-            <?php if ($poster !== null) : ?>
-                <img class="ch-card__poster" src="<?= e($poster) ?>"
-                     alt="Poster: <?= e((string)$film['title']) ?>" width="400" height="600"
-                     loading="lazy" referrerpolicy="no-referrer">
-            <?php endif; ?>
-            <h3 class="ch-card__title"><?= e($film['title']) ?></h3>
-            <?php $agg = $bewertungenByFilm[(int)$film['film_id']] ?? null; ?>
-            <?php if ($agg !== null) : ?>
-                <p class="ch-text-muted ch-mb">
-                    <span class="ch-badge">★ <?= number_format((float)$agg['durchschnitt'], 1, ',', '.') ?>/5</span>
-                    <small><?= (int)$agg['anzahl'] ?> Bewertung<?= (int)$agg['anzahl'] === 1 ? '' : 'en' ?></small>
-                </p>
-            <?php endif; ?>
-            <p class="ch-mb">
-                <span class="ch-badge"><?= e($film['format']) ?></span>
-                <span class="ch-badge"><?= e($film['language']) ?></span>
-                <?php if ($film['premiere_date'] !== null && strtotime((string)$film['premiere_date']) > time()) : ?>
-                    <span class="ch-badge ch-badge--ok">Premiere <?= e(date('d.m.Y', strtotime((string)$film['premiere_date']))) ?></span>
-                <?php endif; ?>
-            </p>
-            <?php if (($film['description'] ?? '') !== '') : ?>
-                <p class="ch-text-muted"><?= e($film['description']) ?></p>
-            <?php endif; ?>
-            <ul class="ch-list ch-list--plain">
-                <li><?= e($film['genre']) ?> · FSK ab <?= (int)$film['age_rating'] ?> · <?= e($film['duration']) ?></li>
-                <li>Ticket: <?= number_format((float)$film['price'], 2, ',', '.') ?>&nbsp;&euro;
-                    · Loge: <?= number_format((float)$film['loge_price'], 2, ',', '.') ?>&nbsp;&euro;</li>
-            </ul>
-            <?php if ($eintrag['slots'] === []) : ?>
-                <p class="ch-text-muted">Derzeit keine Vorstellungen terminiert.</p>
-            <?php else : ?>
-                <div class="ch-slot-list">
-                    <?php foreach ($eintrag['slots'] as $slot) : ?>
-                        <a class="ch-slot"
-                           href="<?= e(seite('seats', ['screening' => (int)$slot['screening_id']])) ?>"
-                           title="Direkt zur Sitzwahl">
-                            <?= e(date('d.m.', strtotime((string)$slot['date']))) ?>
-                            · <?= e(substr((string)$slot['screening_time'], 0, 5)) ?>
-                            · <?= e($slot['SaalName'] ?? '?') ?>
-                            <?php if (($slot['SpecialName'] ?? '') !== '') : ?>
-                                <span class="ch-badge"><?= e($slot['SpecialName']) ?></span>
-                            <?php endif; ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-            <a class="ch-btn ch-btn--primary"
-               href="<?= e(seite('screening', ['film' => (int)$film['film_id']])) ?>">
-                Alle Vorstellungen &amp; Termine
-            </a>
-            <a class="ch-btn"
-               href="<?= e(seite('film', ['film' => (int)$film['film_id']])) ?>">
-                Filmdetails
-            </a>
-        </article>
-        <?php endforeach; ?>
-    </div>
-    <?php if ($special === null) : ?>
+    <?php // Rev. 101: collapsible day → film → hall accordion list (partial keeps this file < 350 lines). ?>
+    <?php require __DIR__ . '/program/_liste.php'; ?>
+    <?php // Rev. 101: the script also wires the expand/collapse-all buttons, so it
+          // runs for special-filtered views too (quick-filter chips simply do
+          // not exist there). ?>
     <script>
-    /* Rev. 48.3 (master prompt §3.4): quick-filter for the "Im Kino" grid (no libraries). */
+    /* Rev. 101: collapsible programme — expand/collapse all + quick filter.
+       Day chips filter the day groups (data-prog-tag), version/genre chips
+       filter the films inside (data-format/-sprache/-genres); day groups
+       without a visible film are hidden. No libraries. */
     (function () {
         var wurzel = document.getElementById('qf-programm');
         if (!wurzel) { return; }
-        var karten = Array.prototype.slice.call(wurzel.querySelectorAll('.ch-card--film'));
+        var tage = Array.prototype.slice.call(wurzel.querySelectorAll('[data-prog-day]'));
         var zustand = { tag: 'alle', version: 'alle', genre: 'alle' };
         function anwenden() {
-            karten.forEach(function (karte) {
-                var tage = ' ' + (karte.getAttribute('data-tage') || '') + ' ';
-                var genres = '|' + (karte.getAttribute('data-genres') || '') + '|';
-                var tagOk = zustand.tag === 'alle' || tage.indexOf(' ' + zustand.tag + ' ') !== -1;
-                var versionOk = zustand.version === 'alle' ||
-                    (zustand.version === 'OV' && karte.getAttribute('data-sprache') === 'OV') ||
-                    (zustand.version === '3D' && (karte.getAttribute('data-format') || '').indexOf('3D') !== -1) ||
-                    (zustand.version === 'IMAX' && (karte.getAttribute('data-format') || '').indexOf('IMAX') !== -1);
-                var genreOk = zustand.genre === 'alle' || genres.indexOf('|' + zustand.genre + '|') !== -1;
-                karte.hidden = !(tagOk && versionOk && genreOk);
+            var filterAktiv = zustand.version !== 'alle' || zustand.genre !== 'alle';
+            tage.forEach(function (tagEl) {
+                var tagFlags = ' ' + (tagEl.getAttribute('data-prog-tag') || '') + ' ';
+                var tagOk = zustand.tag === 'alle' || tagFlags.indexOf(' ' + zustand.tag + ' ') !== -1;
+                var sichtbar = 0;
+                tagEl.querySelectorAll('[data-prog-film]').forEach(function (filmEl) {
+                    var versionOk = zustand.version === 'alle' ||
+                        (zustand.version === 'OV' && filmEl.getAttribute('data-sprache') === 'OV') ||
+                        (zustand.version === '3D' && (filmEl.getAttribute('data-format') || '').indexOf('3D') !== -1) ||
+                        (zustand.version === 'IMAX' && (filmEl.getAttribute('data-format') || '').indexOf('IMAX') !== -1);
+                    var genres = '|' + (filmEl.getAttribute('data-genres') || '') + '|';
+                    var genreOk = zustand.genre === 'alle' || genres.indexOf('|' + zustand.genre + '|') !== -1;
+                    var zeige = versionOk && genreOk;
+                    filmEl.hidden = !zeige;
+                    if (zeige) { sichtbar++; }
+                });
+                tagEl.hidden = !tagOk || (filterAktiv && sichtbar === 0);
             });
         }
         function setzeKnopfgruppe(attr, knopf) {
@@ -220,8 +166,15 @@ declare(strict_types=1);
                 anwenden();
             });
         }
+        wurzel.querySelectorAll('[data-prog-all]').forEach(function (knopf) {
+            knopf.addEventListener('click', function () {
+                var oeffnen = knopf.getAttribute('data-prog-all') === 'open';
+                wurzel.querySelectorAll('details[data-prog-day], details[data-prog-film]').forEach(function (d) {
+                    d.open = oeffnen;
+                });
+            });
+        });
     })();
     </script>
-    <?php endif; ?>
     </div>
 <?php endif; ?>

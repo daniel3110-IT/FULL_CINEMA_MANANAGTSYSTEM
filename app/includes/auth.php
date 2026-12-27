@@ -439,6 +439,9 @@ function seiten_recht_map(): array
         // unified app launcher and the Simulation & Test Containers subpage.
         // (Fail-closed: mgmt short-circuits; employees need the permission.)
         'my_account'           => 'account.self',
+        // Rev. 101: dedicated employee profile page (staff self-service; the
+        // controller pins non-mgmt users to their own member_id).
+        'employee_profile'     => 'account.self',
         'admin_launcher'       => 'launcher.use',
         'admin_sim_containers' => 'containers.manage',
         // Rev. 94: dark-mode Groups & Roles manager (IAM permission, mgmt short-circuit).

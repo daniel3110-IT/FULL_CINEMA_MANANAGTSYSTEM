@@ -20,10 +20,18 @@ entries:
       client_type: confidential
       client_id: !Env [CINEHAUS_SSO_CLIENT_ID, ""]
       client_secret: !Env [CINEHAUS_SSO_CLIENT_SECRET, ""]
-      # Strict redirect URI — only the CINEHAUS callback endpoint is allowed.
+      # Strict redirect URI — only the CINEHAUS callback endpoints are allowed.
       redirect_uris:
         - matching_mode: strict
           url: !Env [CINEHAUS_SSO_REDIRECT_URI, "http://localhost:8081/?seite=sso_callback"]
+        # Rev. 101: split-stack containers start their own OIDC login flow —
+        # each container's callback URI must be registered as a strict redirect.
+        - matching_mode: strict
+          url: "http://localhost:8098/?seite=sso_callback"
+        - matching_mode: strict
+          url: "http://localhost:8099/?seite=sso_callback"
+        - matching_mode: strict
+          url: "http://localhost:8100/?seite=sso_callback"
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
       # Scopes exposed in the token (openid/profile/email + group claim).
       property_mappings:

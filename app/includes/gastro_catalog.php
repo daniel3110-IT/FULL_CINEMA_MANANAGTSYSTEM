@@ -78,6 +78,8 @@ function gastro_scope_pills(string $scope): array
             ['vegan', 'Vegan', 'Vegan'],
             ['glutenfrei', 'Glutenfrei', 'Gluten-free'],
             ['alkoholfrei', 'Alkoholfrei', 'Alcohol-free'],
+            // Rev. 99: Bar & Lounge beverages are merged into the snacks scope.
+            ['signature', 'Signature', 'Signature'],
             ['suess', 'Süß', 'Sweet'],
             ['salzig', 'Salzig', 'Salty'],
         ],

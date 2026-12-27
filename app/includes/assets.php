@@ -40,6 +40,8 @@ function css_kette(): array
         'management_center.css',
         // Rev. 95: collapsible accordion cards, launcher tiles, sidebar toggle.
         'mc_components.css',
+        // Rev. 101: collapsible programme schedule (day → film → hall accordions).
+        'program.css',
     ];
 }
 
@@ -48,7 +50,11 @@ function css_links(): string
 {
     $verzeichnis = __DIR__ . '/../assets/css/';
     $html = '';
-    foreach (array_merge(css_kette(), ['cinehaus.css']) as $datei) {
+    foreach (array_merge(
+        css_kette(),
+        // Rev. 102: UI/UX overhaul layers load LAST so their overrides win.
+        ['cinehaus.css', 'mgmt_nav.css', 'profile_modal.css', 'sim_containers.css']
+    ) as $datei) {
         $version = (int)(@filemtime($verzeichnis . $datei) ?: 1);
         $html .= '    <link rel="stylesheet" href="assets/css/' . e($datei) . '?v=' . $version . '">' . "\n";
     }

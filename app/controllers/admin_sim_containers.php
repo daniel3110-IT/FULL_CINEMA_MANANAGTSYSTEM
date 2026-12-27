@@ -21,19 +21,43 @@ requireRecht('containers.manage');
 
 require_once __DIR__ . '/../includes/cinema_control_lib.php';
 require_once __DIR__ . '/../includes/integrations.php';
+// Rev. 102 (Slice 5): secure allowlist executor (start|stop|restart|status|logs).
+require_once __DIR__ . '/../includes/sim_container_control.php';
 
 $simFehler = [];
 $simOk = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
-    if ((string)($_POST['aktion'] ?? '') === 'sim_inspect') {
+    $aktion = (string)($_POST['aktion'] ?? '');
+    if ($aktion === 'sim_inspect') {
         audit('sim_inspect', 'sim_containers', 'matrix refreshed');
         $simOk = __t('Container-Status aktualisiert.', 'Container status refreshed.');
+    }
+    // Rev. 102 (Slice 5): lifecycle actions — strict allowlist (container key
+    // from the simulator registry + action from the fixed start|stop|restart
+    // set); docker runs via proc_open argument array (no shell).
+    if ($aktion === 'container_action') {
+        $key = (string)($_POST['container_key'] ?? '');
+        $act = (string)($_POST['container_action'] ?? '');
+        $res = sim_container_action($key, $act);
+        if ($res['ok']) {
+            audit('sim_container_' . $act, $key, 'container control');
+            $simOk = __t('Aktion ausgeführt', 'Action executed') . ': ' . $act . ' → ' . $key;
+        } else {
+            $simFehler[] = __t('Container-Aktion fehlgeschlagen', 'Container action failed')
+                . ': ' . $key . ' (' . $res['error'] . ')';
+        }
     }
 }
 
 $simmatrix = cinema_control_sim_matrix();
+$simAllowlist = sim_container_allowlist();
+$simStatuses = [];
+$simDockerOk = sim_container_states()['ok'];
+foreach (array_keys($simAllowlist) as $simKey) {
+    $simStatuses[$simKey] = sim_container_status($simKey);
+}
 $simAktiv = integration_enabled('sim_cinema_control')
     || integration_enabled('sim_chaos_engine');
 

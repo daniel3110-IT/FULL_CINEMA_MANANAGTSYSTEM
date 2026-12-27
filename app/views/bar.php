@@ -52,7 +52,7 @@ declare(strict_types=1);
 <?php if ($barVip['visible']) : ?>
 <section class="ch-card ch-glass ch-scope-lux" data-reveal aria-labelledby="bar-vip-title">
     <h2 class="ch-title" id="bar-vip-title">
-        <?= e(__t('Member Club Lounge (Hall 15) & Pre-Lounge', 'Member Club Lounge (Hall 15) & Pre-Lounge')) ?>
+        <?= icon('crown') ?> <?= e(__t('Member Club Lounge (Hall 15) & Pre-Lounge', 'Member Club Lounge (Hall 15) & Pre-Lounge')) ?>
     </h2>
     <?php if ($barVip['member']) : ?>
         <p><?= e(__t(
@@ -74,13 +74,13 @@ declare(strict_types=1);
 <?php endif; ?>
 
 <section class="ch-stack ch-scope-lux" data-reveal aria-labelledby="bar-drinks-title">
-    <h2 class="ch-title" id="bar-drinks-title"><?= e(__t('Getränkekarte', 'Drinks menu')) ?></h2>
+    <h2 class="ch-title" id="bar-drinks-title"><?= icon('cocktail') ?> <?= e(__t('Getränkekarte', 'Drinks menu')) ?></h2>
     <?php require __DIR__ . '/gastro_catalog.php'; ?>
 </section>
 <section id="bar-lounge" class="ch-card ch-glass ch-scope-lux" data-reveal
          aria-labelledby="bar-lounge-title">
     <h2 class="ch-title" id="bar-lounge-title">
-        <?= e(__t('Lounge-Reservierung', 'Lounge reservation')) ?>
+        <?= icon('seat') ?> <?= e(__t('Lounge-Reservierung', 'Lounge reservation')) ?>
     </h2>
     <p class="ch-text-muted"><?= e(__t(
         'Samt-Booths oder Bar-Seite — stundenweise, ohne Kinoticket.',
@@ -158,7 +158,7 @@ declare(strict_types=1);
 <section id="bar-vorbestellung" class="ch-card ch-glass ch-scope-lux" data-reveal
          aria-labelledby="bar-pre-title">
     <h2 class="ch-title" id="bar-pre-title">
-        <?= e(__t('Queue-Free Vorbestellung', 'Queue-free pre-order')) ?>
+        <?= icon('clock') ?> <?= e(__t('Queue-Free Vorbestellung', 'Queue-free pre-order')) ?>
     </h2>
     <p class="ch-text-muted"><?= e(__t(
         'Für Ticket-Inhaber:innen — Abholung vor der Vorstellung oder in der Pause, ohne anzustehen.',

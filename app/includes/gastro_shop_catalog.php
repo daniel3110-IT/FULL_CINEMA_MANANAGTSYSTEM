@@ -56,7 +56,32 @@ function gastro_category_icon(string $scope, string $key): string
         ],
         'shop' => gastro_shop_category_icons(),
     ];
-    return $map[$scope][$key] ?? 'info';
+    // Rev. 99: merged shared Bar groups resolve via the bar map on every scope
+    // (restaurant/snacks show cocktail/gem/drink — no placeholder 'info').
+    return $map[$scope][$key] ?? $map['bar'][$key] ?? 'info';
+}
+
+/**
+ * Rev. 99: icon (sprite key) per filter pill — category tabs get matching icons.
+ * All sprite keys exist in assets/img/icons/sprite.svg.
+ */
+function gastro_pill_icon(string $scope, string $key): string
+{
+    $map = [
+        'all'         => 'menu',
+        'vegetarisch' => 'heart',
+        'vegan'       => 'heart',
+        'glutenfrei'  => 'shield',
+        'alkoholfrei' => 'drink',
+        'signature'   => 'cocktail',
+        'suess'       => 'gem',
+        'salzig'      => 'popcorn',
+        'bestseller'  => 'star',
+        'limitiert'   => 'sparkle',
+        'neu'         => 'plus',
+        'geschenk'    => 'gift',
+    ];
+    return $map[$key] ?? 'info';
 }
 
 /** Shop filter pills: [key, DE label, EN label]; first entry = "all". */
@@ -211,6 +236,26 @@ function gastro_catalog_merge_beverages(array $katalog): array
         if ((string)($gruppe['key'] ?? '') === 'bar_snacks') {
             continue;
         }
+        $gruppe['shared'] = true;
+        $extra[] = $gruppe;
+    }
+    if ($extra !== []) {
+        $katalog['categories'] = array_merge((array)($katalog['categories'] ?? []), $extra);
+    }
+    return $katalog;
+}
+
+/**
+ * Rev. 100: merge the complete "Snacks & Getränke" catalog (scope "snacks")
+ * into another catalog. The restaurant and bar pages call this so every snack
+ * and drink item is orderable from the "Restaurant Bar & Lounge" menus, and
+ * the POS uses the same snacks table as its single source of truth.
+ */
+function gastro_catalog_merge_snacks(array $katalog): array
+{
+    $snacks = gastro_catalog_load('snacks');
+    $extra = [];
+    foreach ((array)($snacks['categories'] ?? []) as $gruppe) {
         $gruppe['shared'] = true;
         $extra[] = $gruppe;
     }

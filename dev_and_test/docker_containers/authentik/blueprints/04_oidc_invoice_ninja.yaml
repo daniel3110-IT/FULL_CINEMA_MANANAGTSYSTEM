@@ -1,0 +1,50 @@
+# =============================================================================
+# CINEHAUS – Authentik Blueprint: OIDC provider + application for Invoice Ninja
+#
+# Rev. 100: gives Invoice Ninja (:8093) an OAuth2/OIDC application in Authentik.
+# Client credentials come from the stack .env
+# (INVOICE_NINJA_OIDC_CLIENT_ID / INVOICE_NINJA_OIDC_CLIENT_SECRET).
+# =============================================================================
+version: 1
+metadata:
+  name: CINEHAUS Invoice Ninja OIDC provider + application
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: CINEHAUS Invoice Ninja OIDC
+    attrs:
+      name: CINEHAUS Invoice Ninja OIDC
+      client_type: confidential
+      client_id: !Env [INVOICE_NINJA_OIDC_CLIENT_ID, "cinehaus-invoiceninja"]
+      client_secret: !Env [INVOICE_NINJA_OIDC_CLIENT_SECRET, ""]
+      redirect_uris:
+        # Rev. 101: Invoice Ninja generic OIDC callback is fixed to
+        # {APP_URL}/auth/oidc (config/services.php → oidc.redirect).
+        - matching_mode: strict
+          url: "http://localhost:8093/auth/oidc"
+        - matching_mode: strict
+          url: "http://localhost:8093/auth/sso/callback"
+        - matching_mode: strict
+          url: "http://localhost:8093/"
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-openid"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-email"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
+      sub_mode: user_email
+      include_claims_in_id_token: true
+      access_token_validity: hours=4
+      refresh_token_validity: days=30
+      authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-explicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]
+  - model: authentik_core.application
+    identifiers:
+      slug: cinehaus-invoiceninja
+    attrs:
+      name: CINEHAUS Invoice Ninja
+      slug: cinehaus-invoiceninja
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, "CINEHAUS Invoice Ninja OIDC"]]
+      meta_launch_url: "http://localhost:8093/"
+      meta_description: "Invoice Ninja billing (Dev/Test SSO)"
+      open_in_new_tab: false
+      policy_engine_mode: any
