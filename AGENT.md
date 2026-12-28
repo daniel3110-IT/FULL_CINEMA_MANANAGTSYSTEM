@@ -1,8 +1,8 @@
 # AGENT.md — Operating rules for AI agents (CINEHAUS)
 
 > Read this first. Deep detail lives in `docs/` — read only the file you need
-> (`docs/guidelines/GUIDELINES.md` §2 routing table). Hard code rules: `docs/guidelines/CODING_GUIDELINES.md`.
-> Stack/flows: `docs/guidelines/ARCHITECTURE.md`. Task cards: `docs/guidelines/PROMPT_TEMPLATES.md`.
+> (`docs/architecture/guidelines/GUIDELINES.md` §2 routing table). Hard code rules: `docs/architecture/guidelines/CODING_GUIDELINES.md`.
+> Stack/flows: `docs/architecture/guidelines/ARCHITECTURE.md`. Task cards: `docs/architecture/guidelines/PROMPT_TEMPLATES.md`.
 > Project language: **English** (code, comments, commits, docs). Rev. 39 · Dec 2026.
 
 ## 1. Output contract (hard rules)
@@ -21,7 +21,7 @@
 1. `grep -rn "symbol" app/ dev_and_test/tests/ tools/ docs/` before reading anything.
 2. Read **line ranges** (`start_line`/`end_line`), typically 40–120 lines — never whole files on spec.
 3. Batch independent reads/searches in one step; do not re-read a file you just edited.
-4. One task → one doc from the routing table in `docs/guidelines/GUIDELINES.md` §2.
+4. One task → one doc from the routing table in `docs/architecture/guidelines/GUIDELINES.md` §2.
 5. Prefer `git --no-pager diff --stat`, `ls`, `wc -l`, `grep -c` over dumping content.
 6. Stop gathering context as soon as the acceptance command is writable.
 
@@ -45,19 +45,19 @@
 | `database/seeds/dev_test/` | **Dev/Test seed bundle** (Mode B, never production): `sql/` seed files, `seed_manifest.json`, `run_dev_test_seeds.sh`, `README.md`. Clean install (Mode A) = `app/cli/install_clean.php`. |
 | `scripts/` | One-command Dev/Test helpers: `test_setup.sh [--clean\|--with-demo]`, `test_reset.sh`, `seed_dev.sh`. |
 | `docker-compose.dev.yml` | Quick Dev/Test stack (web :8081 + MariaDB 11.4, project `cinehaus-quickdev`; separate from the full `dev_and_test/docker_containers/` stack). |
-| `docs/` | Themed English docs — index: `docs/README.md`; setup guides: `docs/setup/quick_start.md` (clean) + `docs/setup/seed_dev_test.md` (seeded). |
+| `docs/` | Themed English docs — index: `docs/README.md`; setup guides: `docs/guides/setup/quick_start.md` (clean) + `docs/guides/setup/seed_dev_test.md` (seeded). |
 
 ## 4. Fast facts
 
 - Stack: PHP 8.5 + MariaDB 11.4, Apache `mod_php`. **No framework, no Composer, no build step, no CDN.**
-- Rev. 53: **52 routes**, **41 tables**; seat holds (`Sitzsperre`, 5 min), dynamic pricing (`Preisregel`), loyalty (`TreuePunkte`), `Reservierung.QrHash`. Admin pages: `admin_pricing_rules`, `admin_loyalty`, `admin_webhooks` (permissions `pricing.manage`, `loyalty.manage`, `webhooks.manage` — mgmt-only). Status doc: `docs/01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`.
+- Rev. 53: **52 routes**, **41 tables**; seat holds (`Sitzsperre`, 5 min), dynamic pricing (`Preisregel`), loyalty (`TreuePunkte`), `Reservierung.QrHash`. Admin pages: `admin_pricing_rules`, `admin_loyalty`, `admin_webhooks` (permissions `pricing.manage`, `loyalty.manage`, `webhooks.manage` — mgmt-only). Status doc: `docs/project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`.
 - Rev. 54: **53 routes** (+ `admin_scan` QR ticket scan, permission `tickets.scan`); `IDX_Reservierung_Status_GeaendertAm`; guideline docs `SECURITY_AUDIT.md` / `TESTING_AND_QA.md` / `LANGUAGE_AND_RBAC_GOVERNANCE.md`.
 - Rev. 55: loyalty redemption at checkout (`loyalty_redeem`).
-- Rev. 83: **78 enum route cases** (measured 2026-12-24; audit + slice register in `docs/01_project_topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/`); Boutique Cinema tokens, 5-container apps compose (`dev_and_test/docker_containers/docker-compose.apps.yml`), internal service API (`app/api/internal.php`, contract `docs/05_openapi/cinehaus-internal-api-v1.yaml`), new routes `faq`, `admin_erp_sync`, `admin_shifts`, `admin_setup`, guarded schema blocks `Schicht` + `Snack.NameEn`.
-- Rev. 84: **87 enum route cases** (measured 2026-12-24; wave register in `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`); public brand CineHouse (obsidian canvas `#090A0F`/`#12141D`, crimson→amber brand gradient, `.ch-scope-lux` champagne scopes, `cinehouse.css`); routes `gastronomie`/`restaurant`, `bar`/`lounge-bar`, `admin_restaurant`, `admin_bar`, `admin_floors`, `admin_talk`, `admin_ai_chat` + JSON `chat_mgmt_send`/`chat_mgmt_status`; **77 tables** (+`MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation`, `BarDrink`, `BarPreorder`, `Holiday`, `TipPool`, `OpsZone`); `Benutzer.AccountMode` + `RecordMode` (D6), halls 10–15 (`club`), `payroll_rules.php`, Talk flag (`talk`), RBAC-RAG (`WikiArtikel.Visibility`); dev/sim accounts `cli/seed_mode_accounts.php` (#88001/#88002); ADRs in `docs/adr/`, knowledge in `docs/PROJECT_KNOWLEDGE/`.
-- Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/01_project_topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/Deepdrift_Reports/01…06`.
-- Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/01_project_topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/adr/ADR-Rev86-01-*`.
-- Rev. 87: remediation wave (`docs/01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
+- Rev. 83: **78 enum route cases** (measured 2026-12-24; audit + slice register in `docs/project/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/`); Boutique Cinema tokens, 5-container apps compose (`dev_and_test/docker_containers/docker-compose.apps.yml`), internal service API (`app/api/internal.php`, contract `docs/reference/openapi/cinehaus-internal-api-v1.yaml`), new routes `faq`, `admin_erp_sync`, `admin_shifts`, `admin_setup`, guarded schema blocks `Schicht` + `Snack.NameEn`.
+- Rev. 84: **87 enum route cases** (measured 2026-12-24; wave register in `docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`); public brand CineHouse (obsidian canvas `#090A0F`/`#12141D`, crimson→amber brand gradient, `.ch-scope-lux` champagne scopes, `cinehouse.css`); routes `gastronomie`/`restaurant`, `bar`/`lounge-bar`, `admin_restaurant`, `admin_bar`, `admin_floors`, `admin_talk`, `admin_ai_chat` + JSON `chat_mgmt_send`/`chat_mgmt_status`; **77 tables** (+`MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation`, `BarDrink`, `BarPreorder`, `Holiday`, `TipPool`, `OpsZone`); `Benutzer.AccountMode` + `RecordMode` (D6), halls 10–15 (`club`), `payroll_rules.php`, Talk flag (`talk`), RBAC-RAG (`WikiArtikel.Visibility`); dev/sim accounts `cli/seed_mode_accounts.php` (#88001/#88002); ADRs in `docs/architecture/adr/`, knowledge in `docs/architecture/knowledge/`.
+- Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/project/topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/reference/deepdrift_reports/01…06`.
+- Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/project/topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/architecture/adr/ADR-Rev86-01-*`.
+- Rev. 87: remediation wave (`docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
 - Rev. 57: **single-tenant cleanup** — removed the multi-tenant (`Mandant`, `includes/tenant.php`, `admin_tenant`, `tenant.manage`), staff-shift (`Schicht`, `includes/shifts.php`, `admin_shifts`, `shifts.manage`), analytics (`TagesKPI`, `includes/analytics.php`, `admin_analytics`, `analytics.view`, `cli/aggregate_kpi.php`) and AI-forecast (`Prognose`, `includes/forecasting.php`, `admin_forecasting`, `forecasting.view`) extensions. No multi-tenant code remains.
 - DB `cinemagsys`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
 - Auth: roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt` plus RBAC (`hat_recht()`, `requireRecht()`, `seiten_recht_map()`).
@@ -100,7 +100,7 @@ php app/cli/seed_all.php --mit-synthetic     # + synthetic band 50000–79999
 php app/cli/seed_sim_test_data.php --benutzer=45
 
 # dev stack — STRICT lifecycle: always via docker compose from dev_and_test/docker_containers
-# (docs/guidelines/DOCKER_STACK_LIFECYCLE.md; docker compose ps = read-only status,
+# (docs/architecture/guidelines/DOCKER_STACK_LIFECYCLE.md; docker compose ps = read-only status,
 #  never create/stop/remove containers directly with docker rm/stop or docker ps)
 bash dev_and_test/docker_containers/bin/stack.sh start|stop|clean|status   # all-in-one manager — starts sso+nextcloud+erp (README.md)
 bash dev_and_test/docker_containers/bin/preflight.sh
@@ -118,7 +118,7 @@ bash dev_and_test/simulations/simctl.sh start stripe|--alle
 bash dev_and_test/simulations/simctl.sh stop  stripe|--alle
 ```
 
-## 6. Code rules (summary — full list: `docs/guidelines/CODING_GUIDELINES.md`)
+## 6. Code rules (summary — full list: `docs/architecture/guidelines/CODING_GUIDELINES.md`)
 
 1. New DB code: `pdo()->prepare(…)->execute([…])`. The `db()` shim is legacy only — no new `bind_param`.
 2. Escape every output with `e($v)`. Forms: `csrf_token()` + `csrf_verify()`. Protected pages: `requireRolle('mgmt')` or `requireRecht('<key>')`.
@@ -136,7 +136,7 @@ bash dev_and_test/simulations/simctl.sh stop  stripe|--alle
 2. Apply the smallest diff that satisfies the acceptance command.
 3. Run the gates from §5 that apply. No retry loops: after a second failure, stop and report failing line + cause (≤2 lines).
 4. Report: files changed + verification result (+ optional `UNVERIFIED:` note). ≤3 lines.
-5. Docs: touch `docs/README.md` (index) and `docs/04_status_and_history/current_state.md` (chapter 3x) only when behaviour, files or schema changed.
+5. Docs: touch `docs/README.md` (index) and `docs/reference/status_history/current_state.md` (chapter 3x) only when behaviour, files or schema changed.
 
 ## 8. Definition of done
 
@@ -156,7 +156,7 @@ bash dev_and_test/simulations/simctl.sh stop  stripe|--alle
 | 3 | **Bilingual everywhere (Rev. 83, ADR-Rev83-04c):** public pages follow the active `locale` (de/en); the admin/management UI is bilingual too (DE primary, EN secondary) via `__t()` — overrides the former "admin stays German" rule. |
 | 4 | **RBAC Membership Visibility:** staff (`mgmt`/`mitarbeiter`) must NEVER see membership offers or "Become a Member" CTAs. Non-member users see them; active members see benefits but no CTA. |
 
-Full governance doc: `docs/guidelines/LANGUAGE_AND_RBAC_GOVERNANCE.md`
+Full governance doc: `docs/architecture/guidelines/LANGUAGE_AND_RBAC_GOVERNANCE.md`
 
 ## 10. Never
 
@@ -187,8 +187,8 @@ Two documentation hubs with a strict boundary:
 
 | Folder | Role |
 |---|---|
-| `docs/00_future_project/` | Backlog, raw topic intake (`_New_Topics.md`), drafting of `requirement_<name>.md` (templates in `_project-templates/`, global `docs/00_PROJECT_TEMPLATES/`) |
-| `docs/01_project_requirements/` | Active execution: `requirement_<name>/` sub-folder, planning, implementation, completion report, `/docs` sync |
+| `docs/00_future_project/` | Backlog, raw topic intake (`_New_Topics.md`), drafting of `requirement_<name>.md` (templates in `_project-templates/`, global `docs/templates/`) |
+| `docs/project/requirements/` | Active execution: `requirement_<name>/` sub-folder, planning, implementation, completion report, `/docs` sync |
 
 ### 11a. `_New_Topics.md` → `requirement_<name>.md` (automated intake)
 
@@ -196,18 +196,18 @@ When the user adds items (`1…n`) to `docs/00_future_project/_New_Topics.md` an
 triggers processing, the agent must:
 
 1. Consult `docs/00_future_project/README.md`, this `AGENT.md`,
-   `docs/00_future_project/_project-templates/` and `docs/00_PROJECT_TEMPLATES/` first.
+   `docs/00_future_project/_project-templates/` and `docs/templates/` first.
 2. For each `[NEW]` item generate a standardized `requirement_<name>.md`
    (`template_requirement.md`) — inside the named target project folder under
    `docs/00_future_project/` (e.g. `Redesign_UI_UX/`) or standalone in
    `docs/00_future_project/`.
 3. Mark the intake line `[PROCESSED]` and link the generated file.
 
-### 11b. Implementing a selected requirement (`01_project_requirements/`)
+### 11b. Implementing a selected requirement (`project/requirements/`)
 
 When a requirement is selected for implementation:
 
-1. Create `docs/01_project_requirements/requirement_<name>/` and **move** the
+1. Create `docs/project/requirements/requirement_<name>/` and **move** the
    `requirement_<name>.md` into it.
 2. **PLAN MODE first** — write the analysis + implementation plan
    (`template_analysis.md`) before any code.
@@ -222,7 +222,34 @@ Never run any Git/GitHub write or history command (`git add`, `commit`, `push`,
 and GitHub operations are performed manually by the user. Read-only `git status`
 is the sole permitted exception. This rule overrides any conflicting instruction.
 
-Full workflow: `docs/01_project_requirements/README.md` · `docs/00_future_project/README.md`.
+Full workflow: `docs/project/requirements/README.md` · `docs/00_future_project/README.md`.
+
+---
+
+## 11d. Template-library alignment (v1.13.0, 2026-12-28)
+
+The local template library (`../AI_PROJECT_TEMPLATES`) was standardized and expanded.
+For cinema tasks, route through the template `TEMPLATE_INDEX.md` / `roles/_routing_matrix.md`:
+
+| Cinema task | Template artefact |
+|---|---|
+| Seat holds / booking / ticketing | `skills/ticketing-booking-workflows/` · `skills/concurrency-seat-locking/` · `blueprints/architecture/reservation-state-machine.md` |
+| POS cash register / receipts | `blueprints/backend/pos-workflow.md` · `skills/pos-receipt-workflow/` · `skills/pos-universal-access-gate/` |
+| Dynamic pricing | `blueprints/backend/dynamic-pricing-engine.md` |
+| Loyalty / membership | `skills/membership-loyalty-engine/` · `roles/engineering/membership-loyalty-specialist.md` |
+| QR e-ticket | `skills/qr-ticket-validation/` |
+| Webhook queue | `blueprints/backend/webhook-delivery-queue.md` |
+| LDAP / SSO / IAM | `blueprints/architecture/ldap-sso-integration.md` |
+| Multi-instance hub | `blueprints/architecture/multi-instance-sync-hub.md` |
+| Seat-map UI / floor plan | `blueprints/frontend/seat-map-rendering.md` · `skills/interactive-seat-map-ui/` · `roles/design-ux/spatial-svg-ui-designer.md` |
+| Collapsible programme / admin shell | `blueprints/frontend/collapsible-program-ui.md` · `blueprints/frontend/admin-shell-panel.md` |
+| Bilingual DE/EN runtime | `blueprints/backend/i18n-bilingual-runtime.md` |
+| Accounting / DATEV export | `skills/revenue-accounting-export/` |
+| Compose dev-stack profiles | `blueprints/infrastructure/compose-profile-lifecycle.md` |
+| Rust ContainerControl GUI | `blueprints/desktop/rust-desktop-gui-egui.md` |
+| Bundled pack for POS/commerce | `roles/packs/booking-pos-commerce/README.md` |
+
+Archived legacy scaffold (template library): `archive/legacy-v1/` — never route there.
 
 ---
 
@@ -232,22 +259,23 @@ Full workflow: `docs/01_project_requirements/README.md` · `docs/00_future_proje
 > AI/media asset work; it does not change the rules above.
 
 ### 12.1 Ground truth (single source of truth)
-- Workstation hardware/tools/AI stack: `docs/PROJECT_KNOWLEDGE/02_TECH_STACK_AND_INFRA.md`
+- Workstation hardware/tools/AI stack: `docs/architecture/knowledge/02_TECH_STACK_AND_INFRA.md`
   (`docs/SYSTEM_INVENTORY.md` symlink is currently absent — see Deepdrift report 01). Reference it; never duplicate.
-- Canonical escalation rules: `00_PROJECT_TEMPLATES/rules/3TIER_PIPELINE.md`.
+- Canonical escalation rules: `rules/3-tier-pipeline.md` in the local template library
+  (`../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md`; renamed from `rules/3TIER_PIPELINE.md` in v1.13.0).
 - Cinema production pipeline: `docs/PIPELINE_SPEC.md`.
 - API routing & cost matrix: `docs/API_ROUTING_MATRIX.md`.
 - **Development model routing (Rev. 52, all via OpenRouter):** Plan Mode
   `qwen/qwen3.6-plus` (escalation `qwen/qwen4-max`, < 5 % of planning tokens);
   Act Mode `deepseek/deepseek-v4.1-flash-1214` (supporting:
   `deepseek/deepseek-v4.1-flash`, `qwen/qwen3.6-flash`, `qwen/qwen4-35b-a3b`)
-  — see `docs/04_status_and_history/effort_estimate_ai_vs_developers.md` ch. 14
-  and `docs/finops/ledger.md` §2.
+  — see `docs/reference/status_history/effort_estimate_ai_vs_developers.md` ch. 14
+  and `docs/reference/finops/ledger.md` §2.
 
 ### 12.2 3-Tier Asset & AI Escalation Pipeline (mandatory)
 1. **Tier 1 — Deterministic code-first (always first):** icons/SVGs/diagrams/
    UI placeholders, 3D stubs, synthesized audio via code + CLI — use
-   `00_PROJECT_TEMPLATES/scripts/asset_generator/` (stdlib-only: icon/audio/
+   `../AI_PROJECT_TEMPLATES/scripts/asset_generator/` (stdlib-only: icon/audio/
    diagram/3d) or existing `app/tools/` generators. Exhaust Tier 1 before any model.
 2. **Tier 2 — Local AI:** `$HOME/.lmstudio` (LLM text/code/prompt work on
    64 GiB RAM) and `$HOME/pinokio` (image/audio/TTS/light video: `comfy`,

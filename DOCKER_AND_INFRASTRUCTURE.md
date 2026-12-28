@@ -81,7 +81,7 @@ legacy root endpoints kept as aliases for compatibility).
 RAM ≈ 770 MB → ≈ 210 MB (−73%) · healthchecks/binds 38 → 6 (+5 compat) · single shared image.
 `mqtt` (mosquitto :8096 ws) remains a shared sim-support service. (Dozzle was removed in Rev. 88.)
 Full mapping, concurrency design, feature/UI upgrades and migration M0–M6:
-`docs/Deepdrift_Reports/03_50_Simulation_Containers_Consolidation_Naming_and_Features.md`.
+`docs/reference/deepdrift_reports/03_50_Simulation_Containers_Consolidation_Naming_and_Features.md`.
 **Blueprint only — not implemented by this audit.**
 
 ## 5. Ports, env, profiles (quick reference)
@@ -116,7 +116,7 @@ Env: `KINO_DB_*` (app DB), `MARIADB_ROOT_PASS`, `KINO_API_TOKEN`, `KINO_WEBHOOK_
 `docker-compose.prod.apps.yml` (human-run): `db` (internal only, volume `cinehaus-db-prod`) +
 `core-api` (+`CINEHAUS_SERVICE_TOKENS`) + 4 UI containers on loopback ports; TLS/reverse proxy by
 the operator; first-boot schema import via `app/sql/cinehausdb.sql` mount; runbook
-`docs/operations/prod_5container_deploy.md`; preflight `scripts/prod_5container_preflight.sh`.
+`docs/guides/operations/prod_5container_deploy.md`; preflight `scripts/prod_5container_preflight.sh`.
 Dev/Test assets (`dev_and_test/`) never ship to production.
 
 ## 8. Management control actions — spec addendum (requested 2026-12-24)

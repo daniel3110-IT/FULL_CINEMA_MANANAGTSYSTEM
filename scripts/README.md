@@ -11,7 +11,7 @@ Related:
 - `docker-compose.dev.yml` — quick stack: web (:8081) + MariaDB 11.4 (+ phpMyAdmin via `--profile tools`, :8082). Project name `cinehaus-quickdev`.
 - `database/seeds/dev_test/` — the Dev/Test seed bundle (PHP chain + SQL files + manifest).
 - `dev_and_test/` — full dev stack (LDAP, Nextcloud, Stalwart, simulators, tests, Control Center).
-- Guides: `docs/setup/quick_start.md` (clean baseline), `docs/setup/seed_dev_test.md` (seeded dataset).
+- Guides: `docs/guides/setup/quick_start.md` (clean baseline), `docs/guides/setup/seed_dev_test.md` (seeded dataset).
 
 ```bash
 # quick start

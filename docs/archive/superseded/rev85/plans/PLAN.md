@@ -3,7 +3,7 @@
 > **Generated:** 2026-12-22 (PLAN MODE) · **Executed in:** ACT MODE
 > **Project:** FULL_CINEMA_MANANAGTSYSTEM — PHP 8.5 / MariaDB 11.4 / Apache (no framework, no bundler, no CDN)
 > **FinOps:** 85/12/3 token split · Stay-in-ACT (no PLAN re-entry) · 15–20 turns → handoff snapshot
-> **Status source of truth:** `docs/04_status_and_history/` (never delete prior entries)
+> **Status source of truth:** `docs/reference/status_history/` (never delete prior entries)
 
 ## Constraints (binding)
 - Dev/Test only; secrets only as ENV-variable names in DB (never values).
@@ -22,7 +22,7 @@
 | 4 | Luxury UI/UX + iconography overhaul (tokens, icons, POS polish) | `app/assets/css/tokens.css`, `app/assets/css/pos.css`, `app/assets/css/pos_workspace.css`, `app/assets/css/layout.css`, `app/assets/css/components.css`, `app/includes/icon.php` (icon helper), views |
 | 5 | Mgmt: modern interactive Statistiken (charts, tooltips, filters, expanded KPIs) | `app/views/admin_statistics.php`, `app/controllers/admin_statistics.php`, new `app/assets/js/statistics.js` + css, `app/includes/accounting_overview.php` |
 | 6 | Mgmt: expanded Buchungen/Rechnungswesen (multi-filter, invoice mgmt, payment status, summaries, exports) | `app/views/admin_accounting.php`, `app/controllers/admin_accounting.php`, `app/includes/accounting_overview.php`, `app/views/_accounting_bookings.php`, `app/views/_accounting_members.php` |
-| 7 | Docs + status history sync (preserve all prior entries) | `docs/04_status_and_history/*`, `README.md`, `EXECUTION_PLAN.md`, `dev_and_test/README.md`, `docs/setup/*` |
+| 7 | Docs + status history sync (preserve all prior entries) | `docs/reference/status_history/*`, `README.md`, `EXECUTION_PLAN.md`, `dev_and_test/README.md`, `docs/guides/setup/*` |
 
 ## Verification per slice (gate)
 1. `php -l` on changed PHP files (or re-read when CLI unavailable)
@@ -59,7 +59,7 @@
 > 56 static tests OK). **Scope:** master-task Modules 0–6. Public brand **CineHouse**;
 > technical identifiers stay `cinehaus` (D4).
 > **Approval:** 2026-12-24, user "all okay" → D1–D8 all option A (§2c gate satisfied).
-> **Wave register:** `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
+> **Wave register:** `docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
 > Existing time tracking / shifts / payroll export / RAG / Nextcloud / SSO are EXTENDED, not rebuilt.
 
 ### Activated roles (template library, `roles/_routing_matrix.md` §1/§2, T3)
@@ -104,11 +104,11 @@
 
 | Slice | Scope | Primary files (N = new) |
 |---|---|---|
-| S0 | Persist plan addenda + wave register + ledger note | `PLAN.md`, `TASKS.md`, `HANDOFF_CHECKLIST.md`, N `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`, `docs/finops/ledger.md` |
+| S0 | Persist plan addenda + wave register + ledger note | `PLAN.md`, `TASKS.md`, `HANDOFF_CHECKLIST.md`, N `docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`, `docs/reference/finops/ledger.md` |
 | S1 | Brand & tokens (Module 1): base canvas, brand gradient, CineHouse SVG mark (Tier-1 generator), glass/shimmer/reveal, serif display + sans body | `app/assets/css/tokens.css`, `luxury.css`, N `cinehouse.css`, N `app/assets/js/reveal.js`, `app/tools/icon_generator.php`, `app/includes/header.php`, `footer.php`, `cinehaus.css` import chain |
 | S2a | Gastronomy schema+lib: N tables `MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation` (area restaurant/bar/lounge); halls 10–15 (D2); N `includes/gastronomy.php` (server-side combo pricing, in-seat hall-type check, pre/post-show slots from `Auffuehrung`); ID-banded seeds | `app/sql/cinehausdb.sql`, N `app/includes/gastronomy.php`, `app/tools/generate_halls.php`, N `dev_and_test/tests/test_rev84_gastronomy.py` |
 | S2b | Public `gastronomie` (+alias `restaurant`): hero+kitchen status, menu tabs+dietary/allergen pills, cinema-dinner combos (hall upgrade validated server-side), premiere menus, in-seat menu, showtime-synced reservation widget (CSRF+audit+MailOutbox) | N `app/pages|controllers|views/gastronomie.php`, `app/index.php` (enum/titel/alias), `app/includes/app_mode.php`, `header.php` nav, N `app/assets/js/gastronomie.js` |
-| S2c | `admin_restaurant` (menu/reservations/kitchen status; `restaurant.manage`) + API v2 `/gastronomy/menu`, `/gastronomy/reservations` | N `app/pages|controllers|views/admin_restaurant.php`, `app/includes/auth.php` map, `management_nav.php`, `app/api/index.php`, `app/api/openapi.yaml`, `docs/05_openapi/cinehaus-api-v2.yaml`, `dev_and_test/tests/rbac_matrix.csv` |
+| S2c | `admin_restaurant` (menu/reservations/kitchen status; `restaurant.manage`) + API v2 `/gastronomy/menu`, `/gastronomy/reservations` | N `app/pages|controllers|views/admin_restaurant.php`, `app/includes/auth.php` map, `management_nav.php`, `app/api/index.php`, `app/api/openapi.yaml`, `docs/reference/openapi/cinehaus-api-v2.yaml`, `dev_and_test/tests/rbac_matrix.csv` |
 | S3a | Bar schema+lib: N `BarDrink`, `BarPreorder`; occupancy via config+derivation; N `includes/bar.php` (pre-order ownership/time-window validation, Quiet/Lively/Peak, lounge slots reuse `TableReservation`) | `app/sql/cinehausdb.sql`, N `app/includes/bar.php`, N `dev_and_test/tests/test_rev84_bar.py` |
 | S3b | Public `bar` (+alias `lounge-bar`): walk-in destination, occupancy meter, signature drinks+cellar, lounge booking, queue-free pre-order, VIP bridge (staff-hidden, members no CTA — AGENT §9.4) | N `app/pages|controllers|views/bar.php`, `app/index.php`, `app_mode.php`, N `app/assets/js/bar.js` |
 | S3c | `admin_bar` (`bar.manage` mgmt; `bar.preorders` → role 5 concessions_bar): drinks CRUD, occupancy override, pre-order queue, lounge board; POS read-only pickup queue; API v2 `/bar/drinks`, `/bar/occupancy`, `/bar/preorders` | N `app/pages|controllers|views/admin_bar.php`, `auth.php`, `management_nav.php`, `app/views/admin_pos.php`, API files |
@@ -125,7 +125,7 @@
 | S6c | Guarded `WikiArtikel.Visibility` enum public/staff/mgmt/accounting DEFAULT public; `rag_suche()` filters by caller `hat_recht()` | `app/sql/cinehausdb.sql`, `app/includes/rag.php`, N `dev_and_test/tests/test_rev84_ai_rbac.py` |
 | S6d | N `admin_ai_chat` + `chat_mgmt_endpoint.php` (send/status, CSRF, session-bound; enum cases per `ChatSend` pattern); permission-gated context builders (org/roles, shift coverage, cost-center summaries); `llm_bridge` LM Studio first (D5); KiLog + audit; N `mgmt_chat.js` (mgmt shell only, hidden when llm OFF/health down, no core-page probe) | N `app/pages|controllers|views/admin_ai_chat.php`, N `app/controllers/chat_mgmt_endpoint.php`, N `app/assets/js/mgmt_chat.js`, `app/includes/ai.php`, `app/index.php` |
 | S6e | Leakage/decoupling tests: staff↛payroll, kunde↛mgmt chat, sim↛prod; flag OFF ⇒ no widget; extend core-only e2e | N `dev_and_test/tests/test_rev84_ai_rbac.py`, `dev_and_test/tests/e2e_core_only.sh`, `rbac_matrix.csv` |
-| S7 | Docs & truth-sync (Module 0 close-out) — atomic steps in TASKS.md S7 | `docs/**`, `README.md`, `AGENT.md` facts, N `docs/adr/`, N `docs/PROJECT_KNOWLEDGE/`, wave folder |
+| S7 | Docs & truth-sync (Module 0 close-out) — atomic steps in TASKS.md S7 | `docs/**`, `README.md`, `AGENT.md` facts, N `docs/architecture/adr/`, N `docs/architecture/knowledge/`, wave folder |
 
 ### Verification (every sub-slice; T3 gates)
 

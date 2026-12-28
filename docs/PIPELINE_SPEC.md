@@ -1,8 +1,8 @@
 # PIPELINE_SPEC — AI_CINEHAUS_Cinemasystem AI Cinema Production
 
-> Companion to `AGENT.md` §12 and `00_PROJECT_TEMPLATES/rules/3TIER_PIPELINE.md`.
+> Companion to `AGENT.md` §12 and `../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md` (template library).
 > Hardware/tools/stack single source of truth: `docs/SYSTEM_INVENTORY.md` (symlink).
-> API/cost routing: `docs/API_ROUTING_MATRIX.md`. Cost ledger: `docs/finops/ledger.md`.
+> API/cost routing: `docs/API_ROUTING_MATRIX.md`. Cost ledger: `docs/reference/finops/ledger.md`.
 
 ## 1. Purpose
 Define how AI_CINEHAUS_Cinemasystem produces cinema/website media assets (posters, trailers,
@@ -47,7 +47,7 @@ icons, seat plans, audio cues, TTS narration, content images, PDFs) under a
 - **Pinokio:** `comfy`, `fooocus`, `VoiceStudio-Pinokio`.
 - **Creative:** Blender (`bpy` headless), Krita, LMMS, Audacity, Inkscape, GIMP, FFmpeg.
 - **Documents/PDF:** Sterling-PDF, LibreOffice / OnlyOffice.
-- **Code generators:** `00_PROJECT_TEMPLATES/scripts/asset_generator/*` (stdlib-only)
+- **Code generators:** `templates/scripts/asset_generator/*` (stdlib-only)
   and existing `app/tools/` generators (posters/trailers, icons, content/AI images).
 
 ## 6. Provenance & storage

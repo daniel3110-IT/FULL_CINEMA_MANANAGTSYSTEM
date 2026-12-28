@@ -1,8 +1,9 @@
 # API_ROUTING_MATRIX — AI_CINEHAUS_Cinemasystem
 
 > Cost-optimized route selection. Local catalog & hardware: `docs/SYSTEM_INVENTORY.md`
-> (single source of truth). Escalation rules: `00_PROJECT_TEMPLATES/rules/3TIER_PIPELINE.md`.
-> Budget ledger: `docs/finops/ledger.md`. Template routing: `00_PROJECT_TEMPLATES/finops/model-routing-table.md`.
+> (single source of truth). Escalation rules: `../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md`
+> (template library; renamed from `rules/3TIER_PIPELINE.md` in v1.13.0).
+> Budget ledger: `docs/reference/finops/ledger.md`. Template routing: `templates/finops/model-routing-table.md`.
 
 ## 1. Routing principle
 **85 / 12 / 3** — ~85 % of work on Tier-1/cheap, ≤12 % on medium/reasoning,
@@ -21,7 +22,7 @@ OpenRouter**:
 | Act supporting | `deepseek/deepseek-v4.1-flash` · `qwen/qwen3.6-flash` · `qwen/qwen4-35b-a3b` | aux | lightweight auxiliary tasks, fast diffs, fallback routing | — |
 
 Cache-read rates: $0.0325 / $0.07125 / ~$0.002 per 1M. Cost recalculation:
-`docs/04_status_and_history/effort_estimate_ai_vs_developers.md` ch. 14.
+`docs/reference/status_history/effort_estimate_ai_vs_developers.md` ch. 14.
 
 ## 2. Matrix — task → preferred → fallback → cost
 | Task | Tier 1 (code) | Tier 2 (local) | Tier 3 (fallback) | Cost |
@@ -59,6 +60,6 @@ Pinokio apps: `comfy` (image), `fooocus` (image), `VoiceStudio-Pinokio` (TTS).
 | Freesound | SFX / audio assets | Free |
 
 ## 6. Budget & tracking
-- Record actuals per phase in `docs/finops/ledger.md`.
+- Record actuals per phase in `docs/reference/finops/ledger.md`.
 - Alert thresholds 50 / 80 / 100 % of cap; per-phase checkpoints.
 - Do not hard-code secrets — keys come from `.env` only.

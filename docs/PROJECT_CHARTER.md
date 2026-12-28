@@ -25,7 +25,7 @@ audio, TTS, content images).
 
 ## 4. Constraints & assumptions
 - Hardware/tools/AI stack: `docs/SYSTEM_INVENTORY.md` (do not duplicate).
-- Cost is a first-class NFR — 3-tier routing + budget ledger (`docs/finops/ledger.md`).
+- Cost is a first-class NFR — 3-tier routing + budget ledger (`docs/reference/finops/ledger.md`).
 - Radeon 680M iGPU is thermally limited — keep local AI jobs short; escalate heavy video.
 - All code/identifiers/docs in English; secrets only from `.env`.
 
@@ -51,5 +51,5 @@ audio, TTS, content images).
 | M4 | Cloud escalation workflow + ledger | approved + logged |
 
 ## 8. References (single source of truth)
-- `docs/SYSTEM_INVENTORY.md` · `00_PROJECT_TEMPLATES/rules/3TIER_PIPELINE.md`
+- `docs/SYSTEM_INVENTORY.md` · `../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md` (template library)
 - `docs/PIPELINE_SPEC.md` · `docs/API_ROUTING_MATRIX.md` · `AGENT.md`

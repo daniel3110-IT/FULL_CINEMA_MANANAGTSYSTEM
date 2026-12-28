@@ -66,4 +66,4 @@
 - Flags: `app/includes/integrations.php` + `dev_and_test/docker_containers/integrations.json`
 - Tokens: `app/assets/css/tokens.css`, `luxury.css`, chain `cinehaus.css` · icons: `app/tools/icon_generator.php`
 - Tests: `dev_and_test/tests/` (`test_rev83_static.py` pattern, `rbac_matrix.csv`, `verify_rev83.sh`)
-- API: `app/api/index.php` + `openapi.yaml` · contracts: `docs/05_openapi/*.yaml`
+- API: `app/api/index.php` + `openapi.yaml` · contracts: `docs/reference/openapi/*.yaml`

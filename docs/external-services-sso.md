@@ -272,7 +272,7 @@ Afterwards: `bash dev_and_test/docker_containers/bin/authentik-provision.sh`
 (applies the updated blueprint 04) and rebuild note — the script recreates
 `dolibarr` + `invoice-ninja` so the new compose env/network applies.
 
-Full change log: `docs/01_project_topics/00_OPEN_TOPICS/Rev100_Remediation/01_sso_ai_pos_ui_fix.md`.
+Full change log: `docs/project/topics/00_OPEN_TOPICS/Rev100_Remediation/01_sso_ai_pos_ui_fix.md`.
 
 ## 9. Rev. 106c: "kein automatisches SSO" — 404 on `/apps/user_oidc/login/1` fixed
 

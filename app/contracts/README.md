@@ -1,7 +1,7 @@
 # app/contracts — FE↔BE contract fixtures (G8-01)
 
 JSON fixtures für Contract-Tests; Grundlage:
-`docs/02_architecture_and_design/10_frontend_backend_contract.md`.
+`docs/archive/architecture_v2/10_frontend_backend_contract.md`.
 
 | Datei | Inhalt |
 |---|---|

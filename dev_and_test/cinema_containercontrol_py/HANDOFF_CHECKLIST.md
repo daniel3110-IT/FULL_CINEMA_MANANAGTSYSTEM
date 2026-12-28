@@ -11,7 +11,7 @@ Date: 2026-12-27 · State: **complete, all slices green**.
   Rev. 86) was **removed** after parity; the registry now lives in this package
   (`container_registry.json`) and the shim
   `dev_and_test/tools_dev/cinehaus_control_gui.py` forwards here.
-- Docs: package `README.md` + `docs/03_guides/GUIDE_ContainerControl_Py.md`.
+- Docs: package `README.md` + `docs/guides/03_guides/GUIDE_ContainerControl_Py.md`.
 - Planning artefacts: `PLAN.md`, `TASKS.md`, this file.
 
 ## Verified on the build host (Python 3.14, no tkinter/customtkinter installed)

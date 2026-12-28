@@ -5,7 +5,7 @@ Compose project `cinehaus-dev` (`docker-compose.yml`). **Dev/Test only.**
 > **Renamed (Rev. 87):** this directory is the renamed `dev_and_test/docker_dev`
 > folder; every reference (code, scripts, compose, config, docs) was updated
 > repo-wide (186 files, 0 leftovers — see
-> `docs/01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/08_directory_rename_docker_containers.md`).
+> `docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/08_directory_rename_docker_containers.md`).
 > **Host step once after the rename:** existing containers still carry the old
 > absolute bind-mount paths — recreate the stack from here:
 > `bash dev_and_test/docker_containers/bin/stack.sh start`
@@ -116,6 +116,6 @@ default — :8081 belongs exclusively to `public-web`).
 
 ## Related
 
-- Lifecycle contract: `docs/guidelines/DOCKER_STACK_LIFECYCLE.md`
+- Lifecycle contract: `docs/architecture/guidelines/DOCKER_STACK_LIFECYCLE.md`
 - Preflight: `bin/preflight.sh` · LDIF render: `bin/ldap-render.sh`
-- Rev. 87 remediation notes: `docs/01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/`
+- Rev. 87 remediation notes: `docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/`

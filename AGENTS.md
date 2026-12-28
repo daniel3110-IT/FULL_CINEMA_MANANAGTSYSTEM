@@ -12,11 +12,12 @@
 | Project | FULL_CINEMA_MANANAGTSYSTEM — cinema SaaS · PHP 8.5 · MariaDB 11.4 · Apache 2.4 (no framework/bundler/CDN) |
 | Tier | **T3** (multi-service: PHP monolith + Docker dev stack + POS payment simulator) |
 | Domain | `01_software_engineering` |
-| Existing project rules | `AGENT.md` (repo root) · `docs/guidelines/GUIDELINES.md` · `docs/guidelines/CODING_GUIDELINES.md` |
+| Existing project rules | `AGENT.md` (repo root) · `docs/architecture/guidelines/GUIDELINES.md` · `docs/architecture/guidelines/CODING_GUIDELINES.md` |
 | Expert routing | **Route every task via `roles/_routing_matrix.md` §1 (task → persona) before acting**; load only the 1–3 listed persona files under `roles/`. Roster: `roles/EXPERT_ROLES.md`; tier set: §2 of the matrix. |
 | Slice protocol | `workflows/05-vertical-slice-protocol.md` — the full slice runs for every task; no new slice while a gate is red |
-| FinOps ledger | `docs/finops/ledger.md` (budget header + model policy snapshot) |
-| Open topics | `docs/01_project_open_topics/OPEN_TOPICS_STATUS.md` — updated immediately after every slice |
+| FinOps ledger | `docs/reference/finops/ledger.md` (budget header + model policy snapshot) |
+| Open topics | `docs/project/topics/00_OPEN_TOPICS/` (wave registers + status) — updated immediately after every slice |
+| Template library | `../AI_PROJECT_TEMPLATES` (local sibling; gateway `TEMPLATE_INDEX.md`, v1.13.0) — ticket/POS/membership tasks route via the booking/POS/commerce role pack `roles/packs/booking-pos-commerce/README.md` and the cinema blueprints (`backend/dynamic-pricing-engine.md`, `backend/webhook-delivery-queue.md`, `architecture/ldap-sso-integration.md`, `architecture/multi-instance-sync-hub.md`, `frontend/admin-shell-panel.md`, `backend/i18n-bilingual-runtime.md`, `infrastructure/compose-profile-lifecycle.md`, `desktop/rust-desktop-gui-egui.md`) |
 | Environment | **Dev/Test only** — production stays AI-free (§2e). No Git write commands inside this repo (project `AGENT.md` §11c). |
 
 ---
@@ -89,7 +90,7 @@ decision.** Whenever a task involves choosing **model tiers**, **local vs. cloud
 
 | # | Rule |
 |---|---|
-| 1 | No silent escalation, no "default to the paid model", no unapproved spend (`rules/3TIER_PIPELINE.md`). |
+| 1 | No silent escalation, no "default to the paid model", no unapproved spend (`rules/3-tier-pipeline.md` in the template library). |
 | 2 | Costs are estimates with a dated basis (`finops/model-routing-table.md`); unknown cost ⇒ state that it is unknown. |
 | 3 | Record the human's choice + approved budget in the project `AGENTS.md` / ADR (`adr/000-template.md`). |
 | 4 | Tool support: `scripts/audit/decision_advisor.py` (interactive menu) and `scripts/audit/token_budget_estimator.py --cost` (estimate before the chat). |
@@ -106,11 +107,15 @@ blind retry loops.
 | 1 | **Max-File-Size Guardrail (350-line cap)** — keep code modules, scripts and Markdown docs under ~350 lines; split into clean, single-responsibility modules *before* adding features | check `wc -l`; split before edit |
 | 2 | **Diff-Only / Targeted Edits** — never reprint entire unchanged files; output or apply only targeted diffs/patches | unified diff or replaced block (§4) |
 | 3 | **Stop-After-3-Failures Circuit Breaker** — a test, build command or shell operation fails 3 consecutive times → **STOP**; no 4th blind fix | log root cause via `workflows/04-debugging-postmortem.md`; present options + cost/risk; wait for explicit human approval |
+| 4 | **No Mode-Hopping (Stay-in-ACT)** — once an execution plan is approved and ACT MODE starts, **never** switch back to PLAN MODE; diagnose and fix bugs, lint warnings and minor plan adjustments directly inside ACT MODE with the low-cost execution model | no PLAN re-entry mid-execution; deviations recorded in the plan/bug-fix log; fix in the active ACT session |
+| 5 | **New-Chat Discipline (Context Reset)** — after completing a task/vertical slice or reaching **15–20 turns**, open a **fresh chat thread** and resume via `workflows/00-handoff-snapshot.md` | turn count / slice completion → new thread with the handoff snapshot; no thread beyond the budget |
 
 Rules:
 1. **350-line cap** — a file above ~350 lines invites context-window bloat and partial-read bugs. Split it into single-responsibility modules before extending it (the repo's own scripts obey this cap).
 2. **Diff-only** — reprinting an unchanged file wastes output tokens and risks accidental regressions; prefer a unified diff or the replaced block.
 3. **Circuit breaker** — after 3 consecutive failures: stop, capture the failing line + evidence, log the root cause per `workflows/04-debugging-postmortem.md`, present options with cost/risk impact, and wait for the human (§2c).
+4. **Stay-in-ACT** — a mode switch back to PLAN re-sends the whole thread to the expensive reasoning model; every backward switch is a FinOps leak. Small plan deviations are handled inside the cheap ACT session and recorded, not escalated back to PLAN.
+5. **New-chat reset** — long threads re-send the full history on every call (input tokens compound per turn). Close the thread on slice completion or at 15–20 turns; the handoff snapshot replaces a repo re-read (`workflows/00-handoff-snapshot.md`, `docs/reference/finops/ledger.md`).
 
 ---
 
@@ -154,6 +159,38 @@ any mix of local AI, automation, scripting and desktop tooling.
 Binding artefacts: `PROJECT_PROFILE.yaml` · `roles/_routing_matrix.md` §5 ·
 `blueprints/universal/universal-tool-and-setup-adapter.md` ·
 `skills/universal-tool-onboarding/SKILL.md`.
+
+---
+
+## 2g. Project Guidelines Are Binding (docs/architecture/guidelines/)
+
+**Before writing code or docs, check the project guidelines — the project-level engineering
+conventions. Load exactly one guideline file per task.**
+
+| # | Rule |
+|---|---|
+| 1 | Load **only** the guideline matching the task category: canonical router `docs/architecture/agent-routing.md` (frozen copy: `docs/architecture/guidelines/GUIDELINES.md`), hard code rules `docs/architecture/coding-guidelines.md` (frozen copy: `CODING_GUIDELINES.md`), stack/flows `docs/architecture/high-level-architecture.md` (frozen copy: `ARCHITECTURE.md`). |
+| 2 | Guidelines are **binding project-level conventions** — a deviation needs an ADR (`docs/architecture/adr/`). |
+| 3 | One guideline per task; never load the whole directory (`TEMPLATE_INDEX.md` §2 token budgets). |
+| 4 | Guidelines never override this contract or `workflows/`; a conflict is fixed in the guideline in the same change. |
+
+---
+
+## 2h. Reusable Project Knowledge (`docs/architecture/knowledge/`)
+
+**Capture and carry forward verified engineering knowledge** so the next project does
+not relearn it. The knowledge base mirrors the template-library `PROJECT_KNOWLEDGE/` modules.
+
+| # | Rule |
+|---|---|
+| 1 | Read `docs/architecture/knowledge/README.md` first, then load **only** the module the current task needs (`01_ARCHITECTURE_AND_STRUCTURE` · `02_TECH_STACK_AND_INFRA` · `03_SECURITY_NETWORK_SOCKETS` · `04_REUSABLE_PATTERNS_AND_LESSONS`) — never the whole folder. |
+| 2 | Populate it with **verified** facts only: paths, commands, measured results — no aspirations. |
+| 3 | Strip product-specific names before copying a module into a successor project; keep the pattern, drop the brand. |
+| 4 | Never place credentials, real environment values or customer data in it — variable names only. |
+| 5 | Multi-wave task status lives in one register (`docs/project/topics/00_OPEN_TOPICS/`); renames/legacy names are recorded in `docs/architecture/guidelines/LANGUAGE_IDENTITY_MAP.md`. |
+
+Binding artefacts: `docs/architecture/knowledge/README.md` · `workflows/06-open-topics-tracker.md` (template) ·
+`docs/architecture/guidelines/LANGUAGE_IDENTITY_MAP.md` · `docs/reference/lessons-learned-and-pitfalls.md` (template: `docs/lessons-learned-and-pitfalls.md`).
 
 ---
 

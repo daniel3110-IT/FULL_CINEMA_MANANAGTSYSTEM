@@ -3,7 +3,7 @@
 > **Scope:** everything in this directory is **non-production** tooling, mocks,
 > seeders, fixtures and dev infrastructure. PROD is only `app/` + root
 > `docker-compose.yml` + `Dockerfile` (see
-> `docs/03_guides/SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md`).
+> `docs/guides/03_guides/SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md`).
 > Consolidated 16.12.2026 (Phase 03 of `finel_prozese_plaung/`).
 
 ## Layout
@@ -86,7 +86,7 @@ bash dev_and_test/docker_containers/bin/authentik-provision.sh   # generates sec
 - **Nextcloud:** `bin/nc-provision.sh` configures the `user_oidc` app when Authentik runs.
 - **Single logout:** the logout button ends the shared Authentik session
   (`end_session_endpoint`).
-- Plan + acceptance criteria: `docs/01_project_topics/00_OPEN_TOPICS/SSO_AUTHENTIK_INTEGRATION_PLAN.md`.
+- Plan + acceptance criteria: `docs/project/topics/00_OPEN_TOPICS/SSO_AUTHENTIK_INTEGRATION_PLAN.md`.
 
 ### Demo-data lifecycle (one command)
 

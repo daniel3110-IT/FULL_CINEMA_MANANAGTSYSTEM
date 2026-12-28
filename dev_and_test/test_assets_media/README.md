@@ -42,4 +42,4 @@ python3 app/tools/generate_movie_backdrops.py   # 52 x svg+png
 All three write into this store (default output), never into `app/`, and merge
 their SHA-256 lists into `asset_manifest.json`.
 
-See also: `docs/setup/media_assets.md` (full model + production handover).
+See also: `docs/guides/setup/media_assets.md` (full model + production handover).

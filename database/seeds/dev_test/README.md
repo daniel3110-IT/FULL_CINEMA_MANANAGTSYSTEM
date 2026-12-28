@@ -2,7 +2,7 @@
 
 > **Dev/Test ONLY.** Nothing in this directory may be imported into a
 > production installation. Production uses the clean install
-> (`php app/cli/install_clean.php`) — see `docs/setup/quick_start.md`.
+> (`php app/cli/install_clean.php`) — see `docs/guides/setup/quick_start.md`.
 
 Two-mode initialisation (Rev. 70):
 
@@ -61,7 +61,7 @@ bash database/seeds/dev_test/run_dev_test_seeds.sh            # needs MARIADB_RO
 ```
 
 Docker quick stack: `bash scripts/test_setup.sh --with-demo`
-(see `docs/setup/seed_dev_test.md`).
+(see `docs/guides/setup/seed_dev_test.md`).
 
 ## 4. Manifest
 

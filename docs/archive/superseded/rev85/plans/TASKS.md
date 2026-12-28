@@ -33,7 +33,7 @@ Legend: `[ ]` open · `[x]` done · each task has exact file target + acceptance
 - [x] 6.3 Filtered summary KPIs (`$buchungenSummen`: count/sum/avg + per source) + filtered bookings CSV export (`?export=buchungen`, pre-layout dispatch extended in `app/index.php`); existing session CSV (`?csv=1`) retained.
 
 ## Slice 7 — Docs
-- [x] 7.1 Appended `docs/04_status_and_history/development_history.md` §6 (Rev. 72, all 7 slices + verification) + `current_state.md` Rev. 72 pointer — prior entries preserved verbatim; `BUG_FIX_LOG.md` carries the full change log.
+- [x] 7.1 Appended `docs/reference/status_history/development_history.md` §6 (Rev. 72, all 7 slices + verification) + `current_state.md` Rev. 72 pointer — prior entries preserved verbatim; `BUG_FIX_LOG.md` carries the full change log.
 - [x] 7.2 `README.md` revision line (Rev. 72), `EXECUTION_PLAN.md` §6 addendum, `dev_and_test/README.md` SSO section, `.env.example` SSO block.
 
 ## Rev. 80 — Admin / Management / Mein Konto / CineClub / Gruppenkino / POS
@@ -60,7 +60,7 @@ Legend: `[ ]` open · `[x]` done · each task has exact file target + acceptance
 
 ### S0 — Persist plan (first ACT action)
 - [x] 0.1 Append `/tmp/rev84_PLAN_addendum.md` → `PLAN.md`; `/tmp/rev84_TASKS_addendum.md` → `TASKS.md`; `/tmp/rev84_HANDOFF_addendum.md` → `HANDOFF_CHECKLIST.md` (preserve prior entries; if /tmp cleared, regenerate from wave register).
-- [x] 0.2 Create `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md` from `/tmp/rev84_WAVE_EXECUTION_PLAN.md`; add FinOps ledger note (`docs/finops/ledger.md`). Acceptance: files exist, <=350 ln each.
+- [x] 0.2 Create `docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md` from `/tmp/rev84_WAVE_EXECUTION_PLAN.md`; add FinOps ledger note (`docs/reference/finops/ledger.md`). Acceptance: files exist, <=350 ln each.
 
 ### S1 — Brand & tokens (Module 1)
 - [x] 1.1 `tokens.css`: base `#090A0F`/`#12141D`; new `--ch-brand-crimson:#FF2A5F`, `--ch-brand-amber:#FF8C00`, `--ch-gradient-brand` (cinema CTAs/active tabs); gastro/bar keep `--ch-lux-*` champagne/amber/burgundy; glass token blur(16px)+1px gold border. Acceptance: `test_rev84_brand.py` token assertions.
@@ -73,7 +73,7 @@ Legend: `[ ]` open · `[x]` done · each task has exact file target + acceptance
 - [x] 2.3 N `includes/gastronomy.php`: menu queries, server-side combo pricing (ticket+courses+hall upgrade), in-seat eligibility by hall type, pre/post-show slot calc from `Auffuehrung`. Acceptance: pricing/slot/hall unit tests.
 - [x] 2.4 Public MVC `gastronomie` + alias `restaurant` (enum/titel/allowlist/nav): hero+kitchen status, tabs+filter pills, combos→existing checkout flow, premiere menus, in-seat menu, reservation POST (CSRF+audit+MailOutbox). Acceptance: route static test; page 200 (operator).
 - [x] 2.5 N `admin_restaurant` MVC + `restaurant.manage` in `seiten_recht_map()` + Management nav + `rbac_matrix.csv` rows. Acceptance: RBAC static test; staff denied.
-- [x] 2.6 API v2 `/gastronomy/menu`, `/gastronomy/reservations` (POST) in `app/api/index.php` + `openapi.yaml` + `docs/05_openapi/cinehaus-api-v2.yaml`. Acceptance: contract static test.
+- [x] 2.6 API v2 `/gastronomy/menu`, `/gastronomy/reservations` (POST) in `app/api/index.php` + `openapi.yaml` + `docs/reference/openapi/cinehaus-api-v2.yaml`. Acceptance: contract static test.
 
 ### S3 — Bar & lounge (Module 3)
 - [x] 3.1 Guarded schema: `BarDrink` (signature/champagne/wine/spirit/mocktail/snack, tasting notes, glass icon, film pairing, ABV, DE/EN), `BarPreorder` (reservation FK, slot pre-show/intermission, status, RecordMode); occupancy config keys. Acceptance: static SQL test.
@@ -105,7 +105,7 @@ Legend: `[ ]` open · `[x]` done · each task has exact file target + acceptance
 ### S7 — Docs & truth-sync (Module 0 close-out)
 - [x] 7.1 Split `OPEN_TOPICS_STATUS.md` (607 ln > 350 cap) then register Rev84; update `Rev83_Unified_Luxury/08_COMPLETION_STATUS.md` §5 (S20 payroll export done).
 - [x] 7.2 Topic docs: `02_Architecture…/04_integration_architecture.md`, `03_Database…/01_er_diagram…`+`02_core_schemas.md`, `04_Backend…/02_auth_and_rbac.md`+`03_endpoints_specification.md`, `05_Frontend…/03_design_system_and_theming.md`, `06_AI…/03_ai_assistant_and_prompts.md`, N `07_Cinema_Domain…/05_gastronomy_bar_lounge.md`, `08_DevOps…` modes/flags, `09_Testing…` tracker.
-- [x] 7.3 API contracts synced (v2 + internal if gateway paths added); `docs/03_guides/GUIDE.md` (guest booking, clock-in, sim training, Talk/AI); `docs/README.md` index.
-- [x] 7.4 N `docs/adr/` (index + ADR-Rev84-01…08 for D1–D8) + N `docs/PROJECT_KNOWLEDGE/` (README + 4 modules per template structure, project facts); link from wave folder.
+- [x] 7.3 API contracts synced (v2 + internal if gateway paths added); `docs/guides/03_guides/GUIDE.md` (guest booking, clock-in, sim training, Talk/AI); `docs/README.md` index.
+- [x] 7.4 N `docs/architecture/adr/` (index + ADR-Rev84-01…08 for D1–D8) + N `docs/architecture/knowledge/` (README + 4 modules per template structure, project facts); link from wave folder.
 - [x] 7.5 `README.md` + `AGENT.md` fast facts (measured counts), `current_state.md` + `development_history.md` append Rev. 84 (preserve prior), `EXECUTION_PLAN.md` pointer, finops ledger.
 - [x] 7.6 Final sweep: full unittest discover + verify_rev83.sh + code_audit + secret_scanner + wc -l cap + (operator) smoke/e2e_core_only/e2e_rbac; completion report in wave folder.

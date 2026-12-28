@@ -145,7 +145,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
   `X-CSRF-Token` (POST/DELETE), ownership checks; member + group-booking families.
 - **Internal service API v1** (`app/api/internal.php`): `X-Service-Token`, read endpoints for
   the service-mode data gateway (`app/includes/data_gateway.php`); contract
-  `docs/05_openapi/cinehaus-internal-api-v1.yaml`.
+  `docs/reference/openapi/cinehaus-internal-api-v1.yaml`.
 - **JSON endpoints:** `chat_status` · `chat_send` · `chat_vorschlaege` · `chat_kontakt` ·
   `chat_mgmt_send` · `chat_mgmt_status` · `api_rev85` (movie search, editions, fan-shop,
   hall-tech).
@@ -169,7 +169,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
 - **Host mocks** via `dev_and_test/simulations/simctl.sh`: paypal :8181 · stripe :8182 ·
   credit_card :8183 · mail :8184 (+ SMTP 2525).
 - **Consolidation blueprint:** multi-function `fcms-sim-*` containers (blueprint only —
-  `docs/Deepdrift_Reports/03_50_Simulation_Containers_Consolidation_Naming_and_Features.md`).
+  `docs/reference/deepdrift_reports/03_50_Simulation_Containers_Consolidation_Naming_and_Features.md`).
 - **Registries:** `container_registry.json` v2 (GUIs) + legacy `stack_registry.json`
   (web Sim Deck) — dual-registry drift is a known open topic.
 
@@ -209,7 +209,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
   + initial `mgmt` admin only, no demo data; schema via root import
   (`app/sql/00_setup_db_and_users.sql` → `cinehausdb.sql`), app DB user `cinehaus_app`
   DML-only.
-- **Runbooks:** `docs/operations/production_runbook.md` · `initial_configuration.md` ·
+- **Runbooks:** `docs/guides/operations/production_runbook.md` · `initial_configuration.md` ·
   `safe_updates.md` · `backup_recovery.md` · `prod_5container_deploy.md`.
 - **Handover boundary:** Dev/Test → Production only via a checksummed handover package
   executed by a human operator (`AGENTS.md` §2e). Secrets from `.env` only; backups
@@ -220,6 +220,6 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
 - A wave landing a new capability updates the matching group here in the same change.
 - No undated counts in this file — dated measurements belong to
   `SYSTEM_OVERVIEW_AND_SITEMAP.md`.
-- Detailed slice specs: `docs/01_project_topics/` · domain deep dives:
-  `docs/01_project_topics/07_Cinema_Domain_and_Features/` (ticketing, screening, POS,
+- Detailed slice specs: `docs/project/topics/` · domain deep dives:
+  `docs/project/topics/07_Cinema_Domain_and_Features/` (ticketing, screening, POS,
   hardware, gastronomy, Dolibarr integration).

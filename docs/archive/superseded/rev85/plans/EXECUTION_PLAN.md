@@ -29,7 +29,7 @@
 ## 2. Slice Checklists
 
 ### [x] Slice 0 — Brownfield Template Guardrails — DONE
-- [x] Check existing: AGENTS.md ✔, PROJECT_PROFILE.yaml ✔, workflows/05-vertical-slice-protocol.md ✔, docs/finops/ledger.md ✔
+- [x] Check existing: AGENTS.md ✔, PROJECT_PROFILE.yaml ✔, workflows/05-vertical-slice-protocol.md ✔, docs/reference/finops/ledger.md ✔
 - [x] Copy missing from template: `blueprints/testing/layout-regression.md` ✔ created, `skills/localization-i18n/SKILL.md` ✔ created
 - NOTE: No git commit per project AGENT.md §11c (git writes manual by user; rule overrides conflicting instructions)
 
@@ -65,7 +65,7 @@
 - Node CLI not installed → JS files checked by re-read only
 - No git commits (AGENT.md §11c forbids; manual by user)
 
-### Guideline compliance pass (docs/guidelines/CODING_GUIDELINES.md)
+### Guideline compliance pass (docs/architecture/guidelines/CODING_GUIDELINES.md)
 - ✅ **`python3 dev_and_test/tools_dev/code_audit.py` → exit 0** ("clean – baseline-tolerated")
   - started at 198 `long-line` findings → 0 above baseline after reflowing all long `__t('de','en')` calls
   - 234 lines auto-reflowed into multi-line `__t()` calls with chunked string concatenation
@@ -115,7 +115,7 @@ After each slice: mark `[x]` above → `php -l` on changed PHP → grep audit �
 ## 6. Rev. 72 Addendum — Slices 1–7 (22.12.2026, ACT MODE)
 
 Executed per `PLAN.md` · `TASKS.md` · `HANDOFF_CHECKLIST.md`; root causes in
-`BUG_FIX_LOG.md`; full narrative in `docs/04_status_and_history/development_history.md` §6.
+`BUG_FIX_LOG.md`; full narrative in `docs/reference/status_history/development_history.md` §6.
 
 | # | Slice | Status | Key artefacts |
 |---|---|---|---|
@@ -152,5 +152,5 @@ Verification: `code_audit.py` clean; PHP syntax verified structurally (no PHP CL
 ## Rev. 84 pointer (2026-12-24)
 
 CineHouse Enterprise Expansion — plan, slices, decisions and completion report:
-`docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md` and
+`docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md` and
 `09_COMPLETION_REPORT.md`.

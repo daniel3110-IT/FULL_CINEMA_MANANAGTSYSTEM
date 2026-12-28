@@ -14,7 +14,7 @@
 > collapsible POS film-select, **Rev. 83** unified luxury UI + MariaDB isolation +
 > 5-container split, **Rev. 84** CineHouse expansion (gastronomy/bar/payroll),
 > **Rev. 85** IAM/i18n/multi-instance hub + standalone ContainerControl
-> (see `docs/04_status_and_history/development_history.md`).
+> (see `docs/reference/status_history/development_history.md`).
 
 ## Repository overview
 
@@ -46,16 +46,15 @@ FULL_CINEMA_MANANAGTSYSTEM/
 ├── dev_and_test/               # Full dev tooling: docker_containers/ (full dev stack, apps split, sim fleet),
 │                               #   tests/, simulations/, services/sim_base/, cinema_containercontrol_py/
 │                               #   (standalone GUI), tools_dev/ (docker proxy, code audit), credentials/
-├── docs/                       # All project documentation (English)
-│   ├── setup/                  #   quick_start.md (clean), seed_dev_test.md (demo), troubleshooting.md
-│   ├── guidelines/             #   binding rules: CODING_GUIDELINES, GUIDELINES, ARCHITECTURE, DESIGN_SYSTEM
-│   ├── 01_project_topics/      #   open topics, status, audit reports (incl. 99_Unsort/AUDIT_AND_CLEANUP_REPORT.md)
-│   ├── 02_architecture_and_design/
-│   ├── 03_guides/              #   test-environment + production guides
-│   ├── 04_status_and_history/  #   current state, change history, effort estimate
-│   ├── operations/             #   backup & recovery, production runbook, safe updates
-│   └── finops/                 #   AI development cost ledger
-├── workflows/                  # AI agent slice protocol (roles: docs/00_PROJECT_TEMPLATES/roles/)
+├── docs/                       # All project documentation (English) — index: docs/README.md
+│   ├── architecture/           #   agent-routing, coding-guidelines, ADRs, knowledge base
+│   │   └── guidelines/         #     frozen copies: GUIDELINES, CODING_GUIDELINES, ARCHITECTURE, DESIGN_SYSTEM
+│   ├── guides/                 #   setup/ (quick_start, seed_dev_test), operations/ runbooks, 03_guides/ production guides
+│   ├── project/topics/         #   open topics, wave registers, audit reports (99_undievinet/)
+│   ├── archive/                #   architecture_v2/, flach/, legacy/, superseded/
+│   ├── reference/              #   status_history/, finops/ ledger, deepdrift_reports/, openapi/
+│   └── templates/              #   requirement/document templates + template-library snapshots
+├── workflows/                  # AI agent slice protocol (roles: docs/templates/roles/)
 ├── AGENTS.md · AGENT.md        # Binding agent execution contract + project operating rules
 ├── PROJECT_PROFILE.yaml        # Capability & tool binding for AI agents
 ├── LICENSE                     # MIT
@@ -70,7 +69,7 @@ cp .env.example .env    # set KINO_DB_PASS (+ KINO_DB_ROOT_USER/PASS for DDL)
 # 1) DB account + grants (root):      mariadb -u root < app/sql/00_setup_db_and_users.sql
 # 2) Clean install (schema, demo rows skipped, initial admin only):
 php app/cli/install_clean.php --login='admin' --password='<strong-min-10-chars>'
-# 3) Serve app/ with Apache (DocumentRoot). Full guide: docs/setup/quick_start.md
+# 3) Serve app/ with Apache (DocumentRoot). Full guide: docs/guides/setup/quick_start.md
 ```
 
 The clean install provisions **only** the website admin (`Rolle='mgmt'`) and the
@@ -90,7 +89,7 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 - Full dev stack (LDAP, Nextcloud, Stalwart, payment simulators, Control Center):
   `dev_and_test/docker_containers/` — see `dev_and_test/README.md`.
 - Dev/Test seed bundle (Mode B, never production): `database/seeds/dev_test/`.
-- Guides: `docs/setup/quick_start.md` · `docs/setup/seed_dev_test.md`.
+- Guides: `docs/guides/setup/quick_start.md` · `docs/guides/setup/seed_dev_test.md`.
 
 ## Tech stack
 
@@ -108,14 +107,15 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 ## Documentation map
 
 - Feature catalogue (grouped: features · simulation fleet · Dev/Test · production): [`FEATURES.md`](FEATURES.md)
+- Agent contract: [`AGENTS.md`](AGENTS.md) · [`AGENT.md`](AGENT.md) — template-library alignment table in `AGENT.md` §11d (local template library `../AI_PROJECT_TEMPLATES`, v1.13.0)
 - Start here: [`docs/README.md`](docs/README.md)
-- Setup: [`docs/setup/quick_start.md`](docs/setup/quick_start.md) (clean) ·
-  [`docs/setup/seed_dev_test.md`](docs/setup/seed_dev_test.md) (seeded)
-- Operations: [`docs/operations/production_runbook.md`](docs/operations/production_runbook.md)
-- Guidelines (binding): [`docs/guidelines/CODING_GUIDELINES.md`](docs/guidelines/CODING_GUIDELINES.md)
-- Open topics & audit: [`docs/01_project_topics/`](docs/01_project_topics/)
-- Latest audit: [`docs/01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
-- Deepdrift audit (2026-12-24): [`docs/Deepdrift_Reports/`](docs/Deepdrift_Reports/) · root system docs:
+- Setup: [`docs/guides/setup/quick_start.md`](docs/guides/setup/quick_start.md) (clean) ·
+  [`docs/guides/setup/seed_dev_test.md`](docs/guides/setup/seed_dev_test.md) (seeded)
+- Operations: [`docs/guides/operations/production_runbook.md`](docs/guides/operations/production_runbook.md)
+- Guidelines (binding): [`docs/architecture/guidelines/CODING_GUIDELINES.md`](docs/architecture/guidelines/CODING_GUIDELINES.md)
+- Open topics & audit: [`docs/project/topics/`](docs/project/topics/)
+- Latest audit: [`docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
+- Deepdrift audit (2026-12-24): [`docs/reference/deepdrift_reports/`](docs/reference/deepdrift_reports/) · root system docs:
   [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md) ·
   [`DOCKER_AND_INFRASTRUCTURE.md`](DOCKER_AND_INFRASTRUCTURE.md) ·
   [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
@@ -127,7 +127,7 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
   `app/config.php` contains no hardcoded passwords. Rotate all passwords before going live.
 - The DB app user `cinehaus_app` is **DML-only** by design (no DDL) — schema changes as root.
 - `dev_and_test/credentials/` holds **fictional** dev-test logins only; production never imports it.
-- See [`docs/03_guides/GUIDE_Production.md`](docs/03_guides/GUIDE_Production.md) (production checklist).
+- See [`docs/guides/03_guides/GUIDE_Production.md`](docs/guides/03_guides/GUIDE_Production.md) (production checklist).
 
 ## License
 
@@ -138,7 +138,7 @@ MIT — see [`LICENSE`](LICENSE). Third-party content (movie posters, fonts) kee
 Public brand **CineHouse**: luxury gastronomy & bar pages, workforce surcharges & DATEV cost
 centers, dev/sim account isolation, optional Nextcloud Talk page and an RBAC-scoped management
 AI chat. Wave register:
-`docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
+`docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
 
 ## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
 
@@ -148,5 +148,5 @@ staff seed (`app/cli/seed_rev85.php`), multi-instance service hub
 navigation, routes `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templates`,
 `admin_halltech`, `admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; standalone
 **Cinema ContainerControl** GUI (`dev_and_test/cinema_containercontrol/`).
-Deepdrift audit (2026-12-24): root system docs + reports in `docs/Deepdrift_Reports/`.
+Deepdrift audit (2026-12-24): root system docs + reports in `docs/reference/deepdrift_reports/`.
 Feature catalogue: [`FEATURES.md`](FEATURES.md) · dated metrics: [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md).

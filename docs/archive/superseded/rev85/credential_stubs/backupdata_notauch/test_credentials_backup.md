@@ -6,13 +6,13 @@
 > [`credentials.json`](credentials/credentials.json) and `env_test.example`.
 > Import contract, append rule and production boundary: `dev_and_test/credentials/00_README.md`.
 > **Rev. 61:** POS payment simulator container `cinehaus-pos-simulator` (`services/pos_payment_simulator/`,
-> `--profile sim`, `http://127.0.0.1:9090`; API contract: `docs/01_project_topics/_project-templates/02b_pos_payment_simulator_container.md`).
+> `--profile sim`, `http://127.0.0.1:9090`; API contract: `docs/project/topics/_project-templates/02b_pos_payment_simulator_container.md`).
 >
 > **Scope:** This file contains **fictional test/demo data only**
 > and is intentionally committed (removed from `.gitignore` in Rev. 24).
 > Real, machine-specific secrets (DB password, real admin logins, API tokens)
 > live **exclusively in the local `.env`** (gitignored, template: `.env.example`).
-> Full setup guide: [`../docs/03_guides/GUIDE_Test_Environment.md`](../docs/03_guides/GUIDE_Test_Environment.md).
+> Full setup guide: [`../docs/guides/03_guides/GUIDE_Test_Environment.md`](../docs/guides/03_guides/GUIDE_Test_Environment.md).
 >
 > ⚠️ **Legacy body below:** kept as historical reference until trimmed — for new work
 > use `dev_and_test/credentials/` (single source: `credentials.json`).
@@ -306,7 +306,7 @@ Rev. 39: `admins` (global admin) + 8 roles `theater_management`,
 `program_planning`, `box_office`, `admission`, `concessions_bar`,
 `projectionists`, `marketing_events`, `accounting` – plus the legacy alias
 `service_staff` (one revision only). Role mapping → webapp/NC:
-`docs/02_architecture_and_design/06_integration_decoupling_rev39.md` §3.
+`docs/archive/architecture_v2/06_integration_decoupling_rev39.md` §3.
 
 ### 7.4 URLs & Ports (Rev. 39)
 

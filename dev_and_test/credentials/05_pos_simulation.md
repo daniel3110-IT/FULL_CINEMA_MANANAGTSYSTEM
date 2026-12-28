@@ -6,7 +6,7 @@
 > (`services/pos_payment_simulator/`, profile `sim`, `http://127.0.0.1:9090`) provides the
 > same Bar/Karte outcomes over HTTP/JSON when the `pos_sim` flag + `POS_SIM_BASE_URL` are set.
 > The file-based state below remains the offline fallback. Details:
-> `docs/01_project_topics/_project-templates/02b_pos_payment_simulator_container.md`.
+> `docs/project/topics/_project-templates/02b_pos_payment_simulator_container.md`.
 
 ## Terminal state file
 

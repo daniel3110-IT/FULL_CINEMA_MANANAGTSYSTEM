@@ -16,4 +16,4 @@ Clean/production install (Mode A): `php app/cli/install_clean.php` — schema
 without any demo/test rows plus the mandatory initial website admin account.
 
 Quick Docker Dev/Test stack: `bash scripts/test_setup.sh [--clean|--with-demo]`
-(see `docker-compose.dev.yml`, `scripts/README.md`, `docs/setup/`).
+(see `docker-compose.dev.yml`, `scripts/README.md`, `docs/guides/setup/`).

@@ -29,7 +29,7 @@ Status: all slices **done** (2026-12-27). Tick a box only when its gate is green
 
 ## Slice 4 — Documentation + verification
 - [x] `README.md` (prereqs, venv, startup, structure, tuning, troubleshooting, migration)
-- [x] `docs/03_guides/GUIDE_ContainerControl_Py.md` (architecture, startup/usage, tuning, troubleshooting, migration)
+- [x] `docs/guides/03_guides/GUIDE_ContainerControl_Py.md` (architecture, startup/usage, tuning, troubleshooting, migration)
 - [x] `run.sh`, `requirements.txt`, `.gitignore`
 - [x] `tests/test_core.py` — 32 unit tests, all green ✅
 - [x] `python3 -m unittest discover -s tests` → OK (32 tests) ✅

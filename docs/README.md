@@ -1,15 +1,36 @@
 # CINEHAUS — Documentation Hub (Index)
 
 Central entry point for the project documentation. **Language: English only.**
-Last updated: 2026-12-21 (Rev. 65 — documentation overhaul).
+Last updated: 2026-12-28 (**documentation audit & restructure** — see [`DOCS_REPORT.md`](DOCS_REPORT.md)).
 
 Project overview & quickstart: [`../README.md`](../README.md) ·
 Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
-> **Single source of truth for active work:** [`01_project_topics/`](01_project_topics/).
-> Older hubs were consolidated into the 9-domain structure; the remaining legacy
-> folders (`02_architecture_and_design/`, `flach/`, `legacy/`) are archived —
-> see [`archive/`](archive/README.md).
+> **Single source of truth for active work:** [`project/topics/`](project/topics).
+> Older hubs were consolidated into the 9-domain structure; legacy folders live
+> under [`archive/`](archive/README.md) — reference only.
+
+---
+
+## 0. Structure (simplified 2026-12-28 — 8 directories)
+
+| Directory | Content |
+|---|---|
+| [`guides/`](guides/README.md) | all how-to guides — `setup/` · `operations/` (production, AI-free) · `03_guides/` |
+| [`architecture/`](architecture/README.md) | updated architecture · coding guidelines · agent routing · `guidelines/` · `adr/` · `knowledge/` |
+| [`project/`](project/README.md) | active hub — `topics/` (9 domains + wave registers) · `requirements/` |
+| [`reference/`](reference/README.md) | `status_history/` · `finops/` · `deepdrift_reports/` · `deepdrift_exports/` · `openapi/` · `workflows/` |
+| [`templates/`](templates/00_README.md) | requirement-lifecycle templates (formerly `00_PROJECT_TEMPLATES/`) |
+| [`toolbox/`](toolbox/README.md) | ENV_SETUP template + **free generators** (`generators/`) + **asset pipelines** (`pipelines/`) + **scripts** (`scripts/`) |
+| [`toolbox/scripts/`](toolbox/scripts/README.md) | template copies of repo `scripts/` — Dev/Test one-command helpers · production preflight · Dolibarr gastroseeders · asset pipeline scripts |
+| [`assets/`](assets/README.md) | generated visual assets (avatars, mascots, icons, photos, fonts) |
+| [`archive/`](archive/README.md) | superseded — `legacy/` · `flach/` · `architecture_v2/` (reference only) |
+
+**Highlights:** free generators → [`toolbox/generators/README.md`](toolbox/generators/README.md) ·
+asset pipelines → [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) ·
+generated asset storage → [`assets/README.md`](assets/README.md) ·
+audit report → [`DOCS_REPORT.md`](DOCS_REPORT.md) ·
+updated architecture → [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md).
 
 ---
 
@@ -17,107 +38,138 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
 | Need | Read |
 |---|---|
+| Documentation audit report (2026-12-28) | [`DOCS_REPORT.md`](DOCS_REPORT.md) |
+| Free generator tools (15 tools index) | [`toolbox/generators/README.md`](toolbox/generators/README.md) |
+| Asset pipelines (ComfyUI + fallbacks) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
+| Generated asset storage & naming | [`assets/README.md`](assets/README.md) |
+| Updated architecture (Rev. 97+) | [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md) |
 | Project overview, stack, quickstart | [`../README.md`](../README.md) |
 | Feature catalogue (grouped: features · simulation fleet · Dev/Test · production) | [`../FEATURES.md`](../FEATURES.md) |
 | Agent behaviour contract & rules | [`../AGENT.md`](../AGENT.md) |
-| Active work hub (planning, slices, status) | [`01_project_topics/README.md`](01_project_topics/README.md) |
-| Implementation status tracker | [`01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](01_project_topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
-| Dev/Test setup (clean database) | [`setup/quick_start.md`](setup/quick_start.md) |
-| Dev/Test setup (seed dataset) | [`setup/seed_dev_test.md`](setup/seed_dev_test.md) |
-| Media & test assets: Production-clean vs. Dev/Test-seeded | [`setup/media_assets.md`](setup/media_assets.md) |
-| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](01_project_topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
-| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`01_project_topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](01_project_topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
-| Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`Deepdrift_Reports/`](Deepdrift_Reports/) · export: [`Deepdrift_Chat_Exports/`](Deepdrift_Chat_Exports/) |
+| Active work hub (planning, slices, status) | [`project/topics/README.md`](project/topics/README.md) |
+| Implementation status tracker | [`project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
+| Dev/Test setup (clean database) | [`guides/setup/quick_start.md`](guides/setup/quick_start.md) |
+| Dev/Test setup (seed dataset) | [`guides/setup/seed_dev_test.md`](guides/setup/seed_dev_test.md) |
+| Media & test assets: Production-clean vs. Dev/Test-seeded | [`guides/setup/media_assets.md`](guides/setup/media_assets.md) |
+| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
+| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
+| Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`reference/deepdrift_reports/`](reference/deepdrift_reports) · export: [`reference/deepdrift_exports/`](reference/deepdrift_exports) |
 | Root system docs (Deepdrift 2026-12-24) | [`../SYSTEM_OVERVIEW_AND_SITEMAP.md`](../SYSTEM_OVERVIEW_AND_SITEMAP.md) · [`../DOCKER_AND_INFRASTRUCTURE.md`](../DOCKER_AND_INFRASTRUCTURE.md) · [`../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) · [`../INTERFACES_AND_DEPRECATED_AUDIT.md`](../INTERFACES_AND_DEPRECATED_AUDIT.md) |
-| Production deployment (AI-free runbook) | [`operations/production_runbook.md`](operations/production_runbook.md) |
-| Production 5-container Docker stack (Rev. 83, human-run) | [`operations/prod_5container_deploy.md`](operations/prod_5container_deploy.md) |
-| Safe production updates | [`operations/safe_updates.md`](operations/safe_updates.md) |
-| Backup & recovery | [`operations/backup_recovery.md`](operations/backup_recovery.md) |
-| FinOps ledger & effort report | [`finops/ledger.md`](finops/ledger.md) · [`04_status_and_history/effort_estimate_ai_vs_developers.md`](04_status_and_history/effort_estimate_ai_vs_developers.md) |
-| Management Center redesign & SSO audit (Rev. 92) | [`01_project_requirements/requirement_mgmt_center_redesign/`](01_project_requirements/requirement_mgmt_center_redesign/) |
-| Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`01_project_requirements/requirement_webadmin_rbac_and_main_test_account/`](01_project_requirements/requirement_webadmin_rbac_and_main_test_account/) |
-| Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](01_project_requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/) |
-| Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`comfyui-asset-spec.md`](comfyui-asset-spec.md) |
-| Asset generation routes, fallbacks & ComfyUI recovery (Rev. 99) | [`asset_generation/README.md`](asset_generation/README.md) |
-| 2D vector floor plan & interactive seat-map blueprint spec (Rev. 104) | [`02_architecture_and_design/09_vector_floorplan_spec/README.md`](02_architecture_and_design/09_vector_floorplan_spec/README.md) |
+| Production deployment (AI-free runbook) | [`guides/operations/production_runbook.md`](guides/operations/production_runbook.md) |
+| Production 5-container Docker stack (Rev. 83, human-run) | [`guides/operations/prod_5container_deploy.md`](guides/operations/prod_5container_deploy.md) |
+| Safe production updates | [`guides/operations/safe_updates.md`](guides/operations/safe_updates.md) |
+| Backup & recovery | [`guides/operations/backup_recovery.md`](guides/operations/backup_recovery.md) |
+| FinOps ledger & effort report | [`reference/finops/ledger.md`](reference/finops/ledger.md) · [`reference/status_history/effort_estimate_ai_vs_developers.md`](reference/status_history/effort_estimate_ai_vs_developers.md) |
+| Management Center redesign & SSO audit (Rev. 92) | [`project/requirements/requirement_mgmt_center_redesign/`](project/requirements/requirement_mgmt_center_redesign) |
+| Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`project/requirements/requirement_webadmin_rbac_and_main_test_account/`](project/requirements/requirement_webadmin_rbac_and_main_test_account) |
+| Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`project/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](project/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui) |
+| Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`toolbox/pipelines/comfyui-asset-spec.md`](toolbox/pipelines/comfyui-asset-spec.md) |
+| Asset generation routes, fallbacks & ComfyUI recovery (Rev. 99) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
+| 2D vector floor plan & interactive seat-map blueprint spec (Rev. 104) | [`archive/architecture_v2/09_vector_floorplan_spec/README.md`](archive/architecture_v2/09_vector_floorplan_spec/README.md) |
 
 ---
 
 ## 2. Documentation tree
 
-### 2.1 Active hub — `01_project_topics/` (English, 9 domains)
+### 2.1 Active hub — `project/topics/` (English, 9 domains)
 
 | Domain | Content |
 |---|---|
-| [`01_Vision_and_Concept/`](01_project_topics/01_Vision_and_Concept/) | vision, business model, personas, roadmap, intake queue, active tasks |
-| [`02_Architecture_and_SystemDesign/`](01_project_topics/02_Architecture_and_SystemDesign/) | C4 overview, tech stack & ADRs, slice blueprints |
-| [`03_Database_and_DataModels/`](01_project_topics/03_Database_and_DataModels/) | ERD, core schemas, tenant isolation & indexing |
-| [`04_Backend_and_API/`](01_project_topics/04_Backend_and_API/) | API guidelines, auth & RBAC, endpoint specs, webhooks |
-| [`05_Frontend_and_UI_UX/`](01_project_topics/05_Frontend_and_UI_UX/) | UI architecture, wireframes, design system & theming |
-| [`06_AI_and_Automation/`](01_project_topics/06_AI_and_Automation/) | AI use cases, dynamic pricing, assistant prompts |
-| [`07_Cinema_Domain_and_Features/`](01_project_topics/07_Cinema_Domain_and_Features/) | ticketing & seat engine, screening programming, POS & concessions, hardware |
-| [`08_DevOps_Security_and_Deployment/`](01_project_topics/08_DevOps_Security_and_Deployment/) | infrastructure, CI/CD, security & GDPR |
-| [`09_Testing_QA_and_Operations/`](01_project_topics/09_Testing_QA_and_Operations/) | testing strategy, QA checklist, runbooks, implementation tracker |
+| [`01_Vision_and_Concept/`](project/topics/01_Vision_and_Concept) | vision, business model, personas, roadmap, intake queue, active tasks |
+| [`02_Architecture_and_SystemDesign/`](project/topics/02_Architecture_and_SystemDesign) | C4 overview, tech stack & ADRs, slice blueprints |
+| [`03_Database_and_DataModels/`](project/topics/03_Database_and_DataModels) | ERD, core schemas, tenant isolation & indexing |
+| [`04_Backend_and_API/`](project/topics/04_Backend_and_API) | API guidelines, auth & RBAC, endpoint specs, webhooks |
+| [`05_Frontend_and_UI_UX/`](project/topics/05_Frontend_and_UI_UX) | UI architecture, wireframes, design system & theming |
+| [`06_AI_and_Automation/`](project/topics/06_AI_and_Automation) | AI use cases, dynamic pricing, assistant prompts |
+| [`07_Cinema_Domain_and_Features/`](project/topics/07_Cinema_Domain_and_Features) | ticketing & seat engine, screening programming, POS & concessions, hardware |
+| [`08_DevOps_Security_and_Deployment/`](project/topics/08_DevOps_Security_and_Deployment) | infrastructure, CI/CD, security & GDPR |
+| [`09_Testing_QA_and_Operations/`](project/topics/09_Testing_QA_and_Operations) | testing strategy, QA checklist, runbooks, implementation tracker |
 
-Top-level documents: [`_New_Topics.md`](01_project_topics/_New_Topics.md) (wave spec) ·
-[`Open_New_Topics.md`](01_project_topics/Open_New_Topics.md) (task checklist) ·
-[`IMPLEMENTATION_STATUS.md`](01_project_topics/IMPLEMENTATION_STATUS.md) (wave status) ·
-[`_project-templates/`](01_project_topics/_project-templates/) (wave templates).
-Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](01_project_topics/00_OPEN_TOPICS/00_EXECUTION_PLAN.md)
+Top-level documents: [`_New_Topics.md`](project/topics/_New_Topics.md) (wave spec) ·
+[`Open_New_Topics.md`](project/topics/Open_New_Topics.md) (task checklist) ·
+[`IMPLEMENTATION_STATUS.md`](project/topics/IMPLEMENTATION_STATUS.md) (wave status) ·
+[`_project-templates/`](project/topics/_project-templates) (wave templates).
+Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/00_EXECUTION_PLAN.md)
 — Cinema Control Center, RBAC/LDAP, massive seed engine, simulator mesh, Nextcloud/ERP, Control GUI
 (open-topics index, specs pending Act Mode).
 **Rev. 83 wave (unified luxury UI/UX · MariaDB isolation · 5-container split):**
-[`00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md`](01_project_topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md)
+[`00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md)
 — audit report · design-system spec · target architecture · slice plan · ADRs · database strategy · auth domains.
 **Rev. 87 wave (stack · auth · routing · ContainerControl remediation):**
-[`00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md`](01_project_topics/00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md)
+[`00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md)
 — .env/compose fix · Authentik startup fix · LDAP-only staff · unified login (no SSO button) · split-stack :8081/:8098/:8099/:8100 · Rust GUI scale & legacy cleanup.
 **Rev. 91 wave (cinemagsys rename · English schema · `members` table):**
-[`10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md`](01_project_topics/10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md)
+[`10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md`](project/topics/10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md)
 — database `cinemagsys` (was `cinodamenDB`), `cinemagsys-*` containers/volumes/network, `Benutzer`→`members` · full old→new mapping:
-[`10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md`](01_project_topics/10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md).
+[`10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md`](project/topics/10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md).
 
-### 2.2 Setup & operations (new, Rev. 65)
+### 2.2 Guides — `guides/` (setup & operations)
 
 | Folder | Content |
 |---|---|
-| [`setup/`](setup/) | Dev/Test environment: clean setup, seed dataset, media assets (Rev. 66), troubleshooting |
-| [`operations/`](operations/) | Production: deployment runbook, initial configuration, safe updates, backup & recovery |
+| [`guides/setup/`](guides/setup) | Dev/Test environment: clean setup, seed dataset, media assets (Rev. 66), troubleshooting |
+| [`guides/operations/`](guides/operations) | Production: deployment runbook, initial configuration, safe updates, backup & recovery |
+| [`guides/03_guides/`](guides/03_guides) | legacy platform guides: test environ, production, LDAP auth, Stalwart mail, system deps |
 
 ### 2.3 Reference & governance
 
 | Path | Content |
 |---|---|
-| [`guidelines/`](guidelines/) | agent routing, coding rules, architecture, prompt templates, design system, infrastructure, language & RBAC governance, security audit, testing & QA |
-| [`03_guides/`](03_guides/) | test-environment guide, production guide, LDAP auth, Stalwart mail, system dependencies |
-| [`04_status_and_history/`](04_status_and_history/) | current state, development history, change system, effort estimate, SaaS outlook |
-| [`05_openapi/`](05_openapi/) | `cinehaus-api-v2.yaml` (OpenAPI 3.1.0, target structure) |
-| [`finops/`](finops/) | `ledger.md` — single budget source (caps, model routing, usage ledger) |
-| [`00_PROJECT_TEMPLATES/_project-templates/`](00_PROJECT_TEMPLATES/_project-templates/) | template suite for new projects (AGENTS.md, blueprints, roles, skills, workflows) |
-| [`00_PROJECT_TEMPLATES/`](00_PROJECT_TEMPLATES/) | global requirement-lifecycle templates |
+| [`architecture/guidelines/`](architecture/guidelines) | agent routing, coding rules, architecture, prompt templates, design system, infrastructure, language & RBAC governance, security audit, testing & QA |
+| [`guides/03_guides/`](guides/03_guides) | test-environment guide, production guide, LDAP auth, Stalwart mail, system dependencies |
+| [`reference/status_history/`](reference/status_history) | current state, development history, change system, effort estimate, SaaS outlook |
+| [`reference/openapi/`](reference/openapi) | `cinehaus-api-v2.yaml` (OpenAPI 3.1.0, target structure) |
+| [`reference/finops/`](reference/finops) | `ledger.md` — single budget source (caps, model routing, usage ledger) |
+| [`templates/_project-templates/`](templates/_project-templates) | template suite for new projects (AGENTS.md, blueprints, roles, skills, workflows) |
+| [`templates/`](templates) | global requirement-lifecycle templates |
 
 ### 2.4 Archive (superseded — kept for reference)
 
 | Path | Content |
 |---|---|
-| [`archive/`](archive/README.md) | archive index: old architecture docs, old requirements/backlog, Rev. 32 flat suite, audit-fix programme |
-| [`flach/`](flach/) | Rev. 32 standardisation suite (English, 12 files) — historical reference |
-| [`legacy/`](legacy/) | old school project docs (`PLAN.md`, `LOADSHEET.md`, `UI_MODERNIZATION.md`), intentionally unmaintained |
-| `02_architecture_and_design/` | superseded architecture docs — see [`archive/README.md`](archive/README.md) |
+| [`archive/`](archive/README.md) | archive index: old architecture docs, old requirements/backlog, audit-fix programme |
+| [`archive/flach/`](archive/flach) | Rev. 32 standardisation suite (English, 12 files) — historical reference |
+| [`archive/legacy/`](archive/legacy) | old school project docs (`PLAN.md`, `LOADSHEET.md`, `UI_MODERNIZATION.md`), intentionally unmaintained |
+| [`archive/architecture_v2/`](archive/architecture_v2) | superseded architecture docs (formerly `archive/architecture_v2/`) |
+
+### 2.5 Toolbox & assets (former environments/, 2026-12-28)
+
+| Path | Content |
+|---|---|
+| [`toolbox/`](toolbox/README.md) | ENV_SETUP template + **free generator tools hub** ([`generators/README.md`](toolbox/generators/README.md)) + ComfyUI asset pipelines |
+| [`toolbox/generators/avatars-realistic.md`](toolbox/generators/avatars-realistic.md) | realistic staff/customer portraits (ThisPersonDoesNotExist) |
+| [`toolbox/generators/characters-stylized.md`](toolbox/generators/characters-stylized.md) | stylized characters & cinema mascots (Perchance) |
+| [`toolbox/generators/icons-favicons.md`](toolbox/generators/icons-favicons.md) | icons & favicons (Favicon.io · Flaticon · Noun Project) |
+| [`toolbox/generators/typography-fonts.md`](toolbox/generators/typography-fonts.md) | web fonts (Font Squirrel) |
+| [`toolbox/generators/photography-stock.md`](toolbox/generators/photography-stock.md) | stock photos (Unsplash DE) |
+| [`toolbox/generators/fake-identities.md`](toolbox/generators/fake-identities.md) | fake identities & German documents (Dev/Test) |
+| [`toolbox/generators/employment-certificates.md`](toolbox/generators/employment-certificates.md) | employment certificates (Dev/Test) |
+| [`toolbox/generators/legal-pages.md`](toolbox/generators/legal-pages.md) | Impressum generator |
+| [`toolbox/generators/placeholder-text.md`](toolbox/generators/placeholder-text.md) | Lorem Ipsum DE |
+| [`toolbox/generators/public-apis.md`](toolbox/generators/public-apis.md) | public API discovery |
+| [`toolbox/generators/nextcloud-test-data.md`](toolbox/generators/nextcloud-test-data.md) | Nextcloud test-data simulation — Word/Excel/PPT/EML company scenario (recipe + scripts) |
+| [`toolbox/generators/universal-simulation.md`](toolbox/generators/universal-simulation.md) | universal simulation architecture — 1 data core (`simulation_welt.json`) + adapters (CSV · Nextcloud · Dolibarr REST) |
+| [`toolbox/generators/universal-all-in-one.md`](toolbox/generators/universal-all-in-one.md) | all-in-one simulation — project profiles · SQLite/SQL/NoSQL · PNG icons · PDF + XRechnung XML · Word/Excel/EML · FastAPI `--serve` |
+| [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) | asset routes A–E, decision tree (Rev. 99) |
+| [`toolbox/pipelines/comfyui-asset-spec.md`](toolbox/pipelines/comfyui-asset-spec.md) | full ComfyUI asset generation spec (Rev. 99, 242 lines) |
+| [`toolbox/pipelines/comfyui-pipeline.md`](toolbox/pipelines/comfyui-pipeline.md) | condensed agent-facing ComfyUI pipeline summary |
+| [`toolbox/pipelines/fallback-routes.md`](toolbox/pipelines/fallback-routes.md) | PhotoCraft / VectorCraft / PDFCraft / Tier-1 generators |
+| [`toolbox/pipelines/comfyui-recovery.md`](toolbox/pipelines/comfyui-recovery.md) | ComfyUI abort, recovery & fast settings |
+| [`assets/`](assets/README.md) | generated visual asset storage — `avatars/`, `mascots/`, `icons/`, `photos/`, `fonts/` with naming conventions & prompt library |
 
 ---
 
 ## 3. Documentation rules (single source of truth)
 
 - **One topic, one home:** on duplicates the newer, consolidated document wins.
-  `01_project_topics/` is the active hub; older folders are archived.
+  `project/topics/` is the active hub; older folders are archived.
 - **No copies** in subfolders — on rename/move update all references.
 - **English only** — German is allowed solely inside quoted UI labels, DB values and seeded data.
 - **Dated metrics** — every count/LOC carries a measurement date.
 - **Link integrity** — every relative link must resolve; broken links are a defect.
 - **Secrets** — never in docs; `../test_credentials.md` is fictional-only by design.
 - **Production is AI-free** — deployment runbooks are deterministic, human-executed
-  (`operations/`; template: `00_AI_PROJECT_TEMPLATES/blueprints/infrastructure/prod-handover-protocol.md`).
+  (`guides/operations/`; template: `00_AI_PROJECT_TEMPLATES/blueprints/infrastructure/prod-handover-protocol.md`).
 
 ---
 
@@ -130,12 +182,16 @@ Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](01_project_topic
 | [`../AGENT.md`](../AGENT.md) | operating rules for AI coding agents |
 | [`../test_credentials.md`](../test_credentials.md) | fictional demo/test credentials (pointer to `dev_and_test/credentials/`) |
 | [`../.env.example`](../.env.example) | local secrets template (real `.env` is gitignored) |
-| [`../dev_and_test/`](../dev_and_test/) | centralized dev/test assets (stack, tests, simulators, tooling) |
+| [`../dev_and_test/`](../dev_and_test) | centralized dev/test assets (stack, tests, simulators, tooling) |
 | [`../LICENSE`](../LICENSE) | MIT |
 
 ---
 
-*Updated: Rev. 65 (2026-12-21) — English index rewrite, setup/operations structure,
+*Updated: 2026-12-28 — documentation audit & restructure: simplified to 8 top-level
+directories (guides · architecture · project · reference · templates · toolbox ·
+assets · archive), toolbox/ (renamed from environments/) grouped into generators/ +
+pipelines/ + scripts/ collections, assets/ tree, ADR index, §5 integrated.
+Prior: Rev. 65 (2026-12-21) — English index rewrite, setup/operations structure,
 archive consolidation.*
 
 
@@ -149,51 +205,12 @@ archive consolidation.*
 
 
 
-## Rev. 84 additions (2026-12-24)
+## 5. Revision additions (Rev. 84–93, integrated 2026-12-28)
 
-- Decision records: `docs/adr/` (index + ADR-Rev84-01 … 08).
-- Reusable knowledge: `docs/PROJECT_KNOWLEDGE/` (README + modules 01–04).
-- Wave register + completion report: `docs/01_project_topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`.
-- New domain doc: `docs/01_project_topics/07_Cinema_Domain_and_Features/05_gastronomy_bar_lounge.md`.
-- Gates: `bash dev_and_test/tests/verify_rev84.sh` (one-command Rev. 84 sweep, mirrors verify_rev83.sh).
-
-## Rev. 85 additions (2026-12-24)
-
-- Wave registers: `01_project_topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/` (10 docs) ·
-  `01_project_topics/00_OPEN_TOPICS/Rev85_ContainerControl_Standalone/` (4 docs).
-- ADRs: `adr/ADR-Rev85-01-containercontrol-desktop-capability.md` · `adr/ADR-Rev85-decisions.md`.
-- Deepdrift audit 2026-12-24: `Deepdrift_Reports/01…06` (flat set, 6 files) + session export in
-  `Deepdrift_Chat_Exports/`; root system docs referenced in §1.
-- Measured facts (2026-12-24): 96 enum routes · 89 tables · API v1 29 labels · 38 simulation
-  services · 63 container targets · 530 unittest green.
-
-## Rev. 88 additions (2026-12-24)
-
-- Dolibarr gastronomy integration:
-  [`01_project_topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md`](01_project_topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md)
-  — REST client + 5-min JSON cache, POS product schema, 500-product seeder, UI/UX status.
-- Wave register + completion report:
-  [`01_project_topics/00_OPEN_TOPICS/Rev88_Gastronomy_Dolibarr/`](01_project_topics/00_OPEN_TOPICS/Rev88_Gastronomy_Dolibarr/00_EXECUTION_PLAN.md).
-- Unified catalog UI: shared accordion partial `app/views/gastro_catalog.php` +
-  `app/assets/js/gastronomie.js` on Restaurant / Bar & Lounge / Snacks & Getränke;
-  top-level "Gastronomie" header dropdown with active states (header + footer).
-
-## Rev. 92 additions (2026-12-25)
-
-- LDAP role consolidation 60 → 16 roles across the 6 departments; legacy `ou=groups`
-  tier (10 groups) removed; QA seed bug fixed.
-- Wave register + full old→new mapping & permission matrix:
-  [`01_project_topics/00_OPEN_TOPICS/Rev92_LDAP_Role_Consolidation/`](01_project_topics/00_OPEN_TOPICS/Rev92_LDAP_Role_Consolidation/00_EXECUTION_PLAN.md)
-  (`00_EXECUTION_PLAN.md` · `01_role_mapping_and_permission_matrix.md`).
-- Updated credentials: [`../dev_and_test/credentials/01_ldap_accounts.md`](../dev_and_test/credentials/01_ldap_accounts.md).
-
-## Rev. 93 additions (2026-12-25)
-
-- Website-Admin section: the Rev. 92 RBAC rule is now reflected in the docs — ADR-Rev83-02
-  revised (`mgmt` / mapped permission; `cinewebadmin` optional, no longer required),
-  credentials updated: [`../dev_and_test/credentials/02_app_accounts.md`](../dev_and_test/credentials/02_app_accounts.md)
-  + [`credentials.json`](../dev_and_test/credentials/credentials.json).
-- Main test account seed: `Test` / `test@example.org` is an active CineClub member —
-  year, Platinum, 999999 loyalty points (`app/cli/seed_test_data.php`).
-- Requirement + completion report:
-  [`01_project_requirements/requirement_webadmin_rbac_and_main_test_account/`](01_project_requirements/requirement_webadmin_rbac_and_main_test_account/).
+| Rev. | Key additions (paths relative to `docs/`) |
+|---|---|
+| 84 | ADR records `adr/` (ADR-Rev84-01…08) · reusable knowledge `PROJECT_KNOWLEDGE/` (modules 01–04) · wave register `project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/` · gastronomy doc `project/topics/07_Cinema_Domain_and_Features/05_gastronomy_bar_lounge.md` · gate `bash dev_and_test/tests/verify_rev84.sh` |
+| 85 | wave registers `Rev85_CineHaus_IAM_i18n_Integration/` (10 docs) + `Rev85_ContainerControl_Standalone/` (4 docs) · ADRs `adr/ADR-Rev85-*` · Deepdrift audit 2026-12-24 (`reference/deepdrift_reports/` 6 files + `reference/deepdrift_exports/`) · **measured 2026-12-24: 96 enum routes · 89 tables · 38 simulation services · 63 container targets · 530 unittest green** |
+| 88 | Dolibarr gastronomy integration `project/topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md` · wave register `Rev88_Gastronomy_Dolibarr/` · unified gastro catalog UI (`app/views/gastro_catalog.php`, `gastronomie.js`) + "Gastronomie" header dropdown |
+| 92 | LDAP role consolidation 60 → 16 roles across 6 departments (`ou=groups` removed) · `Rev92_LDAP_Role_Consolidation/` mapping + permission matrix · `../dev_and_test/credentials/01_ldap_accounts.md` |
+| 93 | Website-Admin RBAC reflected in docs (ADR-Rev83-02 revised) · main test account seed `Test`/`test@example.org` (Platinum, 999999 points, `app/cli/seed_test_data.php`) · `project/requirements/requirement_webadmin_rbac_and_main_test_account/` |
