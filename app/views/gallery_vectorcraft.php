@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 <nav class="gal-subnav" aria-label="<?= e(__t('Galerie-Unterkategorien', 'Gallery subcategories')) ?>">
     <a class="ch-btn ch-btn--small" href="<?= e(seite('gallery_vector_map')) ?>">
-        <?= icon('map-pin') ?>
+        <?= icon('cin') ?>
         <?= e(__t('Interaktiver Kino-Lageplan (Vector Map)', 'Interactive cinema map (Vector Map)')) ?>
     </a>
     <a class="ch-btn ch-btn--small ch-btn--primary" href="<?= e(seite('gallery_vectorcraft')) ?>">

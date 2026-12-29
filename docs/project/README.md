@@ -43,4 +43,4 @@
 | Doc | Path |
 |---|---|
 | Updated architecture | [`../architecture/high-level-architecture.md`](../architecture/high-level-architecture.md) |
-| Documentation audit 2026-12-28 | [`../DOCS_REPORT.md`](../DOCS_REPORT.md) |
+| Documentation audit 2026-12-28 | [`../DOCS_REPORT.md`](../reference/DOCS_REPORT.md) |

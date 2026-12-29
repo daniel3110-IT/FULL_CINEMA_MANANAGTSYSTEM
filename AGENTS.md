@@ -194,6 +194,20 @@ Binding artefacts: `docs/architecture/knowledge/README.md` · `workflows/06-open
 
 ---
 
+## 2i. Documentation, Mockups & Simulation Governance (binding)
+
+| # | Rule |
+|---|---|
+| 1 | **≤ 2 `.md` files per root** — `docs/` root, `Project_Reference/` root and every reference root hold at most 2 `.md` files; detailed docs live in subfolders. |
+| 2 | **Completed lifecycle** — move finished feature `.md` docs (requirement folders with `completion_report.md`) to `docs/completed/` immediately upon completion and mark them completed in the index; active folders (`docs/planning/`, `docs/features/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
+| 3 | **Mockups before UI** — inspect `mockups/` and `docs/design/` before implementing any UI/frontend feature (`mockups/README.md`, `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`). |
+| 4 | **≤ 15 simulation containers (total)** — merge new simulation functions into existing containers or reorganize containers by functional cohesion; never add a 16th simulation container. Shared support services count against the budget. |
+| 5 | **File cap & language** — every created/modified file < 350 lines; English only; zero secrets in docs or mockups. |
+
+Lifecycle folders: `docs/planning/` · `docs/features/` · `docs/processes/` · `docs/design/` · `docs/completed/`.
+
+---
+
 ## 3. Context hygiene (token discipline)
 
 1. **Grep before you read.** `grep -rn "symbol" <source dirs>` first; read files only after.

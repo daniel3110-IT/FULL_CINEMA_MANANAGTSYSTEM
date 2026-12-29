@@ -1,0 +1,207 @@
+# =============================================================================
+# CINEHAUS — SIMULATOR BUNDLES (Rev. 112, profile: sim, Dev/Test only)
+# 39 functions consolidated into 10 bundle containers. One container serves
+# several functions in parallel (sim_bundle multiplexer, stdlib HTTP server).
+# Existing per-function DNS names stay resolvable via network aliases.
+#
+# Start:  docker compose -f docker-compose.sim-bundles.yml --profile sim up -d
+# =============================================================================
+name: cinemagsys-dev
+
+x-logging: &dev-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3", tag: "{{.Name}}" }
+
+x-bundle-base: &bundle-base
+  build: ../services/sim_bundle
+  restart: "no"
+  profiles: ["sim"]
+  logging: *dev-logging
+
+networks:
+  ch_integration:
+    name: cinemagsys_integration
+    external: true
+
+services:
+  # 1) hardware (6 functions)
+  sim-bundle-hardware:
+    <<: *bundle-base
+    container_name: sim-bundle-hardware
+    environment:
+      SIM_BUNDLE: sim-bundle-hardware
+      SIM_GROUP: hardware
+      SIM_BUNDLE_FUNCTIONS: sim-cinema-control,sim-screen-masking,sim-3d-cinema-rig,sim-vip-seating,sim-projector-thermals,sim-saal-cctv
+      SIM_BUNDLE_PORTS: "9033,9001,9002,9003,9004,9005"
+      SIM_HEALTH_PORT: "9033"
+    networks:
+      ch_integration:
+        aliases: [sim-cinema-control, sim-screen-masking, sim-3d-cinema-rig, sim-vip-seating, sim-projector-thermals, sim-saal-cctv]
+    ports:
+      - "127.0.0.1:9033:9033"
+      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:9002:9002"
+      - "127.0.0.1:9003:9003"
+      - "127.0.0.1:9004:9004"
+      - "127.0.0.1:9005:9005"
+
+  # 2) pos (5 functions)
+  sim-bundle-pos:
+    <<: *bundle-base
+    container_name: sim-bundle-pos
+    environment:
+      SIM_BUNDLE: sim-bundle-pos
+      SIM_GROUP: pos
+      SIM_BUNDLE_FUNCTIONS: sim-tse-printer,sim-pos-hardware,sim-customer-display,sim-tip-jar,sim-cash-recycler
+      SIM_BUNDLE_PORTS: "9006,9007,9008,9009,9010"
+      SIM_HEALTH_PORT: "9006"
+    networks:
+      ch_integration:
+        aliases: [sim-tse-printer, sim-pos-hardware, sim-customer-display, sim-tip-jar, sim-cash-recycler]
+    ports:
+      - "127.0.0.1:9006:9006"
+      - "127.0.0.1:9007:9007"
+      - "127.0.0.1:9008:9008"
+      - "127.0.0.1:9009:9009"
+      - "127.0.0.1:9010:9010"
+
+  # 3) gate (3 functions)
+  sim-bundle-gate:
+    <<: *bundle-base
+    container_name: sim-bundle-gate
+    environment:
+      SIM_BUNDLE: sim-bundle-gate
+      SIM_GROUP: gate
+      SIM_BUNDLE_FUNCTIONS: sim-nfc-tap,sim-gate-turnstile,sim-wallet-pass
+      SIM_BUNDLE_PORTS: "9011,9016,9021"
+      SIM_HEALTH_PORT: "9011"
+    networks:
+      ch_integration:
+        aliases: [sim-nfc-tap, sim-gate-turnstile, sim-wallet-pass]
+    ports:
+      - "127.0.0.1:9011:9011"
+      - "127.0.0.1:9016:9016"
+      - "127.0.0.1:9021:9021"
+
+  # 4) chaos (4 functions)
+  sim-bundle-chaos:
+    <<: *bundle-base
+    container_name: sim-bundle-chaos
+    environment:
+      SIM_BUNDLE: sim-bundle-chaos
+      SIM_GROUP: chaos
+      SIM_BUNDLE_FUNCTIONS: sim-webhook-race,sim-overflow-trigger,sim-chaos-engine,sim-split-brain
+      SIM_BUNDLE_PORTS: "9012,9026,9025,9028"
+      SIM_HEALTH_PORT: "9012"
+    networks:
+      ch_integration:
+        aliases: [sim-webhook-race, sim-overflow-trigger, sim-chaos-engine, sim-split-brain]
+    ports:
+      - "127.0.0.1:9012:9012"
+      - "127.0.0.1:9026:9026"
+      - "127.0.0.1:9025:9025"
+      - "127.0.0.1:9028:9028"
+
+  # 5) foyer (6 functions)
+  sim-bundle-foyer:
+    <<: *bundle-base
+    container_name: sim-bundle-foyer
+    environment:
+      SIM_BUNDLE: sim-bundle-foyer
+      SIM_GROUP: foyer
+      SIM_BUNDLE_FUNCTIONS: sim-foyer-signage,sim-trailer-stream,sim-pa-intercom,sim-wifi-captive,sim-concessions-iot,sim-dispenser
+      SIM_BUNDLE_PORTS: "9017,9018,9019,9020,9030,9031"
+      SIM_HEALTH_PORT: "9017"
+    networks:
+      ch_integration:
+        aliases: [sim-foyer-signage, sim-trailer-stream, sim-pa-intercom, sim-wifi-captive, sim-concessions-iot, sim-dispenser]
+    ports:
+      - "127.0.0.1:9017:9017"
+      - "127.0.0.1:9018:9018"
+      - "127.0.0.1:9019:9019"
+      - "127.0.0.1:9020:9020"
+      - "127.0.0.1:9030:9030"
+      - "127.0.0.1:9031:9031"
+
+  # 6) a11y (3 functions)
+  sim-bundle-a11y:
+    <<: *bundle-base
+    container_name: sim-bundle-a11y
+    environment:
+      SIM_BUNDLE: sim-bundle-a11y
+      SIM_GROUP: a11y
+      SIM_BUNDLE_FUNCTIONS: sim-greta-accessibility,sim-screenreader,sim-contrast-stress
+      SIM_BUNDLE_PORTS: "9022,9023,9024"
+      SIM_HEALTH_PORT: "9022"
+    networks:
+      ch_integration:
+        aliases: [sim-greta-accessibility, sim-screenreader, sim-contrast-stress]
+    ports:
+      - "127.0.0.1:9022:9022"
+      - "127.0.0.1:9023:9023"
+      - "127.0.0.1:9024:9024"
+
+  # 7) data (6 functions)
+  sim-bundle-data:
+    <<: *bundle-base
+    container_name: sim-bundle-data
+    environment:
+      SIM_BUNDLE: sim-bundle-data
+      SIM_GROUP: data
+      SIM_BUNDLE_FUNCTIONS: sim-sepa-bank,sim-datev-validator,sim-dsfinvk-validator,sim-ticket-bot,sim-floor-staff,sim-year-timelapse
+      SIM_BUNDLE_PORTS: "9013,9014,9015,9027,9029,9032"
+      SIM_HEALTH_PORT: "9013"
+    networks:
+      ch_integration:
+        aliases: [sim-sepa-bank, sim-datev-validator, sim-dsfinvk-validator, sim-ticket-bot, sim-floor-staff, sim-year-timelapse]
+    ports:
+      - "127.0.0.1:9013:9013"
+      - "127.0.0.1:9014:9014"
+      - "127.0.0.1:9015:9015"
+      - "127.0.0.1:9027:9027"
+      - "127.0.0.1:9029:9029"
+      - "127.0.0.1:9032:9032"
+
+  # 8) transit (1 function — own state-machine server)
+  sim-bundle-transit:
+    build: ../services/sim_map_transit
+    container_name: sim-bundle-transit
+    restart: "no"
+    profiles: ["sim"]
+    networks:
+      ch_integration:
+        aliases: [sim-map-transit]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:9034:9034"
+    environment:
+      SIM_NAME: sim-map-transit
+      SIM_PORT: "9034"
+      SIM_GROUP: transit
+
+  # 9) payment (pos payment simulator)
+  sim-bundle-payment:
+    build: ../simulations/services/pos_payment_simulator
+    container_name: sim-bundle-payment
+    restart: "no"
+    profiles: ["sim"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:9090:9090"
+    environment:
+      SIM_PRESET: ${POS_SIM_PRESET:-auto}
+      SIM_DELAY_MIN_MS: "200"
+      SIM_DELAY_MAX_MS: "1500"
+
+  # 10) mail (mail mock: HTTP 8084 + SMTP 2525)
+  sim-bundle-mail:
+    build: ../simulations/mail
+    container_name: sim-bundle-mail
+    restart: "no"
+    profiles: ["sim"]
+    networks: [ch_integration]
+    logging: *dev-logging
+    ports:
+      - "127.0.0.1:8184:8084"
+      - "127.0.0.1:2525:2525"

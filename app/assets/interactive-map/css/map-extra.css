@@ -1,0 +1,83 @@
+/*
+ * Rev. 110: Extended layers & controls for the unified CINEHAUS interactive map
+ * (pure vanilla CSS — no React/Tailwind).
+ *   architecture : 10 m raster, double wall outline, doors, airlocks, EXIT badges
+ *   bus & shuttle: simulation overlay (bus, passengers, route hints)
+ *   settings     : slide-in drawer + audio controls
+ */
+
+/* ---- Architectural layer ------------------------------------------------- */
+.imap-gridline { stroke: #232a34; stroke-width: 0.18; opacity: 0.55; }
+.imap-building--inner { stroke-dasharray: 0.8 1.4; opacity: 0.7; }
+.imap-door { fill: none; stroke: #9aa4b2; stroke-width: 0.3; }
+.imap-airlock { fill: #0d0f12; stroke: #fcc419; stroke-width: 0.3; }
+.imap-exit-badge rect { fill: #2b8a3e; stroke: #b2f2bb; stroke-width: 0.25; }
+.imap-exit-badge text {
+    fill: #ffffff; font-size: 2.1px; font-weight: 700;
+    text-anchor: middle; letter-spacing: 0.1px;
+}
+
+/* ---- Bus & shuttle simulation ------------------------------------------- */
+.imap-bus-route { fill: none; stroke: #d4af37; stroke-width: 0.35; stroke-dasharray: 2 1.6; opacity: 0.5; }
+.imap-bus-pax-path { fill: none; stroke: #4dabf7; stroke-width: 0.25; stroke-dasharray: 1.2 1.2; opacity: 0.4; }
+.imap-bus-body { fill: #d4af37; stroke: #101418; stroke-width: 0.35; }
+.imap-bus-sign { fill: #101418; opacity: 0.85; }
+.imap-bus-door { fill: #101418; stroke: #f8f9fa; stroke-width: 0.2; }
+.imap-bus-door.is-open { fill: #4dabf7; }
+.imap-pax { fill: #e9ecef; stroke: #1c2430; stroke-width: 0.25; }
+.imap-bus-panel {
+    border: 1px solid #2e333d; border-radius: 6px;
+    padding: 0.15rem 0.4rem; background: #12161d;
+}
+.imap-bus-status { font-size: 0.72rem; color: #d4af37; min-width: 9.5rem; }
+.imap-bus-count { font-size: 0.72rem; color: #9aa4b2; }
+.imap-btn[disabled] { opacity: 0.45; cursor: default; }
+/* Rev. 111: bus simulation only via sim container — panel stays visibly off */
+.imap-bus-panel.is-offline { opacity: 0.72; }
+.imap-bus-panel.is-offline .imap-bus-status { color: var(--imap-muted); }
+
+/* Rev. 112: public transport line chips (bus · shuttle · taxi · S-Bahn · U-Bahn) */
+.imap-transit-lines { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; }
+.imap-btn--chip { padding: 0.22rem 0.45rem; font-size: 0.7rem; border-radius: 999px; }
+.imap-btn--chip.is-active { background: var(--imap-accent); border-color: var(--imap-accent); color: #101418; font-weight: 700; }
+.imap-bus--taxi .imap-bus-body, .imap-bus--rail .imap-bus-body { stroke: #101418; stroke-width: 0.3; }
+.imap-bus-win { fill: rgba(16, 20, 24, 0.75); }
+.imap-bus-route.is-sel, .imap-bus-pax-path.is-sel { opacity: 0.9; stroke-width: 0.45; }
+
+/* ---- Settings drawer ----------------------------------------------------- */
+.imap-settings { position: fixed; inset: 0; z-index: 9500; }
+.imap-settings__backdrop { position: absolute; inset: 0; background: rgba(4, 6, 10, 0.62); }
+.imap-settings__panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(22rem, 88vw);
+    background: var(--imap-panel); color: var(--imap-ink);
+    border-left: 1px solid var(--imap-border); padding: 0.9rem 1rem 1.4rem;
+    overflow-y: auto; box-shadow: -12px 0 30px rgba(0, 0, 0, 0.45);
+}
+.imap-settings__head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.7rem; font-size: 0.95rem;
+}
+.imap-settings__close {
+    background: none; border: 0; color: var(--imap-ink);
+    font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 0.25rem;
+}
+.imap-settings__section { border-top: 1px solid var(--imap-border); padding: 0.6rem 0; }
+.imap-settings__section h4 {
+    margin: 0 0 0.4rem; font-size: 0.72rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--imap-muted);
+}
+.imap-settings__row {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.82rem; padding: 0.22rem 0; cursor: pointer;
+}
+.imap-settings__row input[type="range"] { flex: 1 1 auto; accent-color: var(--imap-accent); }
+.imap-vol { min-width: 2.6rem; text-align: right; color: var(--imap-muted); font-variant-numeric: tabular-nums; }
+.imap-seg { display: inline-flex; gap: 0.25rem; margin-left: auto; }
+.imap-seg .imap-btn.is-active { background: var(--imap-accent); color: #101418; border-color: var(--imap-accent); }
+.imap-root--display .imap-settings { display: none !important; }
+
+/* ---- Light theme (OpenTopoMap daylight) ---------------------------------- */
+.imap-root[data-imap-theme="light"] .imap-gridline { stroke: #d8d2c4; }
+.imap-root[data-imap-theme="light"] .imap-door { stroke: #495057; }
+.imap-root[data-imap-theme="light"] .imap-airlock { fill: #fbfaf6; }
+.imap-root[data-imap-theme="light"] .imap-bus-panel { background: #ece7db; border-color: #c9c3b6; }

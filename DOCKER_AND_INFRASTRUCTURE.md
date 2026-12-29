@@ -21,7 +21,7 @@ Conventions: networks `ch_core` (internal) · `ch_edge` · `ch_integration` (ext
 `cinehaus_integration`); per-service `json-file` logging (10m × 3); healthchecks with
 `start_period`; `restart: "no"` in Dev / `unless-stopped` in Prod; loopback-only ports.
 
-## 2. Registered container targets (63) — registry v2
+## 2. Registered container targets (64) — registry v2
 
 | Group | Subgroup | Services |
 |---|---|---|
@@ -34,19 +34,20 @@ Conventions: networks `ch_core` (internal) · `ch_edge` · `ch_integration` (ext
 | | `admin_uis` | phpmyadmin, lam, quick-pma |
 | | `mail_groupware` | stalwart-mail |
 | | `erp_invoicing` | dolibarr, invoice-ninja |
-| **Simulation (36)** | `sim_pos` | pos-simulator, sim-payment (host ×3: paypal/stripe/credit_card), sim-tse-printer, sim-pos-hardware, sim-customer-display, sim-tip-jar, sim-cash-recycler |
+| **Simulation (37)** | `sim_pos` | pos-simulator, sim-payment (host ×3: paypal/stripe/credit_card), sim-tse-printer, sim-pos-hardware, sim-customer-display, sim-tip-jar, sim-cash-recycler |
 | | `sim_hardware` | sim-cinema-control, sim-screen-masking, sim-3d-cinema-rig, sim-vip-seating, sim-projector-thermals, sim-saal-cctv |
 | | `sim_gate` | sim-nfc-tap, sim-gate-turnstile, sim-wallet-pass |
 | | `sim_chaos` | sim-webhook-race, sim-overflow-trigger, sim-chaos-engine, sim-split-brain |
 | | `sim_foyer` | sim-foyer-signage, sim-trailer-stream, sim-pa-intercom, sim-wifi-captive, sim-concessions-iot, sim-dispenser, sim-greta-accessibility, sim-screenreader, sim-contrast-stress |
 | | `sim_data` | sim-sepa-bank, sim-datev-validator, sim-dsfinvk-validator, sim-ticket-bot, sim-floor-staff, sim-year-timelapse |
 | | `sim_mail` | sim-mail (host) |
+| | `sim_transit` | sim-map-transit (Rev. 111/112 — public transport state machines bus · shuttle · taxi · S-Bahn · U-Bahn for the interactive site map, dedicated stdlib server `dev_and_test/services/sim_map_transit`, see `docs/interactive_map/06_bus_sim_container_architecture.md`) |
 
-Sources of truth: `container_registry.json` (63) for the standalone GUI
-(`dev_and_test/cinema_containercontrol/`); legacy `tools_dev/stack_registry.json` (55) is still
+Sources of truth: `container_registry.json` (64) for the standalone GUI
+(`dev_and_test/cinema_containercontrol/`); legacy `tools_dev/stack_registry.json` (56) is still
 read by the web Sim Deck (`cinema_control_lib.php`) — **dual-registry drift**, see §6.
 
-## 3. Simulation services — measured inventory (38)
+## 3. Simulation services — measured inventory (39)
 
 33 identical fleet containers run `dev_and_test/services/sim_base` (Python 3.12-alpine,
 stdlib `ThreadingHTTPServer`; `GET /health|/state`, `POST /event|/reset`; env `SIM_NAME`,
@@ -57,7 +58,9 @@ stdlib `ThreadingHTTPServer`; `GET /health|/state`, `POST /event|/reset`; env `S
 WiFi · 9021 wallet pass · 9022 Greta a11y · 9023 screenreader · 9024 contrast · 9025 chaos
 engine · 9026 overflow · 9027 ticket bot · 9028 split brain · 9029 floor staff · 9030
 concessions IoT · 9031 dispenser · 9032 timelapse · **9033 cinema-control** (moved from 9000 —
-Authentik collision, Rev. 85).
+Authentik collision, Rev. 85) · **9034 map-transit** (Rev. 111 — 34th fleet member, dedicated
+server `dev_and_test/services/sim_map_transit`, same HTTP contract; map access only via
+`app/api/map_bus.php`, flag `sim_map_transit`).
 Plus **pos-simulator** :9090 (`dev_and_test/simulations/services/pos_payment_simulator`) and
 **4 host mocks** via `simctl.sh` (ephemeral `docker run --rm` on `cinehaus_integration`):
 paypal :8181 / stripe :8182 / credit_card :8183 / mail :8184 (+ SMTP 2525).
@@ -162,3 +165,12 @@ stack control (start/stop/restart/delete + clone) in the standalone GUI, (c) sch
   explicit ACT rename slice** (old file stays until every reference is updated).
 
 
+
+
+## Rev. 112 additions
+
+- AI Media Generation Toolbox: `docs/toolbox/ai_toolbox/` (config-ui popup, cinema presets, budget caps, fast status, interactive menu).
+- Admin Suite container relabeled **Management** in `container_registry.json` (Docker name `cinemagsys-admin-suite` preserved).
+- POS & Display Integrations registries: routes `admin_pos_registry`, `admin_display_registry` (1:n, kiosk lock, offline fallback) under System & Infrastruktur.
+- Poster lifecycle: originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill CLI `app/cli/backfill_posters.php`.
+- Simulation state engine: `dev_and_test/simulations/sim_state.json` (profiles + auto-stop timers; configuration via Management Center only).

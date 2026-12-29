@@ -96,10 +96,64 @@ def _now_epoch() -> float:
     return time.time()
 
 
+# Rev. 112: fast startup — snapshot cache (config dir) + tight docker timeout.
+DOCKER_PS_TIMEOUT_S = 8
+SNAPSHOT_CACHE_FILE = "last_snapshot.json"
+
+
+def _cache_path():
+    return paths.config_dir() / SNAPSHOT_CACHE_FILE
+
+
+def save_cached_snapshot(snapshot: StatusSnapshot) -> None:
+    """Persist the last successful snapshot so the GUI shows state instantly."""
+    if snapshot.error or not snapshot.polled_at:
+        return
+    try:
+        import json
+
+        target = _cache_path()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "states": snapshot.states,
+            "health": snapshot.health,
+            "endpoints": snapshot.endpoints,
+            "images": snapshot.images,
+            "running": snapshot.running,
+            "polled_at": snapshot.polled_at,
+        }
+        target.write_text(json.dumps(payload), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def load_cached_snapshot() -> StatusSnapshot | None:
+    """Return the last persisted snapshot (if any) — never raises."""
+    try:
+        import json
+
+        raw = json.loads(_cache_path().read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return None
+        return StatusSnapshot(
+            states=dict(raw.get("states", {})),
+            health=dict(raw.get("health", {})),
+            endpoints=dict(raw.get("endpoints", {})),
+            images=dict(raw.get("images", {})),
+            running=int(raw.get("running", 0)),
+            error="",
+            polled_at=float(raw.get("polled_at", 0.0)),
+        )
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def collect_snapshot(registry: Registry, transport: Transport) -> StatusSnapshot:
     """One status collection cycle (``docker ps -a --format '{{json .}}'``)."""
     res = transport.run(
-        strv(["docker", "ps", "-a", "--format", "{{json .}}"]), 25, paths.repo_root()
+        strv(["docker", "ps", "-a", "--format", "{{json .}}"]),
+        DOCKER_PS_TIMEOUT_S,
+        paths.repo_root(),
     )
     if res.rc != 0:
         return StatusSnapshot(error=explain_error(res.rc, res.out), polled_at=_now_epoch())
@@ -181,6 +235,11 @@ def build_snapshot(registry: Registry, infos: dict[str, ContainerInfo]) -> Statu
     )
 
 
+def _save_cache_after_success(snapshot: StatusSnapshot) -> None:
+    """Persist a successful snapshot for the next start (best effort)."""
+    save_cached_snapshot(snapshot)
+
+
 class StatusPoller(threading.Thread):
     """Single-flight poller: 3 s cadence, 10 s back-off while errors persist."""
 
@@ -201,10 +260,18 @@ class StatusPoller(threading.Thread):
 
     def run(self) -> None:
         errors = 0
+        # Rev. 112: show the last known state instantly (no "connecting …" wait).
+        cached = load_cached_snapshot()
+        if cached is not None and not self._stop.is_set():
+            self._on_snapshot(cached)
         while not self._stop.is_set():
             transport = Transport(self._profile_getter())
             snapshot = collect_snapshot(self._registry, transport)
             errors = 0 if not snapshot.error else errors + 1
+            if not snapshot.error:
+                _save_cache_after_success(snapshot)
             self._on_snapshot(snapshot)
-            self._refresh.wait(timeout=10 if errors > 0 else 3)
+            # Rev. 112: poll interval 5 s (was 3 s) — lower subprocess churn and
+            # GUI load; failures retry faster so errors are visible quickly.
+            self._refresh.wait(timeout=3 if errors > 0 else 5)
             self._refresh.clear()

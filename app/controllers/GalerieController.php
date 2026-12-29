@@ -17,12 +17,13 @@
 declare(strict_types=1);
 
 $galerieTabs = [
-    'lageplan'    => ['label' => __t('Lageplan (Map)', 'Floor plan (Map)'), 'icon' => 'map-pin'],
+    'lageplan'    => ['label' => __t('Lageplan (Map)', 'Floor plan (Map)'), 'icon' => 'cin'],
     'kinosaele'   => ['label' => __t('Kinosäle & Lounges', 'Auditoriums & Lounges'), 'icon' => 'seat'],
     'foyer'       => ['label' => __t('Foyer & Pre-Show-Lounge', 'Foyer & Pre-Show Lounge'), 'icon' => 'shop'],
     'gastronomie' => ['label' => __t('Restaurant & Bar & Lounge', 'Restaurant & Bar & Lounge'), 'icon' => 'cocktail'],
     'technik'     => ['label' => __t('Vorführraum & Saaltechnik', 'Projection & Halltech'), 'icon' => 'film'],
     'fotogalerie' => ['label' => __t('Fotogalerie', 'Photo gallery'), 'icon' => 'image'],
+    'marketing'   => ['label' => __t('Marketing & Maskottchen', 'Marketing & Mascots'), 'icon' => 'star'],
 ];
 
 $galerieTab = (string)($_GET['tab'] ?? 'lageplan');
@@ -337,6 +338,49 @@ try {
     $galerieSitzklassen = [];
     $galeriePaarZuschlag = null;
 }
+
+// Rev. 108+: Marketing & Mascot gallery tab — auto-discovers the generated
+// marketing assets (fake brands, mascots, poster/vector templates). No DB,
+// no hotlinks; only existing local files under app/media/ are listed.
+$galerieMarketing = [];
+$mkRoots = [
+    'media/marketing/ads/fake-brands' => __t('Fake-Brand Logos & Banner', 'Fake-brand logos & banners'),
+    'media/marketing/mascots'         => __t('CineOwl Maskottchen', 'CineOwl mascot'),
+    'media/templates/vectors'         => __t('Poster- & Banner-Vorlagen', 'Poster & banner templates'),
+    'media/marketing/posters'         => __t('Poster', 'Posters'),
+    'media/marketing/vectors'         => __t('Vektor-Assets', 'Vector assets'),
+    'media/marketing/events'          => __t('Event-Artwork', 'Event artwork'),
+];
+$mkBase = dirname(__DIR__);
+foreach ($mkRoots as $mkRel => $mkCat) {
+    $absDir = $mkBase . '/' . $mkRel;
+    if (!is_dir($absDir)) {
+        continue;
+    }
+    try {
+        $it = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($absDir, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($it as $mkFile) {
+            if (!$mkFile instanceof SplFileInfo || !$mkFile->isFile()) {
+                continue;
+            }
+            $ext = strtolower($mkFile->getExtension());
+            if (!in_array($ext, ['svg', 'png', 'jpg', 'jpeg'], true)) {
+                continue;
+            }
+            $rel = ltrim(str_replace($mkBase . '/', '', $mkFile->getPathname()), '/');
+            $galerieMarketing[] = [
+                'file'  => $rel,
+                'title' => ucwords(str_replace('-', ' ', $mkFile->getFilenameWithoutExtension())),
+                'cat'   => $mkCat,
+            ];
+        }
+    } catch (Throwable) {
+        // skip unreadable directory
+    }
+}
+usort($galerieMarketing, static fn(array $a, array $b): int => strcmp($a['file'], $b['file']));
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.
 $renderView = true;

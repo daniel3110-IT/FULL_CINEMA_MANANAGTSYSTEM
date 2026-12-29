@@ -1,0 +1,34 @@
+{
+  "name": "CINEHAUS Boutique Cinema",
+  "version": "1.0",
+  "appearance_mode": "dark",
+  "palette": {
+    "ACCENT": "#d4af37",
+    "ACCENT_HOVER": "#e5c158",
+    "WINDOW_BG": "#0b0d12",
+    "CARD_BG": "#141821",
+    "ROW_BG": "#1c2230",
+    "ROW_SELECTED": "#3a3220",
+    "SUBTLE_BG": "#10131a",
+    "TEXT_MAIN": "#eef1f8",
+    "TEXT_DIM": "#9aa3b5",
+    "OK_GREEN": "#34d399",
+    "WARN_YELLOW": "#e5c158",
+    "OVER_RED": "#f87171",
+    "DOT_OFF": "#4a4a55",
+    "BTN_STOP": "#a8433e",
+    "BTN_RESTART": "#b07a35",
+    "BTN_LOGS": "#3f639c",
+    "BTN_START": "#2e9e5b",
+    "BTN_GLOBAL": "#2e2e38",
+    "TERM_BG": "#141019",
+    "TERM_FG": "#e8e2d6"
+  },
+  "brand": {
+    "canvas": "#090a0f",
+    "surface": "#12141d",
+    "gold": "#d4af37",
+    "gradient_start": "#ff2a5f",
+    "gradient_end": "#ff8c00"
+  }
+}

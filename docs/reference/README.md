@@ -32,4 +32,4 @@
 | Doc | Path |
 |---|---|
 | Implementation status tracker | [`../project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](../project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
-| Documentation audit 2026-12-28 | [`../DOCS_REPORT.md`](../DOCS_REPORT.md) |
+| Documentation audit 2026-12-28 | [`../DOCS_REPORT.md`](DOCS_REPORT.md) |

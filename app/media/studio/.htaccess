@@ -1,0 +1,10 @@
+# Rev. 108: the Media Studio holds code, presets, workflow JSON, the custom asset
+# library, job state and handoff sessions - never public web content.
+# Apache 2.4 (mod_authz_core) denies every direct request to this subtree.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

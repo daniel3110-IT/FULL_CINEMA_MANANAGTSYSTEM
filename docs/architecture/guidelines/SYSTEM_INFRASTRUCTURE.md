@@ -180,7 +180,7 @@ Spec `app/api/openapi.yaml`; complete interface map incl. v2/internal/webhooks:
 Bridge: `includes/ai.php`, `llm_bridge.php`, `image_bridge.php`, `rag.php`; runtime = LM Studio
 (`http://localhost:1234/v1`) or any configured endpoint; contract fragment
 `app/contracts/ai_endpoint.json`; config keys in `admin_ai`; RAG knowledge in `app/knowledge/`
-+ `WikiArtikel`/`KiChunk`. Details: `06_AI_and_Automation/` + `docs/API_ROUTING_MATRIX.md`.
++ `WikiArtikel`/`KiChunk`. Details: `06_AI_and_Automation/` + `docs/processes/API_ROUTING_MATRIX.md`.
 ### 3.7 Further external interfaces
 
 | Direction | Interface | Client | Security |

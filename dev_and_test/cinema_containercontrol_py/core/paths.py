@@ -118,7 +118,7 @@ def dev_compose_files() -> list[Path]:
     files = [directory / "docker-compose.yml"]
     for optional in (
         "docker-compose.labels.yml",
-        "docker-compose.sim.yml",
+        "docker-compose.sim-bundles.yml",
         "docker-compose.sim.labels.yml",
     ):
         candidate = directory / optional

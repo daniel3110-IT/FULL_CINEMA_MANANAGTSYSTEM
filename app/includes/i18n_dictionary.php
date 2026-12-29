@@ -58,6 +58,33 @@ function i18n_dictionaries(): array
             'error'     => ['de' => 'error_message', 'en' => 'Error'],
             'skipped'   => ['de' => 'Übersprungen', 'en' => 'Skipped'],
         ],
+        // Rev. 109: interactive map dynamic codes (inspector + toolbar toggles).
+        'imap_category' => [
+            'hall'     => ['de' => 'Kinosaal',    'en' => 'Auditorium'],
+            'gastro'   => ['de' => 'Gastronomie', 'en' => 'Gastronomy'],
+            'wc'       => ['de' => 'WC',          'en' => 'WC'],
+            'service'  => ['de' => 'Service',     'en' => 'Service'],
+            'outdoor'  => ['de' => 'Außenbereich', 'en' => 'Outdoor'],
+            'mobility' => ['de' => 'Mobilität',   'en' => 'Mobility'],
+            'tech'     => ['de' => 'Technik',     'en' => 'Technology'],
+        ],
+        'imap_access' => [
+            'public'    => ['de' => 'Öffentlich', 'en' => 'Public'],
+            'vip'       => ['de' => 'VIP',        'en' => 'VIP'],
+            'staff'     => ['de' => 'Personal',   'en' => 'Staff'],
+            'technical' => ['de' => 'Technik',    'en' => 'Technical'],
+            'mgmt'      => ['de' => 'Verwaltung', 'en' => 'Management'],
+            'redacted'  => ['de' => 'Gesperrt',   'en' => 'Restricted'],
+        ],
+        'imap_detail' => [
+            'low'  => ['de' => 'Niedrig',  'en' => 'Low'],
+            'std'  => ['de' => 'Standard', 'en' => 'Standard'],
+            'high' => ['de' => 'Hoch',     'en' => 'High'],
+        ],
+        'imap_theme' => [
+            'dark'  => ['de' => 'Dunkel',   'en' => 'Dark'],
+            'light' => ['de' => 'OpenTopo', 'en' => 'OpenTopo'],
+        ],
     ];
 }
 

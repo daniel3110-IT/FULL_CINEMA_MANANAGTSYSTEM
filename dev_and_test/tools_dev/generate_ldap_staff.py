@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """generate_ldap_staff.py - Rev. 92: deterministic LDIF generator (Dev/Test, fictional).
 
-Generates two-tier DIT content (6 departments, 16 consolidated role groups,
+Generates two-tier DIT content (6 departments, 18 operational role groups
+incl. Rev. 108 grounds_landscaping + warehouse_logistics,
 super_admin + qa01/qa02, emp001..emp250 with 2-3 roles) into chunked LDIF files
 (<550 lines each) under dev_and_test/docker_containers/ldap/generated/.
 Deterministic (random.Random(85)); idempotent.
@@ -32,7 +33,8 @@ ROLES_BY_DEPT = {
     3: ["boxoffice_sales", "usher_guest_service"],
     4: ["concessions_bar", "restaurant_catering", "kitchen_stewarding"],
     5: ["entertainment_host"],
-    6: ["projection_media_tech", "facility_logistics", "safety_security_haccp"],
+    6: ["projection_media_tech", "facility_logistics", "safety_security_haccp",
+        "grounds_landscaping", "warehouse_logistics"],
 }
 ALL_ROLES = [r for d in DEPARTMENTS for r in ROLES_BY_DEPT[d[0]]]
 

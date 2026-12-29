@@ -33,6 +33,7 @@ $managementNavConfig = [
             // Rev. 98: the redundant standalone "Kassensystem" entry was removed —
             // the POS (admin_pos) is launched via "Services & Launcher" (service
             // launcher registry). The route/controller stays fully intact.
+            'facility_map'   => ['label' => ['Lageplan & Grundrisse', 'Site & floor plan'], 'icon' => 'cin', 'requires' => null],
             'admin_launcher' => ['label' => ['Services & Launcher', 'Services & Launcher'], 'icon' => 'key', 'requires' => null],
         ],
     ],
@@ -122,7 +123,7 @@ $managementNavConfig = [
             // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
             'gallery_vector_map'  => [
                 'label' => ['Galerie: Lageplan (Vector Map)', 'Gallery: map (Vector Map)'],
-                'icon' => 'map-pin', 'requires' => null,
+                'icon' => 'cin', 'requires' => null,
             ],
             'gallery_vectorcraft' => [
                 'label' => ['Galerie: VectorCraft', 'Gallery: VectorCraft'],
@@ -145,6 +146,58 @@ $managementNavConfig = [
             'admin_webhooks'  => ['label' => ['Webhook-Queue', 'Webhook queue'], 'icon' => 'info', 'requires' => null],
             'admin_api'       => ['label' => ['API & Sync', 'API & Sync'], 'icon' => 'ticket', 'requires' => null],
             'admin_talk'      => ['label' => ['Nextcloud Talk', 'Nextcloud Talk'], 'icon' => 'phone', 'requires' => null],
+        ],
+    ],
+    // Rev. 108: Cinema Marketing System (RBAC marketing.manage).
+    [
+        'group_id' => 'marketing',
+        'label'    => ['Marketing', 'Marketing'],
+        'requires' => 'marketing.manage',
+        'items'    => [
+            'admin_marketing'       => ['label' => ['Marketing-Dashboard', 'Marketing dashboard'], 'icon' => 'star', 'requires' => 'marketing.manage'],
+            'admin_campaigns'       => ['label' => ['Kampagnen', 'Campaigns'], 'icon' => 'star', 'requires' => 'marketing.manage'],
+            'admin_ads'             => ['label' => ['Anzeigen', 'Ads'], 'icon' => 'film', 'requires' => 'marketing.manage'],
+            'admin_social_posts'    => ['label' => ['Social Media', 'Social media'], 'icon' => 'sparkle', 'requires' => 'marketing.manage'],
+            'admin_email_campaigns' => ['label' => ['E-Mail-Kampagnen', 'Email campaigns'], 'icon' => 'ticket', 'requires' => 'marketing.manage'],
+            'admin_messenger'       => ['label' => ['Messenger', 'Messenger'], 'icon' => 'phone', 'requires' => 'marketing.manage'],
+            'admin_promo_codes'     => ['label' => ['Promo-Codes', 'Promo codes'], 'icon' => 'ticket', 'requires' => 'marketing.manage'],
+            'admin_event_marketing' => ['label' => ['Event-Marketing', 'Event marketing'], 'icon' => 'calendar', 'requires' => 'marketing.manage'],
+            'admin_template_editor' => ['label' => ['Template-Editor', 'Template editor'], 'icon' => 'menu', 'requires' => 'marketing.manage'],
+            'admin_sim_marketing'   => ['label' => ['Marketing-Simulation', 'Marketing simulation'], 'icon' => 'star', 'requires' => 'marketing.manage'],
+        ],
+    ],
+    // Rev. 108+: Facility management (RBAC facility.manage / maps.view).
+    [
+        'group_id' => 'facility',
+        'label'    => ['Haustechnik', 'Facility'],
+        'requires' => 'facility.manage',
+        'items'    => [
+            'admin_facility'    => ['label' => ['Haustechnik', 'Facility management'], 'icon' => 'info', 'requires' => 'facility.manage'],
+            'admin_maintenance' => ['label' => ['Wartung', 'Maintenance'], 'icon' => 'info', 'requires' => 'maintenance.manage'],
+            'admin_equipment'   => ['label' => ['Ausstattung', 'Equipment'], 'icon' => 'info', 'requires' => 'equipment.manage'],
+            'admin_parking'     => ['label' => ['Parkplätze', 'Parking'], 'icon' => 'info', 'requires' => 'parking.manage'],
+            // Rev. 109: merged "Geländeplan & Grundrisse" — one unified employee
+            // view (outdoor grounds + UG -3 … 3. OG floor switching).
+            'admin_site_map'    => ['label' => ['Geländeplan & Grundrisse', 'Site & floor plans'], 'icon' => 'cin', 'requires' => 'maps.view'],
+        ],
+    ],
+    // Rev. 112: POS & Display Integrations — 1:n registry for POS terminals and
+    // interactive/digital displays (kiosk lock, live preview, offline fallback).
+    [
+        'group_id' => 'pos_display',
+        'label'    => ['POS & Display Integrationen', 'POS & Display Integrations'],
+        'requires' => 'containers.manage',
+        'items'    => [
+            'admin_pos_registry'     => [
+                'label'    => ['Kassen-Registry', 'POS terminal registry'],
+                'icon'     => 'key',
+                'requires' => 'containers.manage',
+            ],
+            'admin_display_registry' => [
+                'label'    => ['Display-Registry', 'Display registry'],
+                'icon'     => 'image',
+                'requires' => 'containers.manage',
+            ],
         ],
     ],
 ];

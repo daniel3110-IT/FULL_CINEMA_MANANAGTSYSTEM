@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="CineOwl expressions">
+  <!-- CineOwl Professor Reel (fictional mascot) — 6 moods: neutral/happy/excited/surprised/wink/sleepy -->
+  <rect width="600" height="400" fill="#0B0B12"/>
+  <!-- neutral (100,110) -->
+  <g transform="translate(100,110) translate(-100,-110)">
+    <ellipse cx="100" cy="110" rx="70" ry="78" fill="#8B4513"/><ellipse cx="100" cy="122" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="36" cy="110" rx="18" ry="40" fill="#8B4513"/><ellipse cx="164" cy="110" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="74" cy="96" r="13" fill="#FFFFFF"/><circle cx="126" cy="96" r="13" fill="#FFFFFF"/>
+    <circle cx="74" cy="96" r="9" fill="#FF8C00"/><circle cx="126" cy="96" r="9" fill="#FF8C00"/>
+    <circle cx="74" cy="96" r="4" fill="#1A1A2E"/><circle cx="126" cy="96" r="4" fill="#1A1A2E"/>
+    <polygon points="100,112 91,124 109,124" fill="#FFA500"/>
+    <ellipse cx="100" cy="44" rx="52" ry="20" fill="#1A1A2E"/><rect x="48" y="42" width="104" height="6" fill="#FFD700"/>
+    <circle cx="126" cy="96" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+  <!-- happy (300,110) -->
+  <g transform="translate(300,110) translate(-300,-110)">
+    <ellipse cx="300" cy="110" rx="70" ry="78" fill="#8B4513"/><ellipse cx="300" cy="122" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="236" cy="110" rx="18" ry="40" fill="#8B4513"/><ellipse cx="364" cy="110" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="274" cy="96" r="13" fill="#FFFFFF"/><circle cx="326" cy="96" r="13" fill="#FFFFFF"/>
+    <circle cx="274" cy="96" r="9" fill="#FF8C00"/><circle cx="326" cy="96" r="9" fill="#FF8C00"/>
+    <circle cx="274" cy="96" r="4" fill="#1A1A2E"/><circle cx="326" cy="96" r="4" fill="#1A1A2E"/>
+    <polygon points="300,112 291,124 309,124" fill="#FFA500"/>
+    <ellipse cx="300" cy="44" rx="52" ry="20" fill="#1A1A2E"/><rect x="248" y="42" width="104" height="6" fill="#FFD700"/>
+    <circle cx="326" cy="96" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+  <!-- excited (500,110, bigger eyes) -->
+  <g transform="translate(500,110) translate(-500,-110)">
+    <ellipse cx="500" cy="110" rx="70" ry="78" fill="#8B4513"/><ellipse cx="500" cy="122" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="436" cy="110" rx="18" ry="40" fill="#8B4513"/><ellipse cx="564" cy="110" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="474" cy="96" r="16" fill="#FFFFFF"/><circle cx="526" cy="96" r="16" fill="#FFFFFF"/>
+    <circle cx="474" cy="96" r="12" fill="#FF8C00"/><circle cx="526" cy="96" r="12" fill="#FF8C00"/>
+    <circle cx="474" cy="96" r="4" fill="#1A1A2E"/><circle cx="526" cy="96" r="4" fill="#1A1A2E"/>
+    <polygon points="500,112 491,124 509,124" fill="#FFA500"/>
+    <ellipse cx="500" cy="44" rx="52" ry="20" fill="#1A1A2E"/><rect x="448" y="42" width="104" height="6" fill="#FFD700"/>
+    <circle cx="526" cy="96" r="20" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+  <!-- surprised (100,310) -->
+  <g transform="translate(100,310) translate(-100,-310)">
+    <ellipse cx="100" cy="310" rx="70" ry="78" fill="#8B4513"/><ellipse cx="100" cy="322" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="36" cy="310" rx="18" ry="40" fill="#8B4513"/><ellipse cx="164" cy="310" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="74" cy="296" r="13" fill="#FFFFFF"/><circle cx="126" cy="296" r="13" fill="#FFFFFF"/>
+    <circle cx="74" cy="296" r="9" fill="#FF8C00"/><circle cx="126" cy="296" r="9" fill="#FF8C00"/>
+    <circle cx="74" cy="296" r="4" fill="#1A1A2E"/><circle cx="126" cy="296" r="4" fill="#1A1A2E"/>
+    <polygon points="100,312 91,324 109,324" fill="#FFA500"/>
+    <ellipse cx="100" cy="244" rx="52" ry="20" fill="#1A1A2E"/><rect x="48" y="242" width="104" height="6" fill="#FFD700"/>
+    <circle cx="126" cy="296" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+  <!-- wink (300,310) -->
+  <g transform="translate(300,310) translate(-300,-310)">
+    <ellipse cx="300" cy="310" rx="70" ry="78" fill="#8B4513"/><ellipse cx="300" cy="322" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="236" cy="310" rx="18" ry="40" fill="#8B4513"/><ellipse cx="364" cy="310" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="274" cy="296" r="13" fill="#FFFFFF"/><circle cx="326" cy="296" r="13" fill="#FFFFFF"/>
+    <circle cx="274" cy="296" r="9" fill="#FF8C00"/><circle cx="326" cy="296" r="9" fill="#FF8C00"/>
+    <circle cx="274" cy="296" r="4" fill="#1A1A2E"/><circle cx="326" cy="296" r="4" fill="#1A1A2E"/>
+    <polygon points="300,312 291,324 309,324" fill="#FFA500"/>
+    <ellipse cx="300" cy="244" rx="52" ry="20" fill="#1A1A2E"/><rect x="248" y="242" width="104" height="6" fill="#FFD700"/>
+    <circle cx="326" cy="296" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+  <!-- sleepy (500,310, dimmed eyes) -->
+  <g transform="translate(500,310) translate(-500,-310)">
+    <ellipse cx="500" cy="310" rx="70" ry="78" fill="#8B4513"/><ellipse cx="500" cy="322" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="436" cy="310" rx="18" ry="40" fill="#8B4513"/><ellipse cx="564" cy="310" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="474" cy="296" r="13" fill="#FFFFFF" opacity="0.55"/><circle cx="526" cy="296" r="13" fill="#FFFFFF" opacity="0.55"/>
+    <circle cx="474" cy="296" r="9" fill="#FF8C00"/><circle cx="526" cy="296" r="9" fill="#FF8C00"/>
+    <circle cx="474" cy="296" r="4" fill="#1A1A2E"/><circle cx="526" cy="296" r="4" fill="#1A1A2E"/>
+    <polygon points="500,312 491,324 509,324" fill="#FFA500"/>
+    <ellipse cx="500" cy="244" rx="52" ry="20" fill="#1A1A2E"/><rect x="448" y="242" width="104" height="6" fill="#FFD700"/>
+    <circle cx="526" cy="296" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+</svg>

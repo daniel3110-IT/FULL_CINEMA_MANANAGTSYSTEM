@@ -16,7 +16,7 @@ import customtkinter as ctk
 
 from core import paths, stack_ops, theme
 from core.log_pipeline import LOG_FLUSH_LINES, LOG_MAX_LINES, LogPipeline
-from core.poller import StatusPoller, StatusSnapshot
+from core.poller import StatusPoller, StatusSnapshot, load_cached_snapshot
 from core.profiles import ProfileStore
 from core.registry import Registry
 from core.shell import ShellSession
@@ -80,12 +80,32 @@ class CinemaApp(LogsMixin, ToolsMixin, ActionsMixin, ctk.CTk):
         self.profile_dialog = None
         self._dialogs: dict[str, ctk.CTkToplevel] = {}
         self._build_layout()
+        # Rev. 112: instant UI state from the last cached snapshot (no wait).
+        cached = load_cached_snapshot()
+        if cached is not None:
+            self.snapshot = cached
+            self.tree.apply_snapshot(cached)
+            self.top_bar.refresh()
         self._poller = StatusPoller(
             registry, self.current_profile, self._on_snapshot_threadsafe
         )
         self._poller.start()
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.after(UI_TICK_MS, self._tick)
+        # Rev. 112: bounded startup — never stay on "connecting …" > 20 s.
+        self.after(20_000, self._startup_watchdog)
+
+    def _startup_watchdog(self) -> None:
+        """Flip the badge to a real state if the first docker poll is slow."""
+        if getattr(self, "_closing", False):
+            return
+        if self.snapshot.polled_at == 0.0 and not self.snapshot.error:
+            self.snapshot = StatusSnapshot(
+                error="initial connect is slow — Docker host not responding yet",
+                polled_at=time.time(),
+            )
+            self.tree.apply_snapshot(self.snapshot)
+            self.top_bar.refresh()
 
     def _build_layout(self) -> None:
         self.top_bar = TopBar(self, self)

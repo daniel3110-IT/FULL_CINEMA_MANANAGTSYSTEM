@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200" role="img" aria-label="KinoPerle">
+  <!-- editable brand logo: KinoPerle (fictional) -->
+  <rect width="400" height="200" fill="#F5F5DC"/>
+  <g id="accent-shape">
+    <ellipse cx="78" cy="100" rx="40" ry="30" fill="#BC8F8F" opacity="0.9"/>
+    <rect x="38" y="132" width="80" height="6" fill="#BC8F8F"/>
+  </g>
+  <g id="brand-text">
+    <text x="150" y="105" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" fill="#8B7355">KinoPerle</text>
+    <text x="152" y="140" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#BC8F8F">Wo Nachbarschaft auf Grossbild trifft.</text>
+  </g>
+</svg>

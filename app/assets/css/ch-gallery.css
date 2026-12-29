@@ -125,6 +125,8 @@
 .vm-canvas[data-layer="halls"] svg g.room:not(.layer-halls):not(.layer-safety) { display: none; }
 .vm-canvas[data-layer="gastro"] svg g.room:not(.layer-gastro) { display: none; }
 .vm-canvas[data-layer="tech"] svg g.room:not(.layer-tech) { display: none; }
+.vm-canvas[data-layer="foh"] svg g.room:not(.layer-foh):not(.layer-safety) { display: none; }
+.vm-canvas[data-layer="boh"] svg g.room:not(.layer-boh) { display: none; }
 .vm-canvas[data-layer="escape"] svg g.room { opacity: .35; }
 .vm-canvas[data-layer="escape"] svg .layer-escape { display: inline; opacity: 1; }
 .vm-canvas[data-layer="escape"] svg g.room.layer-safety { opacity: 1; }
@@ -173,3 +175,45 @@
 .vm-inspector__staff { margin: 0; font-size: .85rem; }
 
 .vm-hint { margin-top: .6rem; font-size: .82rem; }
+
+/* Rev. 108+: icon overlay + legend */
+.vm-canvas svg .vm-room-icon { pointer-events: none; }
+.vm-icons-toggle.is-active { border-color: #e8a33d; box-shadow: 0 0 0 1px #e8a33d inset; }
+
+.vm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .9rem;
+    margin-top: .75rem;
+    padding: .6rem .75rem;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 8px;
+    font-size: .76rem;
+    color: #c9cfdd;
+}
+
+.vm-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
+
+.vm-legend__ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: #d4af37;
+}
+
+/* Rev. 108+: 2D / 3D (pseudo-isometric) view */
+.vm-mode-toggle.is-active { border-color: #e8a33d; box-shadow: 0 0 0 1px #e8a33d inset; }
+
+.vm-canvas.vm-3d {
+    transform: perspective(1600px) rotateX(24deg) rotateZ(-6deg) scale(.97);
+    transform-origin: 50% 45%;
+    transition: transform .45s ease;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    will-change: transform;
+}
+
+/* Rev. 108+: visitor / employee visibility mode */
+.vm-view-toggle.is-active { border-color: #e8a33d; box-shadow: 0 0 0 1px #e8a33d inset; }
+.vm-canvas[data-view="visitor"] svg g.vm-employee-only { display: none; }

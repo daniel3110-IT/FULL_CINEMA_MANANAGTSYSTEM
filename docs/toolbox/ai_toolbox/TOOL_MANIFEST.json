@@ -1,0 +1,42 @@
+{
+  "tool": "ai_toolbox",
+  "version": "1.0.0",
+  "description": "CINEHAUS Universal AI Media Generation Toolbox (Dev/Test only)",
+  "entry_point": "python -m docs.toolbox.ai_toolbox",
+  "commands": [
+    "generate",
+    "generate-batch",
+    "config-ui",
+    "status",
+    "menu",
+    "providers",
+    "budget",
+    "optimize",
+    "import"
+  ],
+  "providers_builtin": [
+    "openrouter",
+    "fal_ai",
+    "replicate",
+    "openai",
+    "stability"
+  ],
+  "presets": [
+    {"id": "movie_poster", "ratio": "2:3", "default": "1080x1620"},
+    {"id": "display_landscape", "ratio": "16:9", "default": "1920x1080"},
+    {"id": "display_portrait", "ratio": "9:16", "default": "1080x1920"},
+    {"id": "marketing_banner", "ratio": "21:9", "default": "2560x1097"}
+  ],
+  "secrets_file": ".secrets.json",
+  "secrets_permissions": "0600",
+  "secrets_auto_harvest": false,
+  "requires_python": ">=3.10",
+  "optional_dependencies": ["httpx", "pillow", "customtkinter"],
+  "stdlib_only_fallback": true,
+  "cinema_import_endpoint": "/api/internal/v1/media/import",
+  "security_notes": [
+    "API keys are entered manually only — never auto-read from .env or external stores.",
+    "Secrets are stored locally with chmod 0600 and never printed in raw form.",
+    "Budget guardrails gate every paid generation before the network call."
+  ]
+}

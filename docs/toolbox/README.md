@@ -120,3 +120,17 @@ asset-generation pipelines:
 | Content & branding templates (memes · thumbnails · stickers · character sheets) | [`content-branding.md`](templates/visual_assets/content-branding.md) |
 
 Generated file storage conventions: [`../assets/README.md`](../assets/README.md).
+
+## 7. AI Media Generation Toolbox (Rev. 112)
+
+The universal Python CLI & package for AI-generated media assets lives in
+[`ai_toolbox/`](ai_toolbox/README.md):
+
+| Topic | Entry point |
+|---|---|
+| Quick start, CLI reference, performance notes | [`ai_toolbox/README.md`](ai_toolbox/README.md) |
+| Step-by-step operator manual | [`ai_toolbox/GUIDE.md`](ai_toolbox/GUIDE.md) |
+| Machine-readable manifest | [`ai_toolbox/TOOL_MANIFEST.json`](ai_toolbox/TOOL_MANIFEST.json) |
+
+Key commands: `python -m docs.toolbox.ai_toolbox --help` · `config-ui` ·
+`status` · `menu` · `generate` · `generate-batch` · `optimize` · `import`.

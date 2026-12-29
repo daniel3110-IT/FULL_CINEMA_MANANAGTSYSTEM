@@ -41,11 +41,70 @@ declare(strict_types=1);
         </a>
     </p>
 
+    <?php
+    // Rev. 108: search & filter (keyword, category, date range).
+    $newsFilterActive = $newsSearchParam !== '' || $newsCategoryParam !== ''
+        || $newsDateFrom !== '' || $newsDateTo !== '';
+    ?>
+    <form class="ch-card ch-mb" method="get" action="index.php" role="search">
+        <input type="hidden" name="seite" value="news">
+        <div class="ch-form-grid">
+            <label class="ch-field">
+                <span><?= __t('Suche', 'Search') ?></span>
+                <input class="ch-input" type="search" name="search" maxlength="120"
+                       value="<?= e($newsSearchParam) ?>"
+                       placeholder="<?= e(__t('Stichwort, z. B. Premiere', 'Keyword, e.g. premiere')) ?>">
+            </label>
+            <label class="ch-field">
+                <span><?= __t('Kategorie', 'Category') ?></span>
+                <select class="ch-input" name="category">
+                    <option value=""><?= __t('Alle Kategorien', 'All categories') ?></option>
+                    <?php foreach ($validNewsCategories as $cat) : ?>
+                        <option value="<?= e($cat) ?>"
+                            <?= $newsCategoryParam === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="ch-field">
+                <span><?= __t('Von (Datum)', 'From (date)') ?></span>
+                <input class="ch-input" type="date" name="date_from" value="<?= e($newsDateFrom) ?>">
+            </label>
+            <label class="ch-field">
+                <span><?= __t('Bis (Datum)', 'To (date)') ?></span>
+                <input class="ch-input" type="date" name="date_to" value="<?= e($newsDateTo) ?>">
+            </label>
+        </div>
+        <p class="ch-mb">
+            <button class="ch-btn ch-btn--primary" type="submit"><?= __t('Suchen', 'Search') ?></button>
+            <?php if ($newsFilterActive) : ?>
+                <a class="ch-btn" href="<?= e(seite('news')) ?>"><?= __t('Filter zurücksetzen', 'Reset filters') ?></a>
+            <?php endif; ?>
+        </p>
+    </form>
+    <?php foreach ($newsErrors as $newsError) : ?>
+        <div class="ch-alert ch-alert--error" role="alert"><?= e($newsError) ?></div>
+    <?php endforeach; ?>
+    <?php if ($newsFilterActive) : ?>
+        <p class="ch-text-muted ch-mb">
+            <?= e(__t('Ergebnisse:', 'Results:')) ?> <strong><?= (int)$newsTotal ?></strong>
+            <?php if ($newsSearchParam !== '') : ?>
+                <?= e(__t('für', 'for')) ?> „<?= e($newsSearchParam) ?>“
+            <?php endif; ?>
+        </p>
+    <?php endif; ?>
+
     <?php // Rev. 57: two-column split view — left: internal news articles · right: RSS feed. ?>
     <div class="ch-news-split">
         <section class="ch-news-split__news" aria-label="<?= e(__t('News-Beiträge', 'News articles')) ?>">
             <?php if ($eintraege === []) : ?>
-                <p><?= __t('Derzeit keine News vorhanden.', 'No news at the moment.') ?></p>
+                <p>
+                    <?php if ($newsFilterActive || $newsErrors !== []) : ?>
+                        <?= __t('Keine Beiträge für die gewählten Filter gefunden.',
+                            'No articles found for the selected filters.') ?>
+                    <?php else : ?>
+                        <?= __t('Derzeit keine News vorhanden.', 'No news at the moment.') ?>
+                    <?php endif; ?>
+                </p>
             <?php else : ?>
                 <div class="ch-grid ch-grid--filme">
                     <?php foreach ($eintraege as $n) :
@@ -73,6 +132,30 @@ declare(strict_types=1);
                         </article>
                     <?php endforeach; ?>
                 </div>
+                <?php // Rev. 108: pagination (20 per page, capped at 50 results). ?>
+                <?php
+                $newsPages = (int)ceil(min($newsTotal, 50) / $newsPerPage);
+                if ($newsPages > 1) :
+                    $pageBase = ['search' => $newsSearchParam, 'category' => $newsCategoryParam,
+                        'date_from' => $newsDateFrom, 'date_to' => $newsDateTo];
+                    ?>
+                    <nav class="ch-mb" aria-label="<?= e(__t('Seiten', 'Pages')) ?>">
+                        <?php if ($newsPage > 1) : ?>
+                            <?php $prevUrl = seite('news', $pageBase + ['page' => $newsPage - 1]); ?>
+                            <a class="ch-btn ch-btn--small" href="<?= e($prevUrl) ?>">&larr;
+                                <?= __t('Zurück', 'Previous') ?></a>
+                        <?php endif; ?>
+                        <?php for ($p = max(1, $newsPage - 2); $p <= min($newsPages, $newsPage + 2); $p++) : ?>
+                            <a class="ch-btn ch-btn--small<?= $p === $newsPage ? ' ch-btn--primary' : '' ?>"
+                               href="<?= e(seite('news', $pageBase + ['page' => $p])) ?>"><?= $p ?></a>
+                        <?php endfor; ?>
+                        <?php if ($newsHasMore) : ?>
+                            <?php $nextUrl = seite('news', $pageBase + ['page' => $newsPage + 1]); ?>
+                            <a class="ch-btn ch-btn--small" href="<?= e($nextUrl) ?>">
+                                <?= __t('Weiter', 'Next') ?> &rarr;</a>
+                        <?php endif; ?>
+                    </nav>
+                <?php endif; ?>
             <?php endif; ?>
         </section>
 

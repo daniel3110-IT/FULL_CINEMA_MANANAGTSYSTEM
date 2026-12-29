@@ -484,29 +484,8 @@ services:
       - cinemagsys_stalwart_data:/var/lib/stalwart
       - cinemagsys_stalwart_config:/etc/stalwart
 
-  # --- POS Payment Simulator (Rev. 61, profile sim, Dev/Test only) ----------
-  # Dedicated container for the standalone box office system (cash & card).
-  # Standard-library Python only (no pip). Start: docker compose --profile sim up -d pos-simulator
-  # Health: http://127.0.0.1:9090/health · API: /api/v1/payments/{card/authorize,cash/settle}
-  pos-simulator:
-    build: ../simulations/services/pos_payment_simulator
-    container_name: cinemagsys-pos-simulator
-    restart: "no"
-    profiles: ["sim"]
-    networks: [ch_core, ch_edge]
-    logging: *dev-logging
-    ports:
-      - "127.0.0.1:9090:9090"
-    environment:
-      SIM_PRESET: ${POS_SIM_PRESET:-auto}
-      SIM_DELAY_MIN_MS: "200"
-      SIM_DELAY_MAX_MS: "1500"
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:9090/health"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 5s
+  # Rev. 112: POS payment simulator moved into the bundle containers —
+  # see docker-compose.sim-bundles.yml (service sim-bundle-payment, port 9090).
 
   # --- Authentik SSO Identity Provider (profile: sso, default OFF) -----------
   # Rev. 82: central Open-Source SSO IdP (server + worker + dedicated PG + Redis).

@@ -49,6 +49,7 @@
 | [`comfyui-asset-spec.md`](comfyui-asset-spec.md) · [`comfyui-pipeline.md`](comfyui-pipeline.md) | full ComfyUI asset spec (Rev. 99) + condensed agent-facing pipeline summary — routes, models, settings |
 | [`fallback-routes.md`](fallback-routes.md) | PhotoCraft / VectorCraft / PDFCraft routes · code-based Tier-1 generators · local model files · UI fallbacks |
 | [`comfyui-recovery.md`](comfyui-recovery.md) | panic-button commands (interrupt / queue clear / free) · observed failure modes · fast settings · Pinokio restart · model storage paths |
+| [`media-studio.md`](media-studio.md) | Media Studio module (Rev. 108): style/lighting/format presets, ComfyUI workflow runner, custom assets, masking/inpaint, comic/vector tools, Krita/GIMP/Inkscape/Photocraft bridge |
 
 ## 5. Related (free generator tools — no ComfyUI needed)
 

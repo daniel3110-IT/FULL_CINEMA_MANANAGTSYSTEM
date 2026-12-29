@@ -65,14 +65,14 @@ dev_and_test/assets/dev_test_media/    ← Dev/Test seed store (never in product
 |---|---|---|
 | `CINEMA_ASSETS_WEB` | `assets/img/cinema_assets` | logo, chat icon, content, badges, halls |
 | `MEDIA_MOVIES_POSTER_WEB` | `media/movies/poster` | runtime uploads (originals, placeholders) |
-| `MEDIA_MOVIES_POSTERS_WEB` | `media/movies/posters` | generated demo posters (Dev/Test seed) |
+| `MEDIA_MOVIES_POSTERS_WEB` | `media/movies/placeholderposter` | generated demo posters (Dev/Test seed) |
 | `MEDIA_MOVIES_BACKDROPS_WEB` | `media/movies/backdrops` | generated demo backdrops (Dev/Test seed) |
 | `MEDIA_GALLERY_WEB` | `media/gallery` | public gallery uploads |
 | `MEDIA_ADS_WEB` | `media/ads` | ads uploads |
 | `DEV_TEST_MEDIA_ROOT` | `<repo>/dev_and_test/assets/dev_test_media` | seed store (exists only in Dev/Test) |
 
 `poster_pfad()` (`app/includes/poster.php`) keeps the literal web prefixes
-`media/movies/poster/` and `media/movies/posters/` (asserted by the media
+`media/movies/poster/` and `media/movies/placeholderposter/` (asserted by the media
 static tests); the constant file is required for the constants above.
 
 ---
@@ -115,7 +115,7 @@ python3 dev_and_test/tools_dev/seed_media_assets.py --clean
 | Step | Command / check |
 |---|---|
 | 1 | Deploy `app/` (Dockerfile build or LAMP copy). The **Dockerfile purges every seeded media entry** after `COPY app/` (Rev. 66 block) and creates the runtime dirs. |
-| 2 | LAMP copy only: run the same clean-up — remove `app/media/movies/posters/*`, `app/media/movies/backdrops/*`, `app/media/gallery/*`, `app/media/ads/*`, `app/assets/img/cinema_assets/badges/*`, `app/assets/img/cinema_assets/halls/*`; in `app/media/movies/poster/` keep only `coming_soon_placeholder.svg` and `special_placeholder.svg` (+ `.gitkeep`). |
+| 2 | LAMP copy only: run the same clean-up — remove `app/media/movies/placeholderposter/*`, `app/media/movies/backdrops/*`, `app/media/gallery/*`, `app/media/ads/*`, `app/assets/img/cinema_assets/badges/*`, `app/assets/img/cinema_assets/halls/*`; in `app/media/movies/poster/` keep only `coming_soon_placeholder.svg` and `special_placeholder.svg` (+ `.gitkeep`). |
 | 3 | Confirm the baseline: `find app/media app/assets/img/cinema_assets/badges app/assets/img/cinema_assets/halls -type l` → **no symlinks**; the dirs contain `.gitkeep` only. |
 | 4 | Operator uploads real posters (admin → Filme), gallery images (admin → Galerie) and ads. `php app/tools/generate_halls.php` writes `hall_<ID>.svg` for the operator's own halls. |
 | 5 | Never copy `dev_and_test/` to the target host; `.dockerignore` also excludes it from the image build context. |
@@ -126,4 +126,33 @@ production contains zero demo media; pages fall back to the code placeholder
 
 ---
 
+## 6. Attaching original film posters (Rev. 109)
+
+Runtime poster priority (`app/includes/poster.php` → `poster_pfad()`):
+`poster_url` → `<slug>_original.<ext>` → `media/movies/placeholderposter/<slug>_poster.svg|png`
+(generated) → `<slug>_placeholder.svg` → legacy `film_<ID>.<ext>` → coming-soon → none.
+
+Only `<slug>_original.<ext>` counts as an **original poster** (real artwork).
+
+| Way | How | Writes |
+|---|---|---|
+| Admin UI | Programm & Kinoplan → Filme → Film bearbeiten → "Poster-Datei hochladen" (JPG/PNG/WEBP/AVIF, max 5 MB) | `app/media/movies/poster/<slug>_original.<ext>` + `films.poster_url` |
+| Local folder import (CLI) | `php app/cli/attach_posters.php [--dir=~/Downloads] [--dry-run] [--overwrite] [--report]` | same naming; matches downloaded files by film title/slug, copies ≤ 5 MB images, sets `poster_url` |
+| Online fetch (CLI) | `php app/tools/fetch_posters.php [--alle] [--film=ID]` (Wikipedia keyless, TMDB with `TMDB_API_KEY`) | local original file + `poster_url` |
+
+Status / gaps: `php app/cli/attach_posters.php --report` lists every film that
+still has only a generated or placeholder poster (expected target filename per
+film). As of Rev. 109 the 69 seeded films split into 26 originals and 43 generated
+posters — the 43 are the visible letter-card posters; drop the downloaded images
+into `~/Downloads` (file name = film title, e.g. `Parasite.jpg`) and re-run the CLI.
+
+Notes:
+- File-name matching is tolerant: umlauts are transliterated (`ä→ae`), separators
+  (`_ - . space`) are ignored, trailing `poster` / `final` / counters are stripped.
+- Existing originals are never replaced unless `--overwrite` is passed; unmatched
+  files are listed so they can be renamed.
+
+---
+
 *Rev. 66 (2026-12-21) — new guide: asset separation, seed store, constants, prod/dev steps.*
+*Rev. 109 — §6 original-poster attachment (Admin upload · `attach_posters.php` · `fetch_posters.php`).*

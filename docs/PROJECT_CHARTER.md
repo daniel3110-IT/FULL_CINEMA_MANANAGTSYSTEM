@@ -13,8 +13,8 @@ audio, TTS, content images).
 - Web app: `app/` (no framework, no Composer, no build step). Details: `AGENT.md` §3/§4.
 - Tests/dev stack: `dev_and_test/` (smoke, e2e, simulators, docker_containers).
 - Docs: `docs/` (architecture, guidelines, guides, status).
-- Added: `AGENT.md` §12 (3-tier pipeline), `docs/PIPELINE_SPEC.md`,
-  `docs/API_ROUTING_MATRIX.md`, `docs/SYSTEM_INVENTORY.md` (symlink).
+- Added: `AGENT.md` §12 (3-tier pipeline), `docs/processes/PIPELINE_SPEC.md`,
+  `docs/processes/API_ROUTING_MATRIX.md`, `docs/SYSTEM_INVENTORY.md` (symlink).
 
 ## 3. Scope
 | In scope | Out of scope |
@@ -52,4 +52,4 @@ audio, TTS, content images).
 
 ## 8. References (single source of truth)
 - `docs/SYSTEM_INVENTORY.md` · `../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md` (template library)
-- `docs/PIPELINE_SPEC.md` · `docs/API_ROUTING_MATRIX.md` · `AGENT.md`
+- `docs/processes/PIPELINE_SPEC.md` · `docs/processes/API_ROUTING_MATRIX.md` · `AGENT.md`

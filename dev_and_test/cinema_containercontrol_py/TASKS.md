@@ -43,5 +43,6 @@ Status: all slices **done** (2026-12-27). Tick a box only when its gate is green
   `py_compile`, stub-import smoke and the core unit tests.
 - Startup timing on a real display: target < 1–2 s; the tree is built once and
   only dynamic labels are updated afterwards.
-- Possible future: colour-theme JSON preset for CustomTkinter (palette already
-  centralised in `core/theme.py`).
+- [x] Colour-theme JSON preset for CustomTkinter — `core/theme_cinehaus.json`
+  loaded by `core/theme.py` (override via env `CINEHAUS_CC_THEME`; built-in
+  defaults preserved as fallback).

@@ -25,7 +25,8 @@ function mgmt_nav_categories(): array
             'label' => ['Start & Übersicht', 'Start & Overview'],
             'icon'  => 'menu',
             'groups' => [
-                ['items' => ['management', 'admin_launcher', 'admin_panel']],
+                // Rev. 109: facility_map (Lageplan & Grundrisse) embedded in Start & Übersicht.
+                ['items' => ['management', 'facility_map', 'admin_launcher', 'gallery_vector_map', 'admin_panel']],
             ],
         ],
         [
@@ -72,9 +73,15 @@ function mgmt_nav_categories(): array
             'icon'  => 'key',
             'groups' => [
                 [
+                    'label' => ['Simulation & Test-Container', 'Simulation & test containers'],
+                    'items' => [
+                        'admin_sim_containers', 'admin_sim_marketing',
+                    ],
+                ],
+                [
                     'label' => ['Infrastruktur & Status', 'Infrastructure & status'],
                     'items' => [
-                        'admin_sim_containers', 'admin_system', 'admin_sso', 'admin_nextcloud',
+                        'admin_system', 'admin_sso', 'admin_nextcloud',
                         'admin_external_links', 'admin_api_view', 'admin_setup',
                         'admin_erp_sync', 'admin_accounting_config',
                     ],
@@ -101,6 +108,54 @@ function mgmt_nav_categories(): array
                     'items' => [
                         'gallery_vector_map', 'gallery_vectorcraft',
                         'gallery_photocraft', 'admin_gallery',
+                    ],
+                ],
+            ],
+        ],
+        // Rev. 108: Cinema Marketing System — category "Marketing & Events".
+        [
+            'id'    => 'marketing',
+            'label' => ['Marketing & Events', 'Marketing & Events'],
+            'icon'  => 'star',
+            'groups' => [
+                [
+                    'label' => ['Kampagnen & Anzeigen', 'Campaigns & ads'],
+                    'items' => [
+                        'admin_marketing', 'admin_campaigns', 'admin_ads',
+                        'admin_promo_codes',
+                    ],
+                ],
+                [
+                    'label' => ['Kanäle & Versand', 'Channels & delivery'],
+                    'items' => [
+                        'admin_social_posts', 'admin_email_campaigns', 'admin_messenger',
+                    ],
+                ],
+                [
+                    'label' => ['Events & Vorlagen', 'Events & templates'],
+                    'items' => [
+                        'admin_event_marketing', 'admin_template_editor',
+                    ],
+                ],
+            ],
+        ],
+        // Rev. 108+: Facility management — category "Haustechnik & Gelände".
+        [
+            'id'    => 'facility',
+            'label' => ['Haustechnik & Gelände', 'Facility & Grounds'],
+            'icon'  => 'key',
+            'groups' => [
+                [
+                    'label' => ['Betrieb & Wartung', 'Operations & maintenance'],
+                    'items' => [
+                        'admin_facility', 'admin_maintenance', 'admin_equipment',
+                        'admin_parking',
+                    ],
+                ],
+                [
+                    'label' => ['Geländeplan & Grundrisse', 'Site & floor plans'],
+                    'items' => [
+                        'admin_site_map',
                     ],
                 ],
             ],
@@ -144,7 +199,7 @@ function mgmt_meganav_build(array $categories, string $active): array
     }
     $rechtMap = seiten_recht_map();
     $istMgmt = hat_rolle('mgmt');
-    $staffFrei = ['my_account', 'admin_launcher', 'employee_profile'];
+    $staffFrei = ['my_account', 'admin_launcher', 'employee_profile', 'facility_map', 'gallery_vector_map'];
     $personal = function_exists('ist_personal') && ist_personal();
 
     $out = [];

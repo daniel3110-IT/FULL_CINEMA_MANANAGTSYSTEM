@@ -8,16 +8,9 @@
 
 declare(strict_types=1);
 
-$galZonesJson = json_encode(
-    ['zones' => $galerieZones],
-    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
-);
-$galJsVer = (int)(@filemtime(__DIR__ . '/../assets/js/galerie_map.js') ?: 1);
-
-// Inline the layered SVG (single source of truth with the download asset);
-// strip the XML prolog so the fragment is valid inside HTML.
-$galSvgRaw = (string)@file_get_contents(__DIR__ . '/../assets/images/floorplan/cinehaus_floorplan.svg');
-$galSvg = preg_replace('/^\s*<\?xml[^>]*\?>\s*/', '', $galSvgRaw) ?? $galSvgRaw;
+// Rev. 109: unified interactive map component (visitor mode) — all map assets
+// live in app/assets/interactive-map/ (map-base.css, map-icons/layers/core/ui.js).
+require_once __DIR__ . '/../includes/interactive-map/map-renderer.php';
 ?>
 <h1 class="ch-title"><?= e(__t('Galerie', 'Gallery')) ?></h1>
 <p class="cg-lead">
@@ -40,82 +33,10 @@ $galSvg = preg_replace('/^\s*<\?xml[^>]*\?>\s*/', '', $galSvgRaw) ?? $galSvgRaw;
 <?php if ($galerieTab === 'lageplan') : ?>
 <section class="cg-panel" id="gal-panel-lageplan"
          aria-label="<?= e(__t('Interaktiver 2D-Kino-Lageplan', 'Interactive 2D cinema floor plan')) ?>">
-    <div class="cg-map" data-gal-root>
-        <div class="cg-map__toolbar" role="toolbar"
-             aria-label="<?= e(__t('Kartensteuerung', 'Map controls')) ?>">
-            <div class="cg-map__group" role="group" aria-label="<?= e(__t('Zoom', 'Zoom')) ?>">
-                <button type="button" class="ch-btn ch-btn--small" data-gal-zoom="in"
-                        aria-label="<?= e(__t('Vergrößern', 'Zoom in')) ?>">+</button>
-                <button type="button" class="ch-btn ch-btn--small" data-gal-zoom="out"
-                        aria-label="<?= e(__t('Verkleinern', 'Zoom out')) ?>">−</button>
-                <button type="button" class="ch-btn ch-btn--small" data-gal-reset>
-                    <?= e(__t('Ansicht zurücksetzen', 'Reset view')) ?>
-                </button>
-            </div>
-            <div class="cg-map__group" role="group" aria-label="<?= e(__t('Ebenen', 'Layers')) ?>">
-                <button type="button" class="ch-btn ch-btn--small cg-map__layer is-active" data-gal-layer="all">
-                    <?= e(__t('Alle Zonen', 'All zones')) ?>
-                </button>
-                <button type="button" class="ch-btn ch-btn--small cg-map__layer" data-gal-layer="halls">
-                    <?= e(__t('Kinosäle', 'Auditoriums')) ?>
-                </button>
-                <button type="button" class="ch-btn ch-btn--small cg-map__layer" data-gal-layer="foh">
-                    <?= e(__t('Foyer & Service', 'Foyer & service')) ?>
-                </button>
-                <button type="button" class="ch-btn ch-btn--small cg-map__layer" data-gal-layer="gastro">
-                    <?= e(__t('Gastro & Bar', 'Gastro & bar')) ?>
-                </button>
-                <button type="button" class="ch-btn ch-btn--small cg-map__layer" data-gal-layer="tech">
-                    <?= e(__t('Technik', 'Technology')) ?>
-                </button>
-            </div>
-            <div class="cg-map__group">
-                <a class="ch-btn ch-btn--small"
-                   href="assets/images/floorplan/cinehaus_floorplan.svg"
-                   download="cinehaus_floorplan.svg">
-                    <?= icon('image') ?> Download VectorCraft SVG
-                </a>
-                <button type="button" class="ch-btn ch-btn--small ch-btn--primary" data-gal-export>
-                    <?= icon('ticket') ?> Export Floor Plan
-                </button>
-            </div>
-        </div>
-
-        <div class="cg-map__canvas-wrap">
-            <div class="cg-map__canvas" data-gal-canvas data-layer-filter="all"
-                 aria-label="<?= e(__t('Interaktiver Kino-Lageplan', 'Interactive cinema floor plan')) ?>">
-                <?php if (trim($galSvg) !== '') : ?>
-                    <?= $galSvg ?>
-                <?php else : ?>
-                    <img src="assets/images/floorplan/cinehaus_floorplan.svg"
-                         alt="<?= e(__t('Kino-Lageplan', 'Cinema floor plan')) ?>" width="1600" height="1000">
-                <?php endif; ?>
-            </div>
-            <aside class="cg-inspector" data-gal-inspector hidden
-                   aria-label="<?= e(__t('Zonen-Inspektor', 'Zone inspector')) ?>">
-                <button type="button" class="cg-inspector__close ch-btn ch-btn--small" data-gal-close
-                        aria-label="<?= e(__t('Schließen', 'Close')) ?>">×</button>
-                <h2 class="cg-inspector__title" data-gal-insp-title></h2>
-                <p class="cg-inspector__desc" data-gal-insp-desc></p>
-                <dl class="cg-inspector__facts" data-gal-insp-facts></dl>
-            </aside>
-        </div>
-
-        <p class="cg-map__hint">
-            <?= e(__t(
-                'Zone anklicken für Spezifikationen · Ziehen zum Verschieben · Mausrad, Buttons oder Tasten (+ / − / Pfeile) zum Zoomen.',
-                'Click a zone for specs · drag to pan · mouse wheel, buttons or keys (+ / − / arrows) to zoom.'
-            )) ?>
-        </p>
-        <p class="cg-map__note">
-            <?= e(__t(
-                'Layered VectorCraft-SVG: 01_Background_Grid · 02_Walls_Doors_FireExits · 03_Zones_Foyer_Lounge_VIP_Restrooms · 04_Auditoriums_Tech_BackOfHouse · 05_Interactive_Seats_SVG_IDs · 06_CrowdFlow_Annotations.',
-                'Layered VectorCraft SVG: 01_Background_Grid · 02_Walls_Doors_FireExits · 03_Zones_Foyer_Lounge_VIP_Restrooms · 04_Auditoriums_Tech_BackOfHouse · 05_Interactive_Seats_SVG_IDs · 06_CrowdFlow_Annotations.'
-            )) ?>
-        </p>
+    <?php // Rev. 109: unified interactive map (visitor mode) — Lageplan (Map). ?>
+    <div class="imap-shell">
+        <?php imap_render(['mode' => 'visitor']); ?>
     </div>
-    <script id="gal-data" type="application/json"><?= $galZonesJson ?></script>
-    <script type="module" src="assets/js/galerie_map.js?v=<?= $galJsVer ?>"></script>
 
     <?php // Rev. 107: dynamic auditorium panel (all halls synced from the DB). ?>
     <?php if (!empty($galerieSaele)) : ?>
@@ -192,6 +113,40 @@ $galSvg = preg_replace('/^\s*<\?xml[^>]*\?>\s*/', '', $galSvgRaw) ?? $galSvgRaw;
         </div>
         <?php $vGalLb = (int)(@filemtime(__DIR__ . '/../assets/js/gallery_lightbox.js') ?: 1); ?>
         <script src="assets/js/gallery_lightbox.js?v=<?= $vGalLb ?>" defer></script>
+    <?php endif; ?>
+</section>
+<?php elseif ($galerieTab === 'marketing') : ?>
+<section class="cg-panel" id="gal-panel-marketing"
+         aria-label="<?= e(__t('Marketing & Maskottchen', 'Marketing & Mascots')) ?>">
+    <p class="cg-lead">
+        <?= e(__t(
+            'Fake-Brand-Logos, CineOwl-Maskottchen und Poster-Vorlagen aus dem Marketing-System.',
+            'Fake-brand logos, the CineOwl mascot and poster templates from the marketing system.'
+        )) ?>
+    </p>
+    <?php if (($galerieMarketing ?? []) === []) : ?>
+        <div class="cg-photo-empty">
+            <p><?= e(__t('Noch keine Marketing-Bilder vorhanden.', 'No marketing images yet.')) ?></p>
+        </div>
+    <?php else : ?>
+        <div class="cg-photo-grid">
+            <?php foreach ($galerieMarketing as $mk) : ?>
+            <figure class="cg-photo">
+                <a class="cg-photo__link" href="<?= e((string)$mk['file']) ?>"
+                   data-gal-lightbox="<?= e((string)$mk['file']) ?>"
+                   data-gal-title="<?= e((string)$mk['title']) ?>">
+                    <img class="cg-photo__img" src="<?= e((string)$mk['file']) ?>"
+                         alt="<?= e((string)$mk['title']) ?>" loading="lazy" decoding="async">
+                </a>
+                <figcaption class="cg-photo__cap">
+                    <span class="cg-photo__title"><?= e((string)$mk['title']) ?></span>
+                    <span class="cg-photo__desc"><?= e((string)$mk['cat']) ?></span>
+                </figcaption>
+            </figure>
+            <?php endforeach; ?>
+        </div>
+        <?php $vGalLb2 = (int)(@filemtime(__DIR__ . '/../assets/js/gallery_lightbox.js') ?: 1); ?>
+        <script src="assets/js/gallery_lightbox.js?v=<?= $vGalLb2 ?>" defer></script>
     <?php endif; ?>
 </section>
 <?php else : ?>

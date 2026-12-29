@@ -4,7 +4,7 @@
  * Deterministic cinema poster generator (Rev. 105).
  *
  * Writes a unique, genre-themed 2:3 SVG poster for EVERY film without a real
- * poster (`<slug>_original.*`): media/movies/posters/<slug>_poster.svg —
+ * poster (`<slug>_original.*`): media/movies/placeholderposter/<slug>_poster.svg —
  * exact path read by includes/poster.php::poster_pfad() (step 2b).
  *
  * Deterministic: palette/motifs derive from genre + film id + title only
@@ -208,9 +208,13 @@ function poster_svg(array $film): string
 }
 
 /* ---- CLI main -------------------------------------------------------------- */
+// Rev. 112: include as a library (backfill_posters.php) without running the CLI.
+if (defined('CINEHAUS_POSTER_GENERATOR_NO_MAIN')) {
+    return;
+}
 $offline = in_array('--offline', $argv ?? [], true);
 $films = poster_cli_films($offline);
-$target = __DIR__ . '/../media/movies/posters';
+$target = __DIR__ . '/../media/movies/placeholderposter';
 if (!is_dir($target) && !mkdir($target, 0775, true) && !is_dir($target)) {
     fwrite(STDERR, "Cannot create poster folder: {$target}\n");
     exit(1);
@@ -250,7 +254,7 @@ foreach ($films as $film) {
 }
 
 printf(
-    "Poster generator: %d written to media/movies/posters/, %d skipped (real poster present), %d films scanned%s.\n",
+    "Poster generator: %d written to media/movies/placeholderposter/, %d skipped (real poster present), %d films scanned%s.\n",
     $written,
     $skipped,
     count($films),

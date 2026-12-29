@@ -2,7 +2,7 @@
 
 > **Status:** implemented (pipeline + manifest + UI hooks) · **Scope:** Dev/Test asset
 > generation for FULL_CINEMA_MANANAGTSYSTEM · **Date:** 2026-12-27
-> Companions: `docs/PIPELINE_SPEC.md` (3-tier pipeline) · `scripts/assets_manifest.json`
+> Companions: `docs/processes/PIPELINE_SPEC.md` (3-tier pipeline) · `scripts/assets_manifest.json`
 > · `scripts/generate_cinema_assets.py` · design source: `docs/architecture/guidelines/DESIGN_SYSTEM.md`
 
 ## 1. Purpose & deliverables

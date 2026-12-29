@@ -58,7 +58,7 @@ Always available — this is the repo's mandatory Tier-1 layer (AGENT.md §12.2)
 | Template generators (stdlib only) | `templates/scripts/asset_generator/` | icons, audio (WAV), diagrams, 3D placeholders (.obj) |
 | Gallery placeholders (already there) | — | `app/media/gallery/Cinehaus_Saal_001.svg`, `Cinehaus_Foyer_002.svg`, `Cinehaus_Abend_003.svg` |
 | Gallery artwork (Rev. 104) | `python3 app/tools/generate_gallery_art.py` | 8 SVG illustrations → `app/media/gallery/` (Grand Foyer, Projector Beam, VIP Lounge, Popcorn & Concessions, Film Reel, Retro Ticket, Clapperboard, Cinema Marquee) |
-| Extra movie posters (Rev. 104) | `python3 app/tools/generate_extra_posters.py` | `<slug>_poster.svg\|png` → `app/media/movies/posters/` for catalogue films missing from the asset_catalog mirror |
+| Extra movie posters (Rev. 104) | `python3 app/tools/generate_extra_posters.py` | `<slug>_poster.svg\|png` → `app/media/movies/placeholderposter/` for catalogue films missing from the asset_catalog mirror |
 
 Seed-media convention (Rev. 66): generated demo media may additionally live in
 `dev_and_test/assets/dev_test_media/` and is seeded into the runtime dirs with

@@ -46,4 +46,4 @@
 |---|---|
 | Dev/Test environment template | [`../toolbox/README.md`](../toolbox/README.md) |
 | Asset pipelines & free generators | [`../toolbox/generators/README.md`](../toolbox/generators/README.md) |
-| Documentation audit | [`../DOCS_REPORT.md`](../DOCS_REPORT.md) |
+| Documentation audit | [`../DOCS_REPORT.md`](../reference/DOCS_REPORT.md) |

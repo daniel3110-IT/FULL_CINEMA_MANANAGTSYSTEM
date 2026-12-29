@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200" role="img" aria-label="TempusLux">
+  <!-- editable brand logo: TempusLux (fictional) -->
+  <rect width="400" height="200" fill="#000000"/>
+  <g id="accent-shape">
+    <circle cx="80" cy="100" r="46" fill="none" stroke="#D4AF37" stroke-width="8"/>
+    <line x1="80" y1="100" x2="80" y2="70" stroke="#D4AF37" stroke-width="5"/>
+    <line x1="80" y1="100" x2="104" y2="100" stroke="#D4AF37" stroke-width="5"/>
+  </g>
+  <g id="brand-text">
+    <text x="150" y="105" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" fill="#D4AF37">TempusLux</text>
+    <text x="152" y="140" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#C0C0C0">Jede Sekunde zaehlt. Im Kino mehr.</text>
+  </g>
+</svg>

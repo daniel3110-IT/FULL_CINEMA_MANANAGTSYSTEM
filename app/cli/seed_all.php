@@ -84,14 +84,20 @@ $scripte = [
     'seed_personal.php',    // Rev. 30.1: 8 test users + 4 staff + admin + members
     'seed_bulk.php',        // Rev. 31: Admin Haupt + 6 named staff + 20 members (bis 2050)
                             //          + ~440 bulk records (bookings 9500–9799, …)
+    'seed_staff_employees.php', // Rev. 108: 25 staff + employees/availability/emergency
     'seed_demo_data.php',   // 150 dashboard records
     'seed_gastro_demo.php', // Rev. 88: 174 gastronomy demo records (band 7601–7666)
     'seed_news.php',        // demo news 6001–6007
+    'seed_news_expanded.php', // Rev. 108: 12 bilingual DE/EN news (6101–6112)
     'seed_films.php',       // catalog expansion
     'seed_movies_2026.php', // Rev. 63: 22 now-showing/upcoming movies + showtimes
     'seed_archive_collections.php', // Rev. 63: 30 archive/classics + 8 collections
-    'seed_members_expanded.php',    // Rev. 63: 150 members + watchlist/journal/prefs
+    'seed_members_expanded.php',    // Rev. 63/108: 150 members + watchlist/journal/prefs
+    'seed_realistic_operations.php', // Rev. 108: screenings/reservations/POS/invoices
+    'seed_wiki_expanded.php',       // Rev. 108: 50 bilingual wiki articles (501–550)
     'import_knowledge.php',    // knowledge base MD → WikiArtikel
+    'seed_rag_chunks.php',     // Rev. 108: RAG chunks for the knowledge base
+    'seed_interactive_map.php', // Rev. 109: map rooms (IM-…) + planned parking zones (1,235)
 ];
 
 $fehler = 0;

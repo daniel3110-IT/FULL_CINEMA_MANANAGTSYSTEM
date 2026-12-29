@@ -1,0 +1,13 @@
+# Secrets — never commit
+.secrets.json
+*.tmp
+
+# Caches — never commit
+__pycache__/
+*.pyc
+*.pyo
+.cache/
+
+# Local outputs — regenerated per run
+output/
+history.json

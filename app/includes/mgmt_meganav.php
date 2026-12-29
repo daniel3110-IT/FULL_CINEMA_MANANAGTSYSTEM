@@ -33,21 +33,23 @@ function mgmt_meganav_render(array $categories, string $active): void
                     </summary>
                     <div class="ch-meganav__panel">
                         <?php foreach ($cat['groups'] as $group) : ?>
-                            <?php if ($group['label'] !== '') : ?>
-                                <p class="ch-meganav__sublabel"><?= e((string)$group['label']) ?></p>
-                            <?php endif; ?>
-                            <ul class="ch-meganav__items">
-                                <?php foreach ($group['items'] as $key => $item) : ?>
-                                    <li>
-                                        <a class="ch-meganav__link<?= $key === $active ? ' is-active' : '' ?>"
-                                           href="<?= e(seite((string)$key)) ?>"
-                                           <?= $key === $active ? 'aria-current="page"' : '' ?>>
-                                            <?= icon((string)$item['icon']) ?>
-                                            <span><?= e((string)$item['label']) ?></span>
-                                        </a>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
+                            <div class="ch-meganav__group">
+                                <?php if ($group['label'] !== '') : ?>
+                                    <p class="ch-meganav__sublabel"><?= e((string)$group['label']) ?></p>
+                                <?php endif; ?>
+                                <ul class="ch-meganav__items">
+                                    <?php foreach ($group['items'] as $key => $item) : ?>
+                                        <li>
+                                            <a class="ch-meganav__link<?= $key === $active ? ' is-active' : '' ?>"
+                                               href="<?= e(seite((string)$key)) ?>"
+                                               <?= $key === $active ? 'aria-current="page"' : '' ?>>
+                                                <?= icon((string)$item['icon']) ?>
+                                                <span><?= e((string)$item['label']) ?></span>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 </details>

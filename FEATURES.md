@@ -3,10 +3,10 @@
 > Permanent feature reference, grouped by plane: **product features**, **simulation fleet**,
 > **Dev/Test environment** and **production environment**. Describes capabilities — live
 > counts and dated metrics stay in the measured baseline
-> [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md).
+> [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](docs/reference/SYSTEM_OVERVIEW_AND_SITEMAP.md).
 > Companion docs: [`DOCKER_AND_INFRASTRUCTURE.md`](DOCKER_AND_INFRASTRUCTURE.md) ·
-> [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
-> [`INTERFACES_AND_DEPRECATED_AUDIT.md`](INTERFACES_AND_DEPRECATED_AUDIT.md).
+> [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](docs/guides/operations/SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
+> [`INTERFACES_AND_DEPRECATED_AUDIT.md`](docs/reference/INTERFACES_AND_DEPRECATED_AUDIT.md).
 > Stack: PHP 8.5 · MariaDB 11.4 · Apache `mod_php` · vanilla JS/CSS — no framework, no Composer,
 > no bundler, no CDN. Language: English only. Maintained: 2026-12-25.
 

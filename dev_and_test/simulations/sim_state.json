@@ -1,0 +1,156 @@
+{
+  "_comment": "Rev. 112: Unified simulation state engine. Configuration (profiles, auto-stop timers) is edited ONLY via the Management Center website (admin_sim_containers). Both the website and cinema_containercontrol / simctl.sh read this file for runtime start/stop/scale operations.",
+  "version": 1,
+  "rev": "112",
+  "controller": {
+    "max_events_per_cycle": 10,
+    "container_hosts_multiple_functions": true,
+    "group_first": true,
+    "sequential_activation": true,
+    "protocol": "dev_and_test/simulations/SIMULATION_CONTROLLER_PROTOCOL.md"
+  },
+  "container_bundles": {
+    "max_containers": 10,
+    "functions_total": 39,
+    "bundles": [
+      {
+        "id": "sim-bundle-hardware",
+        "functions": [
+          "sim-cinema-control",
+          "sim-screen-masking",
+          "sim-3d-cinema-rig",
+          "sim-vip-seating",
+          "sim-projector-thermals",
+          "sim-saal-cctv"
+        ]
+      },
+      {
+        "id": "sim-bundle-pos",
+        "functions": [
+          "sim-tse-printer",
+          "sim-pos-hardware",
+          "sim-customer-display",
+          "sim-tip-jar",
+          "sim-cash-recycler"
+        ]
+      },
+      {
+        "id": "sim-bundle-gate",
+        "functions": [
+          "sim-nfc-tap",
+          "sim-gate-turnstile",
+          "sim-wallet-pass"
+        ]
+      },
+      {
+        "id": "sim-bundle-chaos",
+        "functions": [
+          "sim-webhook-race",
+          "sim-overflow-trigger",
+          "sim-chaos-engine",
+          "sim-split-brain"
+        ]
+      },
+      {
+        "id": "sim-bundle-foyer",
+        "functions": [
+          "sim-foyer-signage",
+          "sim-trailer-stream",
+          "sim-pa-intercom",
+          "sim-wifi-captive",
+          "sim-concessions-iot",
+          "sim-dispenser"
+        ]
+      },
+      {
+        "id": "sim-bundle-a11y",
+        "functions": [
+          "sim-greta-accessibility",
+          "sim-screenreader",
+          "sim-contrast-stress"
+        ]
+      },
+      {
+        "id": "sim-bundle-data",
+        "functions": [
+          "sim-sepa-bank",
+          "sim-datev-validator",
+          "sim-dsfinvk-validator",
+          "sim-ticket-bot",
+          "sim-floor-staff",
+          "sim-year-timelapse"
+        ]
+      },
+      {
+        "id": "sim-bundle-transit",
+        "functions": [
+          "sim-map-transit"
+        ]
+      },
+      {
+        "id": "sim-bundle-payment",
+        "functions": [
+          "cinemagsys-pos-simulator",
+          "cinehaus-sim-paypal",
+          "cinehaus-sim-stripe",
+          "cinehaus-sim-credit_card"
+        ]
+      },
+      {
+        "id": "sim-bundle-mail",
+        "functions": [
+          "cinehaus-sim-mail"
+        ]
+      }
+    ]
+  },
+  "profiles": {
+    "weekend_rush": {
+      "label": "Weekend Rush",
+      "description": "Peak weekend traffic — POS, gate and foyer simulators active",
+      "sim_groups": [
+        "pos",
+        "gate",
+        "foyer"
+      ],
+      "auto_stop_min": 60
+    },
+    "pos_stress_test": {
+      "label": "POS Stress Test",
+      "description": "High-load POS payment and chaos simulation",
+      "sim_groups": [
+        "pos",
+        "chaos"
+      ],
+      "auto_stop_min": 30
+    },
+    "low_traffic": {
+      "label": "Low Traffic",
+      "description": "Minimal monitoring set — mail and data simulators only",
+      "sim_groups": [
+        "data"
+      ],
+      "auto_stop_min": 120
+    },
+    "full_test_suite": {
+      "label": "Full Test Suite",
+      "description": "All 38 simulator services active (hardware, pos, gate, chaos, foyer, a11y, data, transit)",
+      "sim_groups": [
+        "hardware",
+        "pos",
+        "gate",
+        "chaos",
+        "foyer",
+        "a11y",
+        "data",
+        "transit"
+      ],
+      "auto_stop_min": 45
+    }
+  },
+  "active_profiles": [],
+  "active_sims": [],
+  "per_sim_auto_stop": {},
+  "started_at": {},
+  "last_config_update": ""
+}

@@ -100,6 +100,9 @@ class TopBar(ctk.CTkFrame):
             ("IAM Sync", self.app.run_iam_sync),
             ("POS Simulation (Bar / Karte) …", self.app.open_pos),
             ("LDAP-SSO-Bridge …", self.app.open_sso),
+            # Rev. 112: start/stop all 10 simulation bundles (max 10 events/cycle).
+            ("Start all Sim Bundles", self.app.start_all_bundles),
+            ("Stop all Sim Bundles", self.app.stop_all_bundles),
         ]
         for label, callback in entries:
             menu.add_command(label=label, command=callback)
@@ -114,6 +117,14 @@ class TopBar(ctk.CTkFrame):
     def refresh(self) -> None:
         """Sync badge, preset highlight, busy state and profile list."""
         snapshot = self.app.snapshot
+        # Rev. 112: skip redundant Tk updates when nothing relevant changed.
+        sig = (
+            snapshot.error, snapshot.running, snapshot.polled_at != 0,
+            self.app.busy, self.app.profiles.active,
+        )
+        if getattr(self, "_last_sig", None) == sig:
+            return
+        self._last_sig = sig
         if snapshot.error:
             self.badge.configure(
                 text=f"offline — {snapshot.error[:70]}", text_color=theme.OVER_RED

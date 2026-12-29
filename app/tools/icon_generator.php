@@ -23,6 +23,9 @@ $icons = [
     'home'     => 'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6',
     'film'     => 'M4 4h16v16H4z M4 8h16 M4 16h16 M8 4v16 M16 4v16',
     'clapper'  => 'M3 8h18v12H3z M3 8l3-4 3 4 M9 8l3-4 3 4 M15 8l3-4 3 4',
+    // Rev. 109: single unified cinema icon ("cin") for every map / cinema-map
+    // route and navigation entry across public, employee and display domains.
+    'cin'      => 'M4 5h16v11H4z M10 8.5l4.5 2.5-4.5 2.5z M8 20h8 M12 16v3',
     'ticket'   => 'M3 9a2 2 0 1 1 0 6v3h18v-3a2 2 0 1 1 0-6V6H3z M14 6v3 M14 11v2 M14 16v2',
     'seat'     => 'M6 10V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4 M4 10h16v6H4z M6 16v4 M18 16v4',
     'calendar' => 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',

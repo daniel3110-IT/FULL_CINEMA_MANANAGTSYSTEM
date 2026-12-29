@@ -79,7 +79,8 @@ function modus_routen(string $modus): array
                 ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'cinema_control']),
             // Rev. 89: "Mein Konto" employee self-service hub lives in the
             // Management Center (admin mode) — add the non-admin_* route.
-            ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status', 'my_account']
+            ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status', 'my_account',
+             'facility_map', 'gallery_vector_map']
         ))),
         default   => [],
     };

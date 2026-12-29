@@ -407,7 +407,8 @@ function seiten_recht_map(): array
         // Rev. 48 (M1): photo gallery CRUD (mgmt) – new permission key, fail-closed
         'admin_gallery'      => 'gallery.manage',
         // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
-        'gallery_vector_map'   => 'gallery.manage',
+        // Rev. 108+: gallery_vector_map is the unified staff map (every employee,
+        // controller guard requireRolle('mitarbeiter')) — no gallery.manage mapping.
         'gallery_vectorcraft'  => 'gallery.manage',
         'gallery_photocraft'   => 'gallery.manage',
         'admin_films_archive' => 'films.manage',
@@ -453,6 +454,27 @@ function seiten_recht_map(): array
         // Rev. 107: Digital Signage admin + VectorCraft/PhotoCraft generator API.
         'admin_signage'        => 'signage.manage',
         'admin_craft'          => 'craft.generate',
+        // Rev. 108: Cinema Marketing System routes (fail-closed, marketing.manage).
+        'admin_marketing'        => 'marketing.manage',
+        'admin_campaigns'        => 'marketing.manage',
+        'admin_ads'              => 'marketing.manage',
+        'admin_social_posts'     => 'marketing.manage',
+        'admin_email_campaigns'  => 'marketing.manage',
+        'admin_messenger'        => 'marketing.manage',
+        'admin_promo_codes'      => 'marketing.manage',
+        'admin_template_editor'  => 'marketing.manage',
+        'admin_sim_marketing'    => 'marketing.manage',
+        'admin_event_marketing'  => 'marketing.manage',
+        // Rev. 108+: facility management routes.
+        'admin_facility'         => 'facility.manage',
+        'admin_maintenance'      => 'maintenance.manage',
+        'admin_equipment'        => 'equipment.manage',
+        'admin_parking'          => 'parking.manage',
+        'admin_site_map'         => 'maps.view',
+        'admin_floor_plans'      => 'maps.view',
+        // Rev. 112: POS & Display 1:n registries (fail-closed, containers.manage).
+        'admin_pos_registry'     => 'containers.manage',
+        'admin_display_registry' => 'containers.manage',
     ];
 }
 

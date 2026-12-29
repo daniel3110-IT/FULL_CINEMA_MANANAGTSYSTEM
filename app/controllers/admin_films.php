@@ -128,14 +128,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $beschreibungEn,
                     $posterUrl,
                 ]);
-                // Rev. 14: move uploaded poster only after the INSERT
-                // (Namenskonvention: <film-slug>_original.<ext>).
+                // Rev. 14: move uploaded poster only after the INSERT.
+                // Rev. 112: deterministic filename <movie_id>_<sanitized_slug>.<ext>
+                // (prevents special-character path issues; web-optimised derivative).
                 if ($posterUploadOk) {
-                    $zielRel = 'media/movies/poster/' . film_slug($titel) . '_original.' . $posterUploadExt;
+                    $idNeu = (int)pdo()->lastInsertId();
+                    $zielRel = MEDIA_MOVIES_POSTER_WEB . '/' . $idNeu . '_'
+                        . film_slug($titel) . '.' . $posterUploadExt;
                     if (move_uploaded_file($datei['tmp_name'], __DIR__ . '/../' . $zielRel)) {
                         // Rev. 46 (M-4): GD normalize (max 1200 px) + EXIF-strip.
                         poster_upload_verarbeiten(__DIR__ . '/../' . $zielRel, (string)$posterUploadExt);
-                        $idNeu = (int)pdo()->lastInsertId();
                         $pStmt = pdo()->prepare('UPDATE films SET poster_url = ? WHERE film_id = ?');
                         $pStmt->execute([$zielRel, $idNeu]);
                     } else {
@@ -144,10 +146,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 audit('film_angelegt', $titel);
             } else {
-                // Rev. 14: upload takes precedence over a URL set in the form;
-                // storage to <film-slug>_original.<ext>.
+                // Rev. 14: upload takes precedence over a URL set in the form.
+                // Rev. 112: deterministic filename <movie_id>_<sanitized_slug>.<ext>.
                 if ($posterUploadOk) {
-                    $posterUrl = 'media/movies/poster/' . film_slug($titel) . '_original.' . $posterUploadExt;
+                    $posterUrl = MEDIA_MOVIES_POSTER_WEB . '/' . $id . '_'
+                        . film_slug($titel) . '.' . $posterUploadExt;
                 }
                 $stmt = pdo()->prepare(
                     'UPDATE films SET title = ?, genre = ?, age_rating = ?, duration = ?,

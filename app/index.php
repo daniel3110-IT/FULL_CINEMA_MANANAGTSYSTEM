@@ -92,6 +92,8 @@ enum Seite: string
     // Rev. 30: staff/employee management (mgmt only) + management interface (staff).
     case AdminEmployees     = 'admin_employees';
     case Management           = 'management';
+    // Rev. 108+: employee-visible site & floor plan (Management Center → Start).
+    case FacilityMap          = 'facility_map';
     // Rev. 31: Nextcloud-Konfiguration (nur mgmt) + Live-API-Ansicht (mgmt).
     case AdminNextcloud       = 'admin_nextcloud';
     case AdminApiView         = 'admin_api_view';
@@ -205,6 +207,27 @@ enum Seite: string
     // Rev. 107: protected Signage admin + VectorCraft/PhotoCraft generator API.
     case AdminSignage       = 'admin_signage';
     case AdminCraft         = 'admin_craft';
+    // Rev. 108: Cinema Marketing System routes (RBAC: marketing.manage / facility.manage).
+    case AdminMarketing        = 'admin_marketing';
+    case AdminCampaigns        = 'admin_campaigns';
+    case AdminAds              = 'admin_ads';
+    case AdminSocialPosts      = 'admin_social_posts';
+    case AdminEmailCampaigns   = 'admin_email_campaigns';
+    case AdminMessenger        = 'admin_messenger';
+    case AdminPromoCodes       = 'admin_promo_codes';
+    case AdminTemplateEditor   = 'admin_template_editor';
+    case AdminSimMarketing     = 'admin_sim_marketing';
+    case AdminEventMarketing   = 'admin_event_marketing';
+    // Rev. 108+: Facility management routes (RBAC: facility.manage / maps.view).
+    case AdminFacility         = 'admin_facility';
+    case AdminMaintenance      = 'admin_maintenance';
+    case AdminEquipment        = 'admin_equipment';
+    case AdminParking          = 'admin_parking';
+    case AdminSiteMap          = 'admin_site_map';
+    case AdminFloorPlans       = 'admin_floor_plans';
+    // Rev. 112: POS & Display 1:n registries (kiosk lock, live preview, offline fallback).
+    case AdminPosRegistry      = 'admin_pos_registry';
+    case AdminDisplayRegistry  = 'admin_display_registry';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
@@ -253,6 +276,7 @@ enum Seite: string
             self::AdminGuestbook    => 'Admin-Interface: Gästebuch – CINEHAUS',
             self::AdminEmployees   => 'Admin-Interface: Mitarbeiter – CINEHAUS',
             self::Management         => 'Management-Interface – CINEHAUS',
+            self::FacilityMap        => 'Lageplan & Grundrisse – CINEHAUS',
             self::AdminNextcloud     => 'Admin-Interface: Nextcloud – CINEHAUS',
             self::AdminApiView       => 'Admin-Interface: API-Ansicht – CINEHAUS',
             self::AdminContainers    => 'Admin-Interface: Container-Status (Dev) – CINEHAUS',
@@ -329,6 +353,26 @@ enum Seite: string
             self::NewsRss            => 'News RSS – CINEHAUS',
             self::AdminSignage       => 'Management Center: Kino-Display (Signage) – CINEHAUS',
             self::AdminCraft         => 'Management Center: VectorCraft & PhotoCraft – CINEHAUS',
+            // Rev. 108: Cinema Marketing System titles.
+            self::AdminMarketing       => 'Management Center: Marketing – CINEHAUS',
+            self::AdminCampaigns       => 'Management Center: Kampagnen – CINEHAUS',
+            self::AdminAds             => 'Management Center: Anzeigen – CINEHAUS',
+            self::AdminSocialPosts     => 'Management Center: Social Media – CINEHAUS',
+            self::AdminEmailCampaigns  => 'Management Center: E-Mail-Kampagnen – CINEHAUS',
+            self::AdminMessenger       => 'Management Center: Messenger Broadcasts – CINEHAUS',
+            self::AdminPromoCodes      => 'Management Center: Promo-Codes – CINEHAUS',
+            self::AdminTemplateEditor  => 'Management Center: Template-Editor – CINEHAUS',
+            self::AdminSimMarketing    => 'Management Center: Marketing-Simulation – CINEHAUS',
+            self::AdminEventMarketing  => 'Management Center: Event-Marketing – CINEHAUS',
+            self::AdminFacility        => 'Management Center: Haustechnik – CINEHAUS',
+            self::AdminMaintenance     => 'Management Center: Wartung – CINEHAUS',
+            self::AdminEquipment       => 'Management Center: Ausstattung – CINEHAUS',
+            self::AdminParking         => 'Management Center: Parkplatzverwaltung – CINEHAUS',
+            self::AdminSiteMap         => 'Management Center: Geländeplan – CINEHAUS',
+            self::AdminFloorPlans      => 'Management Center: Grundrisse – CINEHAUS',
+            // Rev. 112: POS & Display registries.
+            self::AdminPosRegistry     => 'Management Center: Kassen-Registry – CINEHAUS',
+            self::AdminDisplayRegistry => 'Management Center: Display-Registry – CINEHAUS',
         };
     }
 }
@@ -556,6 +600,7 @@ $adminShellRoutes = [
     'admin_timeline',
     'admin_statistics',
     'management',
+    'facility_map',
     'admin_accounting',
     // Rev. 73: time tracking + external accounting config render in the panel shell.
     'admin_time_tracking',
@@ -578,6 +623,14 @@ $adminShellRoutes = [
     'admin_groups_roles',
     // Rev. 107: Digital Signage admin (screens, pairing, playlist, live ops).
     'admin_signage',
+    // Rev. 108: Cinema Marketing System + facility management in the panel shell.
+    'admin_marketing', 'admin_campaigns', 'admin_ads', 'admin_social_posts',
+    'admin_email_campaigns', 'admin_messenger', 'admin_promo_codes',
+    'admin_template_editor', 'admin_sim_marketing', 'admin_event_marketing',
+    'admin_facility', 'admin_maintenance', 'admin_equipment', 'admin_parking',
+    'admin_site_map', 'admin_floor_plans',
+    // Rev. 112: POS & Display 1:n registries.
+    'admin_pos_registry', 'admin_display_registry',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

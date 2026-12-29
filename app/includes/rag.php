@@ -197,11 +197,14 @@ function rag_suche(string $frage, int $topk = 4, string $locale = 'de'): array
     $topk = min(20, max(1, $topk));
     $vektorFrage = ki_embedding($frage);
     $langFilter = ($locale === 'en') ? 'en' : 'de';
+    // Rev. 108: 'both' articles are indexed for DE and EN — include them in the
+    // locale filter (previously only NULL/''/exact-locale articles were found).
     $rest = pdo()->query(
         "SELECT c.text, c.embedding, w.title, COALESCE(w.visibility, 'public') AS visibility
          FROM ai_chunks c
          JOIN wiki_articles w ON w.wiki_id = c.wiki_id
-         WHERE w.is_active = 1 AND (w.language IS NULL OR w.language = '' OR w.language = '$langFilter')"
+         WHERE w.is_active = 1
+           AND (w.language IS NULL OR w.language = '' OR w.language = '$langFilter' OR w.language = 'both')"
     );
     $treffer = [];
     while ($zeile = $rest->fetch(PDO::FETCH_ASSOC)) {

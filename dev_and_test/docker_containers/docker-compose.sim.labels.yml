@@ -1,8 +1,9 @@
 # =============================================================================
-# CINEHAUS — Simulator fleet labels override for ContainerControl (Rev. 85)
+# CINEHAUS — Simulator bundle labels override (Rev. 112)
 #
-# Merged after docker-compose.sim.yml (project cinehaus-dev). Adds only
-# `cinehaus.group` / `cinehaus.subgroup` labels — no service changes.
+# Merged after docker-compose.sim-bundles.yml. Adds only `cinehaus.group` /
+# `cinehaus.subgroup` labels — no service changes. The 39 old single-function
+# containers were consolidated into 10 bundles.
 # =============================================================================
 x-cc-sim-hw: &cc-sim-hw
   cinehaus.group: simulation
@@ -22,38 +23,19 @@ x-cc-sim-foyer: &cc-sim-foyer
 x-cc-sim-data: &cc-sim-data
   cinehaus.group: simulation
   cinehaus.subgroup: sim_data
+x-cc-sim-transit: &cc-sim-transit
+  cinehaus.group: simulation
+  cinehaus.subgroup: sim_transit
 
 services:
-  sim-cinema-control: { labels: *cc-sim-hw }
-  sim-screen-masking: { labels: *cc-sim-hw }
-  sim-3d-cinema-rig: { labels: *cc-sim-hw }
-  sim-vip-seating: { labels: *cc-sim-hw }
-  sim-projector-thermals: { labels: *cc-sim-hw }
-  sim-saal-cctv: { labels: *cc-sim-hw }
-  sim-tse-printer: { labels: *cc-sim-pos }
-  sim-pos-hardware: { labels: *cc-sim-pos }
-  sim-customer-display: { labels: *cc-sim-pos }
-  sim-tip-jar: { labels: *cc-sim-pos }
-  sim-cash-recycler: { labels: *cc-sim-pos }
-  sim-nfc-tap: { labels: *cc-sim-gate }
-  sim-gate-turnstile: { labels: *cc-sim-gate }
-  sim-wallet-pass: { labels: *cc-sim-gate }
-  sim-webhook-race: { labels: *cc-sim-chaos }
-  sim-overflow-trigger: { labels: *cc-sim-chaos }
-  sim-chaos-engine: { labels: *cc-sim-chaos }
-  sim-split-brain: { labels: *cc-sim-chaos }
-  sim-foyer-signage: { labels: *cc-sim-foyer }
-  sim-trailer-stream: { labels: *cc-sim-foyer }
-  sim-pa-intercom: { labels: *cc-sim-foyer }
-  sim-wifi-captive: { labels: *cc-sim-foyer }
-  sim-concessions-iot: { labels: *cc-sim-foyer }
-  sim-dispenser: { labels: *cc-sim-foyer }
-  sim-greta-accessibility: { labels: *cc-sim-foyer }
-  sim-screenreader: { labels: *cc-sim-foyer }
-  sim-contrast-stress: { labels: *cc-sim-foyer }
-  sim-sepa-bank: { labels: *cc-sim-data }
-  sim-datev-validator: { labels: *cc-sim-data }
-  sim-dsfinvk-validator: { labels: *cc-sim-data }
-  sim-ticket-bot: { labels: *cc-sim-data }
-  sim-floor-staff: { labels: *cc-sim-data }
-  sim-year-timelapse: { labels: *cc-sim-data }
+  sim-bundle-hardware: { labels: *cc-sim-hw }
+  sim-bundle-pos: { labels: *cc-sim-pos }
+  sim-bundle-gate: { labels: *cc-sim-gate }
+  sim-bundle-chaos: { labels: *cc-sim-chaos }
+  sim-bundle-foyer: { labels: *cc-sim-foyer }
+  sim-bundle-a11y: { labels: *cc-sim-foyer }
+  sim-bundle-data: { labels: *cc-sim-data }
+  sim-bundle-transit: { labels: *cc-sim-transit }
+  sim-bundle-payment: { labels: *cc-sim-pos }
+  sim-bundle-mail: { labels: *cc-sim-foyer }
+

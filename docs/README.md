@@ -1,7 +1,7 @@
 # CINEHAUS — Documentation Hub (Index)
 
 Central entry point for the project documentation. **Language: English only.**
-Last updated: 2026-12-28 (**documentation audit & restructure** — see [`DOCS_REPORT.md`](DOCS_REPORT.md)).
+Last updated: 2026-12-29 (**docs-root reorg: ≤ 2 root `.md` + lifecycle folders** — see [`DOCS_REPORT.md`](reference/DOCS_REPORT.md)).
 
 Project overview & quickstart: [`../README.md`](../README.md) ·
 Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
@@ -12,10 +12,19 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
 ---
 
-## 0. Structure (simplified 2026-12-28 — 8 directories)
+## 0. Structure (updated 2026-12-29 — lifecycle folders + ≤ 2 root .md rule)
+
+> **Root rule:** `docs/` root holds ≤ 2 `.md` files — `README.md` (this index) + `PROJECT_CHARTER.md` only.
+> **Lifecycle:** active work lives in `planning/` · `features/` · `processes/` · `design/`;
+> **finished features move to `completed/`** immediately (`AGENT.md` §13 · `AGENTS.md` §2i).
 
 | Directory | Content |
 |---|---|
+| [`planning/`](planning/README.md) | lifecycle (active) — upcoming work, wave registers, open topics (hub: `project/topics/`) |
+| [`features/`](features/README.md) | lifecycle (active) — feature specifications in progress |
+| [`processes/`](processes/README.md) | lifecycle (active) — `PIPELINE_SPEC.md` · `API_ROUTING_MATRIX.md` |
+| [`design/`](design/README.md) | lifecycle (active) — design system, UI specs, `MOCKUP_AND_UI_DESIGN_PLAN.md` |
+| [`completed/`](completed/README.md) | lifecycle (completed) — finished requirements (`requirements/` — 6 folders) |
 | [`guides/`](guides/README.md) | all how-to guides — `setup/` · `operations/` (production, AI-free) · `03_guides/` |
 | [`architecture/`](architecture/README.md) | updated architecture · coding guidelines · agent routing · `guidelines/` · `adr/` · `knowledge/` |
 | [`project/`](project/README.md) | active hub — `topics/` (9 domains + wave registers) · `requirements/` |
@@ -26,10 +35,14 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | [`assets/`](assets/README.md) | generated visual assets (avatars, mascots, icons, photos, fonts) |
 | [`archive/`](archive/README.md) | superseded — `legacy/` · `flach/` · `architecture_v2/` (reference only) |
 
+**UI mockups:** [`../mockups/README.md`](../mockups/README.md) — inspect before any UI/frontend work
+(naming, screen inventory, breakpoints, design-to-code mapping). Simulation budget (≤ 15 containers):
+[`design/MOCKUP_AND_UI_DESIGN_PLAN.md`](design/MOCKUP_AND_UI_DESIGN_PLAN.md) §4.
+
 **Highlights:** free generators → [`toolbox/generators/README.md`](toolbox/generators/README.md) ·
 asset pipelines → [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) ·
 generated asset storage → [`assets/README.md`](assets/README.md) ·
-audit report → [`DOCS_REPORT.md`](DOCS_REPORT.md) ·
+audit report → [`DOCS_REPORT.md`](reference/DOCS_REPORT.md) ·
 updated architecture → [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md).
 
 ---
@@ -38,9 +51,13 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 
 | Need | Read |
 |---|---|
-| Documentation audit report (2026-12-28) | [`DOCS_REPORT.md`](DOCS_REPORT.md) |
+| Documentation audit report (2026-12-28) | [`DOCS_REPORT.md`](reference/DOCS_REPORT.md) |
 | Free generator tools (15 tools index) | [`toolbox/generators/README.md`](toolbox/generators/README.md) |
 | Asset pipelines (ComfyUI + fallbacks) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
+| Media Studio module (Rev. 108 — presets, editing, inpaint, external tools) | [`toolbox/pipelines/media-studio.md`](toolbox/pipelines/media-studio.md) |
+| AI Media Generation Toolbox (Rev. 112 — config popup, cinema presets, budget, status) | [`toolbox/ai_toolbox/README.md`](toolbox/ai_toolbox/README.md) · guide: [`toolbox/ai_toolbox/GUIDE.md`](toolbox/ai_toolbox/GUIDE.md) |
+| Site & facility (master plan, rooms, LDAP, plans) | [`site_and_facility/README.md`](site_and_facility/README.md) |
+| Interactive map specification (Rev. 109–112 — architecture, 86-room coordinates on 10 floors, safety layers, display/kiosk UX, implemented vanilla code & DB structure, public transport sim container architecture) | [`interactive_map/01_architecture_and_ui_plan.md`](interactive_map/01_architecture_and_ui_plan.md) · [`interactive_map/05_code_and_database_structure.md`](interactive_map/05_code_and_database_structure.md) · [`interactive_map/06_bus_sim_container_architecture.md`](interactive_map/06_bus_sim_container_architecture.md) · originals: [`interactive_map/originals/README.md`](interactive_map/originals/README.md) · vanilla module notes: [`interactive_map/prototype/README.md`](interactive_map/prototype/README.md) |
 | Generated asset storage & naming | [`assets/README.md`](assets/README.md) |
 | Updated architecture (Rev. 97+) | [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md) |
 | Project overview, stack, quickstart | [`../README.md`](../README.md) |
@@ -54,15 +71,15 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 | Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
 | Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
 | Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`reference/deepdrift_reports/`](reference/deepdrift_reports) · export: [`reference/deepdrift_exports/`](reference/deepdrift_exports) |
-| Root system docs (Deepdrift 2026-12-24) | [`../SYSTEM_OVERVIEW_AND_SITEMAP.md`](../SYSTEM_OVERVIEW_AND_SITEMAP.md) · [`../DOCKER_AND_INFRASTRUCTURE.md`](../DOCKER_AND_INFRASTRUCTURE.md) · [`../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) · [`../INTERFACES_AND_DEPRECATED_AUDIT.md`](../INTERFACES_AND_DEPRECATED_AUDIT.md) |
+| Root system docs (Deepdrift 2026-12-24) | [`../SYSTEM_OVERVIEW_AND_SITEMAP.md`](reference/SYSTEM_OVERVIEW_AND_SITEMAP.md) · [`../DOCKER_AND_INFRASTRUCTURE.md`](../DOCKER_AND_INFRASTRUCTURE.md) · [`../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](guides/operations/SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) · [`../INTERFACES_AND_DEPRECATED_AUDIT.md`](reference/INTERFACES_AND_DEPRECATED_AUDIT.md) |
 | Production deployment (AI-free runbook) | [`guides/operations/production_runbook.md`](guides/operations/production_runbook.md) |
 | Production 5-container Docker stack (Rev. 83, human-run) | [`guides/operations/prod_5container_deploy.md`](guides/operations/prod_5container_deploy.md) |
 | Safe production updates | [`guides/operations/safe_updates.md`](guides/operations/safe_updates.md) |
 | Backup & recovery | [`guides/operations/backup_recovery.md`](guides/operations/backup_recovery.md) |
 | FinOps ledger & effort report | [`reference/finops/ledger.md`](reference/finops/ledger.md) · [`reference/status_history/effort_estimate_ai_vs_developers.md`](reference/status_history/effort_estimate_ai_vs_developers.md) |
 | Management Center redesign & SSO audit (Rev. 92) | [`project/requirements/requirement_mgmt_center_redesign/`](project/requirements/requirement_mgmt_center_redesign) |
-| Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`project/requirements/requirement_webadmin_rbac_and_main_test_account/`](project/requirements/requirement_webadmin_rbac_and_main_test_account) |
-| Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`project/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](project/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui) |
+| Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`completed/requirements/requirement_webadmin_rbac_and_main_test_account/`](completed/requirements/requirement_webadmin_rbac_and_main_test_account) |
+| Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`completed/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](completed/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui) |
 | Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`toolbox/pipelines/comfyui-asset-spec.md`](toolbox/pipelines/comfyui-asset-spec.md) |
 | Asset generation routes, fallbacks & ComfyUI recovery (Rev. 99) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
 | 2D vector floor plan & interactive seat-map blueprint spec (Rev. 104) | [`archive/architecture_v2/09_vector_floorplan_spec/README.md`](archive/architecture_v2/09_vector_floorplan_spec/README.md) |
@@ -213,4 +230,4 @@ archive consolidation.*
 | 85 | wave registers `Rev85_CineHaus_IAM_i18n_Integration/` (10 docs) + `Rev85_ContainerControl_Standalone/` (4 docs) · ADRs `adr/ADR-Rev85-*` · Deepdrift audit 2026-12-24 (`reference/deepdrift_reports/` 6 files + `reference/deepdrift_exports/`) · **measured 2026-12-24: 96 enum routes · 89 tables · 38 simulation services · 63 container targets · 530 unittest green** |
 | 88 | Dolibarr gastronomy integration `project/topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md` · wave register `Rev88_Gastronomy_Dolibarr/` · unified gastro catalog UI (`app/views/gastro_catalog.php`, `gastronomie.js`) + "Gastronomie" header dropdown |
 | 92 | LDAP role consolidation 60 → 16 roles across 6 departments (`ou=groups` removed) · `Rev92_LDAP_Role_Consolidation/` mapping + permission matrix · `../dev_and_test/credentials/01_ldap_accounts.md` |
-| 93 | Website-Admin RBAC reflected in docs (ADR-Rev83-02 revised) · main test account seed `Test`/`test@example.org` (Platinum, 999999 points, `app/cli/seed_test_data.php`) · `project/requirements/requirement_webadmin_rbac_and_main_test_account/` |
+| 93 | Website-Admin RBAC reflected in docs (ADR-Rev83-02 revised) · main test account seed `Test`/`test@example.org` (Platinum, 999999 points, `app/cli/seed_test_data.php`) · `completed/requirements/requirement_webadmin_rbac_and_main_test_account/` |

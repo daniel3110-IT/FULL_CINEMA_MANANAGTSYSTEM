@@ -76,7 +76,7 @@
       zero findings in Rev. 101 files. Baseline was already red: not
       "fixed" without a client decision (AGENTS.md §6).
 - [x] Diff limited to task scope (`git --no-pager diff --stat`).
-- [x] `docs/external-services-sso.md` troubleshooting note updated.
+- [x] `docs/architecture/external-services-sso.md` troubleshooting note updated.
 
 ## Execution notes (2026-12-27, ACT mode)
 

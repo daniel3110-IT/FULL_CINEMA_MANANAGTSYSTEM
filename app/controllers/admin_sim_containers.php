@@ -60,5 +60,7 @@ foreach (array_keys($simAllowlist) as $simKey) {
 }
 $simAktiv = integration_enabled('sim_cinema_control')
     || integration_enabled('sim_chaos_engine');
+// Rev. 112: event budget — max simulation events (functions) per cycle.
+$simMaxEvents = sim_controller_max_events();
 
 $renderView = true;

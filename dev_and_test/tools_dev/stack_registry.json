@@ -722,6 +722,19 @@
       "ram_mb": 32,
       "depends_on": [],
       "endpoint": "localhost:9032"
+    },
+    {
+      "id": "sim-map-transit",
+      "label": "Sim \u00b7 Map Transit (Bus/Shuttle)",
+      "group": "sim_transit",
+      "stack": "dev",
+      "profile": "sim",
+      "tier": "tool",
+      "default_on": false,
+      "locked": false,
+      "ram_mb": 32,
+      "depends_on": [],
+      "endpoint": "localhost:9034"
     }
   ],
   "lite": {

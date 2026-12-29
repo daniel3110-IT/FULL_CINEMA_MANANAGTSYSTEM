@@ -106,10 +106,76 @@ def list_profiles() -> int:
     return 0
 
 
+def _bundle_compose(action: str, bundle_id: str) -> int:
+    """Start/stop one simulation bundle container (Rev. 112 bundle compose)."""
+    from core import bundles as bundle_mod
+    from core.profiles import ConnectionProfile
+
+    bundle = bundle_mod.find_bundle(bundle_id)
+    if bundle is None:
+        print(f"ERROR: unknown bundle: {bundle_id}")
+        return 1
+    argv = [
+        "docker", "compose", "-f", "docker-compose.sim-bundles.yml",
+        "--profile", "*", action, "-d", bundle.id,
+    ]
+    result = Transport(ConnectionProfile()).run(argv, 120, paths.compose_dir())
+    print(result.out)
+    return 0 if result.rc == 0 else 1
+
+
+def _all_bundles(action: str) -> int:
+    """Start/stop ALL 10 bundle containers via the bundle compose file."""
+    from core import bundles as bundle_mod
+    from core.profiles import ConnectionProfile
+
+    items = bundle_mod.load_bundles()
+    functions = [fn for b in items for fn in b.functions]
+    if not functions:
+        print("ERROR: no simulation bundles found")
+        return 1
+    print(f"{action} all bundles: {len(items)} bundles / {len(functions)} functions")
+    argv = [
+        "docker", "compose", "-f", "docker-compose.sim-bundles.yml",
+        "--profile", "*", action, "-d",
+    ]
+    result = Transport(ConnectionProfile()).run(argv, 180, paths.compose_dir())
+    print(result.out)
+    return 0 if result.rc == 0 else 1
+
+
 def run_cli(args: list[str]) -> int | None:
     """Return an exit code for CLI flags, or None when the GUI should start."""
     if "--self-check" in args:
         return self_check()
+    # Rev. 112: start/stop all 10 bundles (max 10 events per cycle).
+    if "--start-all-bundles" in args:
+        return _all_bundles("up")
+    if "--stop-all-bundles" in args:
+        return _all_bundles("stop")
+    # Rev. 112: start/stop one of the 10 simulation bundles (docker compose).
+    if "--start-bundle" in args:
+        idx = args.index("--start-bundle")
+        value = args[idx + 1] if idx + 1 < len(args) else ""
+        return _bundle_compose("up", value)
+    if "--stop-bundle" in args:
+        idx = args.index("--stop-bundle")
+        value = args[idx + 1] if idx + 1 < len(args) else ""
+        return _bundle_compose("stop", value)
+    """Return an exit code for CLI flags, or None when the GUI should start."""
+    if "--self-check" in args:
+        return self_check()
+    # Rev. 112: print the 10-bundle simulation container plan (sim_state.json).
+    if "--list-bundles" in args:
+        from core import bundles as bundle_mod
+
+        items = bundle_mod.load_bundles()
+        print(f"Simulation container bundles (max {bundle_mod.max_containers()}) — {len(items)}:")
+        for bundle in items:
+            print(f"  {bundle.id:<24} {bundle.count()} function(s)")
+            for fn in bundle.functions:
+                print(f"      - {fn}")
+        return 0
     if "--set-pos-bar" in args:
         idx = args.index("--set-pos-bar")
         value = args[idx + 1] if idx + 1 < len(args) else ""

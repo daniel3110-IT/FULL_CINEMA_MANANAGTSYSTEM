@@ -1,0 +1,242 @@
+{
+    "campaign": "cinehaus_display_campaign_2026",
+    "rev": 108,
+    "brand": "CINEHAUS",
+    "co_brand": "Kimni und Falk",
+    "generated_by": "app/cli/seed_display_campaign.php",
+    "renderer": "VectorCraft CLI (flatpak ai.storyteller.vectorcraft convert --width 1920)",
+    "resolution": {
+        "width": 1920,
+        "height": 1080,
+        "aspect": "16:9",
+        "safe_margin_px": 96
+    },
+    "formats": {
+        "source": "svg",
+        "display": "png"
+    },
+    "screen": {
+        "id": 7201,
+        "slug": "foyer-main"
+    },
+    "loop_seconds": 100,
+    "assets": [
+        {
+            "seq": 1,
+            "category": "brand",
+            "style": "cartoon",
+            "file": "01_kimni_falk_cartoon_classic.png",
+            "source": "01_kimni_falk_cartoon_classic.svg",
+            "web_path": "media/ads/01_kimni_falk_cartoon_classic.png",
+            "engine": "VECTORCRAFT",
+            "style_preset": "CARTOON_COMIC",
+            "tools": [
+                "VectorCraft"
+            ],
+            "title": "Kimni und Falk – Cartoon Klassiker",
+            "subline": "Das Kino-Duo im Cartoon-Klassiker",
+            "badge": "CARTOON",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7301,
+            "playlist_item_id": 7311,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 2,
+            "category": "selfpromo",
+            "style": "cartoon",
+            "file": "02_cinema_selfpromo_cartoon_snacks.png",
+            "source": "02_cinema_selfpromo_cartoon_snacks.svg",
+            "web_path": "media/ads/02_cinema_selfpromo_cartoon_snacks.png",
+            "engine": "VECTORCRAFT",
+            "style_preset": "CARTOON_COMIC",
+            "tools": [
+                "VectorCraft"
+            ],
+            "title": "Popcorn & Snack-Bar – Cartoon",
+            "subline": "Frisches Popcorn, kühle Drinks, Snack-Bar",
+            "badge": "SNACKS",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7302,
+            "playlist_item_id": 7312,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 3,
+            "category": "brand",
+            "style": "comic",
+            "file": "03_kimni_falk_comic_popart.png",
+            "source": "03_kimni_falk_comic_popart.svg",
+            "web_path": "media/ads/03_kimni_falk_comic_popart.png",
+            "engine": "VECTORCRAFT",
+            "style_preset": "CARTOON_COMIC",
+            "tools": [
+                "VectorCraft"
+            ],
+            "title": "Kimni und Falk – Comic Pop-Art",
+            "subline": "Kino-Comic #1 – Bold Pop-Art",
+            "badge": "POP-ART",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7303,
+            "playlist_item_id": 7313,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 4,
+            "category": "selfpromo",
+            "style": "comic",
+            "file": "04_cinema_selfpromo_comic_blockbuster.png",
+            "source": "04_cinema_selfpromo_comic_blockbuster.svg",
+            "web_path": "media/ads/04_cinema_selfpromo_comic_blockbuster.png",
+            "engine": "VECTORCRAFT",
+            "style_preset": "CARTOON_COMIC",
+            "tools": [
+                "VectorCraft",
+                "PhotoCraft"
+            ],
+            "title": "Blockbuster Movie Nights – Comic",
+            "subline": "Große Leinwand, großer Sound",
+            "badge": "COMIC",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7304,
+            "playlist_item_id": 7314,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 5,
+            "category": "hybrid",
+            "style": "hybrid",
+            "file": "05_kimni_falk_hybrid_cartoon_in_reality.png",
+            "source": "05_kimni_falk_hybrid_cartoon_in_reality.svg",
+            "web_path": "media/ads/05_kimni_falk_hybrid_cartoon_in_reality.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "CARTOON_COMIC",
+            "tools": [
+                "VectorCraft",
+                "PhotoCraft"
+            ],
+            "title": "Kimni und Falk – Hybrid Foyer",
+            "subline": "Cartoon-Duo in der Kino-Realität",
+            "badge": "HYBRID",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7305,
+            "playlist_item_id": 7315,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 6,
+            "category": "hybrid",
+            "style": "hybrid",
+            "file": "06_cinema_selfpromo_hybrid_reality_comic_fx.png",
+            "source": "06_cinema_selfpromo_hybrid_reality_comic_fx.svg",
+            "web_path": "media/ads/06_cinema_selfpromo_hybrid_reality_comic_fx.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "3D_STYLIZED",
+            "tools": [
+                "PhotoCraft",
+                "VectorCraft"
+            ],
+            "title": "Großes Kino. Ganz nah. – Hybrid",
+            "subline": "Kino-Erlebnis mit Comic-FX",
+            "badge": "HYBRID",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7306,
+            "playlist_item_id": 7316,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 7,
+            "category": "brand",
+            "style": "semi_realistic",
+            "file": "07_kimni_falk_semi_realistic_cinematic.png",
+            "source": "07_kimni_falk_semi_realistic_cinematic.svg",
+            "web_path": "media/ads/07_kimni_falk_semi_realistic_cinematic.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "3D_STYLIZED",
+            "tools": [
+                "PhotoCraft",
+                "VectorCraft"
+            ],
+            "title": "Kimni und Falk – Semi-Realistic Cinematic",
+            "subline": "Ein Filmabend der Extraklasse",
+            "badge": "CINEMATIC",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7307,
+            "playlist_item_id": 7317,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 8,
+            "category": "selfpromo",
+            "style": "lifelike",
+            "file": "08_cinema_selfpromo_lifelike_vip_lounge.png",
+            "source": "08_cinema_selfpromo_lifelike_vip_lounge.svg",
+            "web_path": "media/ads/08_cinema_selfpromo_lifelike_vip_lounge.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "ULTRA_REALISTIC",
+            "tools": [
+                "PhotoCraft",
+                "VectorCraft"
+            ],
+            "title": "VIP Lounge – Lifelike",
+            "subline": "Recliner-Sitze, Tisch-Service, Bar",
+            "badge": "LIFELIKE",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7308,
+            "playlist_item_id": 7318,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 9,
+            "category": "brand",
+            "style": "lifelike",
+            "file": "09_kimni_falk_lifelike_cinema_scene.png",
+            "source": "09_kimni_falk_lifelike_cinema_scene.svg",
+            "web_path": "media/ads/09_kimni_falk_lifelike_cinema_scene.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "ULTRA_REALISTIC",
+            "tools": [
+                "PhotoCraft",
+                "VectorCraft"
+            ],
+            "title": "Kimni und Falk – 35mm Kino-Szene",
+            "subline": "Ein Abend im Kino · 35mm",
+            "badge": "35MM",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7309,
+            "playlist_item_id": 7319,
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "seq": 10,
+            "category": "flagship",
+            "style": "flagship",
+            "file": "10_cinema_and_brand_ultrarealistic_flagship.png",
+            "source": "10_cinema_and_brand_ultrarealistic_flagship.svg",
+            "web_path": "media/ads/10_cinema_and_brand_ultrarealistic_flagship.png",
+            "engine": "PHOTOCRAFT",
+            "style_preset": "ULTRA_REALISTIC",
+            "tools": [
+                "PhotoCraft",
+                "VectorCraft"
+            ],
+            "title": "Kimni und Falk × CINEHAUS – Flagship",
+            "subline": "Gemeinsam großes Kino – Co-Brand",
+            "badge": "8K",
+            "duration_sec": 10,
+            "brand_craft_asset_id": 7310,
+            "playlist_item_id": 7320,
+            "width": 1920,
+            "height": 1080
+        }
+    ]
+}

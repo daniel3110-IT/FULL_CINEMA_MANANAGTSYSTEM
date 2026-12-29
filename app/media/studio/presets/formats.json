@@ -1,0 +1,125 @@
+{
+  "schema": "cinehaus.media_studio.formats.v1",
+  "revision": "Rev. 108",
+  "note": "width/height are SDXL-friendly generation buckets (multiples of 64); output_* is the delivered size after the upscale pass",
+  "aspect_ratios": {
+    "1:1": {"width": 1024, "height": 1024},
+    "4:5": {"width": 896, "height": 1152},
+    "2:3": {"width": 832, "height": 1216},
+    "3:2": {"width": 1216, "height": 832},
+    "16:9": {"width": 1024, "height": 576},
+    "12:5": {"width": 1280, "height": 512},
+    "2.39:1": {"width": 1536, "height": 640}
+  },
+  "formats": [
+    {
+      "id": "poster_cinema_2x3",
+      "label": "Cinema Poster 2:3",
+      "use": "poster",
+      "aspect": "2:3",
+      "width": 832,
+      "height": 1216,
+      "output_width": 2048,
+      "output_height": 3072,
+      "target_dir": "app/media/movies/placeholderposter",
+      "composition_hint": "vertical cinema poster composition, key art in the upper two thirds, clean negative space in the lower third for the title, quiet dark band at the bottom for the billing block",
+      "safe_zones": [
+        {"id": "title_safe", "label": "Title safe zone", "x": 0.08, "y": 0.60, "w": 0.84, "h": 0.16},
+        {"id": "billing_block", "label": "Billing block", "x": 0.10, "y": 0.86, "w": 0.80, "h": 0.10},
+        {"id": "top_margin", "label": "Top margin (festival laurels)", "x": 0.08, "y": 0.05, "w": 0.84, "h": 0.08}
+      ]
+    },
+    {
+      "id": "backdrop_cinema_16x9",
+      "label": "Movie Backdrop 16:9",
+      "use": "backdrop",
+      "aspect": "16:9",
+      "width": 1024,
+      "height": 576,
+      "output_width": 1920,
+      "output_height": 1080,
+      "target_dir": "app/media/movies/backdrops",
+      "composition_hint": "widescreen cinema backdrop, environment first, subject placed right of centre, calm left third for the film title",
+      "safe_zones": [
+        {"id": "title_safe", "label": "Title safe zone", "x": 0.06, "y": 0.34, "w": 0.42, "h": 0.24}
+      ]
+    },
+    {
+      "id": "event_premiere_banner",
+      "label": "Premiere Banner (Event)",
+      "use": "event",
+      "aspect": "16:9",
+      "width": 1024,
+      "height": 576,
+      "output_width": 1920,
+      "output_height": 1080,
+      "target_dir": "app/media/events",
+      "composition_hint": "premiere event banner, red-carpet glamour on the right, clean left block for the event title and date, premium cinema lighting",
+      "safe_zones": [
+        {"id": "event_title", "label": "Event title", "x": 0.06, "y": 0.32, "w": 0.56, "h": 0.22},
+        {"id": "date_time", "label": "Date and time", "x": 0.06, "y": 0.58, "w": 0.48, "h": 0.10},
+        {"id": "brand_logo", "label": "Brand logo", "x": 0.80, "y": 0.80, "w": 0.15, "h": 0.12}
+      ]
+    },
+    {
+      "id": "event_special_screening",
+      "label": "Special Screening Promo (Event)",
+      "use": "event",
+      "aspect": "4:5",
+      "width": 896,
+      "height": 1152,
+      "output_width": 1080,
+      "output_height": 1350,
+      "target_dir": "app/media/events",
+      "composition_hint": "social promo card for a special screening, one strong hero image, title band above the bottom edge, ticket call-to-action space",
+      "safe_zones": [
+        {"id": "event_title", "label": "Event title", "x": 0.08, "y": 0.58, "w": 0.84, "h": 0.18},
+        {"id": "date_time", "label": "Date and time", "x": 0.08, "y": 0.78, "w": 0.60, "h": 0.08},
+        {"id": "brand_logo", "label": "Brand logo", "x": 0.70, "y": 0.06, "w": 0.22, "h": 0.10}
+      ]
+    },
+    {
+      "id": "event_vip_night",
+      "label": "VIP Night Banner (Event)",
+      "use": "event",
+      "aspect": "12:5",
+      "width": 1280,
+      "height": 512,
+      "output_width": 1920,
+      "output_height": 768,
+      "target_dir": "app/media/events",
+      "composition_hint": "ultra-wide VIP night banner, lounge ambience fills the right side, restrained typography block on the left, champagne gold accents",
+      "safe_zones": [
+        {"id": "vip_title", "label": "VIP title", "x": 0.05, "y": 0.24, "w": 0.44, "h": 0.30},
+        {"id": "access_note", "label": "Access note", "x": 0.05, "y": 0.60, "w": 0.40, "h": 0.12},
+        {"id": "brand_logo", "label": "Brand logo", "x": 0.82, "y": 0.10, "w": 0.13, "h": 0.20}
+      ]
+    },
+    {
+      "id": "scene_widescreen_16x9",
+      "label": "Movie Scene 16:9",
+      "use": "scene",
+      "aspect": "16:9",
+      "width": 1024,
+      "height": 576,
+      "output_width": 1920,
+      "output_height": 1080,
+      "target_dir": "app/media/scenes",
+      "composition_hint": "widescreen cinematic frame, horizon on the lower third, clear foreground midground background layering, room for an anamorphic flare",
+      "safe_zones": []
+    },
+    {
+      "id": "scene_scope_239",
+      "label": "Movie Scene 2.39:1 Scope",
+      "use": "scene",
+      "aspect": "2.39:1",
+      "width": 1536,
+      "height": 640,
+      "output_width": 2048,
+      "output_height": 856,
+      "target_dir": "app/media/scenes",
+      "composition_hint": "anamorphic 2.39:1 scope frame, centred or rule-of-thirds subject, wide negative space left and right, gentle horizontal flare",
+      "safe_zones": []
+    }
+  ]
+}

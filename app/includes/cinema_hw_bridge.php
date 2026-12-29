@@ -66,6 +66,38 @@ function hw_bridge_post(string $url, array $payload): array
 }
 
 /**
+ * GET a JSON snapshot from a simulator (Rev. 111: sim-map-transit /state).
+ *
+ * @return array{ok:bool,data:mixed,error:string}
+ */
+function hw_bridge_get(string $url): array
+{
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'data' => null, 'error' => 'curl unavailable'];
+    }
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return ['ok' => false, 'data' => null, 'error' => 'curl init failed'];
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_HTTPGET        => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 1,
+        CURLOPT_TIMEOUT        => 1,
+    ]);
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    if ($body === false) {
+        return ['ok' => false, 'data' => null, 'error' => (string)curl_error($ch)];
+    }
+    return [
+        'ok'    => $code >= 200 && $code < 300,
+        'data'  => json_decode((string)$body, true),
+        'error' => $code >= 200 && $code < 300 ? '' : ('HTTP ' . $code),
+    ];
+}
+
+/**
  * Send one hardware command for a hall through the simulator bridge.
  *
  * @return array{ok:bool,data:mixed,error:string}

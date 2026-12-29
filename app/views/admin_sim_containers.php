@@ -53,6 +53,18 @@ require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion c
         </form>
     </p>
 
+    <?php // Rev. 112: event budget hint — functions, not containers. ?>
+    <p class="ch-text-muted">
+        <?= e(__t(
+            'Event-Budget pro Zyklus: maximal',
+            'Event budget per cycle: max'
+        )) ?> <strong><?= (int)($simMaxEvents ?? 10) ?></strong>
+        <?= e(__t(
+            'Simulations-Events (Funktionen). Ein Container kann mehrere Funktionen gleichzeitig simulieren.',
+            'simulation events (functions). One container may simulate several functions simultaneously.'
+        )) ?>
+    </p>
+
     <?php if (!$simAktiv) : ?>
         <p class="ch-text-muted"><small>
             <?= e(__t(
@@ -111,8 +123,16 @@ require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion c
                         <dl class="ch-kv">
                             <dt><?= e(__t('Container', 'Container')) ?></dt>
                             <dd><code><?= e($simKey) ?></code></dd>
-                            <dt><?= e(__t('Gruppe', 'Group')) ?></dt>
-                            <dd><?= e($simMeta['group']) ?></dd>
+                            <?php // Rev. 112: bundle functions hosted by this container. ?>
+                            <?php $simFns = is_array($simMeta['functions'] ?? null) ? $simMeta['functions'] : []; ?>
+                            <?php if ($simFns !== []) : ?>
+                                <dt><?= e(__t('Funktionen', 'Functions')) ?> (<?= count($simFns) ?>)</dt>
+                                <dd>
+                                    <?php foreach ($simFns as $fn) : ?>
+                                        <code><?= e((string)$fn) ?></code>
+                                    <?php endforeach; ?>
+                                </dd>
+                            <?php endif; ?>
                             <dt><?= e(__t('Status', 'Status')) ?></dt>
                             <dd>
                                 <span class="sim-badge sim-badge--<?= e($simBadge) ?>"><?= e($simBadgeText) ?></span>

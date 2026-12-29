@@ -33,8 +33,13 @@ if [[ -x "${VENV_DIR}/bin/python" ]] && has_ctk "${VENV_DIR}/bin/python"; then
 fi
 
 # 3) Try a user-site install (still no venv) — skipped on externally-managed Pythons.
+# Rev. 112: bound pip install attempts (max 25 s) so a slow network never delays
+# the GUI start for minutes.
+PIP_TIMEOUT=""
+if command -v timeout >/dev/null 2>&1; then PIP_TIMEOUT="timeout 25"; fi
 echo "[run.sh] customtkinter not found — trying user-site install (no venv) …"
-if "${PYTHON_BIN}" -m pip install --quiet --user -r "${REQ_FILE}" >/dev/null 2>&1 \
+if ${PIP_TIMEOUT} "${PYTHON_BIN}" -m pip install --quiet --disable-pip-version-check \
+     --user -r "${REQ_FILE}" >/dev/null 2>&1 \
    && has_ctk "${PYTHON_BIN}"; then
   exec "${PYTHON_BIN}" "${SCRIPT_DIR}/main.py" "$@"
 fi
@@ -48,6 +53,7 @@ if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
     exit 2
   }
 fi
-"${VENV_DIR}/bin/python" -m pip install --quiet --upgrade pip >/dev/null 2>&1 || true
-"${VENV_DIR}/bin/python" -m pip install --quiet -r "${REQ_FILE}"
+"${VENV_DIR}/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade pip >/dev/null 2>&1 || true
+${PIP_TIMEOUT} "${VENV_DIR}/bin/python" -m pip install --quiet --disable-pip-version-check \
+  -r "${REQ_FILE}" || true
 exec "${VENV_DIR}/bin/python" "${SCRIPT_DIR}/main.py" "$@"

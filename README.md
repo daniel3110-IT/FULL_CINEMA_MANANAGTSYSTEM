@@ -116,10 +116,10 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 - Open topics & audit: [`docs/project/topics/`](docs/project/topics/)
 - Latest audit: [`docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
 - Deepdrift audit (2026-12-24): [`docs/reference/deepdrift_reports/`](docs/reference/deepdrift_reports/) · root system docs:
-  [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md) ·
+  [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](docs/reference/SYSTEM_OVERVIEW_AND_SITEMAP.md) ·
   [`DOCKER_AND_INFRASTRUCTURE.md`](DOCKER_AND_INFRASTRUCTURE.md) ·
-  [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
-  [`INTERFACES_AND_DEPRECATED_AUDIT.md`](INTERFACES_AND_DEPRECATED_AUDIT.md)
+  [`SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](docs/guides/operations/SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) ·
+  [`INTERFACES_AND_DEPRECATED_AUDIT.md`](docs/reference/INTERFACES_AND_DEPRECATED_AUDIT.md)
 
 ## Security notes (for operators)
 
@@ -149,4 +149,36 @@ navigation, routes `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templa
 `admin_halltech`, `admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; standalone
 **Cinema ContainerControl** GUI (`dev_and_test/cinema_containercontrol/`).
 Deepdrift audit (2026-12-24): root system docs + reports in `docs/reference/deepdrift_reports/`.
-Feature catalogue: [`FEATURES.md`](FEATURES.md) · dated metrics: [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](SYSTEM_OVERVIEW_AND_SITEMAP.md).
+Feature catalogue: [`FEATURES.md`](FEATURES.md) · dated metrics: [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](docs/reference/SYSTEM_OVERVIEW_AND_SITEMAP.md).
+
+## Operator quick-reference cheat sheet (Rev. 112)
+
+| Action | Command / route |
+|---|---|
+| Start full dev stack | `(cd dev_and_test/docker_containers && docker compose up -d --build)` |
+| Stack status (read-only) | `(cd dev_and_test/docker_containers && docker compose ps)` |
+| Start payment simulators | `bash dev_and_test/simulations/simctl.sh start --alle` |
+| Stop all simulators | `bash dev_and_test/simulations/simctl.sh stop --alle` |
+| Start simulation fleet | `(cd dev_and_test/docker_containers && docker compose -f docker-compose.sim.yml --profile sim up -d)` |
+| AI media toolbox — help | `python -m docs.toolbox.ai_toolbox --help` |
+| AI media toolbox — config popup | `python -m docs.toolbox.ai_toolbox config-ui` |
+| AI media toolbox — status | `python -m docs.toolbox.ai_toolbox status` |
+| AI media toolbox — generate | `python -m docs.toolbox.ai_toolbox generate --type image --preset movie_poster --prompt "..."` |
+| Backfill placeholder posters | `php app/cli/backfill_posters.php --dry-run` |
+| Management Center | http://localhost:8098 |
+| Simulation & test containers | `?seite=admin_sim_containers` |
+| POS terminal registry | `?seite=admin_pos_registry` |
+| Interactive display registry | `?seite=admin_display_registry` |
+| Film management | `?seite=admin_films` |
+| Quality gate | `bash dev_and_test/tests/quality_gate.sh` |
+| Smoke test | `bash dev_and_test/tests/smoke.sh http://localhost:8081` |
+
+## Rev. 112 — AI Media Toolbox, POS/Display Registry & Poster Lifecycle (2026-12-28)
+
+Rev. 112 adds the universal **AI Media Generation Toolbox** (`docs/toolbox/ai_toolbox/`) with a
+manual API-key Config Settings Popup, cinema aspect-ratio presets, budget guardrails, a fast
+status dashboard and direct cinema media pool import. The **Admin Suite container** was relabeled
+**Management** in the container registry (Docker container name preserved). New **POS & Display
+Integrations** registries (1:n, kiosk lock, offline fallback) live under
+System & Infrastruktur. Movie posters now use **`app/media/movies/poster/`** (originals) and
+**`app/media/movies/placeholderposter/`** (titled placeholders); a backfill CLI is included.

@@ -99,7 +99,7 @@ if (integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
             <strong><?= __t('Öffnungszeiten', 'Opening hours') ?>:</strong> <?= e($oeffnungText) ?>
         </small>
     <?php endif; ?>
-    <?php // Rev. 26: Standort-Hinweis (Neubau Gewerbegebiet zwischen FFM und Bad Homburg, Parkplätze) ?>
+    <?php // Rev. 26/109: Standort-Hinweis (Kinogasse 1, 60311 Frankfurt am Main – Konfiguration „standort_info_text“) ?>
     <?php $standortText = trim(konfiguration('standort_info_text', '')); ?>
     <?php if ($standortText !== '') : ?>
         <small class="ch-text-muted" id="standort-hinweis">

@@ -3,7 +3,7 @@
 > Read this first. Deep detail lives in `docs/` — read only the file you need
 > (`docs/architecture/guidelines/GUIDELINES.md` §2 routing table). Hard code rules: `docs/architecture/guidelines/CODING_GUIDELINES.md`.
 > Stack/flows: `docs/architecture/guidelines/ARCHITECTURE.md`. Task cards: `docs/architecture/guidelines/PROMPT_TEMPLATES.md`.
-> Project language: **English** (code, comments, commits, docs). Rev. 39 · Dec 2026.
+> Project language: **English** (code, comments, commits, docs). Rev. 112 · Dec 2026.
 
 ## 1. Output contract (hard rules)
 
@@ -58,6 +58,7 @@
 - Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/project/topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/reference/deepdrift_reports/01…06`.
 - Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/project/topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/architecture/adr/ADR-Rev86-01-*`.
 - Rev. 87: remediation wave (`docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
+- Rev. 112: **AI Media Toolbox** (`docs/toolbox/ai_toolbox/`) — Python CLI with manual API-key Config Settings Popup (`config-ui`), 5 built-in providers (OpenRouter, fal.ai, Replicate, OpenAI, Stability AI), cinema presets (movie_poster 2:3, display_landscape 16:9, display_portrait 9:16, marketing_banner 21:9), budget guardrails and fast `status` dashboard. **Admin Suite container relabeled Management** in the container registry (Docker name `cinemagsys-admin-suite` preserved). **POS & Display Integrations** (1:n registries `admin_pos_registry`, `admin_display_registry`; kiosk lock, offline fallback); menu group `pos_display`. **Movie poster lifecycle** — originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill `app/cli/backfill_posters.php`; simulation state engine `dev_and_test/simulations/sim_state.json`.
 - Rev. 57: **single-tenant cleanup** — removed the multi-tenant (`Mandant`, `includes/tenant.php`, `admin_tenant`, `tenant.manage`), staff-shift (`Schicht`, `includes/shifts.php`, `admin_shifts`, `shifts.manage`), analytics (`TagesKPI`, `includes/analytics.php`, `admin_analytics`, `analytics.view`, `cli/aggregate_kpi.php`) and AI-forecast (`Prognose`, `includes/forecasting.php`, `admin_forecasting`, `forecasting.view`) extensions. No multi-tenant code remains.
 - DB `cinemagsys`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
 - Auth: roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt` plus RBAC (`hat_recht()`, `requireRecht()`, `seiten_recht_map()`).
@@ -116,6 +117,14 @@ docker exec cinehaus-web php cli/seed_all.php           # or: bash dev_and_test/
 bash dev_and_test/bin/demo.sh import|reset --yes|seed|status   # Rev. 46 demo-data lifecycle
 bash dev_and_test/simulations/simctl.sh start stripe|--alle
 bash dev_and_test/simulations/simctl.sh stop  stripe|--alle
+
+# Rev. 112: AI media toolbox (Dev/Test only) + poster backfill
+python -m docs.toolbox.ai_toolbox --help
+python -m docs.toolbox.ai_toolbox config-ui      # manual API-key Config Popup
+python -m docs.toolbox.ai_toolbox status         # fast status dashboard
+python -m docs.toolbox.ai_toolbox menu           # interactive terminal menu
+php app/cli/backfill_posters.php --dry-run       # placeholder poster backfill preview
+php app/cli/backfill_posters.php                 # execute placeholder backfill
 ```
 
 ## 6. Code rules (summary — full list: `docs/architecture/guidelines/CODING_GUIDELINES.md`)
@@ -263,8 +272,8 @@ Archived legacy scaffold (template library): `archive/legacy-v1/` — never rout
   (`docs/SYSTEM_INVENTORY.md` symlink is currently absent — see Deepdrift report 01). Reference it; never duplicate.
 - Canonical escalation rules: `rules/3-tier-pipeline.md` in the local template library
   (`../AI_PROJECT_TEMPLATES/rules/3-tier-pipeline.md`; renamed from `rules/3TIER_PIPELINE.md` in v1.13.0).
-- Cinema production pipeline: `docs/PIPELINE_SPEC.md`.
-- API routing & cost matrix: `docs/API_ROUTING_MATRIX.md`.
+- Cinema production pipeline: `docs/processes/PIPELINE_SPEC.md`.
+- API routing & cost matrix: `docs/processes/API_ROUTING_MATRIX.md`.
 - **Development model routing (Rev. 52, all via OpenRouter):** Plan Mode
   `qwen/qwen3.6-plus` (escalation `qwen/qwen4-max`, < 5 % of planning tokens);
   Act Mode `deepseek/deepseek-v4.1-flash-1214` (supporting:
@@ -285,10 +294,25 @@ Archived legacy scaffold (template library): `archive/legacy-v1/` — never rout
 3. **Tier 3 — Cost-optimized cloud APIs:** OpenRouter (reasoning/coding/batch),
    Higgsfield (cinema-grade video beyond iGPU), HuggingFace Inference / Groq /
    Freesound (free first). Paid calls require a cost/benefit note + explicit
-   approval (`docs/API_ROUTING_MATRIX.md` §4).
+   approval (`docs/processes/API_ROUTING_MATRIX.md` §4).
 
 ### 12.3 Boundaries (unchanged)
 - No framework/Composer/npm/CDN in `app/` (§6/§10 still apply).
 - All code/identifiers/docs remain English (§9). Secrets only from `.env`.
 - No Git actions (§11c).
+
+---
+
+## 13. Documentation, Mockups & Simulation Governance (mandatory — 2026-12-29)
+
+| # | Rule |
+|---|---|
+| 1 | **≤ 2 `.md` files in any root:** `docs/` root, `Project_Reference/` root and `Reference <PROJECT>/` roots hold at most 2 `.md` files (`LICENSE` stays plain text). Detailed docs live in subfolders. |
+| 2 | **Completed lifecycle:** when a planned feature/task is finished, move its `.md` documentation (e.g. requirement folder with `completion_report.md`) to `docs/completed/` immediately and mark it completed in the index (`docs/completed/README.md`). Active folders (`docs/planning/`, `docs/features/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
+| 3 | **Mockups before UI:** inspect `mockups/` and `docs/design/` (incl. `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`) BEFORE implementing any UI/frontend feature. Naming, screen inventory, breakpoints, design-to-code mapping: `mockups/README.md`. |
+| 4 | **Max 15 simulation containers:** strictly enforce the ≤ 15 simulation-container budget (dev/test). New simulation capability MUST be merged into an existing container or the fleet reorganized by functional cohesion — never add a 16th container. Blueprint: `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md` §4. |
+| 5 | **File cap:** every created/modified file stays under 350 lines; English only; zero secrets in docs/mockups. |
+
+Lifecycle folders: `docs/planning/` · `docs/features/` · `docs/processes/` · `docs/design/` · `docs/completed/`.
+Docs root: `docs/README.md` (index) + `docs/PROJECT_CHARTER.md` only.
 

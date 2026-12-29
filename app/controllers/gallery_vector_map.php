@@ -7,13 +7,13 @@
  * Data: room registry (includes/gallery_rooms.php), live staff counts per
  * role (best-effort) and the static SVG floor plans (EG/OG) under
  * assets/img/vector/. Output: views/gallery_vector_map.php.
- * Access: staff (mitarbeiter) + gallery.manage permission (mgmt short-circuit).
+ * Access: every employee (role mitarbeiter) — unified map used by Gallery →
+ * Lageplan (Vector Map) and Start & Übersicht (Rev. 108+).
  */
 
 declare(strict_types=1);
 
 requireRolle('mitarbeiter');
-requireRecht('gallery.manage');
 
 require_once __DIR__ . '/../includes/gallery_rooms.php';
 
@@ -26,6 +26,13 @@ $vectorRoomStaff = [];
 foreach ($vectorRooms as $roomId => $room) {
     $vectorRoomStaff[$roomId] = vector_map_room_staff($room, $vectorStaffCounts);
 }
+
+// Rev. 108+: icon overlay — per-room pictogram name + legend catalogue.
+$vectorRoomIcons = [];
+foreach ($vectorRooms as $roomId => $room) {
+    $vectorRoomIcons[$roomId] = vector_map_icon($roomId, $room);
+}
+$vectorIconLegend = vector_map_icon_legend();
 
 // Ensure the static SVG assets exist (Tier-1 deterministic assets shipped in repo).
 $vectorSvgEg = 'assets/img/vector/cinema_floorplan_eg.svg';

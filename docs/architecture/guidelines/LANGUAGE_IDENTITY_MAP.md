@@ -130,4 +130,25 @@ python3 -m unittest discover -s dev_and_test/tests -p 'test_*_static.py'
 
 ---
 
+## 3. Rev. 112 rename wave — Admin Suite → Management
+
+| Old label | New label | Scope |
+|---|---|---|
+| `admin-suite` (container registry service id) | `management` | `dev_and_test/cinema_containercontrol_py/container_registry.json` |
+| `Admin Suite (apps split)` (label) | `Management (apps split)` | container registry |
+| `in-app (Admin Suite)` (image text) | `in-app (Management)` | container registry |
+
+**Container name preserved:** the Docker container name `cinemagsys-admin-suite`
+is intentionally unchanged (compose service identity; avoids rebuilds and
+broken links). Only labels, registry ids and UI text changed.
+
+**Verification:**
+```bash
+grep -rn "Admin Suite" dev_and_test/ docs/ --include='*.json' --include='*.md' | grep -v IDENTITY_MAP
+grep -n '"id": "management"' dev_and_test/cinema_containercontrol_py/container_registry.json
+```
+
+---
+
 *Rev. 70 (2026-12-21) — created by the WP-1 repository cleanup wave.*
+*Rev. 112 (2026-12-28) — Admin Suite → Management rename entry added.*

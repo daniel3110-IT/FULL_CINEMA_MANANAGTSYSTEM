@@ -21,11 +21,14 @@ declare(strict_types=1);
 /** Web root of the application-owned asset folder (logo, chat icon, content). */
 const CINEMA_ASSETS_WEB = 'assets/img/cinema_assets';
 
-/** Web root of the runtime poster upload directory (operator originals + placeholders). */
+/** Web root of the runtime poster upload directory (operator originals). */
 const MEDIA_MOVIES_POSTER_WEB = 'media/movies/poster';
 
-/** Web root of the generated demo posters (Dev/Test seed only). */
-const MEDIA_MOVIES_POSTERS_WEB = 'media/movies/posters';
+/** Rev. 112: web root of the auto-generated placeholder posters (embedded title). */
+const MEDIA_MOVIES_PLACEHOLDERPOSTER_WEB = 'media/movies/placeholderposter';
+
+/** @deprecated Rev. 112: legacy alias — use MEDIA_MOVIES_PLACEHOLDERPOSTER_WEB. */
+const MEDIA_MOVIES_POSTERS_WEB = MEDIA_MOVIES_PLACEHOLDERPOSTER_WEB;
 
 /** Web root of the generated demo backdrops (Dev/Test seed only). */
 const MEDIA_MOVIES_BACKDROPS_WEB = 'media/movies/backdrops';

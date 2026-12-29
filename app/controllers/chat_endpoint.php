@@ -245,6 +245,25 @@ if (!in_array($locale, ['de', 'en'], true)) {
     $locale = 'de';
 }
 
+// Rev. 108: deterministic FAQ fast path (top-20 intents, DE/EN) BEFORE the AI
+// call — recurring questions (hours, parking, vouchers, …) answer instantly
+// and cost zero tokens. No match → regular AI + RAG flow continues below.
+if (is_file(__DIR__ . '/../includes/chat_intelligence.php')) {
+    require_once __DIR__ . '/../includes/chat_intelligence.php';
+    $schnellAntwort = chat_intelligence_antwort($frage, $locale);
+    if ($schnellAntwort !== null) {
+        foreach ([['user', $frage], ['assistant', $schnellAntwort['reply']]] as [$rolle, $inhalt]) {
+            pdo()->prepare(
+                'INSERT INTO chat_messages (session_id, member_id, role, content) VALUES (?, ?, ?, ?)'
+            )->execute([$sid, $uid, $rolle, $inhalt]);
+        }
+        chat_antwort(200, [
+            'antwort' => $schnellAntwort['reply'],
+            'quellen' => $schnellAntwort['quellen'],
+        ]);
+    }
+}
+
 // Knowledge base (P11/RAG): verified article hits as additional context;
 // the hit titles travel back as source chips (modern chat UI, Rev. 10).
 // If RAG fails silently on errors, the bot answers with programme context only.

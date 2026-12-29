@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 100" width="800" height="100" role="img" aria-label="CineCrunch">
+  <!-- editable horizontal banner: CineCrunch (fictional) -->
+  <rect width="800" height="100" fill="#FFF8DC"/>
+  <text x="30" y="62" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#DC143C">CineCrunch</text>
+  <text x="430" y="58" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#FF8C00">Knusprig wie das erste Bild!</text>
+</svg>

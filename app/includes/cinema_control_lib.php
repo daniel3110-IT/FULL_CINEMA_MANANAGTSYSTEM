@@ -262,6 +262,8 @@ function cinema_control_sim_matrix(): array
                 'group' => (string)($svc['subgroup'] ?? ($gruppe !== '' ? $gruppe : 'sim')),
                 'port'  => $port,
                 'url'   => $port !== '' ? 'http://127.0.0.1:' . $port . '/state' : '',
+                // Rev. 112: bundle functions (one container serves several functions).
+                'functions' => is_array($svc['functions'] ?? null) ? $svc['functions'] : [],
             ];
         }
         if ($rows !== []) {

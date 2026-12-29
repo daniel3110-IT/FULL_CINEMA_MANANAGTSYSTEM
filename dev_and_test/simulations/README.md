@@ -5,6 +5,11 @@ services used by the cinema website: payment providers and mail delivery.
 Each service is a standalone, dependency-free mock container
 (Python stdlib, no pip in the image).
 
+> **Rev. 112 — Simulation & Plugin Controller Protocol:** see
+> [`SIMULATION_CONTROLLER_PROTOCOL.md`](SIMULATION_CONTROLLER_PROTOCOL.md)
+> (max 10 events per cycle, group-first, load → configure → activate one
+> function at a time).
+
 ## Structure
 
 ```

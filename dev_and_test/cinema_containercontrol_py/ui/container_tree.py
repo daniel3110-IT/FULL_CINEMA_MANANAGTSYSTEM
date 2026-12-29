@@ -93,6 +93,13 @@ class ContainerTree(ctk.CTkFrame):
             self._unassigned_box.pack(fill="x", padx=18, pady=2)
             wrapper.pack_forget()  # hidden until a snapshot reports unassigned rows
             return
+        # Rev. 112: a group with a single subgroup renders flat — one row per
+        # container, no sub-group header (simulation bundles are flat now).
+        if len(subgroups) == 1:
+            sg_id = subgroups[0][0]
+            for svc in self.app.registry.services_in_subgroup(gid, sg_id):
+                self._build_row(body, svc)
+            return
         for sg_id, sg_title in subgroups:
             self._build_subgroup(body, gid, sg_id, sg_title)
 
@@ -219,6 +226,15 @@ class ContainerTree(ctk.CTkFrame):
     # --------------------------------------------------------- snapshot ---
 
     def apply_snapshot(self, snapshot) -> None:
+        # Rev. 112: diff guard — skip update when the snapshot is unchanged.
+        sig = (
+            tuple(sorted(snapshot.states.items())),
+            tuple(sorted(snapshot.health.items())),
+            tuple(sorted(snapshot.endpoints.items())),
+        )
+        if getattr(self, "_last_sig", None) == sig:
+            return
+        self._last_sig = sig
         states = snapshot.states
         for sid, refs in self._rows.items():
             state = states.get(sid, "off")

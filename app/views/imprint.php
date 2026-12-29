@@ -8,20 +8,31 @@
 ?>
 <h1 class="ch-title">Impressum</h1>
 
+<?php
+// Rev. 109: owner & site address come from the same Konfiguration as the footer
+// and receipts (firma_name / firma_strasse / firma_ort) — no placeholder text.
+$impName     = trim((string)konfiguration('firma_name', 'CINEHAUS Kino- und Veranstaltungs-GmbH'));
+$impStrasse  = trim((string)konfiguration('firma_strasse', 'Kinogasse 1'));
+$impOrt      = trim((string)konfiguration('firma_ort', '60311 Frankfurt am Main'));
+$impStandort = trim((string)konfiguration('standort_info_text', ''));
+if ($impName === '')    { $impName = 'CINEHAUS Kino- und Veranstaltungs-GmbH'; }
+if ($impStrasse === '') { $impStrasse = 'Kinogasse 1'; }
+if ($impOrt === '')     { $impOrt = '60311 Frankfurt am Main'; }
+?>
 <h2 class="ch-subtitle">Verantwortlich für den Inhalt dieser Webseite (Eigentümer):</h2>
 <address>
-    <strong>Max Mustermann</strong><br>
-    (Eigentümerwechsel Rev. 11 – Quelle: <code>README.md</code>, dort gepflegt.
-    Vollständige Kontakt-/Anschriftangaben liegen noch nicht vor und werden
-    nach Eingabe des Eigentümers hier ergänzt – siehe Anforderung A1.)
+    <strong><?= e($impName) ?></strong><br>
+    <?= e($impStrasse) ?><br>
+    <?= e($impOrt) ?>
 </address>
 
 <h2 class="ch-subtitle">Standort</h2>
 <p>
     CINEHAUS – Kinostandort <strong>Frankfurt am Main</strong><br>
-    Kinogasse 1, 60311 Frankfurt am Main<br>
-    <small class="ch-text-muted">Hinweis: Straßenadresse ist ein fiktiver Platzhalter,
-    da keine echte Betriebsadresse im Projekt definiert ist (siehe README.md).</small>
+    <?= e($impStrasse) ?>, <?= e($impOrt) ?>
+    <?php if ($impStandort !== '') : ?>
+        <br><small class="ch-text-muted"><?= e($impStandort) ?></small>
+    <?php endif; ?>
 </p>
 <p>
     TICKET HOTLINE 01234 56789 <span class="ch-text-danger">*</span><br>

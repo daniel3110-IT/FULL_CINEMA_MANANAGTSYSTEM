@@ -75,17 +75,21 @@ stop_dienst() {
 
 aktion="${1:-help}"; ziel="${2:-}"
 
-# Rev. 71: simulator fleet (33 compose services in docker_containers/docker-compose.sim.yml).
+# Rev. 112: simulator fleet = 10 bundle containers in docker-compose.sim-bundles.yml
+# (39 functions consolidated; one container serves several functions in parallel).
 # Usage:  simctl.sh fleet <up|down|status> <group|all>
 FLEET_DIR="$(cd "$SIM_DIR/../docker_containers" 2>/dev/null && pwd)"
 declare -A FLEET_GROUPS=(
-    [hardware]="sim-cinema-control sim-screen-masking sim-3d-cinema-rig sim-vip-seating sim-projector-thermals sim-saal-cctv"
-    [pos]="sim-tse-printer sim-pos-hardware sim-customer-display sim-tip-jar sim-cash-recycler"
-    [gate]="sim-nfc-tap sim-gate-turnstile sim-wallet-pass"
-    [chaos]="sim-webhook-race sim-overflow-trigger sim-chaos-engine sim-split-brain"
-    [foyer]="sim-foyer-signage sim-trailer-stream sim-pa-intercom sim-wifi-captive sim-concessions-iot sim-dispenser"
-    [a11y]="sim-greta-accessibility sim-screenreader sim-contrast-stress"
-    [data]="sim-sepa-bank sim-datev-validator sim-dsfinvk-validator sim-ticket-bot sim-floor-staff sim-year-timelapse"
+    [hardware]="sim-bundle-hardware"
+    [pos]="sim-bundle-pos"
+    [gate]="sim-bundle-gate"
+    [chaos]="sim-bundle-chaos"
+    [foyer]="sim-bundle-foyer"
+    [a11y]="sim-bundle-a11y"
+    [data]="sim-bundle-data"
+    [transit]="sim-bundle-transit"
+    [payment]="sim-bundle-payment"
+    [mail]="sim-bundle-mail"
 )
 
 fleet_action() {
@@ -98,15 +102,15 @@ fleet_action() {
         echo "Unbekannte Gruppe: $group (erlaubt: all ${!FLEET_GROUPS[*]})" >&2
         exit 2
     fi
-    [ -n "$FLEET_DIR" ] && [ -f "$FLEET_DIR/docker-compose.sim.yml" ] \
-        || { echo "docker-compose.sim.yml nicht gefunden" >&2; exit 2; }
+    [ -n "$FLEET_DIR" ] && [ -f "$FLEET_DIR/docker-compose.sim-bundles.yml" ] \
+        || { echo "docker-compose.sim-bundles.yml nicht gefunden" >&2; exit 2; }
     case "$op" in
         up|start)
-            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim.yml --profile sim up -d $services ) ;;
+            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim-bundles.yml --profile "*" up -d $services ) ;;
         down|stop)
-            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim.yml --profile sim stop $services ) ;;
+            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim-bundles.yml --profile "*" stop $services ) ;;
         status)
-            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim.yml ps $services ) ;;
+            ( cd "$FLEET_DIR" && docker compose -f docker-compose.sim-bundles.yml ps $services ) ;;
         *) echo "Verwendung: simctl.sh fleet <up|down|status> <group|all>" >&2; exit 2 ;;
     esac
 }

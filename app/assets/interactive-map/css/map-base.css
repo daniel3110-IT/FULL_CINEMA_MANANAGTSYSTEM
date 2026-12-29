@@ -1,0 +1,322 @@
+/*
+ * Rev. 109: Unified interactive cinema map — CINEHAUS Frankfurt
+ * Kinogasse 1, 60311 Frankfurt am Main · 4.5 ha · 250 m × 180 m grid.
+ * OpenTopoMap-inspired palette, full-canvas layout, zero animations.
+ */
+
+.imap-root {
+    --imap-bg: #0d0f12;
+    --imap-panel: #181b21;
+    --imap-border: #2e333d;
+    --imap-ink: #e9ecef;
+    --imap-muted: #9aa4b2;
+    --imap-accent: #d4af37;
+    --imap-public-fill: #23354d;
+    --imap-public-line: #4dabf7;
+    --imap-vip-fill: #3b2647;
+    --imap-vip-line: #cc5de8;
+    --imap-staff-fill: #2b3a2e;
+    --imap-staff-line: #51cf66;
+    --imap-tech-fill: #3d311d;
+    --imap-tech-line: #fcc419;
+    --imap-mgmt-fill: #1f363d;
+    --imap-mgmt-line: #22b8cf;
+    --imap-escape-line: #ff6b6b;
+    display: block;
+    width: 100%;
+    color: var(--imap-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    transition: none !important;
+    animation: none !important;
+}
+.imap-root *,
+.imap-root *::before,
+.imap-root *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* ---- Toolbar ----------------------------------------------------------- */
+.imap-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+.imap-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+}
+.imap-btn {
+    background: #252a34;
+    color: var(--imap-ink);
+    border: 1px solid #3a4150;
+    border-radius: 4px;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.imap-btn.is-active {
+    background: #8a6d1f;
+    border-color: var(--imap-accent);
+    font-weight: 600;
+}
+.imap-btn:hover { border-color: #5c6575; }
+.imap-sec label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--imap-muted);
+    cursor: pointer;
+}
+
+/* ---- Workspace: viewport + inspector ----------------------------------- */
+.imap-workspace {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+    justify-content: center;
+    min-height: 0;
+}
+.imap-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--imap-bg);
+    border: 1px solid var(--imap-border);
+    border-radius: 6px;
+    /* Fix: container aspect-ratio matches the 250 m × 180 m viewBox — the map
+       is always fully visible (no clipping, no overflow, no skewed framing). */
+    aspect-ratio: 250 / 180;
+    max-height: 76vh;
+    /* Rev. 109 fix: keep the 250:180 frame in wide shells — the width is capped
+       from the height limit so no black letterbox bars appear left/right. */
+    width: 100%;
+    max-width: calc(76vh * 250 / 180);
+    margin-inline: auto;
+}
+.imap-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    cursor: grab;
+    touch-action: none;
+}
+.imap-svg:active { cursor: grabbing; }
+.imap-empty {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--imap-muted);
+    font-size: 0.85rem;
+}
+
+.imap-inspector {
+    flex: 0 0 260px;
+    max-width: 38%;
+    background: var(--imap-panel);
+    border: 1px solid var(--imap-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.8rem;
+    overflow-y: auto;
+    position: relative;
+}
+.imap-inspector__close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    background: #252a34;
+    color: var(--imap-ink);
+    border: 1px solid #3a4150;
+    border-radius: 4px;
+    width: 1.4rem;
+    height: 1.4rem;
+    cursor: pointer;
+}
+.imap-inspector__title { margin: 0 1.5rem 0.35rem 0; font-size: 0.92rem; }
+.imap-inspector__badge {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-bottom: 0.4rem;
+    font-size: 0.68rem;
+    background: #2b303b;
+    border-radius: 3px;
+}
+.imap-inspector__facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.5rem;
+    margin: 0.4rem 0 0 0;
+}
+.imap-inspector__facts dt { color: var(--imap-muted); }
+.imap-inspector__facts dd { margin: 0; }
+
+/* ---- Legend & hint ------------------------------------------------------ */
+.imap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--imap-muted);
+}
+.imap-legend__item { display: inline-flex; align-items: center; gap: 0.25rem; }
+.imap-legend__ico { display: inline-flex; width: 1rem; height: 1rem; }
+.imap-legend__ico svg { width: 100%; height: 100%; }
+.imap-hint {
+    margin: 0.4rem 0 0 0;
+    font-size: 0.72rem;
+    color: var(--imap-muted);
+}
+
+/* ---- SVG scene classes -------------------------------------------------- */
+.imap-plot { fill: #14181f; stroke: #3b4252; stroke-width: 0.6; }
+.imap-road { fill: #212529; }
+.imap-road-label { fill: #adb5bd; font-size: 2.4px; text-anchor: middle; }
+.imap-frame-label { fill: #6c757d; font-size: 2.1px; text-anchor: middle; }
+
+.imap-room-public { fill: var(--imap-public-fill); stroke: var(--imap-public-line); stroke-width: 0.4; cursor: pointer; }
+.imap-room-vip { fill: var(--imap-vip-fill); stroke: var(--imap-vip-line); stroke-width: 0.4; cursor: pointer; }
+.imap-room-staff { fill: var(--imap-staff-fill); stroke: var(--imap-staff-line); stroke-width: 0.4; cursor: pointer; }
+.imap-room-technical { fill: var(--imap-tech-fill); stroke: var(--imap-tech-line); stroke-width: 0.4; cursor: pointer; }
+.imap-room-mgmt { fill: var(--imap-mgmt-fill); stroke: var(--imap-mgmt-line); stroke-width: 0.4; cursor: pointer; }
+.imap-room-redacted { fill: #000000; stroke: #343a40; stroke-width: 0.4; cursor: default; }
+.imap-room:hover { stroke-width: 0.8; }
+.imap-room-redacted:hover { stroke-width: 0.4; }
+
+.imap-label {
+    fill: var(--imap-ink);
+    font-size: 2.2px;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+.imap-label--small { font-size: 1.8px; }
+.imap-redacted-label {
+    fill: #868e96;
+    font-size: 1.9px;
+    font-weight: 700;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+.imap-screen { stroke: #f1f3f5; stroke-width: 0.5; }
+.imap-dim { opacity: 0.14; }
+.imap-ctx { opacity: 0.32; }
+
+/* Employee security overlay symbols */
+.imap-sec-gate { fill: #ff922b; stroke: #ffffff; stroke-width: 0.25; cursor: pointer; }
+.imap-sec-lock { fill: #fcc419; stroke: #ffffff; stroke-width: 0.25; cursor: pointer; }
+.imap-sec-core { fill: #339af0; stroke: #ffffff; stroke-width: 0.25; cursor: pointer; }
+.imap-sec-escape { fill: none; stroke: var(--imap-escape-line); stroke-width: 0.9; stroke-dasharray: 2, 1; }
+.imap-sec-label { fill: #ced4da; font-size: 1.7px; pointer-events: none; text-anchor: middle; }
+.imap-sec-assembly { fill: rgba(255, 107, 107, 0.07); stroke: #ff6b6b; stroke-width: 0.5; stroke-dasharray: 1.4 1.2; cursor: pointer; }
+.imap-sec-assembly-label { fill: #ff8787; font-size: 2.2px; font-weight: 700; pointer-events: none; text-anchor: middle; }
+
+/* ---- Display mode (public cinema screens / digital signage) ------------ */
+.imap-root--display {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    margin: 0;
+    padding: 0;
+    background: var(--imap-bg);
+}
+.imap-root--display .imap-toolbar,
+.imap-root--display .imap-legend,
+.imap-root--display .imap-hint,
+.imap-root--display .imap-inspector {
+    display: none !important;
+}
+.imap-root--display .imap-workspace { height: 100vh; }
+.imap-root--display .imap-viewport {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+}
+.imap-exit {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 10000;
+    background: #252a34;
+    color: var(--imap-ink);
+    border: 1px solid #3a4150;
+    border-radius: 4px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+/* ---- Touch displays (kiosk steles, DIN 18040 friendly targets) ---------- */
+@media (pointer: coarse) {
+    .imap-btn { min-height: 44px; min-width: 44px; padding: 0.5rem 0.7rem; font-size: 0.9rem; }
+    .imap-sec label { min-height: 44px; }
+    .imap-inspector__close { width: 44px; height: 44px; }
+}
+@media (max-width: 720px) {
+    .imap-workspace { flex-direction: column; }
+    .imap-inspector { flex: 1 1 auto; max-width: none; }
+    .imap-viewport { max-height: 60vh; }
+}
+
+/* ---- Rev. 109: detail elements (seat rows, stalls, trees, footprints) ---- */
+.imap-zone-green { fill: #17271c; }
+.imap-building { fill: none; stroke: #3d4a5c; stroke-width: 0.5; stroke-dasharray: 1.6 1.2; }
+.imap-road-line { stroke: #6c757d; stroke-width: 0.35; stroke-dasharray: 2.4 1.6; }
+.imap-seatrow { stroke: #8fb8de; stroke-width: 0.22; opacity: 0.55; }
+.imap-stall { stroke: #7aa7c7; stroke-width: 0.22; opacity: 0.5; }
+.imap-tree { fill: #2f6f3a; stroke: #7bd88f; stroke-width: 0.25; }
+.imap-label--meta { font-size: 1.5px; fill: var(--imap-muted); }
+
+/* ---- Rev. 109: design toggle "light" = OpenTopoMap daylight palette ------- */
+.imap-root[data-imap-theme="light"] {
+    --imap-bg: #f4f1ea;
+    --imap-panel: #fbfaf6;
+    --imap-border: #c9c3b6;
+    --imap-ink: #1c2430;
+    --imap-muted: #5a6472;
+    --imap-public-fill: #dbe9f6;
+    --imap-public-line: #2b6cb0;
+    --imap-vip-fill: #f0e2f7;
+    --imap-vip-line: #8e3fa8;
+    --imap-staff-fill: #e3f2e4;
+    --imap-staff-line: #2f7d3a;
+    --imap-tech-fill: #f7efd6;
+    --imap-tech-line: #a07a0a;
+    --imap-mgmt-fill: #dff1f4;
+    --imap-mgmt-line: #0b7285;
+    --imap-escape-line: #d9480f;
+}
+.imap-root[data-imap-theme="light"] .imap-plot { fill: #f4f1ea; stroke: #b7b1a3; }
+.imap-root[data-imap-theme="light"] .imap-road { fill: #e6e1d8; }
+.imap-root[data-imap-theme="light"] .imap-road-label { fill: #5a6472; }
+.imap-root[data-imap-theme="light"] .imap-frame-label { fill: #7a8494; }
+.imap-root[data-imap-theme="light"] .imap-zone-green { fill: #d9e8c7; }
+.imap-root[data-imap-theme="light"] .imap-building { stroke: #9aa4b2; }
+.imap-root[data-imap-theme="light"] .imap-road-line { stroke: #9aa4b2; }
+.imap-root[data-imap-theme="light"] .imap-seatrow { stroke: #2b6cb0; }
+.imap-root[data-imap-theme="light"] .imap-stall { stroke: #2b6cb0; }
+.imap-root[data-imap-theme="light"] .imap-tree { fill: #6aa84f; stroke: #2f7d3a; }
+.imap-root[data-imap-theme="light"] .imap-room-redacted { fill: #2b303b; stroke: #868e96; }
+.imap-root[data-imap-theme="light"] .imap-redacted-label { fill: #dee2e6; }
+.imap-root[data-imap-theme="light"] .imap-sec-label { fill: #343a40; }
+.imap-root[data-imap-theme="light"] .imap-sec-assembly-label { fill: #c92a2a; }
+
+

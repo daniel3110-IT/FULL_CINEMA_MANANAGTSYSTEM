@@ -1525,8 +1525,8 @@ CREATE TABLE IF NOT EXISTS `invoices` (
 
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('firma_name',       'CINEHAUS Kino- und Veranstaltungs-GmbH', 'Absender/Rechungssteller: Firmenname (Admin → System)'),
-  ('firma_strasse',    'Kinoweg 1',                              'Firmenstraße für Belege'),
-  ('firma_ort',        '61194 Nidderau',                         'Firmen PLZ/Ort für Belege'),
+  ('firma_strasse',    'Kinogasse 1',                            'Firmenstraße für Belege'),
+  ('firma_ort',        '60311 Frankfurt am Main',                'Firmen PLZ/Ort für Belege'),
   ('firma_land',       'DE',                                     'Ländercode Absender'),
   ('firma_steuernr',   '',                                       'Steuernummer (optional, wenn keine USt-IdNr.)'),
   ('firma_ust_id',     '',                                       'USt-IdNr. (leer = kein Ausweis der IdNr.)'),
@@ -1582,8 +1582,19 @@ ALTER TABLE `snacks` MODIFY `category` enum(
 
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('standort_info_text',
-   'CINEHAUS Neubau im Gewerbegebiet zwischen Frankfurt am Main und Bad Homburg – nicht in der Innenstadt, dafür kostenloser Kundenparkplatz direkt vor dem Haus.',
+   'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).',
    'Standorthinweis für Footer + Belege');
+
+-- Rev. 109: align legacy Nidderau/Kinoweg footer defaults with the Frankfurt
+-- Kinogasse 1 master-plan data (guarded: custom admin edits stay untouched).
+UPDATE `configurations` SET `value` = 'Kinogasse 1'
+ WHERE `key_name` = 'firma_strasse' AND `value` = 'Kinoweg 1';
+UPDATE `configurations` SET `value` = '60311 Frankfurt am Main'
+ WHERE `key_name` = 'firma_ort' AND `value` = '61194 Nidderau';
+UPDATE `configurations`
+   SET `value` = 'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).'
+ WHERE `key_name` = 'standort_info_text'
+   AND `value` = 'CINEHAUS Neubau im Gewerbegebiet zwischen Frankfurt am Main und Bad Homburg – nicht in der Innenstadt, dafür kostenloser Kundenparkplatz direkt vor dem Haus.';
 
 -- Seed: Bar – cocktails (research: German bar classics, €6.50–8.90)
 INSERT IGNORE INTO `snacks`
@@ -3487,7 +3498,7 @@ ON DUPLICATE KEY UPDATE `permission`=VALUES(`permission`);
 -- Removes retired role rows (17-60) + the legacy permission mappings before the
 -- consolidated seed below (idempotent; single role-seed source).
 DELETE FROM `role_permissions` WHERE `role_id` BETWEEN 1 AND 60;
-DELETE FROM `roles` WHERE `role_id` BETWEEN 17 AND 60;
+DELETE FROM `roles` WHERE `role_id` BETWEEN 19 AND 60;
 -- Purge the 8 legacy Rev. 39 role names (key collision guard: concessions_bar).
 DELETE FROM `roles` WHERE `key_name` IN ('theater_management','program_planning','box_office',
   'admission','concessions_bar','projectionists','marketing_events','accounting');
@@ -3511,7 +3522,9 @@ INSERT INTO `roles` (`role_id`,`key_name`,`label`,`sort_order`,`department_id`,`
 (13,'entertainment_host','Entertainment Host',13,5,'Entertainment & Animation','Entertainment Host'),
 (14,'projection_media_tech','Projection & Media Tech',14,6,'Vorführung & Medientechnik','Projection & Media Tech'),
 (15,'facility_logistics','Facility & Logistics',15,6,'Facility & Logistik','Facility & Logistics'),
-(16,'safety_security_haccp','Safety, Security & HACCP',16,6,'Sicherheit, HSE & HACCP','Safety, Security & HACCP')
+(16,'safety_security_haccp','Safety, Security & HACCP',16,6,'Sicherheit, HSE & HACCP','Safety, Security & HACCP'),
+(17,'grounds_landscaping','Grounds & Landscaping',17,6,'Gärtner & Geländepflege','Grounds & Landscaping'),
+(18,'warehouse_logistics','Warehouse & Logistics',18,6,'Lager & Logistik','Warehouse & Logistics')
 ON DUPLICATE KEY UPDATE `key_name`=VALUES(`key_name`),`label`=VALUES(`label`),`sort_order`=VALUES(`sort_order`),`department_id`=VALUES(`department_id`),`label_de`=VALUES(`label_de`),`label_en`=VALUES(`label_en`);
 
 -- Rev. 92 (consolidated union): every one of the 16 operational roles carries the
@@ -3574,7 +3587,11 @@ INSERT INTO `role_permissions` (`role_id`,`permission`) VALUES
 (15,'links.use'),(15,'snacks.manage'),
 -- 16 safety_security_haccp (quality/hygiene + fire safety/first aid + security access)
 (16,'auditor.readonly'),(16,'emergency.trigger'),(16,'floors.manage'),(16,'links.use'),
-(16,'restaurant.manage'),(16,'tickets.scan');
+(16,'restaurant.manage'),(16,'tickets.scan'),
+-- 17 grounds_landscaping (Gärtner / Geländepfleger — grounds, outdoor parking, landscape)
+(17,'facility.manage'),(17,'maintenance.manage'),(17,'maps.view'),(17,'floors.view'),(17,'links.use'),
+-- 18 warehouse_logistics (Lager & Logistik — warehouse, storage, stock logistics)
+(18,'facility.manage'),(18,'maintenance.manage'),(18,'equipment.manage'),(18,'maps.view'),(18,'floors.view'),(18,'links.use');
 
 -- Rev. 85 (S3e): showtime editions, document templates (de/en), multi-instance service registry.
 INSERT INTO `showtime_editions` (`edition_id`,`edition_key`,`label_de`,`label_en`,`description_de`,`description_en`,`requires_hall_tech`,`sort_order`) VALUES
@@ -3652,3 +3669,385 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('urlaub_tage_jahr', '30', 'Rev. 89: annual vacation entitlement (days) for Mein Konto');
 
 SELECT 'cinehausdb.sql OK (Rev. 89 self-service)' AS status;
+
+-- ===========================================================================
+-- Rev. 108: Employee master data + search performance (guarded, idempotent).
+--   * employees            – employment metadata for staff (FK to members)
+--   * employee_availability – weekly shift availability preferences
+--   * emergency_contacts   – emergency contact persons per member
+--   * FULLTEXT + composite indexes for wiki_articles / news search
+-- ===========================================================================
+CREATE TABLE IF NOT EXISTS `employees` (
+  `id`                   bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `member_id`            bigint(20) UNSIGNED NOT NULL,
+  `employee_number`      varchar(20)     NOT NULL,
+  `department_id`        tinyint UNSIGNED NOT NULL,
+  `position_de`          varchar(80)     NOT NULL,
+  `position_en`          varchar(80)     NOT NULL,
+  `employment_type`      enum('full_time','part_time','mini_job','trainee','freelance') NOT NULL DEFAULT 'full_time',
+  `hire_date`            date            NOT NULL,
+  `termination_date`     date            NULL,
+  `salary_band`          varchar(30)     NULL,
+  `weekly_hours`         decimal(4,1)    NOT NULL DEFAULT 40.0,
+  `tax_id`               varchar(30)     NULL,
+  `payroll_id`           varchar(30)     NULL,
+  `social_security_nr`   varchar(30)     NULL,
+  `supervisor_member_id` bigint(20) UNSIGNED NULL,
+  `notes`                text            NULL,
+  `created_at`           datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_employee_member` (`member_id`),
+  UNIQUE KEY `uq_employee_number` (`employee_number`),
+  KEY `idx_emp_department` (`department_id`),
+  KEY `idx_emp_dept_hire` (`department_id`,`hire_date`),
+  CONSTRAINT `fk_employee_member` FOREIGN KEY (`member_id`)
+    REFERENCES `members` (`member_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_employee_department` FOREIGN KEY (`department_id`)
+    REFERENCES `departments` (`department_id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_employee_supervisor` FOREIGN KEY (`supervisor_member_id`)
+    REFERENCES `members` (`member_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `employee_availability` (
+  `id`              bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `member_id`       bigint(20) UNSIGNED NOT NULL,
+  `day_of_week`     tinyint UNSIGNED NOT NULL COMMENT '1=Monday .. 7=Sunday',
+  `available_from`  time NOT NULL,
+  `available_until` time NOT NULL,
+  `preference`      enum('preferred','neutral','unavailable') NOT NULL DEFAULT 'neutral',
+  `note`            varchar(200) NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_avail_member` (`member_id`),
+  KEY `idx_avail_day` (`day_of_week`),
+  CONSTRAINT `fk_avail_member` FOREIGN KEY (`member_id`)
+    REFERENCES `members` (`member_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `emergency_contacts` (
+  `id`           bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `member_id`    bigint(20) UNSIGNED NOT NULL,
+  `full_name`    varchar(150) NOT NULL,
+  `relationship` varchar(60)  NOT NULL,
+  `phone`        varchar(30)  NOT NULL,
+  `email`        varchar(254) NULL,
+  `is_primary`   tinyint(1)   NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_emerg_member` (`member_id`),
+  CONSTRAINT `fk_emerg_member` FOREIGN KEY (`member_id`)
+    REFERENCES `members` (`member_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Search performance: FULLTEXT indexes (wiki content columns: title/content)
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='wiki_articles'
+     AND INDEX_NAME='ft_wiki_search') = 0,
+  'ALTER TABLE `wiki_articles` ADD FULLTEXT INDEX `ft_wiki_search` (`title`,`title_en`,`content`,`content_en`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='wiki_articles'
+     AND INDEX_NAME='idx_wiki_cat_active') = 0,
+  'ALTER TABLE `wiki_articles` ADD KEY `idx_wiki_cat_active` (`category`,`is_active`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='news'
+     AND INDEX_NAME='ft_news_search') = 0,
+  'ALTER TABLE `news` ADD FULLTEXT INDEX `ft_news_search` (`title_de`,`title_en`,`text_de`,`text_en`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='news'
+     AND INDEX_NAME='idx_news_cat_active_date') = 0,
+  'ALTER TABLE `news` ADD KEY `idx_news_cat_active_date` (`category`,`is_active`,`published_at`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA='cinemagsys' AND TABLE_NAME='members'
+     AND INDEX_NAME='idx_member_name_email') = 0,
+  'ALTER TABLE `members` ADD KEY `idx_member_name_email` (`name`,`email`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SELECT 'cinehausdb.sql OK (Rev. 108 employees + search indexes)' AS status;
+
+-- ===========================================================================
+-- Rev. 108: Cinema Marketing System + Facility Management + Parking
+-- Guarded / idempotent (CREATE TABLE IF NOT EXISTS). App user is DML-only.
+-- ===========================================================================
+
+-- --- Marketing: campaigns ------------------------------------------------
+CREATE TABLE IF NOT EXISTS `marketing_campaigns` (
+  `campaign_id`  bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`         varchar(120) NOT NULL,
+  `description`  text DEFAULT NULL,
+  `status`       enum('draft','active','paused','completed') NOT NULL DEFAULT 'draft',
+  `start_date`   date DEFAULT NULL,
+  `end_date`     date DEFAULT NULL,
+  `priority`     int NOT NULL DEFAULT 0,
+  `target_channel`  text DEFAULT NULL COMMENT 'JSON:["web","lobby","preshow","social","email","whatsapp","print"]',
+  `target_audience` text DEFAULT NULL COMMENT 'JSON:{"genre","event_type","time_slots"}',
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`campaign_id`),
+  KEY `idx_campaign_status_dates` (`status`,`start_date`,`end_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: ads/banners ----------------------------------------------
+CREATE TABLE IF NOT EXISTS `marketing_ads` (
+  `ad_id`        bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `campaign_id`  bigint(20) UNSIGNED DEFAULT NULL,
+  `title`        varchar(120) NOT NULL,
+  `type`         enum('poster','banner','commercial','social','email_template','print_template') NOT NULL,
+  `media_path`   varchar(255) NOT NULL,
+  `thumbnail_path` varchar(255) DEFAULT NULL,
+  `assign_channel`  text DEFAULT NULL COMMENT 'JSON array of channels',
+  `assign_location_ids` text DEFAULT NULL COMMENT 'JSON array of location/screen ids',
+  `start_date`   date DEFAULT NULL,
+  `end_date`     date DEFAULT NULL,
+  `enabled`      tinyint(1) NOT NULL DEFAULT 1,
+  `priority`     int NOT NULL DEFAULT 0,
+  `slot_weight`  int NOT NULL DEFAULT 1,
+  `impression_count` int NOT NULL DEFAULT 0,
+  `click_count`  int NOT NULL DEFAULT 0,
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ad_id`),
+  KEY `idx_ad_enabled_dates` (`enabled`,`start_date`,`end_date`),
+  KEY `idx_ad_campaign` (`campaign_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: promo codes ----------------------------------------------
+CREATE TABLE IF NOT EXISTS `promo_codes` (
+  `promo_id`     bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code`         varchar(32) NOT NULL,
+  `campaign_id`  bigint(20) UNSIGNED DEFAULT NULL,
+  `type`         enum('discount_pct','discount_fixed','combo_deal','free_item','event_pass') NOT NULL,
+  `value`        decimal(10,2) DEFAULT NULL,
+  `combo_items`  text DEFAULT NULL COMMENT 'JSON for combo deals',
+  `usage_limit`  int DEFAULT NULL,
+  `usage_count`  int NOT NULL DEFAULT 0,
+  `valid_from`   date DEFAULT NULL,
+  `valid_until`  date DEFAULT NULL,
+  `target_genre` varchar(50) DEFAULT NULL,
+  `target_event_type` varchar(50) DEFAULT NULL,
+  `active`       tinyint(1) NOT NULL DEFAULT 1,
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`promo_id`),
+  UNIQUE KEY `uq_promo_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: analytics (lightweight) ----------------------------------
+CREATE TABLE IF NOT EXISTS `campaign_analytics` (
+  `analytics_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ad_id`        bigint(20) UNSIGNED NOT NULL,
+  `channel`      varchar(32) NOT NULL,
+  `date`         date NOT NULL,
+  `impressions`  int NOT NULL DEFAULT 0,
+  `clicks`       int NOT NULL DEFAULT 0,
+  `conversions`  int NOT NULL DEFAULT 0,
+  `reach_estimate` int NOT NULL DEFAULT 0,
+  PRIMARY KEY (`analytics_id`),
+  UNIQUE KEY `uq_ad_channel_date` (`ad_id`,`channel`,`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: social posts ---------------------------------------------
+CREATE TABLE IF NOT EXISTS `social_posts` (
+  `post_id`      bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `campaign_id`  bigint(20) UNSIGNED DEFAULT NULL,
+  `platform`     enum('instagram_feed','instagram_story','instagram_reels','facebook_post','facebook_event','tiktok','youtube_shorts') NOT NULL,
+  `caption`      text DEFAULT NULL,
+  `hashtags`     varchar(500) DEFAULT NULL,
+  `media_path`   varchar(255) DEFAULT NULL,
+  `aspect_ratio` varchar(10) DEFAULT NULL COMMENT '9:16,1:1,4:5,16:9',
+  `scheduled_at` datetime DEFAULT NULL,
+  `status`       enum('draft','scheduled','published','failed') NOT NULL DEFAULT 'draft',
+  `published_at` datetime DEFAULT NULL,
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`post_id`),
+  KEY `idx_social_platform_status` (`platform`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: email campaigns ------------------------------------------
+CREATE TABLE IF NOT EXISTS `email_campaigns` (
+  `email_id`      bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`          varchar(120) NOT NULL,
+  `subject_line`  varchar(200) DEFAULT NULL,
+  `body_template` text DEFAULT NULL COMMENT 'HTML with {{placeholders}}',
+  `recipient_filter` text DEFAULT NULL COMMENT 'JSON',
+  `scheduled_at`  datetime DEFAULT NULL,
+  `status`        enum('draft','scheduled','sent','failed') NOT NULL DEFAULT 'draft',
+  `sent_count`    int NOT NULL DEFAULT 0,
+  `open_count`    int NOT NULL DEFAULT 0,
+  `click_count`   int NOT NULL DEFAULT 0,
+  `created_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`email_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: messenger broadcasts -------------------------------------
+CREATE TABLE IF NOT EXISTS `messenger_broadcasts` (
+  `broadcast_id`  bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `message_text`  varchar(1000) NOT NULL,
+  `media_path`    varchar(255) DEFAULT NULL,
+  `deep_link`     varchar(255) DEFAULT NULL,
+  `target_audience` text DEFAULT NULL COMMENT 'JSON',
+  `scheduled_at`  datetime DEFAULT NULL,
+  `status`        enum('draft','scheduled','sent','failed') NOT NULL DEFAULT 'draft',
+  `sent_count`    int NOT NULL DEFAULT 0,
+  `opt_in_required` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`broadcast_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: text-overlay definitions (text-only editor, NO AI) --------
+CREATE TABLE IF NOT EXISTS `text_overlays` (
+  `overlay_id`    bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `base_template_path` varchar(255) NOT NULL,
+  `label`         varchar(80) NOT NULL,
+  `text_fields`   text NOT NULL COMMENT 'JSON:[{id,x,y,width,font_family,font_size,color,align,text}]',
+  `output_format` enum('svg','png','jpg','pdf') NOT NULL DEFAULT 'png',
+  `last_rendered_at` datetime DEFAULT NULL,
+  `created_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`overlay_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Marketing: event marketing links (event <-> marketing <-> Nextcloud) --
+CREATE TABLE IF NOT EXISTS `event_marketing_links` (
+  `link_id`       bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `event_name`    varchar(120) NOT NULL,
+  `event_type`    enum('horror_night','halloween','classic','sneak_preview','cult_marathon','kids_matinee','premiere','special') NOT NULL,
+  `film_id`       bigint(20) UNSIGNED DEFAULT NULL,
+  `screening_date` date DEFAULT NULL,
+  `campaign_id`   bigint(20) UNSIGNED DEFAULT NULL,
+  `nextcloud_event_data` text DEFAULT NULL COMMENT 'JSON',
+  `nextcloud_folder_path` varchar(255) DEFAULT NULL,
+  `poster_path`   varchar(255) DEFAULT NULL,
+  `social_posts_json` text DEFAULT NULL COMMENT 'JSON array of post ids',
+  `email_sent`    tinyint(1) NOT NULL DEFAULT 0,
+  `whatsapp_sent` tinyint(1) NOT NULL DEFAULT 0,
+  `print_materials_json` text DEFAULT NULL COMMENT 'JSON',
+  `created_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`link_id`),
+  KEY `idx_event_type_date` (`event_type`,`screening_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Facility: rooms / spaces --------------------------------------------
+CREATE TABLE IF NOT EXISTS `facility_rooms` (
+  `room_id`      bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `room_number`  varchar(20) NOT NULL,
+  `name`         varchar(120) NOT NULL,
+  `name_en`      varchar(120) DEFAULT NULL,
+  `room_type`    enum('auditorium','lobby','concession','restroom_male','restroom_female','restroom_accessible','projection','server_room','storage','office_mgmt','office_admin','staff_break','meeting','electrical','hvac','janitor','emergency_exit','corridor','entrance','ticket_counter','bar','restaurant','vip_lounge','arcade','merchandise','parking_indoor','parking_outdoor','landscape','drop_off') NOT NULL,
+  `floor_level`  int NOT NULL DEFAULT 0 COMMENT '0=ground,-1=basement,1+=upper',
+  `building_section` varchar(30) DEFAULT NULL COMMENT 'north|south|east|west|central|parking|garden',
+  `area_sqm`     decimal(8,2) DEFAULT NULL,
+  `capacity`     int NOT NULL DEFAULT 0,
+  `has_hall`     tinyint(1) NOT NULL DEFAULT 0,
+  `hall_id`      int DEFAULT NULL,
+  `coordinates_json` text DEFAULT NULL COMMENT 'JSON:{"x","y","width","height"}',
+  `equipment_notes` text DEFAULT NULL,
+  `access_level` enum('public','staff','mgmt','technical') NOT NULL DEFAULT 'public',
+  `is_active`    tinyint(1) NOT NULL DEFAULT 1,
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`room_id`),
+  UNIQUE KEY `uq_room_number` (`room_number`),
+  KEY `idx_room_type_floor` (`room_type`,`floor_level`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Facility: maintenance tasks -----------------------------------------
+CREATE TABLE IF NOT EXISTS `maintenance_tasks` (
+  `task_id`      bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `room_id`      bigint(20) UNSIGNED DEFAULT NULL,
+  `category`     enum('cleaning','hvac','electrical','plumbing','projector','it_network','fire_safety','elevator','escalator','parking_equipment','landscape','general') NOT NULL,
+  `title`        varchar(120) NOT NULL,
+  `description`  text DEFAULT NULL,
+  `priority`     enum('low','medium','high','urgent') NOT NULL DEFAULT 'medium',
+  `frequency`    enum('once','daily','weekly','monthly','quarterly','yearly','on_demand') NOT NULL DEFAULT 'on_demand',
+  `assigned_to`  bigint(20) UNSIGNED DEFAULT NULL,
+  `status`       enum('open','in_progress','completed','cancelled','overdue') NOT NULL DEFAULT 'open',
+  `scheduled_date` date DEFAULT NULL,
+  `completed_date` datetime DEFAULT NULL,
+  `notes`        text DEFAULT NULL,
+  `attachment_path` varchar(255) DEFAULT NULL,
+  `created_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`task_id`),
+  KEY `idx_mtask_status_priority` (`status`,`priority`),
+  KEY `idx_mtask_room` (`room_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Facility: equipment / assets ----------------------------------------
+CREATE TABLE IF NOT EXISTS `facility_equipment` (
+  `equip_id`     bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `room_id`      bigint(20) UNSIGNED DEFAULT NULL,
+  `name`         varchar(120) NOT NULL,
+  `category`     enum('projector','sound_system','seating','hvac_unit','electrical_panel','fire_extinguisher','cctv_camera','elevator','escalator','vending_machine','pos_terminal','ticket_printer','network_switch','server','backup_generator') NOT NULL,
+  `manufacturer` varchar(80) DEFAULT NULL,
+  `model`        varchar(80) DEFAULT NULL,
+  `serial_number` varchar(60) DEFAULT NULL,
+  `install_date` date DEFAULT NULL,
+  `warranty_until` date DEFAULT NULL,
+  `last_inspection` date DEFAULT NULL,
+  `next_inspection` date DEFAULT NULL,
+  `status`       enum('operational','maintenance_needed','out_of_order','decommissioned') NOT NULL DEFAULT 'operational',
+  `notes`        text DEFAULT NULL,
+  PRIMARY KEY (`equip_id`),
+  KEY `idx_equip_status_category` (`status`,`category`),
+  KEY `idx_equip_room` (`room_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Facility: parking spaces --------------------------------------------
+CREATE TABLE IF NOT EXISTS `parking_spaces` (
+  `space_id`     bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `zone`         varchar(20) NOT NULL,
+  `space_number` varchar(10) NOT NULL,
+  `level`        int NOT NULL DEFAULT 0 COMMENT '0=outdoor,1+=indoor',
+  `space_type`   enum('standard','disabled','ev_charging','vip','motorcycle','compact') NOT NULL DEFAULT 'standard',
+  `is_occupied`  tinyint(1) NOT NULL DEFAULT 0,
+  `reservation_member_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `reserved_until` datetime DEFAULT NULL,
+  `hourly_rate`  decimal(6,2) NOT NULL DEFAULT 0,
+  `is_active`    tinyint(1) NOT NULL DEFAULT 1,
+  `map_coordinates_json` text DEFAULT NULL COMMENT 'JSON:{"x","y"}',
+  PRIMARY KEY (`space_id`),
+  UNIQUE KEY `uq_parking_zone_number` (`zone`,`space_number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --- Rev. 108: marketing config seeds ------------------------------------
+INSERT IGNORE INTO `configurations` (`key_name`,`value`,`description`) VALUES
+  ('marketing_default_cinema_name','CINEHAUS','Rev. 108: default cinema name for marketing materials'),
+  ('marketing_brand_gradient_start','#ff2a5f','Rev. 108: brand gradient start color'),
+  ('marketing_brand_gradient_end','#ff8c00','Rev. 108: brand gradient end color'),
+  ('marketing_brand_gold','#d4af37','Rev. 108: brand gold/champagne accent color'),
+  ('marketing_mascot_style','owl_director','Rev. 108: active mascot concept (CineOwl Professor Reel)'),
+  ('marketing_nextcloud_auto_sync','0','Rev. 108: auto-sync templates to Nextcloud on generation');
+
+-- --- Rev. 108: marketing + facility permission seeds (idempotent) --------
+-- Role 5 = marketing_crm_pr (dept 2), Role 6 = events_b2b_vip (dept 2),
+-- Role 15 = facility_logistics (dept 6), Role 16 = safety_security_haccp (dept 6).
+INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
+  (5,'marketing.manage'),(5,'events.market'),(5,'maps.view'),
+  (6,'marketing.manage'),(6,'events.market'),
+  (15,'facility.manage'),(15,'maintenance.manage'),(15,'equipment.manage'),
+  (15,'parking.manage'),(15,'maps.view'),
+  (16,'facility.manage'),(16,'maintenance.manage'),
+  (1,'marketing.manage'),(1,'facility.manage'),(1,'maintenance.manage'),
+  (1,'equipment.manage'),(1,'parking.manage'),(1,'maps.view'),(1,'events.market');
+
+INSERT IGNORE INTO `department_permissions` (`department_id`,`permission`) VALUES
+  (2,'marketing.manage'),(2,'events.market'),(2,'maps.view'),
+  (6,'facility.manage'),(6,'maintenance.manage'),(6,'equipment.manage'),
+  (6,'parking.manage'),(6,'maps.view');
+
+SELECT 'cinehausdb.sql Rev. 108 marketing + facility schema OK' AS status;

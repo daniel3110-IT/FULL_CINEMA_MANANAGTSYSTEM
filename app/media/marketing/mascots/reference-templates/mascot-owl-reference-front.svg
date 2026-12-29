@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="CineOwl front">
+  <!-- CineOwl Professor Reel (fictional mascot) -->
+  <rect width="300" height="300" fill="#0B0B12"/>
+  <g transform="translate(150,160) scale(1) translate(-150,-160)">
+    <ellipse cx="150" cy="160" rx="70" ry="78" fill="#8B4513"/>
+    <ellipse cx="150" cy="172" rx="44" ry="52" fill="#D2691E"/>
+    <ellipse cx="86" cy="160" rx="18" ry="40" fill="#8B4513"/>
+    <ellipse cx="214" cy="160" rx="18" ry="40" fill="#8B4513"/>
+    <circle cx="124" cy="146" r="13" fill="#FFFFFF"/>
+    <circle cx="176" cy="146" r="13" fill="#FFFFFF"/>
+    <circle cx="124" cy="146" r="9" fill="#FF8C00"/>
+    <circle cx="176" cy="146" r="9" fill="#FF8C00"/>
+    <circle cx="124" cy="146" r="4" fill="#1A1A2E"/>
+    <circle cx="176" cy="146" r="4" fill="#1A1A2E"/>
+    <polygon points="150,162 141,174 159,174" fill="#FFA500"/>
+    <ellipse cx="150" cy="94" rx="52" ry="20" fill="#1A1A2E"/>
+    <rect x="98" y="92" width="104" height="6" fill="#FFD700"/>
+    <circle cx="176" cy="146" r="17" fill="#E0F7FA" fill-opacity="0.25" stroke="#B2EBF2" stroke-width="3"/>
+  </g>
+</svg>

@@ -50,7 +50,7 @@
 - [x] `php -l` sweep clean on every touched PHP file.
 - [x] `python3 dev_and_test/tools_dev/code_audit.py` exits 0.
 - [x] `git --no-pager diff --stat` limited to task scope (read-only git status).
-- [x] Docs updated where behaviour changed (`docs/external-services-sso.md`).
+- [x] Docs updated where behaviour changed (`docs/architecture/external-services-sso.md`).
 - [x] No secrets written outside `.env`; no real credentials in diffs.
 - [x] Human-run Dev/Test verification noted:
       `bash dev_and_test/docker_containers/bin/authentik-provision.sh` +
@@ -84,7 +84,7 @@
       web) 300/120 → 3600; `.env.example` docs updated.
 - [x] **Nextcloud launcher deep-link** → `{nextcloud}/apps/user_oidc/login/1`
       so the Authentik SSO handshake starts instead of the plain NC login form
-      (docs/external-services-sso.md §3.4).
+      (docs/architecture/external-services-sso.md §3.4).
 - [x] Gates re-run: PHP balance check OK on all changed files; `code_audit.py`
       84 findings (pre-existing baseline only, 0 in touched files); compose
       parses OK.

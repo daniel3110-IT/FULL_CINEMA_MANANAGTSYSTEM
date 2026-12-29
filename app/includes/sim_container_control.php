@@ -56,6 +56,8 @@ function sim_container_allowlist(): array
             'group' => (string)($row['group'] ?? 'tools'),
             'port'  => (string)($row['port'] ?? ''),
             'url'   => (string)($row['url'] ?? ''),
+            // Rev. 112: functions hosted by this bundle container.
+            'functions' => is_array($row['functions'] ?? null) ? $row['functions'] : [],
         ];
     }
     return $out;
@@ -184,6 +186,35 @@ function sim_container_logs(string $key, int $lines = 50): array
         'logs'  => $res['out'],
         'error' => $res['rc'] === 0 ? '' : mb_substr($res['out'], 0, 200),
     ];
+}
+
+/** Path to the shared simulation state file (sim_state.json, Rev. 112). */
+function sim_state_file(): string
+{
+    return __DIR__ . '/../../dev_and_test/simulations/sim_state.json';
+}
+
+/** Load sim_state.json as an array (empty array on missing/corrupt file). */
+function sim_state_load(): array
+{
+    $file = sim_state_file();
+    if (!is_file($file)) {
+        return [];
+    }
+    $raw = @file_get_contents($file);
+    $data = $raw !== false ? json_decode($raw, true) : null;
+    return is_array($data) ? $data : [];
+}
+
+/**
+ * Rev. 112 event budget: max simulation events (functions) per cycle.
+ * The budget applies to FUNCTIONS, not containers — one container may host
+ * several functions of a group event simultaneously.
+ */
+function sim_controller_max_events(): int
+{
+    $state = sim_state_load();
+    return max(1, (int)($state['controller']['max_events_per_cycle'] ?? 10));
 }
 
 /**

@@ -38,6 +38,7 @@ SIM_UI_PORTS: dict[str, int] = {
     "sim-greta-accessibility": 9022, "sim-screenreader": 9023, "sim-contrast-stress": 9024,
     "sim-sepa-bank": 9013, "sim-datev-validator": 9014, "sim-dsfinvk-validator": 9015,
     "sim-ticket-bot": 9027, "sim-floor-staff": 9029, "sim-year-timelapse": 9032,
+    "sim-map-transit": 9034,   # Rev. 111: map bus/shuttle state machine
 }
 
 

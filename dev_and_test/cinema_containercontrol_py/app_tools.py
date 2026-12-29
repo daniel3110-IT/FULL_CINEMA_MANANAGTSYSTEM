@@ -14,6 +14,48 @@ from ui import dialogs, dialogs_tools
 class ToolsMixin:
     """Tools & Simulators actions plus the dialog openers."""
 
+    # ---------------------------------------------------- sim bundles (Rev. 112)
+
+    def _bundles_compose(self, action: str, bundle_id: str = "") -> None:
+        """Start/stop one bundle (bundle_id) or all 10 bundles via bundle compose."""
+        from core import bundles as bundle_mod
+
+        items = bundle_mod.load_bundles()
+        if bundle_id:
+            bundle = bundle_mod.find_bundle(bundle_id)
+            if bundle is None:
+                self.set_status(f"Unknown bundle: {bundle_id}")
+                return
+            functions = bundle.functions
+            services = [bundle.id]
+            label = f"{action} bundle {bundle_id}"
+        else:
+            functions = [fn for b in items for fn in b.functions]
+            services = []
+            label = f"{action} all bundles ({len(items)})"
+        if not functions:
+            self.set_status("No simulation bundles found.")
+            return
+        transport = self.current_transport()
+        pipe = self.pipeline
+        argv = [
+            "docker", "compose", "-f", "docker-compose.sim-bundles.yml",
+            "--profile", "*", action, "-d", *services,
+        ]
+
+        def work() -> int:
+            res = transport.run(argv, 180, paths.compose_dir())
+            pipe.push(f"\n--- {label} (rc={res.rc}) ---\n{res.out}\n")
+            return res.rc
+
+        self.spawn_action(label, work)
+
+    def start_all_bundles(self) -> None:
+        self._bundles_compose("up")
+
+    def stop_all_bundles(self) -> None:
+        self._bundles_compose("stop")
+
     def run_connection_tests(self) -> None:
         transport = self.current_transport()
         model = self._model_snapshot()

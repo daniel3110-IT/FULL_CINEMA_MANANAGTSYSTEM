@@ -103,7 +103,7 @@ badge or seat plan is part of a production deployment:
 | Dir | Expected state | Filled by |
 |---|---|---|
 | `app/media/movies/poster/` | `coming_soon_placeholder.svg`, `special_placeholder.svg`, `.gitkeep` | operator poster uploads (admin → Filme) |
-| `app/media/movies/posters/` | `.gitkeep` | generated demo only — must stay empty in production |
+| `app/media/movies/placeholderposter/` | `.gitkeep` | generated demo only — must stay empty in production |
 | `app/media/movies/backdrops/` | `.gitkeep` | demo only — must stay empty |
 | `app/media/gallery/` | `.gitkeep` | operator gallery uploads |
 | `app/media/ads/` | `.gitkeep` | operator ads uploads |
@@ -113,7 +113,7 @@ badge or seat plan is part of a production deployment:
 - **Docker image:** the Dockerfile purges any seeded media after `COPY app/`
   (Rev. 66 block) — nothing to do.
 - **LAMP copy:** after copying `app/`, remove every file under
-  `app/media/movies/posters/`, `app/media/movies/backdrops/`, `app/media/gallery/`,
+  `app/media/movies/placeholderposter/`, `app/media/movies/backdrops/`, `app/media/gallery/`,
   `app/media/ads/`, `app/assets/img/cinema_assets/{badges,halls}/` and every
   `*_original.*` / film `*_placeholder.svg` in `app/media/movies/poster/`
   (keep `coming_soon_placeholder.svg` + `special_placeholder.svg`).

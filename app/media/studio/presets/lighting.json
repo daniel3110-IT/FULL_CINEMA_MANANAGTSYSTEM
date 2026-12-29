@@ -1,0 +1,74 @@
+{
+  "schema": "cinehaus.media_studio.lighting.v1",
+  "revision": "Rev. 108",
+  "default": "soft_studio_key",
+  "note": "lighting presets add prompt modifiers and ControlNet hints - the lighting field is mandatory in the prompt field order",
+  "lighting": [
+    {
+      "id": "golden_hour",
+      "label": "Golden Hour",
+      "prompt": "warm low golden-hour sunlight raking across the scene, long soft shadows, amber highlights, gentle lens bloom",
+      "mood": "warm, nostalgic, cinematic",
+      "negative_add": "harsh noon light, blue cast",
+      "modifiers": ["golden hour", "golden rim light", "long shadows"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.45, "start_percent": 0.0, "end_percent": 0.60}
+      ]
+    },
+    {
+      "id": "chiaroscuro_low_key",
+      "label": "Moody Low-Key Chiaroscuro",
+      "prompt": "moody low-key chiaroscuro lighting, one hard key light from the side, deep falling shadows, only a fifth of the frame lit, sculpted contrast",
+      "mood": "tense, premium, dramatic",
+      "negative_add": "flat lighting, washed out, even exposure, overexposed",
+      "modifiers": ["low-key lighting", "chiaroscuro", "hard key light"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.55, "start_percent": 0.0, "end_percent": 0.70}
+      ]
+    },
+    {
+      "id": "volumetric_god_rays",
+      "label": "Volumetric God Rays",
+      "prompt": "volumetric god rays cutting through haze, visible light shafts, floating dust motes in the beam, strong depth separation",
+      "mood": "epic, ethereal, theatrical",
+      "negative_add": "flat overcast, hazy grey mush",
+      "modifiers": ["volumetric lighting", "god rays", "light shafts"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.60, "start_percent": 0.0, "end_percent": 0.65}
+      ]
+    },
+    {
+      "id": "neon_rim_light",
+      "label": "Neon Rim Light",
+      "prompt": "neon rim light kissing the silhouette, crimson and amber edge highlights, wet reflective surfaces picking up the glow, dark background",
+      "mood": "electric, urban, nocturnal",
+      "negative_add": "daylight, flat frontal light, matte finish",
+      "modifiers": ["neon rim light", "rim light", "wet reflections"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.50, "start_percent": 0.0, "end_percent": 0.60}
+      ]
+    },
+    {
+      "id": "soft_studio_key",
+      "label": "Soft Studio Key Light",
+      "prompt": "large soft studio key light from camera left with a gentle fill, controlled falloff, soft catchlights, clean background separation",
+      "mood": "clean, premium, controlled",
+      "negative_add": "harsh shadows, colour cast, lens flare",
+      "modifiers": ["softbox key light", "studio lighting", "soft fill"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.35, "start_percent": 0.0, "end_percent": 0.50}
+      ]
+    },
+    {
+      "id": "candlelight_lounge",
+      "label": "Candlelight / Warm Lounge",
+      "prompt": "warm candlelight and lounge lamp glow, flickering amber pools of light, soft amber spill across leather and brass, intimate low exposure",
+      "mood": "intimate, luxurious, slow evening",
+      "negative_add": "cool white light, fluorescent, daylight",
+      "modifiers": ["candlelight", "warm practical lights", "amber glow"],
+      "controlnet": [
+        {"unit": "depth", "weight": 0.45, "start_percent": 0.0, "end_percent": 0.60}
+      ]
+    }
+  ]
+}

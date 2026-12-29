@@ -4,7 +4,7 @@
 > FULL_CINEMA_MANANAGTSYSTEM for visuals, icons, fonts, fake test data, legal pages
 > and placeholder content.
 > **Last updated:** 2026-12-28 · **Related:** [`../assets/README.md`](../../assets/README.md) ·
-> [`../DOCS_REPORT.md`](../../DOCS_REPORT.md) · [`README.md`](../README.md) (ENV_SETUP template)
+> [`../DOCS_REPORT.md`](../../reference/DOCS_REPORT.md) · [`README.md`](../README.md) (ENV_SETUP template)
 
 ---
 
