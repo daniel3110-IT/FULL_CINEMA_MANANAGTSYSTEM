@@ -24,12 +24,12 @@ dc=cinehaus,dc=local
 ```
 
 ## Accounts (uniform fictional passwords)
-| Role | uid | DN | mail | password |
-|---|---|---|---|---|
-| Super Admin | `super_admin` | `uid=super_admin,ou=people,dc=cinehaus,dc=local` | super_admin@cinehaus.local | `Admin#2026!` |
-| QA 1 | `qa01` | `uid=qa01,ou=people,...` | qa01@cinehaus.local | `Staff#2026x` |
-| QA 2 | `qa02` | `uid=qa02,ou=people,...` | qa02@cinehaus.local | `Staff#2026x` |
-| Simulation | `emp001`..`emp250` | `uid=empNNN,ou=people,...` | empNNN@cinehaus.local | `Staff#2026x` |
+| Role        | uid                | mail                       | password      | DN                                             |
+| ----------- | ------------------ | -------------------------- | ------------- | ---------------------------------------------- |
+| Super Admin | `super_admin`      | super_admin@cinehaus.local | `Admin#2026!` | uid=super_admin,ou=people,dc=cinehaus,dc=local |
+| QA 1        | `qa01`             | qa01@cinehaus.local        | `Staff#2026x` | uid=qa01,ou=people,...                         |
+| QA 2        | `qa02`             | qa02@cinehaus.local        | `Staff#2026x` | uid=qa02,ou=people,...                         |
+| Simulation  | `emp001`..`emp250` | empNNN@cinehaus.local      | `Staff#2026x` | uid=empNNN,ou=people,...                       |
 
 - `super_admin` (root admin) is a `uniqueMember` of **all 16 roles** and **all 6 departments**.
 - QA1 roles: cinema_management, finance_controlling, admin_it_compliance.

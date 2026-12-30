@@ -2,7 +2,7 @@
  * Rev. 109: SVG scene renderer for the unified CINEHAUS interactive map.
  *
  * Renders the 250 m × 180 m site grid (1 SVG unit = 1 metre):
- *   plot boundary, Kinogasse 1 arterial, room polygons per floor, labels,
+ *   plot boundary, Altenhöferallee arterial, room polygons per floor, labels,
  *   auditorium screen lines, pictogram overlays and (employee only) the four
  *   security layers gate / lock / core / escape.
  *
@@ -60,7 +60,7 @@
         svg.appendChild(mk('rect', { x: 0, y: 162, width: 250, height: 18, 'class': 'imap-road' }));
         svg.appendChild(mk('line', { x1: 0, y1: 171, x2: 250, y2: 171, 'class': 'imap-road-line' }));
         var road = mk('text', { x: 125, y: 171.5, 'class': 'imap-road-label' });
-        road.textContent = 'KINOGASSE 1 — 60311 FRANKFURT AM MAIN';
+        road.textContent = 'ALTENHÖFERALLEE — 60438 FRANKFURT-NORD-WEST';
         svg.appendChild(road);
 
         // Metric scale bar (25 m) bottom-left.

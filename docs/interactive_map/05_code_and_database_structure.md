@@ -60,7 +60,7 @@ Rules for this layer: no PHP, no DB access, no business logic — it only consum
 | `app/assets/img/icons/cin.svg` | new single-icon file |
 | `app/assets/img/icons/icons.json` | `"cin"` metadata entry |
 | `app/includes/i18n_dictionary.php` | Rev. 109: new dictionary groups `imap_category` · `imap_access` · `imap_detail` · `imap_theme` via `t_dict()` — the map payload carries localized `labels` so DE ⇄ EN switching translates inspector badge/category and the Detail/Design toggles too |
-| `app/cli/seed_interactive_map.php` | new idempotent CLI seeder: 86 map rooms (Rev. 110: + `imap_rooms_extra()`, `f4` 4 / `f5` 5 floor levels) → `facility_rooms` (room numbers `IM-<FLOOR>-<nn>`, `coordinates_json`), 1,235 planned parking bars → `parking_spaces` (`map_coordinates_json`); wired into `app/cli/seed_all.php` |
+| `dev_and_test/tes_seed/seed_interactive_map.php` | new idempotent CLI seeder: 86 map rooms (Rev. 110: + `imap_rooms_extra()`, `f4` 4 / `f5` 5 floor levels) → `facility_rooms` (room numbers `IM-<FLOOR>-<nn>`, `coordinates_json`), 1,235 planned parking bars → `parking_spaces` (`map_coordinates_json`); wired into `dev_and_test/tes_seed/seed_all.php` |
 
 Unchanged consumers (delegate through the same renderer): `app/views/facility_map.php`,
 `app/controllers/gallery_vector_map.php` (`requireRolle('mitarbeiter')`),
@@ -192,16 +192,16 @@ Indexes: `PRIMARY (room_id)` · `uq_room_number` · `idx_room_type_floor (room_t
 | Purpose | SVG map rendering + visitor redaction + 5 security layers | facility admin CRUD/stats (rooms, maintenance, equipment, parking occupancy) |
 | Access model | `acc`: public · vip · staff · technical · mgmt | `access_level`: public · staff · mgmt · technical |
 | Consumer | `imap_render()` → visitor/employee/display maps | `admin_facility`, `admin_maintenance`, `admin_equipment`, `admin_parking` |
-| Source of truth | static PHP registry (Rev. 109) | DB tables (seeded by `app/cli/seed_facility.php`) |
-| Changed in Rev. 109? | new files only | **no schema change, no new SQL file**; DB data seeded via `app/cli/seed_interactive_map.php` (IM- rooms + parking zones) |
+| Source of truth | static PHP registry (Rev. 109) | DB tables (seeded by `dev_and_test/tes_seed/seed_facility.php`) |
+| Changed in Rev. 109? | new files only | **no schema change, no new SQL file**; DB data seeded via `dev_and_test/tes_seed/seed_interactive_map.php` (IM- rooms + parking zones) |
 
 ## 6. Seeds, accessors, consumers
 
 | Artefact | Path |
 |---|---|
-| Seed (facility demo) | `app/cli/seed_facility.php` → 25 `facility_rooms`, 4 `maintenance_tasks`, 4 `facility_equipment`, 24 `parking_spaces` |
-| Seed (interactive map, Rev. 109/110) | `app/cli/seed_interactive_map.php` → 86 map rooms into `facility_rooms` (`room_number` = `IM-<FLOOR>-<nn>`, `name`/`name_en` from the registry, `room_type` enum-mapped, `floor_level` = b3…-3 / b2 -2 / b1 -1 / gf+site 0 / f1 1 / f2 2 / f3 3 / f4 4 / f5 5, `building_section`, `area_sqm`, `capacity`, `has_hall`, `coordinates_json` `{x,y,width,height}`, `access_level`) + 1,235 `parking_spaces` (L1–L5 680 · V-UG1/2 240 · DIS 35 · EV 25 · VIP 20 · MC 25 · P-B1..P-B3 210, each with grid-position `map_coordinates_json` `{x,y}`); idempotent `ON DUPLICATE KEY UPDATE`; wired into `seed_all.php` |
-| Run | `php app/cli/seed_interactive_map.php` (or the normal `seed_all.php` chain) |
+| Seed (facility demo) | `dev_and_test/tes_seed/seed_facility.php` → 25 `facility_rooms`, 4 `maintenance_tasks`, 4 `facility_equipment`, 24 `parking_spaces` |
+| Seed (interactive map, Rev. 109/110) | `dev_and_test/tes_seed/seed_interactive_map.php` → 86 map rooms into `facility_rooms` (`room_number` = `IM-<FLOOR>-<nn>`, `name`/`name_en` from the registry, `room_type` enum-mapped, `floor_level` = b3…-3 / b2 -2 / b1 -1 / gf+site 0 / f1 1 / f2 2 / f3 3 / f4 4 / f5 5, `building_section`, `area_sqm`, `capacity`, `has_hall`, `coordinates_json` `{x,y,width,height}`, `access_level`) + 1,235 `parking_spaces` (L1–L5 680 · V-UG1/2 240 · DIS 35 · EV 25 · VIP 20 · MC 25 · P-B1..P-B3 210, each with grid-position `map_coordinates_json` `{x,y}`); idempotent `ON DUPLICATE KEY UPDATE`; wired into `seed_all.php` |
+| Run | `php dev_and_test/tes_seed/seed_interactive_map.php` (or the normal `seed_all.php` chain) |
 | Accessors | `app/includes/facility_lib.php`: `facility_list_rooms()`, `facility_count_stats()`, `facility_list_maintenance()`, `facility_list_equipment()`, `facility_list_parking()`, `facility_parking_occupancy()` |
 | Consumers | `admin_facility` (KPIs + room table + employee map), `admin_maintenance`, `admin_equipment`, `admin_parking`, `admin_site_map`, `facility_map` |
 | Admin docs | `docs/site_and_facility/rooms-and-floorplans/05_facility_rooms.md` (column/seed catalogue) |

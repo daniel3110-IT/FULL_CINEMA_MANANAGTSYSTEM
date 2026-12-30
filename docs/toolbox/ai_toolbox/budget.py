@@ -1,8 +1,9 @@
 """Cost estimation and daily/monthly budget guardrails.
 
 Thread-safe, in-memory counters with a persisted ledger inside the
-``.secrets.json`` store (never stores raw secrets). ``check_and_record``
-is the single gate every paid generation must pass before a network call.
+non-secret config store (``config_store.py`` — never stores raw secrets).
+``check_and_record`` is the single gate every paid generation must pass
+before a network call.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ import threading
 import time
 from typing import Any
 
-from .secrets import get_budget_caps, load_secrets, save_secrets
+from .config_store import get_budget_caps, get_budget_total, load_config, save_config
 
 # Rough per-unit price estimates (USD) — dated 2026-12, informational only.
 ESTIMATES: dict[str, dict[str, float]] = {
@@ -35,6 +36,7 @@ class BudgetTracker:
             cls._instance = super().__new__(cls)
             cls._instance._daily: dict[str, float] = {}
             cls._instance._monthly: dict[str, float] = {}
+            cls._instance._total = 0.0
             cls._instance._day_key = time.strftime("%Y-%m-%d")
             cls._instance._month_key = time.strftime("%Y-%m")
         return cls._instance
@@ -53,11 +55,13 @@ class BudgetTracker:
         with self._lock:
             self._roll_over()
             return {"daily": self._daily.get(provider, 0.0),
-                    "monthly": self._monthly.get(provider, 0.0)}
+                    "monthly": self._monthly.get(provider, 0.0),
+                    "total": self._total}
 
     def check_and_record(self, provider: str, estimated_cost: float) -> tuple[bool, str]:
         """Gate a paid call. Returns ``(allowed, reason)``."""
         caps = get_budget_caps()
+        total_cap = get_budget_total()
         with self._lock:
             self._roll_over()
             daily_cap = caps["daily"].get(provider)
@@ -68,8 +72,11 @@ class BudgetTracker:
                 return False, f"Daily budget cap exceeded for {provider} ({daily_cap:.2f})"
             if monthly_cap and cur_m + estimated_cost > monthly_cap:
                 return False, f"Monthly budget cap exceeded for {provider} ({monthly_cap:.2f})"
+            if total_cap and self._total + estimated_cost > total_cap:
+                return False, f"Total budget cap exceeded ({total_cap:.2f})"
             self._daily[provider] = cur_d + estimated_cost
             self._monthly[provider] = cur_m + estimated_cost
+            self._total += estimated_cost
         return True, ""
 
     def reset(self) -> None:
@@ -77,6 +84,7 @@ class BudgetTracker:
         with self._lock:
             self._daily.clear()
             self._monthly.clear()
+            self._total = 0.0
 
 
 def estimate_cost(provider: str, media_type: str, units: int = 1) -> float:
@@ -104,7 +112,7 @@ def budget_report() -> dict[str, Any]:
 
 
 def persist_ledger(ledger: dict[str, Any]) -> None:
-    """Persist a cost ledger snapshot into the secrets store (opt-in)."""
-    store = load_secrets()
+    """Persist a cost ledger snapshot into the non-secret config store."""
+    store = load_config()
     store["cost_ledger"] = ledger
-    save_secrets(store)
+    save_config(store)

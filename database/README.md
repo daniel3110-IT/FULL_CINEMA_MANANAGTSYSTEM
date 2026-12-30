@@ -12,7 +12,7 @@ This directory holds the **Dev/Test seed bundle** (Mode B — never production):
 | `seeds/dev_test/seed_manifest.json` | Machine-readable list of every seeder + fixed ID bands |
 | `seeds/dev_test/run_dev_test_seeds.sh` | SQL-only runner (`mariadb`/`mysql` CLI, privileged import) |
 
-Clean/production install (Mode A): `php app/cli/install_clean.php` — schema
+Clean/production install (Mode A): `php dev_and_test/tes_seed/install_clean.php` — schema
 without any demo/test rows plus the mandatory initial website admin account.
 
 Quick Docker Dev/Test stack: `bash scripts/test_setup.sh [--clean|--with-demo]`

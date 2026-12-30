@@ -17,7 +17,7 @@ class WebhookRetryTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.php = src("app/includes/webhooks.php")
-        self.cron = src("app/cli/webhook_cron.php")
+        self.cron = src("dev_and_test/tes_seed/webhook_cron.php")
         self.db = src("app/sql/cinehausdb.sql")
 
     def test_queue_helpers(self) -> None:

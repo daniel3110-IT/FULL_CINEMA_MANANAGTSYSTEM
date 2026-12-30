@@ -132,7 +132,7 @@ The role `mgmt` (administration pages) is **never** assigned via the website its
 but only via the CLI script (deliberately not as a web route):
 
 ```bash
-php /path/to/AI_CINEHAUS_Cinemasystem/app/cli/seed_mgmt.php <email> <password - see test_credentials.md>
+php /path/to/AI_CINEHAUS_Cinemasystem/dev_and_test/tes_seed/seed_mgmt.php <email> <password - see test_credentials.md>
 ```
 
 - creates the account (role `mgmt`) or promotes an existing one,
@@ -234,4 +234,4 @@ docs (PLAN, LOADSHEET, UI_MODERNIZATION) are under
 - **Guests:** `?seite=gastronomie` (alias `restaurant`) — menu tabs + dietary pills, cinema-dinner combos, in-seat dining (halls by type), showtime-synced table reservation (pre/post-show slots). `?seite=bar` (alias `lounge-bar`) — live occupancy meter, signature drinks, lounge booking (18:00–23:00 hourly), queue-free drink pre-order for ticket holders (preshow/intermission pickup).
 - **Staff:** clock in/out under `?seite=account` (Zeiterfassung tab); clock-out enforces the mandatory break (>6 h ⇒ 30 min, >9 h ⇒ 45 min); optional cost center per session (kino/gastronomie/bar). Shift planning `?seite=admin_shifts` now supports zones (Kino / Lounges 11–14 / Club 15 / Restaurant / Bar) plus a coverage summary.
 - **Management:** `?seite=admin_restaurant` (menus, plans, reservation confirm), `?seite=admin_bar` (drinks, occupancy override, pickup queue), `?seite=admin_floors` (zone board), `?seite=admin_talk` (Talk rooms, optional), `?seite=admin_ai_chat` (management AI, RBAC-filtered answers).
-- **Dev/Sim accounts:** `php app/cli/seed_mode_accounts.php` creates `dev@cinehaus.local` (#88001) and `sim@cinehaus.local` (#88002); a colored banner marks dev (blue) / sim (amber) sessions; sim writes are stamped `RecordMode='sim'` and never appear in payroll/timelog exports.
+- **Dev/Sim accounts:** `php dev_and_test/tes_seed/seed_mode_accounts.php` creates `dev@cinehaus.local` (#88001) and `sim@cinehaus.local` (#88002); a colored banner marks dev (blue) / sim (amber) sessions; sim writes are stamped `RecordMode='sim'` and never appear in payroll/timelog exports.

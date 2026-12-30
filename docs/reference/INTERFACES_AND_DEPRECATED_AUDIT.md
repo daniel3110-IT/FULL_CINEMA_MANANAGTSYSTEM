@@ -37,7 +37,7 @@ Contract: `docs/reference/openapi/cinehaus-internal-api-v1.yaml`. Gateway client
 ### 1.5 Other interfaces
 | Interface | Location | Contract |
 |---|---|---|
-| Webhooks (out) | `Webhook`, `WebhookQueue`, `WebhookLog`; `app/cli/webhook_cron.php` (cron 5 min) | HMAC `KINO_WEBHOOK_SECRET`, retry queue |
+| Webhooks (out) | `Webhook`, `WebhookQueue`, `WebhookLog`; `dev_and_test/tes_seed/webhook_cron.php` (cron 5 min) | HMAC `KINO_WEBHOOK_SECRET`, retry queue |
 | AI bridge | `includes/ai.php`, `llm_bridge.php`, `image_bridge.php`, `rag.php` | `app/contracts/ai_endpoint.json`; LM Studio `:1234` |
 | LDAP/SSO | `ldap_client.php`, `auth_ldap.php`, `sso_bridge.php` (HMAC handoff), `sso_client.php`, Authentik OIDC | `integrations.json` flag `sso` |
 | Nextcloud | `nextcloud_client.php` (OCS/DAV/CalDAV), `talk_client.php` | env secrets |
@@ -65,7 +65,7 @@ Contract: `docs/reference/openapi/cinehaus-internal-api-v1.yaml`. Gateway client
 | Superseded credential stubs | `docs/archive/superseded/rev85/credential_stubs/` (2 files, 599/575 lines) | archived Rev. 85 wave artefacts | stale (fictional) | keep archived |
 | Legacy mocks | `dev_and_test/simulations/{paypal,stripe,credit_card,mail}` | superseded by consolidation plan (report 03) once migrated | none | keep until M5 |
 | Old pytest cache | `.pytest_cache/` | generated | none (gitignored) | erase locally anytime |
-| Legacy seed docblock | `app/cli/seed_all.php` header (5 seeders, German) | stale vs 10-seeder chain | misleading | fix in a code slice |
+| Legacy seed docblock | `dev_and_test/tes_seed/seed_all.php` header (5 seeders, German) | stale vs 10-seeder chain | misleading | fix in a code slice |
 | Superseded wave plans | `docs/archive/superseded/rev85/plans/` (6 files) | superseded | none | keep |
 
 ## 3. Over-length files (350-line cap) — inventory

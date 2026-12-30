@@ -24,7 +24,7 @@
 | ComfyUI launch argv | `main.py --cpu` — CPU device only, no dedicated CUDA/ROCm device slot |
 | Host RAM | 65,545,363,456 B total (~61 GiB) · ~40.3 GB free at query time |
 | PyTorch / Python | 2.7.0+rocm6.3 · 3.10.20 (ComfyUI conda env) |
-| Pinokio control plane | `http://127.0.0.1:42000` reachable · pterm = `/home/daniel/pinokio/bin/npm/bin/pterm` |
+| Pinokio control plane | `http://127.0.0.1:42000` reachable · pterm = `$HOME/pinokio/bin/npm/bin/pterm` |
 | ComfyUI output dirs | `…/peers/d1762879399788/output` and `…/outputs` exist (directories) |
 | Flatpak apps | **not installed**: `~/.var/app/ai.storyteller.{photocraft,vectorcraft,pdfcraft}` → ENOENT · `~/.local/share/flatpak/app` → ENOENT · the three hashed `stable/<hash>` dirs → ENOENT |
 | Python environment | repo convention: plain `python3`, **stdlib only** (no `.venv`, no `docs/ENV_SETUP.md` in this repo) |

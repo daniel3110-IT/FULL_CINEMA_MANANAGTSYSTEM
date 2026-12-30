@@ -31,7 +31,11 @@ if ($posShellFooter) {
 // Thus in core-only operation (S0) NO chat icon appears and no
 // additional network timeout is created (flag default = OFF).
 $chatEinbinden = false;
-if (integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
+// Rev. 115: the public customer chat widget is not served in the Management
+// Center (admin container) — chat_status/chat_send are not in the admin route
+// allowlist, so skipping the widget removes the recurring 404 poll.
+$chatErlaubt = !(function_exists('app_modus') && app_modus() === 'admin');
+if ($chatErlaubt && integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
     // Rev. 57 (perf): release the session lock before the (cached) health probe
     // so concurrent requests of the same session are not queued behind it.
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -70,8 +74,8 @@ if (integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
     // Rev. P2 (UI-9): footer address driven from the Konfiguration (same source
     // as receipts/imprint) so it stays aligned with the configured location.
     $fussName    = trim((string)konfiguration('firma_name', 'CINEHAUS'));
-    $fussStrasse = trim((string)konfiguration('firma_strasse', 'Kinogasse 1'));
-    $fussOrt     = trim((string)konfiguration('firma_ort', '60311 Frankfurt am Main'));
+    $fussStrasse = trim((string)konfiguration('firma_strasse', 'Altenhöferallee'));
+    $fussOrt     = trim((string)konfiguration('firma_ort', '60438 Frankfurt-Nord-West'));
     if ($fussName === '') {
         $fussName = 'CINEHAUS';
     }
@@ -99,7 +103,7 @@ if (integration_enabled('llm') && konfiguration('ki_aktiv', '1') === '1') {
             <strong><?= __t('Öffnungszeiten', 'Opening hours') ?>:</strong> <?= e($oeffnungText) ?>
         </small>
     <?php endif; ?>
-    <?php // Rev. 26/109: Standort-Hinweis (Kinogasse 1, 60311 Frankfurt am Main – Konfiguration „standort_info_text“) ?>
+    <?php // Rev. 26/109/113: Standort-Hinweis (Altenhöferallee, 60438 Frankfurt-Nord-West – Konfiguration „standort_info_text“) ?>
     <?php $standortText = trim(konfiguration('standort_info_text', '')); ?>
     <?php if ($standortText !== '') : ?>
         <small class="ch-text-muted" id="standort-hinweis">

@@ -26,7 +26,7 @@ Multi-tenancy was removed in Rev. 57 (`Mandant`, `includes/tenant.php` gone). `O
 | REST API v1 (`app/api/index.php`) | 29 route case labels, `X-API-Token`, 300 req/min/IP, lockout |
 | REST API v2 (`app/api/v2.php`) | 21+ session-auth routes (member, group booking), CSRF `X-CSRF-Token` |
 | Internal service API (`app/api/internal.php`) | 12 GET endpoints (`internal/v1/…`), `X-Service-Token` |
-| CLI scripts (`app/cli/`) | 38 entries (seeders, ops, GDPR, backups) |
+| CLI scripts (`dev_and_test/tes_seed/`) | 38 entries (seeders, ops, GDPR, backups) |
 | Pages / controllers / views | 93 pages · ~85 controllers · ~80 views (MVC delegators since Rev. 45) |
 | Includes (`app/includes/`) | 93 files (auth/RBAC, i18n, payments, POS, SSO, LDAP, NC, ERP, AI) |
 | Container targets (registry v2) | **63** (Core 17 · Management 10 · Simulation 36) |

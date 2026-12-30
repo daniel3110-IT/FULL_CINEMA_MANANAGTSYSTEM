@@ -1,0 +1,10 @@
+{
+  "key": "bar",
+  "display_name": "Bar & Lounge",
+  "description": "Beverage and snack counter POS.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["bar", "admin_bar"],
+  "author": "CINEHAUS"
+}

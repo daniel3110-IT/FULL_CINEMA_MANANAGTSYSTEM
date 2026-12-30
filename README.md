@@ -68,7 +68,7 @@ FULL_CINEMA_MANANAGTSYSTEM/
 cp .env.example .env    # set KINO_DB_PASS (+ KINO_DB_ROOT_USER/PASS for DDL)
 # 1) DB account + grants (root):      mariadb -u root < app/sql/00_setup_db_and_users.sql
 # 2) Clean install (schema, demo rows skipped, initial admin only):
-php app/cli/install_clean.php --login='admin' --password='<strong-min-10-chars>'
+php dev_and_test/tes_seed/install_clean.php --login='admin' --password='<strong-min-10-chars>'
 # 3) Serve app/ with Apache (DocumentRoot). Full guide: docs/guides/setup/quick_start.md
 ```
 
@@ -143,7 +143,7 @@ AI chat. Wave register:
 ## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
 
 Rev. 85: permission-union engine (`Department`/`DepartmentRecht` in `auth.php`), LDAP
-staff seed (`app/cli/seed_rev85.php`), multi-instance service hub
+staff seed (`dev_and_test/tes_seed/seed_rev85.php`), multi-instance service hub
 (`ServiceIntegrationInstance`/`ServiceEndpoint`/`ServiceSyncLog`), bilingual
 navigation, routes `admin_iam`, `admin_services`, `admin_fanshop`, `admin_templates`,
 `admin_halltech`, `admin_imdb`, `admin_organizations`, `fanshop`, `api_rev85`; standalone
@@ -164,7 +164,7 @@ Feature catalogue: [`FEATURES.md`](FEATURES.md) · dated metrics: [`SYSTEM_OVERV
 | AI media toolbox — config popup | `python -m docs.toolbox.ai_toolbox config-ui` |
 | AI media toolbox — status | `python -m docs.toolbox.ai_toolbox status` |
 | AI media toolbox — generate | `python -m docs.toolbox.ai_toolbox generate --type image --preset movie_poster --prompt "..."` |
-| Backfill placeholder posters | `php app/cli/backfill_posters.php --dry-run` |
+| Backfill placeholder posters | `php dev_and_test/tes_seed/backfill_posters.php --dry-run` |
 | Management Center | http://localhost:8098 |
 | Simulation & test containers | `?seite=admin_sim_containers` |
 | POS terminal registry | `?seite=admin_pos_registry` |

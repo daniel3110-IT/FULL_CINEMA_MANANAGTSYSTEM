@@ -5,7 +5,7 @@
  *
  * Read-only status of the Dolibarr / Invoice Ninja integration plus a
  * CSRF-protected connectivity test against the provider status endpoint.
- * Writes nothing; the catalogue push runs via CLI (app/cli/erp_sync.php).
+ * Writes nothing; the catalogue push runs via CLI (dev_and_test/tes_seed/erp_sync.php).
  */
 
 declare(strict_types=1);

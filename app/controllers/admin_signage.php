@@ -14,25 +14,12 @@ declare(strict_types=1);
 requireRecht('signage.manage');
 
 $signageScreens   = [];
-$signagePlaylist  = [];
-$signageAssets    = [];
-$signageSnacks    = [];
 $signageHalls     = [];
 $signageAdmission = [];
 
 try {
     $signageScreens = pdo()->query(
         'SELECT * FROM signage_screens ORDER BY id'
-    )->fetchAll(PDO::FETCH_ASSOC);
-    $signagePlaylist = pdo()->query(
-        'SELECT * FROM signage_playlist_items ORDER BY sort_order, id'
-    )->fetchAll(PDO::FETCH_ASSOC);
-    $signageAssets = pdo()->query(
-        'SELECT id, name, engine, target_channel, style_preset, asset_url, is_active_default
-           FROM brand_craft_assets ORDER BY id'
-    )->fetchAll(PDO::FETCH_ASSOC);
-    $signageSnacks = pdo()->query(
-        'SELECT id, name, category, is_sold_out FROM snacks WHERE is_active = 1 ORDER BY category, name'
     )->fetchAll(PDO::FETCH_ASSOC);
     $signageHalls = pdo()->query(
         'SELECT hall_id, name FROM halls ORDER BY hall_id'
@@ -45,6 +32,10 @@ try {
 } catch (Throwable) {
     // Pre-migration DB (signage tables missing) → empty lists; the view hints.
 }
+
+// Rev. 114 (follow-up): playlist, craft assets and snacks are no longer loaded
+// here — "Playlist & Kampagnen" + "Design & Vorlagen" moved to the Display
+// Configurator; the "Concession Ausverkauft" section was removed.
 
 $signageCsrf = csrf_token();
 $renderView = true;

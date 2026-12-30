@@ -84,7 +84,7 @@ $opHinweis = e(__t(
 mariadb -u root &lt; app/sql/cinehausdb.sql
 
 # 2) Website-Admin-Konto anlegen / rotieren
-php app/cli/ensure_webadmin.php --login=cinewebadmin --password=&lt;min10chars&gt;
+php dev_and_test/tes_seed/ensure_webadmin.php --login=cinewebadmin --password=&lt;min10chars&gt;
 
 # 3) Demo-Daten (Dev/Test, hard dev-guard)
 bash dev_and_test/bin/demo.sh status
@@ -93,7 +93,7 @@ bash dev_and_test/tools_dev/backup_cinehaus.sh          # backup FIRST
 bash dev_and_test/bin/demo.sh reset --yes               # destructive
 
 # 4) Clean-Install (Produktion, Mode A)
-php app/cli/install_clean.php --login=admin@example.org --password=&lt;min10chars&gt;
+php dev_and_test/tes_seed/install_clean.php --login=admin@example.org --password=&lt;min10chars&gt;
 
 # 5) Qualitäts-Gates
 python3 dev_and_test/tools_dev/code_audit.py

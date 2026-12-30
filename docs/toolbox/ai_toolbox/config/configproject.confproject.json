@@ -1,0 +1,565 @@
+{
+  "schema": "cinehaus.project_config.v1",
+  "project_name": "FULL_CINEMA_MANANAGTSYSTEM",
+  "description": "Requirements of the CINEHAUS cinema platform: file formats (jpg, png, svg, mp4, mp3, wav, Microsoft/OpenOffice documents, pdf) and asset types (poster, banner, card, flyer, promo video, trailer, sound/music, voiceover, letter, postcard). Editable in the AI Toolbox GUI (File -> Project Requirements…).",
+  "file_formats": [
+    {
+      "id": "jpg",
+      "label": "JPEG image",
+      "category": "image",
+      "vendor": "",
+      "extensions": [
+        ".jpg",
+        ".jpeg"
+      ]
+    },
+    {
+      "id": "png",
+      "label": "PNG image",
+      "category": "image",
+      "vendor": "",
+      "extensions": [
+        ".png"
+      ]
+    },
+    {
+      "id": "webp",
+      "label": "WebP image",
+      "category": "image",
+      "vendor": "",
+      "extensions": [
+        ".webp"
+      ]
+    },
+    {
+      "id": "svg",
+      "label": "SVG vector",
+      "category": "vector",
+      "vendor": "",
+      "extensions": [
+        ".svg"
+      ]
+    },
+    {
+      "id": "mp4",
+      "label": "MP4 video",
+      "category": "video",
+      "vendor": "",
+      "extensions": [
+        ".mp4"
+      ]
+    },
+    {
+      "id": "webm",
+      "label": "WebM video",
+      "category": "video",
+      "vendor": "",
+      "extensions": [
+        ".webm"
+      ]
+    },
+    {
+      "id": "mp3",
+      "label": "MP3 audio",
+      "category": "audio",
+      "vendor": "",
+      "extensions": [
+        ".mp3"
+      ]
+    },
+    {
+      "id": "wav",
+      "label": "WAV audio",
+      "category": "audio",
+      "vendor": "",
+      "extensions": [
+        ".wav"
+      ]
+    },
+    {
+      "id": "docx",
+      "label": "Word document",
+      "category": "document",
+      "vendor": "microsoft",
+      "extensions": [
+        ".docx"
+      ]
+    },
+    {
+      "id": "xlsx",
+      "label": "Excel spreadsheet",
+      "category": "document",
+      "vendor": "microsoft",
+      "extensions": [
+        ".xlsx"
+      ]
+    },
+    {
+      "id": "pptx",
+      "label": "PowerPoint presentation",
+      "category": "document",
+      "vendor": "microsoft",
+      "extensions": [
+        ".pptx"
+      ]
+    },
+    {
+      "id": "odt",
+      "label": "Writer document",
+      "category": "document",
+      "vendor": "openoffice",
+      "extensions": [
+        ".odt"
+      ]
+    },
+    {
+      "id": "ods",
+      "label": "Calc spreadsheet",
+      "category": "document",
+      "vendor": "openoffice",
+      "extensions": [
+        ".ods"
+      ]
+    },
+    {
+      "id": "odp",
+      "label": "Impress presentation",
+      "category": "document",
+      "vendor": "openoffice",
+      "extensions": [
+        ".odp"
+      ]
+    },
+    {
+      "id": "pdf",
+      "label": "PDF document",
+      "category": "document",
+      "vendor": "universal",
+      "extensions": [
+        ".pdf"
+      ]
+    }
+  ],
+  "asset_types": [
+    {
+      "id": "poster",
+      "label": "Poster",
+      "category": "print",
+      "media_type": "image",
+      "description": "Cinema posters (house, events, screenings).",
+      "formats": [
+        "jpg",
+        "png",
+        "svg",
+        "pdf"
+      ],
+      "default_options": {
+        "aspect_ratio": "2:3",
+        "width": 1080,
+        "height": 1620
+      }
+    },
+    {
+      "id": "banner",
+      "label": "Banner",
+      "category": "digital",
+      "media_type": "image",
+      "description": "Web banners and lobby-screen ads in all aspect ratios.",
+      "formats": [
+        "jpg",
+        "png",
+        "svg",
+        "webp"
+      ],
+      "default_options": {
+        "aspect_ratio": "21:9",
+        "width": 2560,
+        "height": 1097
+      }
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "category": "print",
+      "media_type": "image",
+      "description": "Voucher, gift and loyalty cards.",
+      "formats": [
+        "jpg",
+        "png",
+        "svg",
+        "pdf"
+      ],
+      "default_options": {
+        "aspect_ratio": "85:55",
+        "width": 1000,
+        "height": 647
+      }
+    },
+    {
+      "id": "flyer",
+      "label": "Flyer",
+      "category": "print",
+      "media_type": "image",
+      "description": "Program flyers and hand-outs.",
+      "formats": [
+        "jpg",
+        "png",
+        "svg",
+        "pdf"
+      ],
+      "default_options": {
+        "aspect_ratio": "1:1",
+        "width": 1240,
+        "height": 1240
+      }
+    },
+    {
+      "id": "promo_video",
+      "label": "Promo video",
+      "category": "video",
+      "media_type": "video",
+      "description": "Advertising and pre-show videos.",
+      "formats": [
+        "mp4",
+        "webm"
+      ],
+      "default_options": {
+        "duration": 15,
+        "fps": 24,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "trailer",
+      "label": "Trailer",
+      "category": "video",
+      "media_type": "video",
+      "description": "Film trailers and teasers.",
+      "formats": [
+        "mp4",
+        "webm"
+      ],
+      "default_options": {
+        "duration": 90,
+        "fps": 24,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "sound_music",
+      "label": "Sound / Music",
+      "category": "audio",
+      "media_type": "sound",
+      "description": "Sonic branding, jingles and background music.",
+      "formats": [
+        "mp3",
+        "wav"
+      ],
+      "default_options": {
+        "duration": 30,
+        "sample_rate": 48000,
+        "format": ".wav"
+      }
+    },
+    {
+      "id": "voiceover",
+      "label": "Voiceover",
+      "category": "audio",
+      "media_type": "audio",
+      "description": "Narration and announcements.",
+      "formats": [
+        "mp3",
+        "wav"
+      ],
+      "default_options": {
+        "duration": 20,
+        "sample_rate": 48000,
+        "format": ".mp3"
+      }
+    },
+    {
+      "id": "letter",
+      "label": "Letter",
+      "category": "document",
+      "media_type": "document",
+      "description": "Business letters and customer mailings.",
+      "formats": [
+        "docx",
+        "odt",
+        "pdf"
+      ],
+      "default_options": {}
+    },
+    {
+      "id": "postcard",
+      "label": "Postcard",
+      "category": "print",
+      "media_type": "document",
+      "description": "Postcards for mailings and giveaways.",
+      "formats": [
+        "jpg",
+        "png",
+        "pdf",
+        "docx",
+        "odt"
+      ],
+      "default_options": {}
+    }
+  ],
+  "presets": {
+    "image": {
+      "storyboard": [
+        {
+          "id": "sb_wide_establishing",
+          "name": "Wide Establishing Shot",
+          "media_type": "image",
+          "area": "storyboard",
+          "description": "Cinematic wide establishing frame for scene openings.",
+          "prompt_prefix": "cinematic wide establishing shot,",
+          "prompt_suffix": ", dramatic lighting, anamorphic lens flare, 35mm film look",
+          "negative_prompt": "blurry, low-res, watermark, text, distorted anatomy",
+          "recommended_model": "stabilityai/stable-diffusion-3.5-large",
+          "default_options": {
+            "aspect_ratio": "16:9",
+            "width": 1920,
+            "height": 1080,
+            "steps": 30,
+            "cfg_scale": 7.0,
+            "sampler": "dpmpp_2m",
+            "batch_count": 1
+          }
+        },
+        {
+          "id": "sb_closeup_emotion",
+          "name": "Emotional Close-Up",
+          "media_type": "image",
+          "area": "storyboard",
+          "description": "Tight character close-up for emotional beats.",
+          "prompt_prefix": "cinematic close-up portrait,",
+          "prompt_suffix": ", shallow depth of field, soft key light, film grain",
+          "negative_prompt": "blurry, low-res, deformed face",
+          "recommended_model": "fal-ai/flux/dev",
+          "default_options": {
+            "aspect_ratio": "2:3",
+            "width": 1080,
+            "height": 1620,
+            "steps": 28
+          }
+        }
+      ],
+      "concept_art": [
+        {
+          "id": "ca_key_location",
+          "name": "Key Location Concept",
+          "media_type": "image",
+          "area": "concept_art",
+          "description": "Moody environment concept painting.",
+          "prompt_prefix": "concept art painting,",
+          "prompt_suffix": ", painterly, rich atmosphere, production design",
+          "negative_prompt": "photo, 3d render, text",
+          "recommended_model": "fal-ai/flux-pro",
+          "default_options": {
+            "aspect_ratio": "21:9",
+            "width": 2560,
+            "height": 1097,
+            "steps": 35
+          }
+        }
+      ],
+      "vfx_plate": [
+        {
+          "id": "vfx_clean_plate",
+          "name": "Clean VFX Plate",
+          "media_type": "image",
+          "area": "vfx_plate",
+          "description": "Neutral, clean background plate for compositing.",
+          "prompt_prefix": "clean empty location plate, no characters,",
+          "prompt_suffix": ", even daylight, high detail, photoreal",
+          "negative_prompt": "people, vehicles, text, watermark",
+          "recommended_model": "stability-ai/sdxl",
+          "default_options": {
+            "aspect_ratio": "16:9",
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      ]
+    },
+    "video": {
+      "vfx_plate": [
+        {
+          "id": "vfx_drone_push",
+          "name": "Slow Drone Push-In",
+          "media_type": "video",
+          "area": "vfx_plate",
+          "description": "Slow push-in aerial shot over a location.",
+          "prompt_prefix": "slow drone push-in shot,",
+          "prompt_suffix": ", stable horizon, natural motion, 24 fps",
+          "negative_prompt": "jitter, flicker, morphing",
+          "recommended_model": "local-wan-video",
+          "default_options": {
+            "duration": 5,
+            "fps": 24,
+            "resolution": "1080p",
+            "motion_strength": 0.4,
+            "camera_control": "dolly"
+          }
+        }
+      ]
+    },
+    "audio": {
+      "voiceover": [
+        {
+          "id": "vo_trailer_narrator",
+          "name": "Trailer Narrator",
+          "media_type": "audio",
+          "area": "voiceover",
+          "description": "Deep, dramatic trailer voice-over.",
+          "prompt_prefix": "deep dramatic movie trailer narrator voice,",
+          "prompt_suffix": ", confident pacing, cinematic reverb",
+          "negative_prompt": "robotic, off-key",
+          "recommended_model": "eleven_multilingual_v2",
+          "default_options": {
+            "duration": 20,
+            "sample_rate": 48000,
+            "format": ".mp3",
+            "style": "trailer",
+            "prompt_influence": 0.7
+          }
+        }
+      ]
+    },
+    "sound": {
+      "foley": [
+        {
+          "id": "foley_footsteps_gravel",
+          "name": "Footsteps on Gravel",
+          "media_type": "sound",
+          "area": "foley",
+          "description": "Single layer of footsteps on gravel.",
+          "prompt_prefix": "foley recording,",
+          "prompt_suffix": ", close perspective, natural dynamics, no music",
+          "negative_prompt": "music, speech",
+          "recommended_model": "eleven_text_to_sound_v2",
+          "default_options": {
+            "duration": 8,
+            "sample_rate": 48000,
+            "format": ".wav",
+            "looping": false,
+            "prompt_influence": 0.6
+          }
+        }
+      ],
+      "ambience": [
+        {
+          "id": "amb_night_city",
+          "name": "Night City Ambience",
+          "media_type": "sound",
+          "area": "ambience",
+          "description": "Seamless looping night-time city bed.",
+          "prompt_prefix": "ambience bed loop,",
+          "prompt_suffix": ", distant traffic, soft wind, seamless loop",
+          "negative_prompt": "voices, music",
+          "recommended_model": "eleven_text_to_sound_v2",
+          "default_options": {
+            "duration": 30,
+            "sample_rate": 48000,
+            "format": ".wav",
+            "looping": true,
+            "prompt_influence": 0.5
+          }
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "tool": "ai_toolbox",
+    "version": "1.0.0",
+    "description": "CINEHAUS Universal AI Media Generation Toolbox (Dev/Test only)",
+    "entry_point": "python -m docs.toolbox.ai_toolbox",
+    "commands": [
+      "generate",
+      "generate-batch",
+      "config-ui",
+      "status",
+      "menu",
+      "providers",
+      "budget",
+      "optimize",
+      "import"
+    ],
+    "providers_builtin": [
+      "openrouter",
+      "fal_ai",
+      "replicate",
+      "openai",
+      "stability",
+      "anthropic",
+      "elevenlabs",
+      "comfyui"
+    ],
+    "media_types": [
+      "image",
+      "video",
+      "audio",
+      "sound"
+    ],
+    "presets": [
+      {
+        "id": "movie_poster",
+        "ratio": "2:3",
+        "default": "1080x1620"
+      },
+      {
+        "id": "display_landscape",
+        "ratio": "16:9",
+        "default": "1920x1080"
+      },
+      {
+        "id": "display_portrait",
+        "ratio": "9:16",
+        "default": "1080x1920"
+      },
+      {
+        "id": "marketing_banner",
+        "ratio": "21:9",
+        "default": "2560x1097"
+      }
+    ],
+    "config": "config.json",
+    "config_template": "configproject.schemaexample.json",
+    "config_schema": "configproject.schema.json",
+    "config_live_paths": {
+      "linux": "~/.config/cinehaus-ai-toolbox/config.json",
+      "macos": "~/Library/Application Support/cinehaus-ai-toolbox/config.json",
+      "windows": "%APPDATA%/cinehaus-ai-toolbox/config.json"
+    },
+    "api_key_storage": "os_keyring",
+    "keyring_service": "full_cinema_ai_toolbox",
+    "api_key_env_fallback": "<PROVIDER>_API_KEY (runtime only, never written to disk)",
+    "secrets_auto_harvest": false,
+    "requires_python": ">=3.10",
+    "optional_dependencies": [
+      "httpx",
+      "pillow",
+      "keyring",
+      "customtkinter"
+    ],
+    "stdlib_only_fallback": true,
+    "gui": {
+      "entry_point": "python -m docs.toolbox.ai_toolbox.gui_app",
+      "desktop_entry": "assets/ai-toolbox.desktop",
+      "installer": "assets/install-desktop-integration.sh",
+      "wm_class": "ai-toolbox",
+      "icon": "assets/icons/ai-toolbox-256.png"
+    },
+    "cinema_import_endpoint": "/api/internal/v1/media/import",
+    "security_notes": [
+      "API keys are stored exclusively in the OS native keyring (Python keyring library) — never in repository files or config JSONs.",
+      "Runtime environment variables (<PROVIDER>_API_KEY) are the only fallback and are never written to disk.",
+      "Key inputs are masked (show='*'); key values and lengths are never printed or logged.",
+      "Budget guardrails gate every paid generation before the network call."
+    ]
+  },
+  "updated_at": "2026-12-29T17:32:03"
+}

@@ -39,7 +39,7 @@ class BookingContractTest(unittest.TestCase):
         self.assertIn("$modusKombi ? ['modus' => 'combo'] : []", view)
 
     def test_duplicate_key_handler_uses_errorinfo(self) -> None:
-        for rel in ("app/controllers/seats.php", "app/cli/seed_test_data.php"):
+        for rel in ("app/controllers/seats.php", "dev_and_test/tes_seed/seed_test_data.php"):
             text = src(rel)
             self.assertIn("$e->errorInfo[1]", text, rel)
             self.assertNotIn("$e->getCode() === 1062", text, rel)

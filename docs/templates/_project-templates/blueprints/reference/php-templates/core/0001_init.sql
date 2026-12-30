@@ -2,7 +2,7 @@
 -- 0001_init.sql - core schema (target: database/migrations/0001_init.sql)
 -- Derived from the AI_CINEHAUS_Cinemasystem core tables (Benutzer, LoginVersuch, AenderungsLog,
 -- Konfiguration, PersonalRolle, RolleRecht, MitarbeiterRolle) - English identifiers.
--- Applied by app/cli/migrate.php (privileged user); re-runnable by design.
+-- Applied by dev_and_test/tes_seed/migrate.php (privileged user); re-runnable by design.
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS users (

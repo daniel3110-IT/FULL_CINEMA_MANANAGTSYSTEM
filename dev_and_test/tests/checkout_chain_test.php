@@ -4,7 +4,7 @@
  * Checkout-Ketten-Test (Rev. 45, G7-01) — ohne UI, im Container ausführbar.
  *
  * Kette: Reservierung → Buchungsnummer → Zahlung → Rechnung(+PDF) → Mail(Transport/Outbox)
- *        → Webhook (entkoppelt über app/cli/webhook_cron.php, cron alle 5 Minuten).
+ *        → Webhook (entkoppelt über dev_and_test/tes_seed/webhook_cron.php, cron alle 5 Minuten).
  *
  * Legt eine isolierte Test-Reservierung (ID 9990) an, ruft beleg_nach_buchung()
  * und räumt alle erzeugten Zeilen/Dateien wieder auf.

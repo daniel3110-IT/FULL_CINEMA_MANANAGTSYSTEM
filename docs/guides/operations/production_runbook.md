@@ -73,7 +73,7 @@ ports stay closed to the internet.
 #    default root). The DML-only app user cannot run DDL by design.
 KINO_ADMIN_LOGIN=admin@<cinema-domain> \
 KINO_ADMIN_PASSWORD='<generated-strong-password>' \
-php app/cli/install_clean.php
+php dev_and_test/tes_seed/install_clean.php
 
 # 2) create / verify the DML-only application user
 sudo mariadb -u root -e "
@@ -89,7 +89,7 @@ sudo mariadb -u root -e "
 - Manual alternative as root: `sudo mariadb -u root < app/sql/cinehausdb.sql`
   — WARNING: that raw import also loads the static demo catalogue shipped
   inside the file; Dev/Test only.
-- Do **not** run `php app/cli/seed_all.php` in production — it imports demo
+- Do **not** run `php dev_and_test/tes_seed/seed_all.php` in production — it imports demo
   users, bookings and catalogues (Mode B, Dev/Test only).
 - Verify the import printed sane diagnostic counters (halls, seats, schema).
 
@@ -130,7 +130,7 @@ badge or seat plan is part of a production deployment:
    To reset its password later (e.g. after a lockout):
 
 ```bash
-php app/cli/reset_password.php <login> '<new-strong-password>' --mgmt
+php dev_and_test/tes_seed/reset_password.php <login> '<new-strong-password>' --mgmt
 ```
 
 2. First login at `https://<domain>/index.php?seite=login`.

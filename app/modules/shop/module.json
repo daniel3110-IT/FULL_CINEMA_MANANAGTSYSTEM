@@ -1,0 +1,10 @@
+{
+  "key": "shop",
+  "display_name": "Fan Shop & Vouchers",
+  "description": "Merchandising, fan shop and vouchers.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["shop", "fanshop", "admin_fanshop", "admin_vouchers"],
+  "author": "CINEHAUS"
+}

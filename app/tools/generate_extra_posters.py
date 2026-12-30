@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "media" / "movies" / "posters"
 
 # Metadata mirrors the seeded films rows (app/sql/cinehausdb.sql film_id 4,
-# app/cli/seed_films.php 'Parasite').
+# dev_and_test/tes_seed/seed_films.php 'Parasite').
 EXTRA_FILMS: list[dict[str, object]] = [
     {"id": 4, "titel": "Life", "genre": "Sci-Fi, Thriller", "fsk": 16,
      "jahr": 2017, "regisseur": "Daniel Espinosa", "format": "2D",

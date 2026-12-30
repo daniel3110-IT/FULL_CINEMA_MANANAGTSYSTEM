@@ -14,8 +14,8 @@ declare(strict_types=1);
 <p class="ch-text-muted">
     <?= e(__t(
         'Fehlgeschlagene Zustellungen werden mit Backoff (5/15/45/120 Min.) '
-            . 'erneut versucht – automatisch per app/cli/webhook_cron.php.',
-        'Failed deliveries are retried with backoff (5/15/45/120 min) — automatically by app/cli/webhook_cron.php.'
+            . 'erneut versucht – automatisch per dev_and_test/tes_seed/webhook_cron.php.',
+        'Failed deliveries are retried with backoff (5/15/45/120 min) — automatically by dev_and_test/tes_seed/webhook_cron.php.'
     )) ?>
     <?php if ($letzterLauf !== ''): ?>
         <br><small><?= e(__t('Letzter Cron-Lauf', 'Last cron run')) ?>: <?= e($letzterLauf) ?></small>

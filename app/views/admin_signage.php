@@ -17,8 +17,10 @@ $displayUrl = function_exists('service_url')
 <?php endif; ?>
 <p class="ch-text-muted ch-mb">
     <?= e(__t(
-        'Öffentliche Foyer-/Saal-Displays (ohne Login): koppeln, Layouts konfigurieren, Playlist planen, Concession "Ausverkauft" und Einlass-Ampeln schalten.',
-        'Public foyer/auditorium displays (no login): pair, configure layouts, schedule playlists, toggle concession "sold out" and admission traffic lights.'
+        'Öffentliche Foyer-/Saal-Displays (ohne Login): koppeln, Layouts konfigurieren und Einlass-Ampeln schalten. '
+        . 'Playlist, Design & Vorlagen sowie die Display-Konfiguration liegen im Display-Konfigurator (Marketing & Events).',
+        'Public foyer/auditorium displays (no login): pair, configure layouts and switch admission traffic lights. '
+        . 'Playlist, design presets and display configuration live in the Display Configurator (Marketing & Events).'
     )) ?>
 </p>
 
@@ -87,45 +89,20 @@ $displayUrl = function_exists('service_url')
                 <button type="button" class="ch-btn ch-btn--small ch-btn--primary" data-sig-post="screen_save"><?= e(__t('Speichern', 'Save')) ?></button>
                 <a class="ch-btn ch-btn--small" target="_blank" rel="noopener"
                    href="<?= e(rtrim($displayUrl, '/')) ?>&screen=<?= e(rawurlencode((string)$s['slug'])) ?>"><?= e(__t('Anzeigen', 'Preview')) ?> ↗</a>
+                <?php // Rev. 114 (follow-up): delete screen incl. the DB row (signage_screens). ?>
+                <button type="button" class="ch-btn ch-btn--small" data-sig-post="screen_delete"
+                        data-id="<?= (int)$s['id'] ?>"
+                        onclick="return confirm('<?= e(__t('Bildschirm wirklich löschen?', 'Really delete this screen?')) ?>');">
+                    <?= e(__t('Löschen', 'Delete')) ?>
+                </button>
             </p>
         </form>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
 </section>
-<?php // --- Playlist Scheduler ------------------------------------------------- ?>
-<section class="ch-card ch-mb">
-    <h2 class="ch-card__title"><?= e(__t('Playlist & Kampagnen', 'Playlist & campaigns')) ?></h2>
-    <form data-sig-form class="ch-form-row">
-        <input class="ch-input" type="text" name="title" placeholder="<?= e(__t('Titel', 'Title')) ?>" required>
-        <select class="ch-input" name="media_type">
-            <?php foreach (['CRAFT_CAMPAIGN', 'CONCESSION_AD', 'COMING_SOON', 'SPONSOR_SLIDE', 'TRAILER_VIDEO'] as $mt) : ?>
-                <option value="<?= e($mt) ?>"><?= e($mt) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <input class="ch-input" type="number" name="duration_sec" min="3" value="10" title="duration_sec">
-        <input class="ch-input" type="text" name="media_url" placeholder="<?= e(__t('Bild/Video-URL (leer = Craft-Asset)', 'Image/video URL (empty = craft asset)')) ?>">
-        <select class="ch-input" name="craft_asset_id">
-            <option value="0"><?= e(__t('– kein Craft-Asset –', '– no craft asset –')) ?></option>
-            <?php foreach ($signageAssets as $a) : ?>
-                <option value="<?= (int)$a['id'] ?>">#<?= (int)$a['id'] ?> <?= e((string)$a['name']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button type="button" class="ch-btn ch-btn--primary" data-sig-post="playlist_save"><?= e(__t('Hinzufügen', 'Add')) ?></button>
-    </form>
-    <div class="ch-stack" style="margin-top:0.8rem;">
-        <?php foreach ($signagePlaylist as $p) : ?>
-            <div class="ch-card" style="margin:0; display:flex; justify-content:space-between; gap:0.6rem; align-items:center;">
-                <span>#<?= (int)$p['id'] ?> · <strong><?= e((string)$p['title']) ?></strong>
-                    <span class="ch-badge"><?= e((string)$p['media_type']) ?></span>
-                    <span class="ch-badge"><?= (int)$p['duration_sec'] ?>s</span></span>
-                <button type="button" class="ch-btn ch-btn--small" data-sig-post="playlist_delete" data-id="<?= (int)$p['id'] ?>">
-                    <?= e(__t('Löschen', 'Delete')) ?>
-                </button>
-            </div>
-        <?php endforeach; ?>
-    </div>
-</section>
+<?php // Rev. 114 (follow-up): the "Playlist & Kampagnen" section moved to the
+      // Display Configurator (Marketing & Events -> Display-Konfigurator). ?>
 
 <?php // --- Admission traffic lights ------------------------------------------ ?>
 <section class="ch-card ch-mb">
@@ -142,60 +119,9 @@ $displayUrl = function_exists('service_url')
     </div>
 </section>
 
-<?php // --- Concession sold-out toggles --------------------------------------- ?>
-<section class="ch-card ch-mb">
-    <h2 class="ch-card__title"><?= e(__t('Concession „Ausverkauft“', 'Concession "Sold out"')) ?></h2>
-    <div class="ch-stack-inline">
-        <?php foreach ($signageSnacks as $c) :
-            $out = (int)($c['is_sold_out'] ?? 0) === 1;
-            ?>
-            <button type="button" class="ch-btn ch-btn--small<?= $out ? ' ch-btn--primary' : '' ?>"
-                    data-sig-post="sold_out" data-snack="<?= (int)$c['id'] ?>" data-sold="<?= $out ? '0' : '1' ?>">
-                <?= e((string)$c['name']) ?><?= $out ? ' · ' . e(__t('aus', 'out')) : '' ?>
-            </button>
-        <?php endforeach; ?>
-    </div>
-</section>
-
-<?php // --- VectorCraft / PhotoCraft quick generator + gallery ---------------- ?>
-<section class="ch-card ch-mb">
-    <h2 class="ch-card__title"><?= e(__t('Design & Vorlagen (VectorCraft / PhotoCraft)', 'Design & presets (VectorCraft / PhotoCraft)')) ?></h2>
-    <form data-sig-form data-endpoint="craft" class="ch-form-row">
-        <select class="ch-input" name="style">
-            <option value="CARTOON_COMIC">Comic / Cartoon</option>
-            <option value="RETRO_POSTER">Retro Poster</option>
-            <option value="3D_STYLIZED">3D Stylized</option>
-            <option value="ULTRA_REALISTIC">Ultra-Realistic</option>
-            <option value="CORPORATE_CLEAN" selected>Corporate Clean</option>
-        </select>
-        <input class="ch-input" type="text" name="title" placeholder="<?= e(__t('Titel', 'Title')) ?>" required>
-        <input class="ch-input" type="text" name="sub" placeholder="<?= e(__t('Untertitel', 'Subline')) ?>">
-        <input class="ch-input" type="text" name="badge" placeholder="<?= e(__t('Badge', 'Badge')) ?>">
-        <button type="button" class="ch-btn ch-btn--primary" data-sig-post="photocraft" data-endpoint="craft"><?= e(__t('PhotoCraft erzeugen', 'Generate PhotoCraft')) ?></button>
-        <button type="button" class="ch-btn" data-sig-post="vectorcraft" data-endpoint="craft"><?= e(__t('VectorCraft erzeugen', 'Generate VectorCraft')) ?></button>
-    </form>
-    <p class="ch-text-muted" style="margin-top:0.6rem;">
-        <?= e(__t('Vorerzeugte Assets:', 'Pre-generated assets:')) ?> <?= count($signageAssets) ?>
-    </p>
-    <div class="ch-grid" style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:0.6rem;">
-        <?php foreach ($signageAssets as $a) : ?>
-            <figure style="margin:0;">
-                <img src="<?= e((string)$a['asset_url']) ?>" alt="<?= e((string)$a['name']) ?>" loading="lazy"
-                     style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px;">
-                <figcaption style="font-size:0.8rem; margin-top:0.3rem;">
-                    <?= e((string)$a['name']) ?><br>
-                    <span class="ch-badge"><?= e((string)$a['engine']) ?></span>
-                    <?php if ((int)($a['is_active_default'] ?? 0) === 1) : ?>
-                        <span class="ch-badge">★ <?= e(__t('aktiv', 'active')) ?></span>
-                    <?php elseif (in_array((string)$a['target_channel'], ['TICKET_TEMPLATE', 'INVOICE_TEMPLATE', 'VOUCHER_FLYER'], true)) : ?>
-                        <button type="button" class="ch-btn ch-btn--small" data-sig-post="activate"
-                                data-endpoint="craft" data-id="<?= (int)$a['id'] ?>"><?= e(__t('Aktivieren', 'Activate')) ?></button>
-                    <?php endif; ?>
-                </figcaption>
-            </figure>
-        <?php endforeach; ?>
-    </div>
-</section>
+<?php // Rev. 114 (follow-up): the "Concession Ausverkauft" section is not needed
+      // anymore (removed on client order). The "Design & Vorlagen (VectorCraft /
+      // PhotoCraft)" section moved to the Display Configurator. ?>
 
 <script>
 (() => {

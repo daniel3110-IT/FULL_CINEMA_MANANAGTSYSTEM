@@ -1,0 +1,12 @@
+{
+  "key": "example_module",
+  "display_name": "Example Module",
+  "description": "Template metadata for a pluggable extension module. Copy this folder, rename it, replace the key and routes.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "permissions": ["example.manage"],
+  "routes": ["example_route"],
+  "menu": { "group": "extension", "entry": "Example" },
+  "author": "CINEHAUS"
+}

@@ -2,7 +2,7 @@
 
 | Script | Purpose |
 |---|---|
-| `test_setup.sh [--clean \| --with-demo]` | Start the quick Docker stack (`docker-compose.dev.yml`), wait for the DB, then either run the **clean install** (`app/cli/install_clean.php` — schema + initial website admin only) or seed the **full Dev/Test demo dataset** (`app/cli/seed_all.php`), then verify the homepage answers HTTP 200. |
+| `test_setup.sh [--clean \| --with-demo]` | Start the quick Docker stack (`docker-compose.dev.yml`), wait for the DB, then either run the **clean install** (`dev_and_test/tes_seed/install_clean.php` — schema + initial website admin only) or seed the **full Dev/Test demo dataset** (`dev_and_test/tes_seed/seed_all.php`), then verify the homepage answers HTTP 200. |
 | `test_reset.sh [--clean \| --with-demo]` | Tear down the quick stack **including volumes** and re-create a fresh environment with the same mode. Destructive. |
 | `seed_dev.sh [--synthetic]` | Re-run the Dev/Test demo seed chain against the already running stack (idempotent). |
 

@@ -1,0 +1,10 @@
+{
+  "key": "cinema_club",
+  "display_name": "CineClub Loyalty",
+  "description": "Loyalty tiers, membership, points and rewards.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["member", "admin_loyalty", "admin_loyalty_tiers", "admin_collections"],
+  "author": "CINEHAUS"
+}

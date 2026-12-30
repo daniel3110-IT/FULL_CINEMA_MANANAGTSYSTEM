@@ -44,7 +44,7 @@ Baseline: `dev_and_test/tools_dev/code_audit_baseline.txt` tolerates recorded pr
 ## 4. Test data
 
 - Schema and static seeds: `sudo mariadb -u root < app/sql/cinehausdb.sql` (idempotent).
-- Account data: `php app/cli/seed_all.php` (one command, all seeders).
+- Account data: `php dev_and_test/tes_seed/seed_all.php` (one command, all seeders).
 - Demo lifecycle: `bash dev_and_test/bin/demo.sh import|reset --yes|seed|status`.
 - Fictional credentials: `test_credentials.md` (§1 web accounts, §0 LDAP, §9 Rev. 53 data).
 

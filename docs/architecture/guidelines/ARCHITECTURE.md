@@ -30,7 +30,7 @@
 | Pages | `app/pages/*.php` (48) | one file = controller + view, `?seite=<route>` |
 | REST API | `app/api/index.php`, `api/ai.php` | own router, `X-API-Token`, 20 routes, 300 req/min/IP |
 | API spec | `app/api/openapi.yaml`, `docs/reference/openapi/cinehaus-api-v2.yaml` | v1 current, v2 target |
-| CLI | `app/cli/*.php` (23) | seeds (`seed_all.php`), `backup`, `config_check`, `gdpr_delete`, `iam_sync`, `mail_queue` |
+| CLI | `dev_and_test/tes_seed/*.php` (23) | seeds (`seed_all.php`), `backup`, `config_check`, `gdpr_delete`, `iam_sync`, `mail_queue` |
 | Generators | `app/tools/*` | posters/trailers, icons, content/AI images, SQL seed files |
 | Control Center | `dev_and_test/tools_dev/cinehaus_control_gui.py` (steuert compose), `docker_proxy.py` (read-only Status), `stack_model.py`, `stack_executor.py` | writes `dev_and_test/docker_containers/integrations.json`, drives `docker compose` |
 | Tests | `dev_and_test/tests/*` | `smoke.sh`, `api_smoke.php`, `e2e_rev16/23/32`, `e2e_core_only.sh`, `e2e_rbac.sh` |
@@ -114,7 +114,7 @@ ER diagram: [`archive/architecture_v2/02_data_model.md`](../../archive/architect
 - Dynamic pricing: `includes/pricing_rules.php` + table `Preisregel`; admin page `admin_pricing_rules`.
 - Loyalty: `includes/loyalty.php` + table `TreuePunkte` + `Benutzer.TreuePunkteGuthaben`; admin page `admin_loyalty`.
 - QR e-ticket: `includes/qr_ticket.php` + `Reservierung.QrHash` (HMAC via `KINO_SECRET_KEY`, fail-closed).
-- Webhook queue UI: `admin_webhooks` (worker `cli/webhook_cron.php` unchanged).
+- Webhook queue UI: `admin_webhooks` (worker `dev_and_test/tes_seed/webhook_cron.php` unchanged).
 - Totals: **41 tables · 52 routes**; full status: `project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`.
 
 ## 10. Rev. 80 — Admin/Membership/POS Refactor (added 22.12.2026)

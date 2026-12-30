@@ -1,16 +1,22 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="CineOwl swatches">
-  <!-- CineOwl colour palette reference -->
-  <rect width="380" height="240" fill="#0B0B12"/>
-  <g>
-    <rect x="20" y="20" width="70" height="50" fill="#8B4513" stroke="#fff"/><text x="20" y="84" font-family="Arial" font-size="10" fill="#fff">#8B4513</text>
-    <rect x="110" y="20" width="70" height="50" fill="#D2691E" stroke="#fff"/><text x="110" y="84" font-family="Arial" font-size="10" fill="#fff">#D2691E</text>
-    <rect x="200" y="20" width="70" height="50" fill="#1A1A2E" stroke="#fff"/><text x="200" y="84" font-family="Arial" font-size="10" fill="#fff">#1A1A2E</text>
-    <rect x="290" y="20" width="70" height="50" fill="#FFD700" stroke="#fff"/><text x="290" y="84" font-family="Arial" font-size="10" fill="#fff">#FFD700</text>
-    <rect x="20" y="90" width="70" height="50" fill="#FF8C00" stroke="#fff"/><text x="20" y="154" font-family="Arial" font-size="10" fill="#fff">#FF8C00</text>
-    <rect x="110" y="90" width="70" height="50" fill="#E0F7FA" stroke="#fff"/><text x="110" y="154" font-family="Arial" font-size="10" fill="#fff">#E0F7FA</text>
-    <rect x="200" y="90" width="70" height="50" fill="#B2EBF2" stroke="#fff"/><text x="200" y="154" font-family="Arial" font-size="10" fill="#fff">#B2EBF2</text>
-    <rect x="290" y="90" width="70" height="50" fill="#FFB347" stroke="#fff"/><text x="290" y="154" font-family="Arial" font-size="10" fill="#fff">#FFB347</text>
-    <rect x="20" y="160" width="70" height="50" fill="#FFA500" stroke="#fff"/><text x="20" y="224" font-family="Arial" font-size="10" fill="#fff">#FFA500</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="176" viewBox="0 0 380 176">
+  <title>CINEHAUS mascot palette</title>
+  <rect width="380" height="176" fill="#1A222D"/>
+  <rect x="12" y="14" width="60" height="46" rx="6" fill="#1A222D" stroke="#2A2E3F"/>
+  <text x="12" y="74" fill="#E8E6F0" font-family="sans-serif" font-size="8">background</text>
+  <rect x="84" y="14" width="60" height="46" rx="6" fill="#0F172A" stroke="#2A2E3F"/>
+  <text x="84" y="74" fill="#E8E6F0" font-family="sans-serif" font-size="8">suit dark</text>
+  <rect x="156" y="14" width="60" height="46" rx="6" fill="#1E293B" stroke="#2A2E3F"/>
+  <text x="156" y="74" fill="#E8E6F0" font-family="sans-serif" font-size="8">suit light</text>
+  <rect x="228" y="14" width="60" height="46" rx="6" fill="#D4AF37" stroke="#2A2E3F"/>
+  <text x="228" y="74" fill="#E8E6F0" font-family="sans-serif" font-size="8">gold</text>
+  <rect x="300" y="14" width="60" height="46" rx="6" fill="#F3D06B" stroke="#2A2E3F"/>
+  <text x="300" y="74" fill="#E8E6F0" font-family="sans-serif" font-size="8">gold light</text>
+  <rect x="12" y="90" width="60" height="46" rx="6" fill="#F8FAFC" stroke="#2A2E3F"/>
+  <text x="12" y="150" fill="#E8E6F0" font-family="sans-serif" font-size="8">shirt</text>
+  <rect x="84" y="90" width="60" height="46" rx="6" fill="#D99B66" stroke="#2A2E3F"/>
+  <text x="84" y="150" fill="#E8E6F0" font-family="sans-serif" font-size="8">fur</text>
+  <rect x="156" y="90" width="60" height="46" rx="6" fill="#F3E5D8" stroke="#2A2E3F"/>
+  <text x="156" y="150" fill="#E8E6F0" font-family="sans-serif" font-size="8">chest</text>
+  <rect x="228" y="90" width="60" height="46" rx="6" fill="#111827" stroke="#2A2E3F"/>
+  <text x="228" y="150" fill="#E8E6F0" font-family="sans-serif" font-size="8">outline</text>
 </svg>

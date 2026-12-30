@@ -56,6 +56,10 @@ curl -sI http://localhost/RecodeKI_WebsieteKino/app/index.php | grep -i x-powere
   3) optional Mode-B SQL seeds (section 4 / `database/seeds/dev_test/`).
 - **SQL-only path:** same three steps + `run_dev_test_seeds.sh`.
 - **Docker path:** `bash scripts/test_setup.sh --clean|--with-demo` or full dev stack.
+- **Independent group starts (Core / Management / Simulation):** the dev stack's three
+  groups start independently — Core without any profile, each Management profile on its
+  own, Simulation bundles stand-alone. Commands + gating table:
+  [`GUIDE_INDEPENDENT_GROUP_STARTS.md`](GUIDE_INDEPENDENT_GROUP_STARTS.md).
 - Details & prod rules: `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md` sections 1-4.
 ## 3. Import schema + seed data
 
@@ -77,10 +81,10 @@ each **30** (each **1** couple seat: last row center), Gold/Platin (lounge) each
 
 - **Mode A (clean):** `docker exec cinehaus-web php cli/install_clean.php --login=... --password=...`
   -> schema + system rows + initial admin only.
-- **Mode B (demo):** `php app/cli/seed_all.php` - 10-seeder chain; optional `--mit-synthetic`,
+- **Mode B (demo):** `php dev_and_test/tes_seed/seed_all.php` - 10-seeder chain; optional `--mit-synthetic`,
   `--ohne=news,films`. SQL-only: `database/seeds/dev_test/sql/` via `run_dev_test_seeds.sh`.
-- **Rev. 85 data:** `php app/cli/seed_rev85.php` (7 modules). **Massive:** `seed_massive.php`.
-- **Simulation records:** `php app/cli/seed_sim_test_data.php --benutzer=45`; outcome toggles in
+- **Rev. 85 data:** `php dev_and_test/tes_seed/seed_rev85.php` (7 modules). **Massive:** `seed_massive.php`.
+- **Simulation records:** `php dev_and_test/tes_seed/seed_sim_test_data.php --benutzer=45`; outcome toggles in
   `dev_and_test/simulations/pos_terminal_state.json`.
 - **Web settings (as mgmt):** Administration -> System: payment/email mode simulation (mailbox
   http://localhost:8184/), receipt company data.
@@ -133,8 +137,8 @@ Credentials in `app/config.php` or single env vars - NOT recommended since Rev. 
 > since Rev. 45 (contains generated credentials from `nc-provision.sh`; real
 > secrets: `.env` only).
 
-**Web accounts (test environment only! – created via `php app/cli/seed_test_data.php`
-and `php app/cli/seed_demo_data.php`):**
+**Web accounts (test environment only! – created via `php dev_and_test/tes_seed/seed_test_data.php`
+and `php dev_and_test/tes_seed/seed_demo_data.php`):**
 
 > **Client order Rev. 18 / Rev. 24 / Rev. 45:** all accounts, usernames and passwords
 > are located **exclusively in `test_credentials.md`** (single source of truth for
@@ -144,7 +148,7 @@ and `php app/cli/seed_demo_data.php`):**
 > demo sets (seed ranges). This doc deliberately lists NO credentials.
 
 **Demo data for the statistics dashboard (Rev. 16):**
-`php app/cli/seed_demo_data.php` creates 150 records (20 users,
+`php dev_and_test/tes_seed/seed_demo_data.php` creates 150 records (20 users,
 80 reservations 9100–9179 with status mix over 30 days, snack positions,
 15 vouchers 8100–8114, 15 guest book entries 7100–7114). View:
 Administration → **Statistics** (`admin_statistiken`).
@@ -169,7 +173,7 @@ admin/customer list in `admin_benutzer`.
    ```
 2. **Apply demo news** (6 test news + 1 expired demo):
    ```bash
-   php app/cli/seed_news.php
+   php dev_and_test/tes_seed/seed_news.php
    ```
 3. **Check:** public `index.php?seite=news` (list + detail
    `?news=<ID>`), administration → house → **News** (`admin_news`: active toggle,

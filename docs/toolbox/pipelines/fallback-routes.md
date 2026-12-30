@@ -66,7 +66,7 @@ Seed-media convention (Rev. 66): generated demo media may additionally live in
 
 ## 4. Local model files on disk
 
-ComfyUI model root (from its own log): `/home/daniel/pinokio/api/comfy/app/models/`
+ComfyUI model root (from its own log): `$HOME/pinokio/api/comfy/app/models/`
 (full file listing lives in [`comfyui-pipeline.md`](comfyui-pipeline.md) §5).
 
 | Rule | Detail |

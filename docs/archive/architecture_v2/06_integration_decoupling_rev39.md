@@ -148,7 +148,7 @@ sequenceDiagram
 * **Break-glass** (R-03): a local `mgmt` account with its own hash keeps
   working when LDAP is down — documented in `test_credentials.md`.
 
-### 3.2 Synchronisation contract (`app/cli/iam_sync.php`)
+### 3.2 Synchronisation contract (`dev_and_test/tes_seed/iam_sync.php`)
 
 | Direction | Trigger | Rule |
 |---|---|---|
@@ -243,7 +243,7 @@ entfernt.
 | `dev_and_test/tests/e2e_rbac.sh` + `dev_and_test/tests/rbac_matrix.csv` | RBAC matrix | per-user page status 200/403 |
 | `python3 -m unittest discover -s tests` | GUI logic + executor plan | 11/11 |
 | `python3 dev_and_test/tools_dev/code_audit.py` | static audit | exit 0 |
-| `php app/cli/seed_synthetic.php --dry-run` | generator plan | 13 modules listed |
+| `php dev_and_test/tes_seed/seed_synthetic.php --dry-run` | generator plan | 13 modules listed |
 
 ## 9. Operating the dev stack
 

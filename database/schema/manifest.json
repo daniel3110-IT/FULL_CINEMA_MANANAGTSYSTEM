@@ -1,0 +1,88 @@
+{
+  "generated_from": "app/sql/cinehausdb.sql",
+  "keep_seed_tables": [
+    "configurations",
+    "loyalty_rewards",
+    "loyalty_tiers",
+    "role_permissions",
+    "roles",
+    "seat_classes"
+  ],
+  "statements_total": 738,
+  "statements_clean": 683,
+  "statements_demo": 55,
+  "schema_parts": [
+    {
+      "file": "01_master_schema_part001.sql",
+      "lines": 333,
+      "sha256": "f992e72ed7f0115f2aa53f856c452285acbdcc961097f054f8d206d5c7cf8992"
+    },
+    {
+      "file": "01_master_schema_part002.sql",
+      "lines": 337,
+      "sha256": "f83ca2e0a8254fcb74e388a705e072c3768c6fe11574f2bce9f737685a453bef"
+    },
+    {
+      "file": "01_master_schema_part003.sql",
+      "lines": 333,
+      "sha256": "a36b119a6fa265122fd4143a58719150f2aff904325705e5767df5fead1b5697"
+    },
+    {
+      "file": "01_master_schema_part004.sql",
+      "lines": 323,
+      "sha256": "f094d356b9049b232be9500a020e8f50798603722fceeaa92125c60e2363c58a"
+    },
+    {
+      "file": "01_master_schema_part005.sql",
+      "lines": 337,
+      "sha256": "7ff76800aa812675500b5480b9223c77bf9a8b24179190fae6b3073990be4063"
+    },
+    {
+      "file": "01_master_schema_part006.sql",
+      "lines": 338,
+      "sha256": "c883c21b8de7e06ddd22d25c1fd77c7fc250fa08c4ca5983c26b8dbbde0dbb3e"
+    },
+    {
+      "file": "01_master_schema_part007.sql",
+      "lines": 328,
+      "sha256": "78ba50034414b0a19c60883b1bae03527063c8243ee7c7888946a9ebbaa35c37"
+    },
+    {
+      "file": "01_master_schema_part008.sql",
+      "lines": 338,
+      "sha256": "893f2b3b33989225a7a46bfee393e556a3e89e893b411c4777f5514f71181bdf"
+    },
+    {
+      "file": "01_master_schema_part009.sql",
+      "lines": 338,
+      "sha256": "d2a7f34ef5e5e29110a53663a29c8a252af974754b175f004da0fb3e9fa514ea"
+    },
+    {
+      "file": "01_master_schema_part010.sql",
+      "lines": 336,
+      "sha256": "7b27387ca6525853ecf45fb70c54de2aef7f82338f08317a80cd2cc3d9595dc6"
+    },
+    {
+      "file": "01_master_schema_part011.sql",
+      "lines": 179,
+      "sha256": "b89b6ee3450870f8a027db2ca18a7029586cdf545d3615e3700ec1319a0e3e47"
+    },
+    {
+      "file": "99_modules_table.sql",
+      "lines": 16,
+      "sha256": "61bdb6282f12c5f61b028a2a8b0706f42dba498cda86aa6d8d48d9582d4a3370"
+    }
+  ],
+  "demo_parts": [
+    {
+      "file": "90_schema_demo_seeds_part001.sql",
+      "lines": 338,
+      "sha256": "c040f4f28d0ed7b4da1420f846794b351c2486862491fa8571f715f74eb8ab16"
+    },
+    {
+      "file": "90_schema_demo_seeds_part002.sql",
+      "lines": 269,
+      "sha256": "6bc57696f13de76b1d051308d2b3d06bb7b6ad2d8c5a5a21bfee9e0960669489"
+    }
+  ]
+}

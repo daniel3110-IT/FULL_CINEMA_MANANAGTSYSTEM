@@ -57,7 +57,7 @@ it; earlier revisions committed a fictional-only version).
 
 ### 1.5 PROD operational CLIs (PHP only — no Python needed)
 
-`app/cli/`: `webhook_cron.php` (cron */5), `backup.php --behalten=14` (cron),
+`dev_and_test/tes_seed/`: `webhook_cron.php` (cron */5), `backup.php --behalten=14` (cron),
 `prune.php` (retention: KiLog 90 d, ApiZugriff/LoginVersuch/ChatNachricht 30 d),
 `config_check.php`, `mail_queue.php`, `iam_sync.php`, `ldap_probe.php`,
 `optimize_images.php` (WebP via optional `cwebp` binary), `gdpr_delete.php`,
@@ -105,6 +105,13 @@ integration network). Helper scripts: `dev_and_test/docker_containers/bin/prefli
 `ldap-reset.sh`, `nc-provision.sh`, `db-sync-credentials.sh`, `db-ensure-schema.sh`,
 `apply-ldap-acl.sh`. Env: `dev_and_test/docker_containers/.env` (gitignored) from `.env.example`.
 
+**Independent group starts:** the 34 registry targets split into **Core (7, `profile: null`
++ `core_preset: true`)** · **Management (17, profile-gated)** · **Simulation (10 bundles,
+`profile: sim`, no deps)**. Core starts emit zero `--profile` flags; each Management
+profile starts on its own; Simulation bundles run stand-alone (need only the external
+`cinemagsys_integration` network). Commands, gating and dependency table:
+[`GUIDE_INDEPENDENT_GROUP_STARTS.md`](GUIDE_INDEPENDENT_GROUP_STARTS.md).
+
 ### 2.2 Dev web image differences (DEV-only, never in PROD)
 
 `dev_and_test/docker_containers/apache/Dockerfile`: extra PHP extensions **`gd`, `zip`, `imagick`**
@@ -139,7 +146,7 @@ paypal **8181**, stripe **8182**, credit_card **8183**, mail HTTP **8184** + SMT
 | `dev_and_test/tests/e2e_core_only.sh` (S0), `dev_and_test/tests/e2e_rbac.sh` + `rbac_matrix.csv` | core-only gate, RBAC matrix | dev stack |
 | `dev_and_test/tests/api_smoke.php`, `dev_and_test/tests/ki_mock_test.php`, `dev_and_test/tests/checkout_chain_test.php` | PHP harnesses | php CLI |
 | `dev_and_test/tests/test_*.py` (5 files), `db_probe.py`, `db_diag.py`, `seed_testaccounts.py`, `seed_simulatedata.py` | unit/static tests + fixtures | python3 (+ DB access) |
-| `app/cli/seed_all.php` (+ 12 `seed_*`, `--ohne=…`, `--mit-synthetic`, `--benutzer=N`) | demo data orchestration, fixed ID bands | DEV DB only |
+| `dev_and_test/tes_seed/seed_all.php` (+ 12 `seed_*`, `--ohne=…`, `--mit-synthetic`, `--benutzer=N`) | demo data orchestration, fixed ID bands | DEV DB only |
 | `.github/workflows/ci.yml` | CI gate (syntax + code_audit) | GitHub Actions |
 
 ## 3. Component / environment matrix (single view)
@@ -158,7 +165,7 @@ paypal **8181**, stripe **8182**, credit_card **8183**, mail HTTP **8184** + SMT
 | Python runtime | ❌ not needed | ✅ (stdlib; `customtkinter` only for the archived legacy GUI) | `AGENT.md` §6 |
 | Rust runtime (build-time dev toolchain) | ❌ not needed | ✅ (eframe/egui + tokio — Rev. 86 ContainerControl GUI) | `dev_and_test/cinema_containercontrol/Cargo.toml`, ADR-Rev86-01 |
 | `gd`, `zip`, `imagick` PHP ext. | ❌ | ✅ dev image only | dev Dockerfile |
-| Seeders (`seed_*.php`) | ❌ | ✅ | `app/cli/` |
+| Seeders (`seed_*.php`) | ❌ | ✅ | `dev_and_test/tes_seed/` |
 | Test suites (`dev_and_test/tests/`) | ❌ | ✅ | `dev_and_test/tests/` |
 
 ## 4. Drift notes fixed alongside this matrix (Phase 01)

@@ -85,14 +85,14 @@ or from the Control Center. All of them abort outside the CLI with 403
 
 | Process | File | Trigger | Task |
 |---|---|---|---|
-| Mail outbox | `app/cli/mail_queue.php [--batch=25] [--status]` | cron (example in the header: every 5 min) | deliver `MailOutbox`, max. `mail_outbox_max_versuche` (5) |
-| Webhooks | `app/cli/webhook_cron.php` | cron (every 5 min) | send changed reservations since `webhook_last_run` signed to targets |
-| IAM sync | `app/cli/iam_sync.php` | GUI button / manual | DB roles ↔ LDAP groups |
-| Backup | `app/cli/backup.php` | manual/cron | SQL dump to `app/backups/` |
-| GDPR deletion | `app/cli/gdpr_delete.php` | manual | delete/anonymise personal data |
-| Config check | `app/cli/config_check.php` | manual | environment check |
-| Seeds | `app/cli/seed_all.php [--ohne=…] [--mit-synthetic]` | manual | all seeders, each in its own PHP process (`passthru`) |
-| Knowledge base | `app/cli/import_knowledge.php`, `knowledge_pages_sync.php` | seed/manual | `app/knowledge/*.md` → `WikiArtikel` |
+| Mail outbox | `dev_and_test/tes_seed/mail_queue.php [--batch=25] [--status]` | cron (example in the header: every 5 min) | deliver `MailOutbox`, max. `mail_outbox_max_versuche` (5) |
+| Webhooks | `dev_and_test/tes_seed/webhook_cron.php` | cron (every 5 min) | send changed reservations since `webhook_last_run` signed to targets |
+| IAM sync | `dev_and_test/tes_seed/iam_sync.php` | GUI button / manual | DB roles ↔ LDAP groups |
+| Backup | `dev_and_test/tes_seed/backup.php` | manual/cron | SQL dump to `app/backups/` |
+| GDPR deletion | `dev_and_test/tes_seed/gdpr_delete.php` | manual | delete/anonymise personal data |
+| Config check | `dev_and_test/tes_seed/config_check.php` | manual | environment check |
+| Seeds | `dev_and_test/tes_seed/seed_all.php [--ohne=…] [--mit-synthetic]` | manual | all seeders, each in its own PHP process (`passthru`) |
+| Knowledge base | `dev_and_test/tes_seed/import_knowledge.php`, `knowledge_pages_sync.php` | seed/manual | `app/knowledge/*.md` → `WikiArtikel` |
 | Assets | `app/tools/fetch_posters.php`, `generate_halls.php`, `icon_generator.php`, `generate_content_images.php`, `generate_ai_images.php` | manual | posters, hall SVGs, icon sprite, illustrations |
 
 ---
@@ -185,7 +185,7 @@ Bridge: `includes/ai.php`, `llm_bridge.php`, `image_bridge.php`, `rag.php`; runt
 
 | Direction | Interface | Client | Security |
 |---|---|---|---|
-| outgoing | webhooks `reservierung_geaendert` | `includes/webhooks.php` + `cli/webhook_cron.php` | header `X-Cinehaus-Signatur` = HMAC-SHA256(body, env `KINO_WEBHOOK_SECRET`) |
+| outgoing | webhooks `reservierung_geaendert` | `includes/webhooks.php` + `dev_and_test/tes_seed/webhook_cron.php` | header `X-Cinehaus-Signatur` = HMAC-SHA256(body, env `KINO_WEBHOOK_SECRET`) |
 | outgoing | payment simulators `POST /api/zahlung` | `payments.php` (`file_get_contents`, 6 s timeout) | local, flag `payment_sim` |
 | outgoing | PayPal Orders v2 / Stripe PaymentIntents | `zahlung_live_paypal()` / Stripe path | env `PAYPAL_CLIENT_ID/_SECRET`, `STRIPE_SECRET_KEY` |
 | outgoing | SMTP / mail simulator `POST /api/send` | `mail.php` | password only as env NAME (`mail_smtp_pass_env`) |
@@ -223,7 +223,7 @@ There is **no** asset build (no npm, no bundler, no transpilation). "Build" mean
 | Prod image | `docker compose up -d --build` (root) | `php:8.5-apache` + `mysqli pdo_mysql ldap intl`, upload limits 8M/10M, vhost, `COPY app/` |
 | Dev image | `docker compose up -d --build` (in `dev_and_test/docker_containers`) | additionally `gd zip imagick`, `a2enmod rewrite headers deflate`, `php-dev.ini` |
 | Generated assets | `php app/tools/icon_generator.php`, `generate_halls.php`, `generate_content_images.php` | sprite/icons, hall SVGs, illustrations (idempotent, committed) |
-| Image optimisation | `php app/cli/optimize_images.php [--apply]` | size report, WebP sidecars via `cwebp` |
+| Image optimisation | `php dev_and_test/tes_seed/optimize_images.php [--apply]` | size report, WebP sidecars via `cwebp` |
 
 **CI/CD:** there is **no** pipeline in the repository (`.github/` and `.gitlab-ci.yml` are missing).
 All gates run manually (see `CODE_GUIDELINES.md`). Deployment = build the image + compose on the

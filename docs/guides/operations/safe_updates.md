@@ -61,9 +61,9 @@ rsync -a --delete release-new/app/ /srv/cinehaus/app/
 # 6) post-deploy smoke (see §4)
 ```
 
-- Do **not** run `php app/cli/seed_all.php` in production.
+- Do **not** run `php dev_and_test/tes_seed/seed_all.php` in production.
 - Do **not** edit `test_credentials.md` or import dev seeds.
-- Optional maintenance CLI: `php app/cli/webhook_cron.php` stays on cron
+- Optional maintenance CLI: `php dev_and_test/tes_seed/webhook_cron.php` stays on cron
   (every 5 min), unchanged by releases.
 
 ---

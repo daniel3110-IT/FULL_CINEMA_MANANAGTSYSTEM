@@ -19,7 +19,7 @@
         <article class="ch-card ch-card--film">
             <?php /* Rev. 14: generischer Special-Platzhalter, bis ein Special
                      ein eigenes Bild bekommt (media/movies/poster/). */ ?>
-            <img class="ch-card__poster" src="media/movies/poster/special_placeholder.svg"
+            <img class="ch-card__poster" src="media/movies/placeholderposter/special_placeholder.svg"
                  alt="Special: <?= e($s['name']) ?>" width="400" height="600" loading="lazy">
             <h2 class="ch-card__title"><?= icon('star') ?> <?= e($s['name']) ?></h2>
             <?php // Rev. 25: saisonale Special-Vorführungen mit Icon + Zielgruppe ?>
@@ -48,7 +48,7 @@
     <div class="ch-grid ch-grid--filme">
         <?php foreach ($events as $ev) : ?>
         <article class="ch-card ch-card--film">
-            <img class="ch-card__poster" src="media/movies/poster/special_placeholder.svg"
+            <img class="ch-card__poster" src="media/movies/placeholderposter/special_placeholder.svg"
                  alt="Event: <?= e($ev['name']) ?>" width="400" height="600" loading="lazy">
             <h2 class="ch-card__title"><?= icon('star') ?> <?= e($ev['name']) ?></h2>
             <?php if ($ev['FilmTitel'] !== null && $ev['film_id'] !== null) : ?>

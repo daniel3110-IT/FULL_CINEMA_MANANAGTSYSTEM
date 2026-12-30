@@ -429,6 +429,7 @@ function seiten_recht_map(): array
         'admin_talk'          => 'talk.use',           // Rev. 84 (S6b): Nextcloud Talk rooms
         'admin_ai_chat'       => 'ai.manage',          // Rev. 84 (S6d): management AI (mgmt only)
         'admin_setup'         => 'system.manage',   // Rev. 83 (S21): operator setup wizard
+        'admin_module_config' => 'system.manage',   // Rev. 113 (Slice P5): extension modules on/off
         // Rev. 71: standalone Cinema Control Center — mgmt-only by design
         // (no employee role holds 'cinema_control'; global-admin short-circuit).
         'cinema_control'      => 'cinema_control',
@@ -475,6 +476,9 @@ function seiten_recht_map(): array
         // Rev. 112: POS & Display 1:n registries (fail-closed, containers.manage).
         'admin_pos_registry'     => 'containers.manage',
         'admin_display_registry' => 'containers.manage',
+        // Rev. 114: Device Registration + Display Configurator (fail-closed).
+        'admin_device_registration' => 'devices.manage',
+        'admin_display_config'      => 'displays.configure',
     ];
 }
 

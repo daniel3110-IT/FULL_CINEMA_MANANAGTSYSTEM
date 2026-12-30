@@ -37,7 +37,7 @@ Free browser tool by DERKAUFMANN IT-Service (Großwilfersdorf, Styria). Generate
 2. Pick preset **Nur Personen** (customers/staff) or **Alle Felder** (full records).
 3. Set region **Österreich** or **Deutschland**, count (up to 500); note the seed for a repeatable set.
 4. Export **SQL INSERT** (or CSV/JSON) — drop the output into Dev/Test seed scripts
-   (`app/cli/seed_*.php` / `database/seeds/dev_test/sql/`).
+   (`dev_and_test/tes_seed/seed_*.php` / `database/seeds/dev_test/sql/`).
 5. Note tool + date + seed in the seed-file header for traceability.
 
 | Generator field | CINEHAUS field (seed data) |
@@ -68,7 +68,7 @@ Used to create realistic **text-only** test identities for seed data and QA reco
 | Phone / email | contact columns |
 | Occupation | optional profile flavour |
 
-5. Store the generated values directly in seed scripts (`app/cli/seed_*.php`) or the
+5. Store the generated values directly in seed scripts (`dev_and_test/tes_seed/seed_*.php`) or the
    Dev/Test seed bundle — **never** in production tables.
 
 ## 4. Onlinewahn generators (German documents)
@@ -85,7 +85,7 @@ Used to create realistic **text-only** test identities for seed data and QA reco
 | Use case | Where it feeds |
 |---|---|
 | Bulk 1–500 record sets (CSV/JSON/SQL) | DERKAUFMANN generator export → seed data |
-| Member/customer test accounts | `app/cli/seed_bulk.php`, seed data bands |
+| Member/customer test accounts | `dev_and_test/tes_seed/seed_bulk.php`, seed data bands |
 | Staff account test data | Dev/Test seed bundle (`database/seeds/dev_test/`) |
 | HR/document simulation | staff onboarding mock flows |
 | QA record variety | `dev_and_test/tests/` fixtures |

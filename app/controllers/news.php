@@ -184,7 +184,7 @@ try {
     echo '<p class="ch-text-muted">' . __t(
         'Hinweis (Betrieb): Tabelle per sql/cinehausdb.sql anlegen oder Seed ausführen:',
         'Hint (operations): create the table via sql/cinehausdb.sql or run the seed:'
-    ) . ' <code>php app/cli/seed_news.php</code></p>';
+    ) . ' <code>php dev_and_test/tes_seed/seed_news.php</code></p>';
     return;
 }
 

@@ -93,7 +93,7 @@ when `pip install` fails — deterministic exit codes 0/1/2 per scripting standa
 |---|---|
 | **Top bar row 1** | Environment switcher (connection profiles), `Settings` (profile editor), connection badge (`connected · x/y running`), `Info`, `Help` |
 | **Top bar row 2** | Presets `Full` / `Core Only` / `Custom`, `Start Stack`, `Stop All` (confirm dialog), `Restart Selected`, `Refresh`, `Tools & Simulators ▾` menu |
-| **Container tree** | 3 main groups + subgroups, collapsible; group headers carry `x/y running` counters and Start/Stop; `Expand All` / `Collapse All` |
+| **Container tree** | 3 main groups + subgroups, collapsible; group headers carry `x/y running` counters and Start/Stop; `Expand All` / `Collapse All` — each group starts/stops independently (see [GUIDE_INDEPENDENT_GROUP_STARTS.md](GUIDE_INDEPENDENT_GROUP_STARTS.md)) |
 | **Service row** | ON/OFF switch (applies on the next Start Stack), label + description, state dot + state text, clickable endpoint, `Start` / `Stop` / `Rst` / `Logs` |
 | **Hover tooltip** | image, ports/endpoint, volumes, dependencies, compose profile, state (+health), healthcheck, CPU/RAM (on-demand stats), stack |
 | **Logs drawer** | pick container + `+ Add` sources, `tail` 100/200/500/All, `Stream` (live) / `Stop stream`, `Load`, `Copy`, `Save`, `Clear`; search + level filter with `x/y lines match` |
@@ -104,6 +104,15 @@ when `pip install` fails — deterministic exit codes 0/1/2 per scripting standa
 
 Endpoint clicks copy the URL to the clipboard and open it in the browser.
 The `Stop All` confirmation protects against accidental `compose down`.
+
+**Independent groups & presets:** the registry splits into **Core (7, no profiles)**,
+**Management (17, one profile per scope: `sso` `nextcloud` `erp` `identity` `office`
+`tools` `mail` `talk` `sim-bus`)** and **Simulation (10 bundles, `profile sim`, no
+dependencies)**. `Core Only` switches exactly the 7 `core_preset` services on; group
+headers have their own Start/Stop (`group_action` → effective services of that group);
+`Start Stack` starts only the switched-ON *effective* services (dependencies are
+auto-implied) with `--profile` flags derived per service — a Core start emits no
+profiles. CLI command reference: [GUIDE_INDEPENDENT_GROUP_STARTS.md](GUIDE_INDEPENDENT_GROUP_STARTS.md).
 
 **Connection profiles** (`Settings`): kinds `local`, `context`, `ssh`, `tcp_tls`;
 form validation mirrors the Rust rules (host/user required for SSH, context name

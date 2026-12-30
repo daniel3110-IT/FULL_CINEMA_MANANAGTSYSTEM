@@ -12,10 +12,11 @@ sources plus one pip dependency).
 ## 1. What it does
 
 - **3 main container groups with collapsible subgroups**
-  1. *Core Containers* — Web & App · API & Gateway · Databases · Identity & SSO · Caching & Bus
-  2. *Management Containers* — Files & Collaboration (Nextcloud) · Admin UIs · Mail & Groupware · ERP & Invoicing
-  3. *Simulation & Test Containers* — POS & Payment · Hardware & Hall · Gate & Access · Chaos & Resilience ·
-     Foyer & Accessibility · Data & Finance · Mail Mocks (host)
+  1. *Core Containers* — Web & App · API & Gateway · Databases (7 services, all profile-free:
+     a Core start never pulls in LDAP / Authentik SSO / Nextcloud / Mail profiles)
+  2. *Management Containers* — Files & Collaboration (Nextcloud) · Admin UIs · Mail & Groupware ·
+     ERP & Invoicing · Identity & SSO (LDAP, Authentik) · Caching & Bus (Redis, MQTT)
+  3. *Simulation & Test Containers* — Simulation Bundles (`sim-bundle-*`, 10 bundles)
   - plus a dynamic **Unassigned / New** bucket for containers that are not yet in the registry
 - **Every row** shows a short purpose description, live state, endpoint and per-container
   Start / Stop / Rst / Logs actions; hover for a rich tooltip (image, ports, volumes,

@@ -122,6 +122,8 @@ services:
       CINEHAUS_SSO_HANDOFF_URL: ${CINEHAUS_SSO_HANDOFF_URL:-}
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       # Rev. 39: the GUI writes integrations.json BEFORE compose up. If the
       # file is missing, Docker creates a DIRECTORY (R-09) -> preflight.sh copies
@@ -779,6 +781,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       # Rev. 106d: ContainerControl registry (simulation & test containers) for
@@ -814,6 +818,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       # Rev. 106d: ContainerControl registry (simulation & test containers) for
@@ -854,6 +860,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       # Rev. 106d: ContainerControl registry (simulation & test containers) for
@@ -894,6 +902,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       # Rev. 106d: ContainerControl registry (simulation & test containers) for
@@ -934,6 +944,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       # Rev. 106d: ContainerControl registry (simulation & test containers) for
@@ -980,6 +992,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ../../app:/var/www/html
+      - ../../dev_and_test/tes_seed:/var/www/html/cli  # dev_and_test/tes_seed migriert
+      - ../../app:/var/www/app  # App-Root fuer umgeschriebene CLI-Pfade
       - ./apache/cinehaus-dev.conf:/etc/apache2/sites-available/cinehaus-dev.conf:ro
       - ./integrations.json:/etc/cinehaus/integrations.json:ro
       - ../../dev_and_test/cinema_containercontrol_py/container_registry.json:/etc/cinehaus/container_registry.json:ro

@@ -5,13 +5,13 @@
 ## Seed commands (idempotent, fixed ID ranges)
 
 ```bash
-php app/cli/seed_all.php      # users 100–105 (+ "Test"), staff/members via seed_personal.php,
+php dev_and_test/tes_seed/seed_all.php      # users 100–105 (+ "Test"), staff/members via seed_personal.php,
                                # bookings 9001–9099, vouchers 8001–8003, guestbook, 150 dashboard
                                # records, news, catalog, knowledge base; chain also runs
                                # seed_bulk.php (admin ID 160, 6 named staff 170–175,
                                # 20 members 180–199, ~440 bulk records).
-php app/cli/seed_sim_test_data.php   # optional payment + receipt sim records
-php app/cli/seed_synthetic.php       # IDs 50000–79999 (password Synthetic#2026!)
+php dev_and_test/tes_seed/seed_sim_test_data.php   # optional payment + receipt sim records
+php dev_and_test/tes_seed/seed_synthetic.php       # IDs 50000–79999 (password Synthetic#2026!)
 ```
 
 SQL-only path (no PHP CLI): `app/sql/00_setup_db_und_benutzer.sql` →
@@ -66,7 +66,7 @@ validity 24 h. Scan page: `?seite=admin_scan` (`tickets.scan`).
 
 | Item | Command / route |
 |---|---|
-| KPI aggregation | `php app/cli/aggregate_kpi.php --all` (fills `TagesKPI`) |
+| KPI aggregation | `php dev_and_test/tes_seed/aggregate_kpi.php --all` (fills `TagesKPI`) |
 | Analytics | `?seite=admin_analytics` (`analytics.view`) |
 | Forecasting | `?seite=admin_forecasting` (`forecasting.view`) |
 | Tenant admin | `?seite=admin_tenant` (`tenant.manage`); default tenant ID 1 `CINEHAUS` |
@@ -86,9 +86,9 @@ curl -s -H "X-API-Token: $KINO_API_TOKEN" 'http://localhost:8081/app/api/index.p
 | Item | Value |
 |---|---|
 | Schema block | `app/sql/cinehausdb.sql` (Rev. 63: 12 tables, 10 `Benutzer` columns, tier/reward seeds) |
-| Member seed (150+) | `php app/cli/seed_members_expanded.php` — IDs 2001–2150, password `Kunde#2026x` |
-| Movie catalog (22) | `php app/cli/seed_movies_2026.php` — Film IDs 401–422 + showtimes |
-| Archive/collections | `php app/cli/seed_archive_collections.php` — Film 501–530 + 8 collections |
+| Member seed (150+) | `php dev_and_test/tes_seed/seed_members_expanded.php` — IDs 2001–2150, password `Kunde#2026x` |
+| Movie catalog (22) | `php dev_and_test/tes_seed/seed_movies_2026.php` — Film IDs 401–422 + showtimes |
+| Archive/collections | `php dev_and_test/tes_seed/seed_archive_collections.php` — Film 501–530 + 8 collections |
 
 Documented member logins (see root `test_credentials.md` §13): `standard.mitglied@example.org` ·
 `vip.mitglied@example.org` · `platinum.mitglied@example.org` · `minor.mitglied@example.org` ·

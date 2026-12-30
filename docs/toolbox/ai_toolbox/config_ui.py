@@ -1,10 +1,10 @@
-"""Configuration Settings Popup — manual API key & provider management.
+"""Configuration Settings Popup — keyring-based API key & provider management.
 
 Launch: ``python -m docs.toolbox.ai_toolbox config-ui``
 
-Uses tkinter (stdlib) so no extra dependency is required. Falls back to a
-plain console prompt when no display is available (headless servers).
-Never auto-reads .env or external stores — the operator types every key.
+API keys are stored ONLY in the OS native keyring (see ``secrets.py``);
+inputs are masked password fields and a key value is never printed or logged.
+Falls back to a masked console prompt (getpass) when no display is available.
 """
 
 from __future__ import annotations
@@ -12,29 +12,35 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from .providers import BUILTIN_PROVIDERS, list_available_providers
-from .secrets import (
+from .config_store import (
     add_custom_provider,
-    get_api_key,
     get_budget_caps,
     get_custom_providers,
-    mask_key,
-    remove_api_key,
     remove_custom_provider,
-    set_api_key,
     set_budget_cap,
+)
+from .providers import BUILTIN_PROVIDERS, list_available_providers
+from .secrets import (
+    key_status,
+    keyring_available,
+    keyring_backend_name,
+    migrate_legacy_secrets,
+    remove_api_key,
+    set_api_key,
 )
 
 
 def _has_display() -> bool:
     if sys.platform.startswith("linux"):
         import os
+
         return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
     return True
 
 
 def launch_config_ui() -> int:
     """Open the tkinter popup, or the console fallback when headless."""
+    migrate_legacy_secrets()
     if not _has_display():
         return _console_config_ui()
     try:
@@ -46,8 +52,8 @@ def launch_config_ui() -> int:
 
 def _tk_config_ui(tk: Any) -> int:
     """Tkinter Configuration Settings Popup with 3 tabs."""
-    root = tk.Tk()
-    root.title("CINEHAUS AI Toolbox — Config Settings")
+    root = tk.Tk(className="ai-toolbox-config")
+    root.title("AI Toolbox — Config Settings")
     root.geometry("720x520")
     notebook = _build_tabs(tk, root)
     notebook.pack(fill="both", expand=True, padx=8, pady=8)
@@ -76,27 +82,25 @@ def _providers_tab(tk: Any, parent: Any) -> Any:
     box = ttk.Combobox(frame, textvariable=sel_var, values=providers, state="readonly")
     box.grid(row=0, column=1, sticky="ew", padx=6, pady=4)
     key_var = tk.StringVar(value="")
-    show_var = tk.BooleanVar(value=False)
     ttk.Label(frame, text="API Key:").grid(row=1, column=0, sticky="w", padx=6, pady=4)
     entry = ttk.Entry(frame, textvariable=key_var, show="*", width=50)
     entry.grid(row=1, column=1, sticky="ew", padx=6, pady=4)
-
-    def _toggle() -> None:
-        entry.config(show="" if show_var.get() else "*")
-
-    ttk.Checkbutton(frame, text="Show key", variable=show_var,
-                    command=_toggle).grid(row=1, column=2, padx=6)
 
     status_var = tk.StringVar(value="")
 
     def _refresh() -> None:
         p = sel_var.get()
-        status_var.set("Status: " + mask_key(get_api_key(p)))
+        requires = p not in BUILTIN_PROVIDERS or BUILTIN_PROVIDERS[p].requires_key
+        status_var.set("Keyring status: " + key_status(p, requires_key=requires))
 
     def _save() -> None:
         p = sel_var.get()
         if key_var.get().strip():
-            set_api_key(p, key_var.get().strip())
+            try:
+                set_api_key(p, key_var.get().strip())
+            except (RuntimeError, ValueError) as exc:
+                status_var.set(f"Cannot save: {exc}")
+                return
             key_var.set("")
             _refresh()
 
@@ -106,8 +110,12 @@ def _providers_tab(tk: Any, parent: Any) -> Any:
 
     box.bind("<<ComboboxSelected>>", lambda _e: _refresh())
     ttk.Label(frame, textvariable=status_var).grid(row=2, column=1, sticky="w", padx=6)
-    ttk.Button(frame, text="Save Key", command=_save).grid(row=3, column=1, sticky="w", padx=6, pady=6)
+    ttk.Button(frame, text="Save to System Keyring", command=_save).grid(
+        row=3, column=1, sticky="w", padx=6, pady=6)
     ttk.Button(frame, text="Remove Key", command=_clear).grid(row=3, column=2, sticky="w", padx=6)
+    backend = keyring_backend_name() if keyring_available() else "unavailable"
+    ttk.Label(frame, text=f"Keyring backend: {backend}").grid(
+        row=4, column=1, sticky="w", padx=6)
     frame.columnconfigure(1, weight=1)
     _refresh()
     return frame
@@ -136,7 +144,9 @@ def _custom_providers_tab(tk: Any, parent: Any) -> Any:
         models = [m.strip() for m in models_var.get().split(",") if m.strip()]
         if name and endpoint and models:
             add_custom_provider(name, endpoint, models)
-            name_var.set(""); endpoint_var.set(""); models_var.set("")
+            name_var.set("")
+            endpoint_var.set("")
+            models_var.set("")
             _refresh()
 
     def _remove() -> None:
@@ -146,7 +156,8 @@ def _custom_providers_tab(tk: Any, parent: Any) -> Any:
             _refresh()
 
     ttk.Button(frame, text="Add", command=_add).grid(row=5, column=0, sticky="w", padx=6, pady=4)
-    ttk.Button(frame, text="Remove Selected", command=_remove).grid(row=5, column=1, sticky="w", padx=6)
+    ttk.Button(frame, text="Remove Selected", command=_remove).grid(
+        row=5, column=1, sticky="w", padx=6)
     frame.columnconfigure(1, weight=1)
     frame.rowconfigure(4, weight=1)
     _refresh()
@@ -185,17 +196,24 @@ def _budget_tab(tk: Any, parent: Any) -> Any:
 
 
 def _console_config_ui() -> int:
-    """Headless fallback: prompt for a provider API key in the terminal."""
+    """Headless fallback: masked key prompt stored in the OS keyring."""
+    import getpass
+
     print("AI Toolbox Config (console mode — no display detected)")
+    print("Keyring backend:", keyring_backend_name())
     print("Available providers:", ", ".join(list_available_providers()) or "(none)")
     try:
         provider = input("Provider id: ").strip().lower()
-        key = input("API key (leave empty to skip): ").strip()
+        key = getpass.getpass("API key (masked input, empty to skip): ").strip()
     except (EOFError, KeyboardInterrupt):
         return 1
     if provider and key:
-        set_api_key(provider, key)
-        print(f"Saved key for {provider} (masked: {mask_key(key)}).")
+        try:
+            set_api_key(provider, key)
+        except (RuntimeError, ValueError) as exc:
+            print(f"Cannot save: {exc}")
+            return 1
+        print(f"Saved key for {provider} to the system keyring ({key_status(provider)}).")
     else:
         print("Nothing changed.")
     return 0

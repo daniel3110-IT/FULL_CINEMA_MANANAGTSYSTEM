@@ -70,7 +70,7 @@ endforeach; ?>
             'every changed/new reservation is delivered via JSON POST, signed with'
         )) ?> <code>X-Cinehaus-Signatur</code> (HMAC-SHA256 <?= e(__t('über den Body; Geheimnis aus Env', 'over the body; secret from env')) ?> <code><?= e(trim(konfiguration('webhook_secret_env', 'KINO_WEBHOOK_SECRET'))) ?></code>
         – <?= $secretBereit ? e(__t('gesetzt ✓', 'set ✓')) : '<strong>' . e(__t('fehlt → POSTs werden unsigniert gesendet', 'missing → POSTs are sent unsigned')) . '</strong>' ?>).
-        <?= e(__t('Versand per Cron:', 'Delivery via cron:')) ?> <code>php app/cli/webhook_cron.php</code> (<?= e(__t('z. B. alle 5 Minuten', 'e.g. every 5 minutes')) ?>).
+        <?= e(__t('Versand per Cron:', 'Delivery via cron:')) ?> <code>php dev_and_test/tes_seed/webhook_cron.php</code> (<?= e(__t('z. B. alle 5 Minuten', 'e.g. every 5 minutes')) ?>).
     </p>
     <form class="ch-form" method="post" action="<?= e(seite('admin_api')) ?>">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -150,7 +150,7 @@ endforeach; ?>
     <?php endif; ?>
     <p class="ch-text-muted">
         <?= e(__t('CSV-Exporte für Buchhaltung/Warenwirtschaft (Integrations-Muster 1):', 'CSV exports for accounting/inventory (integration pattern 1):')) ?>
-        <code>php app/cli/csv_export.php umsatz 2026-12-01 2026-12-31 &gt; umsatz.csv</code>,
+        <code>php dev_and_test/tes_seed/csv_export.php umsatz 2026-12-01 2026-12-31 &gt; umsatz.csv</code>,
         <code>… csv_export.php lager &gt; lager.csv</code>,
         <code>… csv_export.php benutzer &gt; kunden.csv</code> (<?= e(__t('DSGVO beachten', 'observe GDPR')) ?>).
     </p>

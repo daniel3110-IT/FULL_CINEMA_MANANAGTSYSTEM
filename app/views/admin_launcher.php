@@ -4,7 +4,7 @@
  * View: admin_launcher (Rev. 89; Rev. 95 accordion + tile cleanup) —
  * Management Center → Services & Launcher.
  * Variables: $launcherIntern / $launcherExtern (RBAC-filtered from
- * app/includes/service_launcher.php) and $ncPortale.
+ * app/includes/service_launcher.php; Rev. 114: no separate Nextcloud group).
  *
  * Security (Rev. 95): raw SSO URLs and hand-off tokens are NEVER rendered as
  * visible text — the URL only lives in the action link's href attribute.
@@ -56,19 +56,75 @@ $svcTile = static function (array $entry): void {
     <?php require __DIR__ . '/_management_admin_overview.php'; ?>
 <?php endif; ?>
 
-<?php // Rev. 92/95: card-based launcher split into Internal Services / Apps,
-      // External Systems & Portals and Nextcloud Apps (registry: service_launcher.php). ?>
-<?php if ($launcherIntern === [] && $launcherExtern === [] && empty($ncPortale)) : ?>
-<section class="ch-card ch-mb">
-    <p class="ch-text-muted"><?= e(__t('Keine Dienste freigeschaltet.', 'No services unlocked.')) ?></p>
-</section>
-<?php endif; ?>
+<?php // Rev. 114 (follow-up): the separate "Neue Instanz starten" group was removed —
+      // its two pairing-mode tiles live inside "Interne Dienste & Apps" now. ?>
 
-<?php if ($launcherIntern !== []) : ?>
+<?php // Rev. 114: Section 2 – Registered & active devices (direct launch links + live status).
+      // Always visible (client order: dauerhaft anzeigen, not only when devices exist). ?>
+<?php mc_accordion_start(
+    'launcher-registered-devices',
+    __t('Registrierte & aktive Geräte', 'Registered & active devices'),
+    count($registeredDevices) . ' ' . __t('Geräte', 'devices'),
+    'key'
+); ?>
+    <?php if ($registeredDevices === []) : ?>
+        <p class="ch-text-muted">
+            <?= e(__t(
+                'Noch keine registrierten Geräte. Neue POS-/Display-Instanzen über „Neues POS-Terminal“ bzw. '
+                . '„Neues Display“ starten und unter System & Infrastruktur → Geräte-Registrierung genehmigen.',
+                'No registered devices yet. Start new POS/display instances via "New POS terminal" or '
+                . '"New display" and approve them under System & Infrastructure → Device Registration.'
+            )) ?>
+        </p>
+    <?php else : ?>
+    <div class="svc-launcher">
+        <?php foreach ($registeredDevices as $dev) :
+            $devId = (string)$dev['id'];
+            $devType = (string)$dev['device_type'];
+            $devOnline = ($dev['online'] ?? false) === true;
+            $devUrl = $devType === 'POS'
+                ? seite('pos', ['device' => $devId])
+                : seite('display', ['device' => $devId]);
+            $devLabel = $devType === 'POS' ? 'pos' : 'disp';
+            ?>
+        <details class="svc-tile" open>
+            <summary class="svc-tile__summary">
+                <span class="svc-tile__head">
+                    <span class="svc-tile__icon" aria-hidden="true">
+                        <?= icon($devType === 'POS' ? 'ticket' : 'image') ?>
+                    </span>
+                    <span class="svc-tile__status<?= $devOnline ? ' svc-tile__status--online' : '' ?>">
+                        <?= $devOnline ? e(__t('Online', 'Online')) : e(__t('Offline', 'Offline')) ?>
+                    </span>
+                </span>
+                <span class="svc-tile__name">
+                    <?= e((string)($dev['name'] ?? '') !== '' ? (string)$dev['name'] : $devId) ?>
+                    <span class="ch-badge"><?= e($devId) ?></span>
+                </span>
+            </summary>
+            <div class="svc-tile__body">
+                <p class="svc-tile__desc">
+                    <?= e($devType === 'POS' ? __t('POS-Terminal', 'POS terminal') : __t('Display', 'Display')) ?>
+                    · <?= e(__t('Zuletzt gesehen', 'Last seen')) ?>:
+                    <?= e((string)($dev['last_seen_at'] ?? '—')) ?>
+                </p>
+                <a class="ch-btn ch-btn--small svc-tile__action" target="_blank" rel="noopener noreferrer"
+                   href="<?= e($devUrl) ?>">
+                    <?= e(__t('Instanz starten', 'Launch instance')) ?> ↗
+                </a>
+            </div>
+        </details>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+<?php mc_accordion_end(); ?>
+
+<?php // Rev. 92/95: card-based launcher split into Internal Services / Apps
+      // and External Systems & Portals (registry: service_launcher.php). ?>
 <?php mc_accordion_start(
     'launcher-internal',
     __t('Interne Dienste & Apps', 'Internal services & apps'),
-    count($launcherIntern) . ' ' . __t('Apps', 'apps'),
+    (count($launcherIntern) + 2) . ' ' . __t('Apps', 'apps'),
     'key'
 ); ?>
     <p class="ch-text-muted">
@@ -81,9 +137,50 @@ $svcTile = static function (array $entry): void {
     </p>
     <div class="svc-launcher">
         <?php foreach ($launcherIntern as $entry) : $svcTile($entry); endforeach; ?>
+        <?php // Rev. 114: new instance tiles (pairing/registration mode) — formerly the
+              // separate "Neue Instanz starten" group, now part of Internal services. ?>
+        <details class="svc-tile" open>
+            <summary class="svc-tile__summary">
+                <span class="svc-tile__head">
+                    <span class="svc-tile__icon" aria-hidden="true"><?= icon('ticket') ?></span>
+                    <span class="svc-tile__status svc-tile__status--online">
+                        <?= e(__t('Kopplungsmodus', 'Pairing mode')) ?>
+                    </span>
+                </span>
+                <span class="svc-tile__name"><?= e(__t('Neues POS-Terminal', 'New POS terminal')) ?></span>
+            </summary>
+            <div class="svc-tile__body">
+                <p class="svc-tile__desc">
+                    <?= e(__t('Startet /pos im Registrierungsmodus.', 'Opens /pos in registration mode.')) ?>
+                </p>
+                <a class="ch-btn ch-btn--small svc-tile__action" target="_blank" rel="noopener noreferrer"
+                   href="<?= e(seite('pos')) ?>">
+                    <?= e(__t('POS-Instanz starten', 'Launch POS instance')) ?> ↗
+                </a>
+            </div>
+        </details>
+        <details class="svc-tile" open>
+            <summary class="svc-tile__summary">
+                <span class="svc-tile__head">
+                    <span class="svc-tile__icon" aria-hidden="true"><?= icon('image') ?></span>
+                    <span class="svc-tile__status svc-tile__status--online">
+                        <?= e(__t('Kopplungsmodus', 'Pairing mode')) ?>
+                    </span>
+                </span>
+                <span class="svc-tile__name"><?= e(__t('Neues Display', 'New display')) ?></span>
+            </summary>
+            <div class="svc-tile__body">
+                <p class="svc-tile__desc">
+                    <?= e(__t('Startet /display im Registrierungsmodus.', 'Opens /display in registration mode.')) ?>
+                </p>
+                <a class="ch-btn ch-btn--small svc-tile__action" target="_blank" rel="noopener noreferrer"
+                   href="<?= e(seite('display')) ?>">
+                    <?= e(__t('Display-Instanz starten', 'Launch display instance')) ?> ↗
+                </a>
+            </div>
+        </details>
     </div>
 <?php mc_accordion_end(); ?>
-<?php endif; ?>
 
 <?php if ($launcherExtern !== []) : ?>
 <?php mc_accordion_start(
@@ -98,34 +195,6 @@ $svcTile = static function (array $entry): void {
 <?php mc_accordion_end(); ?>
 <?php endif; ?>
 
-<?php // Rev. 89/95: Management Center ↔ Nextcloud cross-links as an independent
-      // collapsible card; visibility is role-based (externe_portale.php gates). ?>
-<?php if (!empty($ncPortale)) : ?>
-<?php mc_accordion_start(
-    'launcher-nextcloud',
-    __t('Nextcloud Apps (rollenbasiert)', 'Nextcloud apps (role-based)'),
-    count($ncPortale) . ' ' . __t('Apps', 'apps'),
-    'key'
-); ?>
-    <div class="svc-launcher">
-        <?php foreach ($ncPortale as $portal) : ?>
-            <?php $ncTid = 'svc-nc-' . substr(md5((string)$portal['url']), 0, 10); ?>
-            <details class="svc-tile" data-mc-acc="<?= e($ncTid) ?>" open>
-                <summary class="svc-tile__summary">
-                    <span class="svc-tile__head">
-                        <span class="svc-tile__icon" aria-hidden="true"><?= icon((string)$portal['icon']) ?></span>
-                        <span class="svc-tile__status svc-tile__status--online"><?= e(__t('Online', 'Online')) ?></span>
-                    </span>
-                    <span class="svc-tile__name"><?= e((string)$portal['label']) ?></span>
-                </summary>
-                <div class="svc-tile__body">
-                    <a class="ch-btn ch-btn--small svc-tile__action" href="<?= e((string)$portal['url']) ?>"
-                       target="_blank" rel="noopener noreferrer">
-                        <?= e(__t('App öffnen', 'Open app')) ?> ↗
-                    </a>
-                </div>
-            </details>
-        <?php endforeach; ?>
-    </div>
-<?php mc_accordion_end(); ?>
-<?php endif; ?>
+<?php // Rev. 114 (follow-up): the "Nextcloud Apps (rollenbasiert)" group was
+      // removed on purpose — Nextcloud access lives ONLY in the external
+      // systems & portals (Externe Systeme & Portale / admin_portale). ?>

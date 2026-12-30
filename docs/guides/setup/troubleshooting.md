@@ -25,7 +25,7 @@ The POS is a standalone shell at `?seite=admin_pos` (no public nav/footer).
 | Symptom | Root cause | Fix |
 |---|---|---|
 | Page is blank entirely | not authenticated as `mgmt`/box-office role | log in with a staff account; `requireRolle('mgmt')` guards the route |
-| Page renders but left column says “Keine Vorstellungen für diesen Zeitraum.” | no showtimes in the DB for today/tomorrow | add films + showtimes (admin) or run `php app/cli/seed_all.php` (adds movies 401–422 + showtimes) |
+| Page renders but left column says “Keine Vorstellungen für diesen Zeitraum.” | no showtimes in the DB for today/tomorrow | add films + showtimes (admin) or run `php dev_and_test/tes_seed/seed_all.php` (adds movies 401–422 + showtimes) |
 | “Bitte links eine Vorstellung wählen…” stays | no screening selected | click a showtime in the left column |
 | “Keine Snacks & Getränke in der Datenbank.” | snack catalogue not imported | re-import `app/sql/cinehausdb.sql` (static snack seed) |
 | Cart/seat map never updates | `pos_workspace.js` not loaded | verify `app/assets/js/pos_workspace.js` exists and the page source references it with `?v=` |
@@ -109,7 +109,7 @@ The POS is a standalone shell at `?seite=admin_pos` (no public nav/footer).
 
 - PHP/Apache: `docker logs cinehaus-web` (dev stack) or the Apache error log.
 - Application audit trail: `AenderungsLog` table (via `audit()`).
-- Config sanity: `php app/cli/config_check.php` (if present) / `php -l <file>`.
+- Config sanity: `php dev_and_test/tes_seed/config_check.php` (if present) / `php -l <file>`.
 - Backup/restore drill: `dev_and_test/tools_dev/backup_cinehaus.sh` +
   `restore_cinehaus.sh` (see `docs/guides/operations/backup_recovery.md`).
 

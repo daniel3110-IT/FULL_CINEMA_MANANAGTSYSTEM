@@ -34,7 +34,7 @@
       (Rev. 19/C1: `config.php` has no fallback anymore — source is only
       `.env` or the environment).
 - [ ] `php -l` across all files (syntax gate), `bash dev_and_test/tests/smoke.sh`
-      against the production URL and `php app/cli/config_check.php`.
+      against the production URL and `php dev_and_test/tes_seed/config_check.php`.
 - [ ] AI/sync secrets set as env (see section D): AI key env,
       `KINO_API_TOKEN`, `KINO_WEBHOOK_SECRET` — values never in DB/repo.
       Optional `TMDB_API_KEY` for real posters (Rev. 11.2/A4).
@@ -45,10 +45,10 @@
 - [ ] **Session-Cookie Secure** (Rev. 46/K-1): `.env` set
       `KINO_SECURE_COOKIES=1` behind a TLS terminator/reverse proxy (unset =
       auto-detect via `HTTPS` or `X-Forwarded-Proto: https`).
-- [ ] Backup via cron: `php app/cli/backup.php --behalten=14` (Rev. 11.3/N1;
+- [ ] Backup via cron: `php dev_and_test/tes_seed/backup.php --behalten=14` (Rev. 11.3/N1;
       cron example + restore-test: section C, Rev. 46/K-4)
       + hypervisor/volume snapshots; GDPR tool known:
-      `php app/cli/gdpr_delete.php <email>` (Rev. 11.3/C7).
+      `php dev_and_test/tes_seed/gdpr_delete.php <email>` (Rev. 11.3/C7).
 - [ ] Consent banner checked (first-visit banner, `consent.js`/`consent.css`
       delivered — Rev. 11.1/chapter 8).
 
@@ -140,7 +140,7 @@ they remain harmlessly deactivated (`ki_aktiv=0`, API without env token = 503).
    (seed articles), set a dedicated embedding model under Administration → AI →
    „Embedding-Modell (RAG)“ (Rev. 48: required for RAG only — no fallback to the
    chat model), then check/re-index in "Administration → Knowledge" or
-   `php app/cli/seed_knowledge.php` (cron not needed, once after maintenance).
+   `php dev_and_test/tes_seed/seed_knowledge.php` (cron not needed, once after maintenance).
 4. **REST API:** set env `KINO_API_TOKEN=<strong value>` (Apache: `SetEnv`
    in the vhost; Docker: `environment:` of the web service). Test:
    `curl -H "X-API-Token: $KINO_API_TOKEN" https://HOST/api/index.php?endpunkt=health`.
@@ -149,7 +149,7 @@ they remain harmlessly deactivated (`ki_aktiv=0`, API without env token = 503).
    set env `KINO_WEBHOOK_SECRET` (HMAC signature `X-Cinehaus-Signatur`),
    send test payload and set up cron:
    ```
-   */5 * * * * www-data php /path/to/app/cli/webhook_cron.php >> /var/log/cinehaus-webhooks.log 2>&1
+   */5 * * * * www-data php /path/to/dev_and_test/tes_seed/webhook_cron.php >> /var/log/cinehaus-webhooks.log 2>&1
    ```
 6. **Hygiene:** delete older entries of `KiLog`, `WebhookLog` and `ApiZugriff`
    regularly (analogy `LoginVersuch`, see cron/hygiene above).
@@ -158,14 +158,14 @@ they remain harmlessly deactivated (`ki_aktiv=0`, API without env token = 503).
 
 ```bash
 # Backup (before every schema update!) — recommended since Rev. 11.3/N1:
-php app/cli/backup.php --behalten=14          # SQL dump + rotation into app/backups/
+php dev_and_test/tes_seed/backup.php --behalten=14          # SQL dump + rotation into app/backups/
 # Alternative/raw dump:
 sudo mariadb-dump -u root cinemagsys > backup_$(date +%F).sql
 
 # Apply update: code (git pull/rsync) + on schema changes
 sudo mariadb -u root < app/sql/cinehausdb.sql     # idempotent
 php app/tools/generate_halls.php              # regenerate hall plans (9 halls, Rev. 11.1/A3)
-php app/cli/config_check.php                  # post-migration checks keys/capacities
+php dev_and_test/tes_seed/config_check.php                  # post-migration checks keys/capacities
 sudo systemctl restart apache2                 # or docker compose restart web
 ```
 
@@ -175,9 +175,9 @@ sudo systemctl restart apache2                 # or docker compose restart web
 
 ```cron
 # Daily 03:00 – SQL dump + rotation (14 files) into app/backups/
-0 3 * * * www-data php /var/www/cinehaus/app/cli/backup.php --behalten=14 >> /var/log/cinehaus-backup.log 2>&1
+0 3 * * * www-data php /var/www/cinehaus/dev_and_test/tes_seed/backup.php --behalten=14 >> /var/log/cinehaus-backup.log 2>&1
 # Daily 03:30 – retention prune for logs (KiLog/ApiZugriff/LoginVersuch/ChatNachricht)
-30 3 * * * www-data php /var/www/cinehaus/app/cli/prune.php >> /var/log/cinehaus-prune.log 2>&1
+30 3 * * * www-data php /var/www/cinehaus/dev_and_test/tes_seed/prune.php >> /var/log/cinehaus-prune.log 2>&1
 ```
 
 Docker variant: `docker exec cinehaus-web php cli/backup.php --behalten=14`

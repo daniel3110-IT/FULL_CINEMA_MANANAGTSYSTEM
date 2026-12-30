@@ -35,6 +35,13 @@ $managementNavConfig = [
             // launcher registry). The route/controller stays fully intact.
             'facility_map'   => ['label' => ['Lageplan & Grundrisse', 'Site & floor plan'], 'icon' => 'cin', 'requires' => null],
             'admin_launcher' => ['label' => ['Services & Launcher', 'Services & Launcher'], 'icon' => 'key', 'requires' => null],
+            // Rev. 115 (audit fix F5): the Vector Map gallery lives ONLY in the
+            // Start category (staffFree) — its single label registry entry moved
+            // here from the old system/admin_catalog group.
+            'gallery_vector_map' => [
+                'label' => ['Galerie: Lageplan (Vector Map)', 'Gallery: map (Vector Map)'],
+                'icon' => 'cin', 'requires' => null,
+            ],
         ],
     ],
     [
@@ -94,13 +101,22 @@ $managementNavConfig = [
         'label'    => ['Administration — System & Infrastruktur', 'Administration — System & Infrastructure'],
         'requires' => null,
         'items'    => [
-            'admin_system'            => ['label' => ['System & Split-Stack', 'System & split-stack'], 'icon' => 'menu', 'requires' => null],
+            'admin_system'            => [
+                'label' => ['System & Split-Stack', 'System & split-stack'], 'icon' => 'menu', 'requires' => null,
+            ],
+            // Rev. 114: Device Registration — pending pairing requests, sequential IDs, live status.
+            'admin_device_registration' => [
+                'label' => ['Geräte-Registrierung', 'Device Registration'],
+                'icon' => 'key',
+                'requires' => 'devices.manage',
+            ],
             'admin_sso'               => ['label' => ['SSO / Authentik', 'SSO / Authentik'], 'icon' => 'key', 'requires' => null],
             'admin_nextcloud'         => ['label' => ['Integrationen', 'Integrations'], 'icon' => 'key', 'requires' => null],
             'admin_external_links'    => ['label' => ['Externe Links', 'External links'], 'icon' => 'key', 'requires' => null],
             'admin_api_view'          => ['label' => ['Debug & System-Status', 'Debug & system status'], 'icon' => 'info', 'requires' => null],
             'admin_sim_containers'    => ['label' => ['Simulation & Test-Container', 'Simulation & test containers'], 'icon' => 'menu', 'requires' => null],
             'admin_setup'             => ['label' => ['Setup & Wiederherstellung', 'Setup & recovery'], 'icon' => 'info', 'requires' => null],
+            'admin_module_config'     => ['label' => ['Modul-Konfiguration', 'Module configuration'], 'icon' => 'menu', 'requires' => null],
             'admin_erp_sync'          => ['label' => ['ERP-Sync', 'ERP sync'], 'icon' => 'key', 'requires' => null],
             'admin_accounting_config' => ['label' => ['Externe Buchhaltung', 'External accounting'], 'icon' => 'ticket', 'requires' => null],
         ],
@@ -120,11 +136,9 @@ $managementNavConfig = [
             'admin_gallery'    => ['label' => ['Fotogalerie', 'Photo gallery'], 'icon' => 'image', 'requires' => null],
             // Rev. 108: Digital Signage admin — Kino-Display / Foyer-TV (Screens, Playlist, Live-Ops, Craft).
             'admin_signage'    => ['label' => ['Kino-Display (Signage)', 'Cinema display (signage)'], 'icon' => 'image', 'requires' => null],
-            // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
-            'gallery_vector_map'  => [
-                'label' => ['Galerie: Lageplan (Vector Map)', 'Gallery: map (Vector Map)'],
-                'icon' => 'cin', 'requires' => null,
-            ],
+            // Rev. 103/115: Galerie subcategories (VectorCraft, PhotoCraft).
+            // Rev. 115 (audit fix F5): the duplicate gallery_vector_map entry was
+            // removed — the single staffFree entry lives in the Start category.
             'gallery_vectorcraft' => [
                 'label' => ['Galerie: VectorCraft', 'Gallery: VectorCraft'],
                 'icon' => 'image', 'requires' => null,
@@ -155,6 +169,12 @@ $managementNavConfig = [
         'requires' => 'marketing.manage',
         'items'    => [
             'admin_marketing'       => ['label' => ['Marketing-Dashboard', 'Marketing dashboard'], 'icon' => 'star', 'requires' => 'marketing.manage'],
+            // Rev. 114: Display Configurator — individual display config + master rollout.
+            'admin_display_config'  => [
+                'label' => ['Display-Konfigurator', 'Display Configurator'],
+                'icon' => 'image',
+                'requires' => 'displays.configure',
+            ],
             'admin_campaigns'       => ['label' => ['Kampagnen', 'Campaigns'], 'icon' => 'star', 'requires' => 'marketing.manage'],
             'admin_ads'             => ['label' => ['Anzeigen', 'Ads'], 'icon' => 'film', 'requires' => 'marketing.manage'],
             'admin_social_posts'    => ['label' => ['Social Media', 'Social media'], 'icon' => 'sparkle', 'requires' => 'marketing.manage'],
@@ -188,16 +208,19 @@ $managementNavConfig = [
         'label'    => ['POS & Display Integrationen', 'POS & Display Integrations'],
         'requires' => 'containers.manage',
         'items'    => [
-            'admin_pos_registry'     => [
-                'label'    => ['Kassen-Registry', 'POS terminal registry'],
-                'icon'     => 'key',
-                'requires' => 'containers.manage',
+            // Rev. 113 (follow-up): Kassensystem entry back in the menu (the POS
+            // workspace route). The "Services & Launcher" entry stays as the
+            // container link with SSO hand-off.
+            'admin_pos'              => [
+                'label'    => ['Kassensystem', 'Box office'],
+                'icon'     => 'ticket',
+                'requires' => null,
             ],
-            'admin_display_registry' => [
-                'label'    => ['Display-Registry', 'Display registry'],
-                'icon'     => 'image',
-                'requires' => 'containers.manage',
-            ],
+            // Rev. 114: the old Rev. 112 JSON-file registries (admin_pos_registry,
+            // admin_display_registry) were superseded by the DB-backed pages:
+            //   Device Registration  -> System & Infrastruktur group (admin_system)
+            //   Display Configurator -> Marketing group (admin_display_config)
+            // Routes stay registered for backward-compatible bookmarks.
         ],
     ],
 ];

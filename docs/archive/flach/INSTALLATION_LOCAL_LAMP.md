@@ -25,7 +25,7 @@ sudo apt install php8.5-imagick || (sudo apt install php8.5-dev build-essential 
 ```bash
 sudo mariadb < app/sql/cinehausdb.sql      # schema + static test data
 sudo mariadb < app/sql/grants_cinehaus_app.sql
-php app/cli/seed_all.php                    # account-based demo data
+php dev_and_test/tes_seed/seed_all.php                    # account-based demo data
 ```
 
 ## 3. Per-developer isolation (choose A or B)
@@ -74,7 +74,7 @@ OFF in LM Studio.
 
 ```bash
 curl -s http://cinehaus.local/index.php?seite=home | head -c 200
-php app/cli/config_check.php
+php dev_and_test/tes_seed/config_check.php
 ```
 
 Troubleshooting → `docs/guides/` (existing troubleshooting guide).

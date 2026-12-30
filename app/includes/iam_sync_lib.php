@@ -1,10 +1,10 @@
 <?php
 
 /**
- * IAM synchronization – library (Rev. 45, extracted from app/cli/iam_sync.php).
+ * IAM synchronization – library (Rev. 45, extracted from dev_and_test/tes_seed/iam_sync.php).
  *
  * Wird genutzt von:
- *   - app/cli/iam_sync.php (Cron/CLI: --pull/--push [--dry-run])
+ *   - dev_and_test/tes_seed/iam_sync.php (Cron/CLI: --pull/--push [--dry-run])
  *   - app/pages/admin_nextcloud.php (Admin-Button „IAM-Sync starten", G7-05)
  *
  * Functions return structured results and write progress

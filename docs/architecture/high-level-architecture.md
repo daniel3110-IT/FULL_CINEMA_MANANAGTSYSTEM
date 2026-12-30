@@ -28,10 +28,11 @@
 | Pages | `app/pages/*.php` | route entry files; Rev. 45 MVC split: thin delegators to `app/controllers/` (logic) + `app/views/` (output); legacy one-file pages remain (H-1 migration open) |
 | REST API | `app/api/index.php`, `app/api/internal.php` | own router, `X-API-Token`, rate limit 300 req/min/IP, brute-force lockout (Rev. 46) · internal service API (Rev. 83) |
 | API spec | `app/api/openapi.yaml`, `docs/reference/openapi/cinehaus-api-v2.yaml` | v1 current, v2 target · internal contract `docs/reference/openapi/cinehaus-internal-api-v1.yaml` |
-| CLI | `app/cli/*.php` | seeds (`seed_all.php`), backups, `webhook_cron`, `gdpr_delete`, `iam_sync`, `seed_mode_accounts` |
+| CLI | `dev_and_test/tes_seed/*.php` | seeds (`seed_all.php`), backups, `webhook_cron`, `gdpr_delete`, `iam_sync`, `seed_mode_accounts` |
 | Generators | `app/tools/*` | posters/trailers, icons, content/AI images, gallery art, extra posters |
 | ContainerControl | `dev_and_test/cinema_containercontrol/` — native Rust GUI (eframe/egui + tokio, Rev. 86) | compose lifecycle, shared registry v2 |
 | Tests | `dev_and_test/tests/*` | `smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`, `quality_gate.sh` |
+| Admin shell | `app/includes/admin_panel_shell.php` + `mgmt_meganav.php` | two-tier mega-menu (8 categories); System & Infrastruktur = 4 tabs (Rev. 115); RBAC gates from `seiten_recht_map()` |
 
 ## 3. Request flow (web)
 
@@ -119,6 +120,7 @@ Source of truth: `app/sql/cinehausdb.sql` (idempotent, guarded `ALTER`s via `inf
 | 97 | Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav |
 | 99 | ComfyUI/PhotoCraft/VectorCraft asset pipeline ([`../toolbox/pipelines/README.md`](../toolbox/pipelines/README.md)) |
 | 104 | 2D vector floor plan & interactive seat-map blueprint |
+| 115 | Management Center audit fixes: System & Infrastruktur → 4 tabs; admin_sso + simulator-health session caches; chat widget suppressed in admin container; device-registration bulk approve/purge; status chips; audit suite in [`../AUDIT/README.md`](../AUDIT/README.md) |
 
 ## 9. Deeper references
 

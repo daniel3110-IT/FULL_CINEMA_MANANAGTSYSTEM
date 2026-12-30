@@ -102,6 +102,12 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
 - **Security:** CSRF tokens, prepared statements (`pdo()->prepare`), audit trail (`audit()`),
   login throttling (`LoginVersuch`).
 - **Admin UX:** bilingual via `__t()`, admin shell with panel title map and navigation.
+- **Management Center audit (Rev. 115):** System & Infrastruktur mega-menu = 4 tabs
+  (Betrieb & Monitoring · Geräte & Hardware · KI & Kommunikation · Inhalte & Medien);
+  chat widget suppressed in the admin container; session caches for SSO probes (5 min)
+  and simulator health (60 s); device-registration bulk approve / purge stale (>24h);
+  status chips + skeleton CSS in `mc_components.css`; reusable audit playbook
+  in `docs/AUDIT/`.
 
 ## 6. Gastronomy, bar & lounge (Rev. 84 / 88)
 
@@ -130,7 +136,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
 | Mail | `mail.php`, `MailOutbox`, `cli/mail_queue.php`; Stalwart mail container |
 | ERP | Dolibarr + Invoice Ninja via `erp_client.php`, `cli/erp_sync.php`, `admin_erp_sync` |
 | Service hub (Rev. 85) | `integration_orchestrator.php`, `includes/sync/*_sync.php`, `ServiceIntegrationInstance`/`ServiceEndpoint`/`ServiceSyncLog`, `admin_services` |
-| Webhooks | HMAC-signed delivery, retry queue (`Webhook`/`WebhookQueue`/`WebhookLog`), `cli/webhook_cron.php`, `admin_webhooks` |
+| Webhooks | HMAC-signed delivery, retry queue (`Webhook`/`WebhookQueue`/`WebhookLog`), `dev_and_test/tes_seed/webhook_cron.php`, `admin_webhooks` |
 | AI / RAG | `ai.php`, `llm_bridge.php`, `image_bridge.php`, `rag.php`; LM Studio bridge; `admin_ai`, `admin_ai_chat`, `admin_knowledge`; `WikiArtikel`, `KiChunk`, `KiLog` |
 
 - **Switching model:** `integration_enabled()` resolves
@@ -184,7 +190,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
   admin-suite :8098 · pos-kiosk :8099 · cinema-control :8100); lifecycle `bin/stack.sh`,
   `bin/preflight.sh`.
 - **Seeds:** `app/sql/cinehausdb.sql` (single idempotent schema + static catalogue), Mode A
-  `app/cli/install_clean.php` (clean), Mode B `app/cli/seed_all.php` (seeder chain, `--ohne=`,
+  `dev_and_test/tes_seed/install_clean.php` (clean), Mode B `dev_and_test/tes_seed/seed_all.php` (seeder chain, `--ohne=`,
   `--mit-synthetic`), `seed_massive.php`, `seed_rev85.php`, `database/seeds/dev_test/` bundle
   (never production), `dev_and_test/bin/demo.sh import|reset --yes|seed|status`.
 - **Gates & tests:** `dev_and_test/tests/quality_gate.sh` (php -l sweep, bash -n, py_compile,
@@ -196,6 +202,8 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
   `dev_and_test/simulations/simctl.sh`, asset generators (`app/tools/` — posters, backdrops,
   badges; manifest `app/assets/img/asset_manifest.json`).
 - **ContainerControl GUI:** `dev_and_test/cinema_containercontrol/` (Rust native desktop app).
+- **Audit playbook:** `docs/AUDIT/` — screenshot + deep-code audit workflow, checklists,
+  report/matrix templates (Rev. 115).
 - **Credentials:** `dev_and_test/credentials/` — fictional dev/test logins only.
 
 ## 12. Production environment (AI-free — human operated)
@@ -205,7 +213,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
 - **5-container split:** `docker-compose.prod.apps.yml` (`cinehaus-prod-apps`) — db (internal)
   + core-api :8094 · public-web :8090 · admin-suite :8091 · pos-kiosk :8092 ·
   cinema-control :8093; preflight `scripts/prod_5container_preflight.sh`.
-- **Clean install (Mode A):** `php app/cli/install_clean.php --login=… --password=…` — schema
+- **Clean install (Mode A):** `php dev_and_test/tes_seed/install_clean.php --login=… --password=…` — schema
   + initial `mgmt` admin only, no demo data; schema via root import
   (`app/sql/00_setup_db_and_users.sql` → `cinehausdb.sql`), app DB user `cinehaus_app`
   DML-only.
@@ -213,7 +221,7 @@ Tabs: `club` · `pass` · `merkliste` · `sitz` · `journal` · `gruppe` · `pro
   `safe_updates.md` · `backup_recovery.md` · `prod_5container_deploy.md`.
 - **Handover boundary:** Dev/Test → Production only via a checksummed handover package
   executed by a human operator (`AGENTS.md` §2e). Secrets from `.env` only; backups
-  `app/cli/backup.php` → `app/backups/`.
+  `dev_and_test/tes_seed/backup.php` → `app/backups/`.
 
 ## 13. Maintenance rule
 

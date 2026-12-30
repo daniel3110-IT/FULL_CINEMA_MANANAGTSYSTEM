@@ -222,7 +222,7 @@ class M4RatingsFlowTest(unittest.TestCase):
         self.assertIn("film_ratings", src("app/api/openapi.yaml"))
 
     def test_gdpr_anonymizes_gaestebuch(self) -> None:
-        gdpr = src("app/cli/gdpr_delete.php")
+        gdpr = src("dev_and_test/tes_seed/gdpr_delete.php")
         self.assertIn("UPDATE gaestebuch SET name = 'Anonymisiert', mail = NULL, ID_Benutzer = NULL", gdpr)
 
 

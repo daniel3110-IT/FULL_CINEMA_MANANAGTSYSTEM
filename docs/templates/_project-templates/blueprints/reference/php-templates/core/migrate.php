@@ -1,7 +1,7 @@
 <?php
 
 /**
- * __PROJECT_NAME__ - forward-only SQL migrations (target: app/cli/migrate.php).
+ * __PROJECT_NAME__ - forward-only SQL migrations (target: dev_and_test/tes_seed/migrate.php).
  *
  * Replaces the AI_CINEHAUS_Cinemasystem "one big file + guarded ALTERs" approach:
  *  - applies database/migrations/NNNN_<name>.sql in lexical order, each exactly once
@@ -11,7 +11,7 @@
  *
  * Runs with privileged credentials:
  *   MIGRATE_DB_USER (default root) / MIGRATE_DB_PASS (default APP_DB_ROOT_PASS)
- * Usage:  php app/cli/migrate.php [--status]
+ * Usage:  php dev_and_test/tes_seed/migrate.php [--status]
  * Note:   MariaDB commits DDL implicitly - keep every migration small and re-runnable
  *         (CREATE TABLE IF NOT EXISTS, INSERT IGNORE).
  * Format: statements end with ";" at the END OF A LINE; full-line "--" comments are ignored.

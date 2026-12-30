@@ -23,6 +23,31 @@ function sig_json(array $data, int $code = 200): never
     exit;
 }
 
+/**
+ * Rev. 114 (follow-up): remove a stored media file safely.
+ * Only local files inside app/media/ are touched (no traversal, no external URLs).
+ * Returns the removed relative path or '' when nothing was deleted.
+ */
+function signage_remove_local_asset(string $url): string
+{
+    $rel = ltrim(trim($url), '/');
+    if ($rel === '' || str_contains($rel, '..') || !str_starts_with($rel, 'media/')) {
+        return '';
+    }
+    $mediaBase = realpath(__DIR__ . '/../media');
+    $path = realpath(__DIR__ . '/../' . $rel);
+    if ($mediaBase === false || $path === false) {
+        return '';
+    }
+    if (!str_starts_with($path, $mediaBase . DIRECTORY_SEPARATOR)) {
+        return '';
+    }
+    if (is_file($path) && @unlink($path)) {
+        return $rel;
+    }
+    return '';
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sig_json(['ok' => false, 'error' => 'method_not_allowed'], 405);
 }
@@ -78,6 +103,16 @@ try {
         sig_json(['ok' => true]);
     }
 
+    if ($action === 'screen_delete') {
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) {
+            sig_json(['ok' => false, 'error' => 'missing_id'], 400);
+        }
+        pdo()->prepare('DELETE FROM signage_screens WHERE id = ?')->execute([$id]);
+        audit('signage_screen_delete', 'screen', (string)$id);
+        sig_json(['ok' => true]);
+    }
+
     if ($action === 'sold_out') {
         $snackId = (int)($_POST['snack_id'] ?? 0);
         $so = (int)($_POST['sold_out'] ?? 0) === 1 ? 1 : 0;
@@ -108,8 +143,40 @@ try {
 
     if ($action === 'playlist_delete') {
         $id = (int)($_POST['id'] ?? 0);
+        $stmt = pdo()->prepare('SELECT id, media_url, craft_asset_id FROM signage_playlist_items WHERE id = ?');
+        $stmt->execute([$id]);
+        $item = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         pdo()->prepare('DELETE FROM signage_playlist_items WHERE id = ?')->execute([$id]);
-        audit('signage_playlist_delete', 'playlist', (string)$id);
+        $removedFile = '';
+        if (is_array($item)) {
+            // Rev. 114 (follow-up): deleting a playlist entry also removes the
+            // stored image behind it — the linked craft asset (DB row + file
+            // under app/media/…) when no other playlist item references it.
+            $assetId = (int)($item['craft_asset_id'] ?? 0);
+            if ($assetId > 0) {
+                $still = pdo()->prepare('SELECT COUNT(*) FROM signage_playlist_items WHERE craft_asset_id = ?');
+                $still->execute([$assetId]);
+                if ((int)$still->fetchColumn() === 0) {
+                    $aStmt = pdo()->prepare('SELECT asset_url FROM brand_craft_assets WHERE id = ?');
+                    $aStmt->execute([$assetId]);
+                    $assetUrl = (string)($aStmt->fetchColumn() ?: '');
+                    pdo()->prepare('DELETE FROM brand_craft_assets WHERE id = ?')->execute([$assetId]);
+                    $removedFile = signage_remove_local_asset($assetUrl);
+                }
+            }
+            $mediaUrl = trim((string)($item['media_url'] ?? ''));
+            if ($mediaUrl !== '') {
+                $ref1 = pdo()->prepare('SELECT COUNT(*) FROM signage_playlist_items WHERE media_url = ?');
+                $ref1->execute([$mediaUrl]);
+                $ref2 = pdo()->prepare('SELECT COUNT(*) FROM brand_craft_assets WHERE asset_url = ?');
+                $ref2->execute([$mediaUrl]);
+                if ((int)$ref1->fetchColumn() === 0 && (int)$ref2->fetchColumn() === 0) {
+                    $removedFile = signage_remove_local_asset($mediaUrl);
+                }
+            }
+        }
+        audit('signage_playlist_delete', 'playlist',
+            (string)$id . ($removedFile !== '' ? ' (file ' . $removedFile . ')' : ''));
         sig_json(['ok' => true]);
     }
 

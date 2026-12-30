@@ -2,7 +2,7 @@
 # =============================================================================
 # CINEHAUS — Backup-Restore-Integrationstest (Rev. 46, K-4)
 #
-# Beweist, dass ein mit app/cli/backup.php erzeugter Dump vollstaendig und
+# Beweist, dass ein mit dev_and_test/tes_seed/backup.php erzeugter Dump vollstaendig und
 # wieder importierbar ist:
 #   1) Backup im Web-Container erzeugen (php cli/backup.php)
 #   2) frische temporaere DB cinehaus_restore_test anlegen

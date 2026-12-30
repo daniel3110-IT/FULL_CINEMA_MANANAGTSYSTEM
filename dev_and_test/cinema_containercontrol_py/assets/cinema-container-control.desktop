@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.4
+Name=Cinema Container Control
+Comment=CINEHAUS dev container administration GUI
+Exec=@LAUNCHER@
+Icon=@ICON@
+Terminal=false
+Categories=Development;
+StartupNotify=true
+StartupWMClass=cinema-container-control

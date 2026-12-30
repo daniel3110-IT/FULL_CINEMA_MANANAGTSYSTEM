@@ -66,5 +66,5 @@ declare(strict_types=1);
         </div>
     <?php endif; ?>
     <p class="ch-text-muted">Katalog-Push per CLI:
-        <code>php app/cli/erp_sync.php --provider=dolibarr --dry-run</code></p>
+        <code>php dev_and_test/tes_seed/erp_sync.php --provider=dolibarr --dry-run</code></p>
 </section>

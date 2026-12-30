@@ -1,0 +1,10 @@
+{
+  "key": "restaurant",
+  "display_name": "Restaurant & Menu",
+  "description": "Table reservations, menu plans and kitchen workflows.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["gastronomie", "admin_restaurant", "admin_floors"],
+  "author": "CINEHAUS"
+}

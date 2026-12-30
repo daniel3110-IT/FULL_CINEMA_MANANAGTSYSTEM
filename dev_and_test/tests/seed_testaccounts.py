@@ -2,7 +2,7 @@
 """
 CINEHAUS – Testkonten anlegen (Rev. 8, Phase 6).
 
-Idempotenter Gegenpart zu `app/cli/seed_test_data.php` (nur Konten-Teil):
+Idempotenter Gegenpart zu `dev_and_test/tes_seed/seed_test_data.php` (nur Konten-Teil):
 legt die 5 Testbenutzer (fixe IDs 101–105) an, sofern ihre E-Mail noch
 nicht existiert. Passwort-Hashes sind **argon2id** (gleiches Format wie
 PHPs password_hash()/password_verify(), Ubuntu-PHP 8.x verifiziert sie).

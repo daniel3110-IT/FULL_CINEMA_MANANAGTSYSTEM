@@ -28,24 +28,8 @@ $erfolg = [];
 // Rev. 41: Docker-/Simulator-Steuerung entfernt – Container laufen
 // exclusively via CLI or the CINEHAUS Control Center.
 
-/** Config-Wert schreiben (idempotent; gleiche Technik wie admin_ai/admin_news). */
-function system_config_speichern(string $schluessel, string $wert): void
-{
-    $stmt = pdo()->prepare(
-        'INSERT INTO `configurations` (`key_name`, `value`) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)'
-    );
-    $stmt->execute([$schluessel, $wert]);
-}
-
-/** Discard RSS cache so source changes are visible immediately. */
-function system_rss_cache_leeren(): void
-{
-    $datei = __DIR__ . '/../cache/rss_news.json';
-    if (is_file($datei)) {
-        @unlink($datei);
-    }
-}
+// Rev. 115: config/rss helpers extracted to includes (350-line file cap).
+require_once __DIR__ . '/../includes/system_config_store.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
@@ -330,83 +314,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ===== Rev. 66 (Slice 6): simulator container status (live health checks) =====
-
-/** Probe a simulator base URL (short timeout); any HTTP response = online. */
-function system_simulator_ping(string $url): array
-{
-    $ergebnis = ['url' => $url, 'status' => 'unbekannt', 'http' => 0, 'ms' => 0.0];
-    if (trim($url) === '' || !function_exists('curl_init')) {
-        return $ergebnis;
-    }
-    $start = microtime(true);
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 3,
-        CURLOPT_CONNECTTIMEOUT => 1,
-        CURLOPT_FOLLOWLOCATION => true,
-    ]);
-    $roh = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $ergebnis['ms'] = round((microtime(true) - $start) * 1000, 1);
-    $ergebnis['http'] = $code;
-    $ergebnis['status'] = ($roh !== false && $code > 0) ? 'online' : 'offline';
-    return $ergebnis;
-}
-
-/**
- * Status of all configured simulation services/containers (checked live).
- * @return list<array{name:string,detail:string,url:string,status:string,http:int,ms:float}>
- */
-function system_simulatoren_status(): array
-{
-    require_once __DIR__ . '/../includes/payments.php';   // zahlung_sim_url() + integrations
-    $zeilen = [];
-
-    // POS payment simulator container (simulations/services/pos_payment_simulator, --profile sim)
-    $posUrl = simulator_basis_url(
-        trim((string)(getenv('POS_SIM_BASE_URL') ?: 'http://127.0.0.1:9090')),
-        'cinehaus-pos-simulator',
-        9090,
-        'http://127.0.0.1:9090'
-    );
-    $zeilen[] = ['name' => __t(
-        'Zahlungssimulator-Container — Test & Status',
-        'Payment simulator container — test & status'
-    ), 'detail' => __t(
-        'POS-Kartenzahlung (simulations/services/pos_payment_simulator)',
-        'POS card payment (simulations/services/pos_payment_simulator)'
-    )] + system_simulator_ping($posUrl);
-
-    // Payment provider simulators (mode "simulation")
-    foreach (['paypal' => 'PayPal', 'stripe' => 'Stripe', 'kreditkarte' => 'Kreditkarte'] as $key => $label) {
-        $zeilen[] = ['name' => __t(
-            'Bezahlung – Zahlungsanbieter ' . $label . ' · Simulation',
-            'Payment – provider ' . $label . ' · simulation'
-        ), 'detail' => __t(
-            'Zahlungs-Simulator (/api/zahlung)',
-            'payment simulator (/api/zahlung)'
-        )] + system_simulator_ping(zahlung_sim_url($key));
-    }
-
-    // E-mail dispatch simulation
-    $mailUrl = simulator_basis_url(
-        (string)konfiguration('mail_sim_url', 'http://localhost:8184'),
-        'cinehaus-sim-mail',
-        8084,
-        'http://localhost:8184'
-    );
-    $zeilen[] = ['name' => __t(
-        'E-Mail-Versand Simulation',
-        'E-mail dispatch simulation'
-    ), 'detail' => __t(
-        'Mail-Simulator (/api/send)',
-        'mail simulator (/api/send)'
-    )] + system_simulator_ping($mailUrl);
-
-    return $zeilen;
-}
+// ===== Rev. 66 (Slice 6) + Rev. 115: simulator container status (cached) =====
+require_once __DIR__ . '/../includes/system_simulators.php';
 
 /** Revision timestamp shown next to the simulator status. */
 $simulatorenStand = date('d.m.Y H:i');

@@ -69,7 +69,7 @@ internal pages** searchable — in particular **privacy, imprint,
 accessibility and reviews** (as well as specials/deals/hall plan info).
 
 **Implementation (proposal):**
-- New CLI `app/cli/knowledge_pages_sync.php`: reads the static pages
+- New CLI `dev_and_test/tes_seed/knowledge_pages_sync.php`: reads the static pages
   (`pages/privacy.php`, `pages/imprint.php`, `pages/accessibility.php`) in
   text mode (remove tags, preserve paragraphs) and writes them as WikiArtikel in
   their own ID range (e.g. 101+, category "Legal"/"House") — idempotent, with
@@ -209,10 +209,10 @@ fields.
 
 **New live test commands (target system):**
 ```
-php -l app/cli/backup.php && php -l app/cli/config_check.php && php -l app/cli/gdpr_delete.php
+php -l dev_and_test/tes_seed/backup.php && php -l dev_and_test/tes_seed/config_check.php && php -l dev_and_test/tes_seed/gdpr_delete.php
 php -l app/includes/header.php
-php app/cli/config_check.php          # expectation: 0 errors (embedding warning possible)
-php app/cli/backup.php                # check dump + rotation (app/backups/)
+php dev_and_test/tes_seed/config_check.php          # expectation: 0 errors (embedding warning possible)
+php dev_and_test/tes_seed/backup.php                # check dump + rotation (app/backups/)
 docker compose config -q               # check compose syntax (healthchecks)
 apache2ctl -t / httpd -t               # vhost syntax (security headers) — target system
 ```

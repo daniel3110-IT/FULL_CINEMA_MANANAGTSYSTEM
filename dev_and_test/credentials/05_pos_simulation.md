@@ -64,4 +64,4 @@ python3 dev_and_test/tools_dev/cinehaus_control_gui.py --set-pos-bar ok
 ```
 
 (Booking rows created by tests are ordinary `Reservierung` rows in the dev DB — reseed
-with `php app/cli/seed_all.php` / restore the snapshot when a clean state is needed.)
+with `php dev_and_test/tes_seed/seed_all.php` / restore the snapshot when a clean state is needed.)

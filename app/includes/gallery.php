@@ -102,7 +102,7 @@ function galerie_eintraege_speichern(array $eintraege): void
 }
 
 /**
- * WebP sidecar (created by `php app/cli/optimize_images.php --apply`) for the
+ * WebP sidecar (created by `php dev_and_test/tes_seed/optimize_images.php --apply`) for the
  * same base name, when present (jpg/jpeg/png only).
  */
 function galerie_webp_sidecar(string $datei): ?string

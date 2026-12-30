@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cinehaus.ai-toolbox.config.v1",
+  "title": "CINEHAUS AI Toolbox configuration — complete schema (config.json / configproject.schemaexample.json)",
+  "description": "Complete configuration definition for docs/toolbox/ai_toolbox/config/ (ALL JSON configs live in this one subfolder): toolbox settings (providers, budget, paths) AND the project data (file_formats, asset_types, presets). Template: configproject.schemaexample.json — everything in one file. Also describes the standalone combined project config (configproject.confproject.json / configproject.confprojectexample.json: schema, project_name, file_formats, asset_types, presets, manifest). API keys are NEVER stored here — they live only in the OS keyring (secrets.py).",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "custom_providers": {
+      "type": "object",
+      "description": "Operator-defined providers extending the Provider dropdown in File -> Config (provider id -> definition).",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Display name in the dropdown."
+          },
+          "endpoint": {
+            "type": "string",
+            "example": "http://127.0.0.1:8188",
+            "description": "Base URL of the provider API."
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Known model ids for this provider."
+          },
+          "default_model": {
+            "type": "string"
+          },
+          "auth_header_key": {
+            "type": "string",
+            "default": "Authorization"
+          },
+          "auth_header_format": {
+            "type": "string",
+            "default": "Bearer {}"
+          },
+          "category": {
+            "type": "string",
+            "const": "custom"
+          },
+          "media_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "image",
+                "video",
+                "audio",
+                "sound"
+              ]
+            }
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Daily/monthly USD budget caps per provider plus the optional overall generation budget (budget.py guardrail).",
+      "properties": {
+        "daily": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "monthly": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional overall budget for generation in USD (Config -> Defaults & Budget). Checked before every paid call; absent/0 = not set (unlimited)."
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "description": "Optional fixed generation defaults from Config -> Defaults & Budget.",
+      "properties": {
+        "batch_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Fixed variants per generation (optional — pinned for every generation when set)."
+        }
+      }
+    },
+    "providers_disabled": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Provider ids switched off (hidden from generation dropdowns)."
+    },
+    "active_provider": {
+      "type": "string",
+      "description": "Provider id selected in File -> Config -> Providers & Keys; used for generation.",
+      "example": "openrouter"
+    },
+    "output_dir": {
+      "type": "string",
+      "description": "Default output directory for generated media — stored RELATIVE to the toolbox folder (e.g. \"output\" → docs/toolbox/ai_toolbox/output, the standalone output/ subfolder next to config/). '' = same default."
+    },
+    "active_project_config": {
+      "type": "string",
+      "description": "Path to the ONE active project config file — a combined config holding requirements (file_formats, asset_types), presets and manifest in a single JSON (e.g. configproject.confproject.json). Relative paths resolve against the config.json folder. Edited in Config -> Output & Project and via File -> Load Project Presets… / Project Requirements…"
+    },
+    "project_schema": {
+      "type": "string",
+      "description": "Path to the JSON Schema used to validate the project config (empty = config/configproject.schema.json). Stored relative to the toolbox folder; edited in Config -> Output."
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "ISO timestamp of the last write — set automatically by config_store.save_config()."
+    },
+    "cost_ledger": {
+      "type": "object",
+      "description": "Optional persisted cost ledger snapshot (budget.persist_ledger)."
+    },
+    "project": {
+      "type": "object",
+      "description": "Embedded project data — everything a project needs in ONE file: project title, file formats (jpg, png, svg, mp4, mp3, wav, Microsoft/OpenOffice documents, pdf …), asset types (poster, banner, card, flyer, promo_video, trailer, sound_music, voiceover, letter, postcard …) and project presets. Loaded by the GUI from a combined config file.",
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "description": "Shown as 'Project: …' in the GUI and appended to the window title."
+        },
+        "description": {
+          "type": "string"
+        },
+        "file_formats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fileFormat"
+          }
+        },
+        "asset_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assetType"
+          }
+        },
+        "presets": {
+          "type": "object",
+          "description": "Presets grouped by media type (image/video/audio/sound) → area (storyboard, concept_art, vfx_plate, foley, ambience, voiceover …) → list of preset entries.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/presetEntry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "schema": {
+      "type": "string",
+      "description": "Schema id — cinehaus.project_config.v1 for the combined project config (configproject.confproject.json)."
+    },
+    "project_name": {
+      "type": "string",
+      "description": "Project title — shown as 'Project: …' in the GUI and appended to the window title."
+    },
+    "description": {
+      "type": "string"
+    },
+    "file_formats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fileFormat"
+      }
+    },
+    "asset_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assetType"
+      }
+    },
+    "presets": {
+      "type": "object",
+      "description": "Presets grouped by media type (image/video/audio/sound) → area → list of preset entries.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/presetEntry"
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "description": "Tool manifest metadata (embedded manifest block) — informational, ignored by the loaders."
+    }
+  },
+  "$defs": {
+    "fileFormat": {
+      "type": "object",
+      "description": "One file format a project needs (jpg, png, svg, mp4, mp3, wav, docx/xlsx/pptx Microsoft, odt/ods/odp OpenOffice, pdf …).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "image",
+            "vector",
+            "video",
+            "audio",
+            "document"
+          ]
+        },
+        "vendor": {
+          "type": "string",
+          "description": "e.g. microsoft, openoffice, universal (free text)."
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "example": [
+            ".jpg",
+            ".jpeg"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "assetType": {
+      "type": "object",
+      "description": "One asset type a project needs (poster, banner, card, flyer, promo_video, trailer, sound_music, voiceover, letter, postcard …).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "Free text: print, digital, social, video, audio, document …"
+        },
+        "media_type": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "sound",
+            "document"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Linked file format ids (see file_formats)."
+        },
+        "default_options": {
+          "type": "object",
+          "description": "Auto-populates the Advanced Options panel (width, height, steps, duration, …)."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "presetEntry": {
+      "type": "object",
+      "description": "One project preset (prompt template + recommended model + default options).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "sound"
+          ]
+        },
+        "area": {
+          "type": "string",
+          "description": "storyboard, concept_art, vfx_plate, foley, ambience, voiceover …"
+        },
+        "description": {
+          "type": "string"
+        },
+        "prompt_prefix": {
+          "type": "string"
+        },
+        "prompt_suffix": {
+          "type": "string"
+        },
+        "negative_prompt": {
+          "type": "string"
+        },
+        "recommended_model": {
+          "type": "string"
+        },
+        "default_options": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    }
+  }
+}

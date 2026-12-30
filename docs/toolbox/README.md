@@ -119,7 +119,8 @@ asset-generation pipelines:
 | Business & operations templates (invoices · receipts · letterheads · wireframes) | [`business-docs.md`](templates/visual_assets/business-docs.md) |
 | Content & branding templates (memes · thumbnails · stickers · character sheets) | [`content-branding.md`](templates/visual_assets/content-branding.md) |
 
-Generated file storage conventions: [`../assets/README.md`](../assets/README.md).
+Generated file storage: runtime assets live in `app/assets/` and `app/media/`
+(the former `docs/assets/` folder was removed in Rev. 115).
 
 ## 7. AI Media Generation Toolbox (Rev. 112)
 
@@ -130,7 +131,8 @@ The universal Python CLI & package for AI-generated media assets lives in
 |---|---|
 | Quick start, CLI reference, performance notes | [`ai_toolbox/README.md`](ai_toolbox/README.md) |
 | Step-by-step operator manual | [`ai_toolbox/GUIDE.md`](ai_toolbox/GUIDE.md) |
-| Machine-readable manifest | [`ai_toolbox/TOOL_MANIFEST.json`](ai_toolbox/TOOL_MANIFEST.json) |
+| Combined project config (requirements + presets + manifest) | [`ai_toolbox/config/configproject.confproject.json`](ai_toolbox/config/configproject.confproject.json) |
+| All JSON configs (config.json, schema, templates, project config) | [`ai_toolbox/config/`](ai_toolbox/config/) |
 
-Key commands: `python -m docs.toolbox.ai_toolbox --help` · `config-ui` ·
+Key commands: `python3 -m docs.toolbox.ai_toolbox --help` · `config-ui` ·
 `status` · `menu` · `generate` · `generate-batch` · `optimize` · `import`.

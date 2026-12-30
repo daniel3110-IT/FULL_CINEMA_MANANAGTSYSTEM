@@ -42,7 +42,7 @@ PHP_GLOBS = [
     "app/controllers/*.php",
     "app/views/*.php",
     "app/api/*.php",
-    "app/cli/*.php",
+    "dev_and_test/tes_seed/*.php",
 ]
 # Rev. 46: dev/test assets consolidated under dev_and_test/ (compat symlinks at
 # the old paths keep `python3 dev_and_test/tools_dev/code_audit.py` working from the repo root).

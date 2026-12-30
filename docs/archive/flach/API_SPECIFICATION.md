@@ -117,7 +117,7 @@ Sondervorstellungen/Events (VEVENT) and cinema tasks (VTODO) via CalDAV PUT
 
 Error shape (503): `{"fehler": "LDAP nicht verfügbar: …", "code": 503}`.
 Write operations (Konto anlegen, Gruppenzuweisung) happen via CLI
-(`app/cli/iam_sync.php`) or directly in LDAP, deliberately **not** in the
+(`dev_and_test/tes_seed/iam_sync.php`) or directly in LDAP, deliberately **not** in the
 read-only v1 API. The former `admin_ldap.php` page was removed in Rev. 41.
 
 ## 5. Non-goals

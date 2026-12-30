@@ -83,8 +83,8 @@ ignored) · `app/receipts/`, `app/backups/` (ignored) · `dev_and_test/docker_co
 
 ### 2.3 Code-side data (versioned)
 
-`app/sql/cinehausdb.sql` (schema **+ static catalogue seed**) · `app/cli/install_clean.php`
-(Mode A) · `app/cli/seed_all.php` (10-seeder chain) · `seed_massive.php`, `seed_rev85.php`
+`app/sql/cinehausdb.sql` (schema **+ static catalogue seed**) · `dev_and_test/tes_seed/install_clean.php`
+(Mode A) · `dev_and_test/tes_seed/seed_all.php` (10-seeder chain) · `seed_massive.php`, `seed_rev85.php`
 (7 modules) · `database/seeds/dev_test/sql/*.sql` + `seed_manifest.json` (Mode B, never prod) ·
 `app/tools/generate_sql_seeds.py` · `app/knowledge/*.md`.
 
@@ -122,7 +122,7 @@ optional `database/seeds/dev_test/sql/01_seed_accounts.sql` + `02_seed_bulk.sql`
 
 - **Never** run `demo.sh`/`test_reset.sh`/truncation against prod. Purges are human-runbook
   steps (AGENTS.md §2e — AI sessions never reach production).
-- Prod database dumps: `app/cli/backup.php` (`.sql` dumps land in `app/backups/`, gitignored);
+- Prod database dumps: `dev_and_test/tes_seed/backup.php` (`.sql` dumps land in `app/backups/`, gitignored);
   backup/restore runbooks: `docs/guides/operations/backup_recovery.md`, `safe_updates.md`.
 
 ## 4. Re-initialising clean master data (Production-ready)
@@ -135,7 +135,7 @@ optional `database/seeds/dev_test/sql/01_seed_accounts.sql` + `02_seed_bulk.sql`
 all demo/test rows skipped):
 
 ```bash
-php app/cli/install_clean.php --login='<admin>' --password='<min-10-chars>'
+php dev_and_test/tes_seed/install_clean.php --login='<admin>' --password='<min-10-chars>'
 # container: docker exec cinehaus-web php cli/install_clean.php --login=… --password=…
 ```
 

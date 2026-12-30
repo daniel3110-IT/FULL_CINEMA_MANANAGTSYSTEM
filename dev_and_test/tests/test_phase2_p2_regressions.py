@@ -147,7 +147,7 @@ class DevopsP2Test(unittest.TestCase):
         self.assertNotIn("Nextcloud 30-apache", dc)
 
     def test_dv11_backup_dir_override(self) -> None:
-        self.assertIn("KINO_BACKUP_DIR", src("app/cli/backup.php"))
+        self.assertIn("KINO_BACKUP_DIR", src("dev_and_test/tes_seed/backup.php"))
 
 
 class UiP2Test(unittest.TestCase):

@@ -44,15 +44,10 @@ function service_launcher_katalog(): array
             'gruppe' => 'internal',
             'sso'   => true,
         ],
-        'pos_kiosk' => [
-            'label' => ['POS Kiosk (Kassensystem)', 'POS kiosk (box office)'],
-            'desc'  => ['Kassensystem für Vorverkauf und Tagesgeschäft', 'Box office for pre-sales and daily business'],
-            'url'   => service_url('pos_kiosk') . '/',
-            'icon'  => 'ticket',
-            'permission' => 'pos.use',
-            'gruppe' => 'internal',
-            'sso'   => true,
-        ],
+        // Rev. 114 (follow-up): the old "POS Kiosk (Kassensystem)" (pos_kiosk) and
+        // "Kino-Display / Foyer-TV" (kino_display) launcher entries were removed —
+        // new POS/display instances are launched via the "Neue Instanz starten"
+        // tiles inside "Interne Dienste & Apps" (seite('pos') / seite('display')).
         'cinema_control' => [
             'label' => ['CinemaControlSystem Center', 'CinemaControlSystem Center'],
             'desc'  => ['Technik- und Vorführungssteuerung', 'Technical & screening control'],
@@ -61,16 +56,6 @@ function service_launcher_katalog(): array
             'permission' => 'cinema_control',
             'gruppe' => 'internal',
             'sso'   => true,
-        ],
-        'kino_display' => [
-            'label' => ['Kino-Display / Foyer-TV', 'Cinema display / Foyer TV'],
-            'desc'  => ['Öffentliches Digital-Signage-Display – ohne Login', 'Public digital signage display – no login'],
-            'url'   => service_url('kiosk_display') . '/?seite=display',
-            'icon'  => 'image',
-            'permission' => null,
-            'gruppe' => 'internal',
-            'sso'   => false,
-            'newtab' => true,
         ],
         'nextcloud' => [
             'label' => ['Nextcloud 35 (Groupware & Dateien)', 'Nextcloud 35 (groupware & files)'],

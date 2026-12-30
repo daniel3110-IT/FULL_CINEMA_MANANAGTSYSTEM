@@ -253,14 +253,19 @@ function poster_lokal_speichern(int $id, string $titel, string $bildUrl): ?strin
 
 /**
  * Generate a placeholder SVG for a film when no original poster exists:
- * media/movies/poster/<slug>_placeholder.svg (Rev. 14, Kundenwunsch).
+ * media/movies/placeholderposter/<slug>_placeholder.svg (Rev. 113: placeholder
+ * posters live in placeholderposter/; Rev. 14 path kept as legacy fallback).
  * @return string|null Relative web path or null.
  */
 function platzhalter_anlegen(int $id, string $titel, string $genre): ?string
 {
     require_once __DIR__ . '/../includes/poster.php';
-    $rel = 'media/movies/poster/' . film_slug($titel) . '_placeholder.svg';
-    if (file_put_contents(__DIR__ . '/../' . $rel, platzhalter_svg($titel, $genre, $id)) === false) {
+    $rel  = 'media/movies/placeholderposter/' . film_slug($titel) . '_placeholder.svg';
+    $ziel = __DIR__ . '/../' . $rel;
+    if (!is_dir(dirname($ziel))) {
+        @mkdir(dirname($ziel), 0775, true);
+    }
+    if (file_put_contents($ziel, platzhalter_svg($titel, $genre, $id)) === false) {
         return null;
     }
     return $rel;

@@ -5,9 +5,9 @@
  * Placeholder as SVG with deterministic gradient (from the film ID).
  *
  * Aufruf:  php tools/generate_poster.php
- * Ausgabe: media/movies/poster/<film-slug>_placeholder.svg (idempotent)
- *          – films with <slug>_original.<ext> are SKIPPED (real
- *            Poster hat Vorrang, Rev. 14).
+ * Ausgabe: media/movies/placeholderposter/<film-slug>_placeholder.svg (idempotent,
+ *          Rev. 113: placeholder posters live in placeholderposter/) –
+ *          films with <slug>_original.<ext> are SKIPPED (real Poster hat Vorrang).
  *
  * Die SVG-Erzeugung liegt zentral in includes/poster.php::platzhalter_svg()
  * (shared with tools/fetch_posters.php and the admin area).
@@ -23,7 +23,8 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/../db.php';
 require __DIR__ . '/../includes/poster.php';
 
-$verzeichnis = __DIR__ . '/../media/movies/poster';
+$originalVerzeichnis = __DIR__ . '/../media/movies/poster';
+$verzeichnis = __DIR__ . '/../media/movies/placeholderposter';
 if (!is_dir($verzeichnis) && !mkdir($verzeichnis, 0775, true) && !is_dir($verzeichnis)) {
     fwrite(STDERR, "Verzeichnis konnte nicht angelegt werden: $verzeichnis\n");
     exit(1);
@@ -42,7 +43,7 @@ while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
     // Original poster present? → do not generate a placeholder (real takes precedence).
     $hatOriginal = false;
     foreach (POSTER_FORMATE as $ext) {
-        if (is_file($verzeichnis . '/' . $slug . '_original.' . $ext)) {
+        if (is_file($originalVerzeichnis . '/' . $slug . '_original.' . $ext)) {
             $hatOriginal = true;
             break;
         }
@@ -58,7 +59,7 @@ while ($film = $res->fetch(PDO::FETCH_ASSOC)) {
 }
 
 printf(
-    "%d Platzhalter nach media/movies/poster/ geschrieben (%d Filme haben ein Original-Poster, übersprungen).\n",
+    "%d Platzhalter nach media/movies/placeholderposter/ geschrieben (%d Filme haben ein Original-Poster, übersprungen).\n",
     $anzahl,
     $uebersprungen
 );

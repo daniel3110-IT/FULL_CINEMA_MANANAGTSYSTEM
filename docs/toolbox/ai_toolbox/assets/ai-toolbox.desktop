@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.4
+Name=AI Toolbox
+Comment=CINEHAUS AI Media Generation Toolbox
+Exec=@LAUNCHER@
+Icon=@ICON@
+Terminal=false
+Categories=AudioVideo;AudioVideoEditing;
+StartupNotify=true
+StartupWMClass=ai-toolbox

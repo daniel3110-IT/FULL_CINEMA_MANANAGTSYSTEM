@@ -2,7 +2,7 @@
 
 /**
  * Rev. 109: Unified interactive map data — CINEHAUS Frankfurt
- * (Kinogasse 1, 60311 Frankfurt am Main · 4.5 ha / 45,000 m²).
+ * (Altenhöferallee, 60438 Frankfurt-Nord-West · 4.5 ha / 45,000 m²).
  *
  * Coordinate grid: 250 m × 180 m (viewBox="0 0 250 180", 1 SVG unit = 1 metre).
  * Single source of truth for the visitor map (galerie → Lageplan), the

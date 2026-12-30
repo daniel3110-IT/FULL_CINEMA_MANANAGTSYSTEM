@@ -84,11 +84,11 @@ class Rev85LibsTest(unittest.TestCase):
 
 class Rev85SeedSuiteTest(unittest.TestCase):
     def test_seed_modules(self):
-        for f in ["app/cli/seed_rev85.php", "app/cli/seed_rev85/_common.php",
-                  "app/cli/seed_rev85/ldap_staff.php", "app/cli/seed_rev85/customers_orgs.php",
-                  "app/cli/seed_rev85/fnb_catalog.php", "app/cli/seed_rev85/fanshop.php",
-                  "app/cli/seed_rev85/movies_imdb.php", "app/cli/seed_rev85/news_events.php",
-                  "app/cli/seed_rev85/hall_tech.php"]:
+        for f in ["dev_and_test/tes_seed/seed_rev85.php", "dev_and_test/tes_seed/seed_rev85/_common.php",
+                  "dev_and_test/tes_seed/seed_rev85/ldap_staff.php", "dev_and_test/tes_seed/seed_rev85/customers_orgs.php",
+                  "dev_and_test/tes_seed/seed_rev85/fnb_catalog.php", "dev_and_test/tes_seed/seed_rev85/fanshop.php",
+                  "dev_and_test/tes_seed/seed_rev85/movies_imdb.php", "dev_and_test/tes_seed/seed_rev85/news_events.php",
+                  "dev_and_test/tes_seed/seed_rev85/hall_tech.php"]:
             self.assertTrue((ROOT / f).is_file(), f)
 
     def test_file_cap(self):

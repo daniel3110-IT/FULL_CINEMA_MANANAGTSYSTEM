@@ -80,8 +80,8 @@ never finished in 10+ min); `sdxl_lcm_lora.safetensors` exists as an SDXL speed 
 | Fact | Value |
 |---|---|
 | Pinokio control plane | `http://127.0.0.1:42000` (reachable) |
-| `pterm` binary | `GET /pinokio/path/pterm` → `/home/daniel/pinokio/bin/npm/bin/pterm` |
-| ComfyUI app folder | `/home/daniel/pinokio/api/comfy/app` (model root: `app/models/`) |
+| `pterm` binary | `GET /pinokio/path/pterm` → `$HOME/pinokio/bin/npm/bin/pterm` |
+| ComfyUI app folder | `$HOME/pinokio/api/comfy/app` (model root: `app/models/`) |
 | Health probe | `GET http://127.0.0.1:8188/system_stats` → `comfyui_version 0.47.3` |
 
 Lifecycle via `pterm` (see the Pinokio skill for the exact selectors):

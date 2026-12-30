@@ -71,7 +71,7 @@ flowchart TB
 | Administration | `pages/admin_*.php` | films, cinema program, reservations, snacks, specials/deals, vouchers, users, guest book, **AI**, **knowledge**, **API & sync** — all behind `requireRolle('mgmt')` |
 | AI (Rev. 9) | `includes/ai.php`, `includes/rag.php` | OpenAI-compatible client (chat + embeddings, `KiLog`), RAG knowledge search (WikiArtikel/KiChunk, cosine similarity); keys only as env reference; **Rev. 48:** endpoint/model entered by the operator (no presets), embeddings require a dedicated embedding model (no chat-model fallback) |
 | Chat widget (Rev. 9/10) | `assets/js/chat.js` + `assets/css/chat.css`, `pages/chat_endpoint.php` | Floating dock icon (💬+"KI") on **all pages** (bottom right); slide-over panel with prompt chips, working status, stop/regenerate, source chips (`quellen` from RAG) and handover button; endpoints `chat_status`/`chat_send` (JSON, CSRF, rate limit 20/10 min); visible only when `ki_aktiv=1` |
-| REST API + sync (Rev. 9) | `api/index.php`, `includes/webhooks.php` | token auth (env `KINO_API_TOKEN`), rate limit + `ApiZugriff` log; outgoing HMAC-signed webhooks (`Webhook`/`WebhookLog`, dispatch via `cli/webhook_cron.php`) |
+| REST API + sync (Rev. 9) | `api/index.php`, `includes/webhooks.php` | token auth (env `KINO_API_TOKEN`), rate limit + `ApiZugriff` log; outgoing HMAC-signed webhooks (`Webhook`/`WebhookLog`, dispatch via `dev_and_test/tes_seed/webhook_cron.php`) |
 | Tools | `tools/`, `cli/` | code-generated assets, seeds (`seed_mgmt`, `seed_testdaten`, `seed_wissen`) and sync runs (`webhook_laeuft`, `csv_export`) — deliberately no web routes |
 
 ## 3. Data flow principles
@@ -106,7 +106,7 @@ flowchart LR
     Endpoint -->|"ki_chat()"| AI["includes/ai.php\nki_endpoint (Ollama/LM Studio/…/cloud)"]
     Endpoint -->|"ChatNachricht (session + account)"| DB[(MariaDB)]
     Admin["Administration → AI / Knowledge / API & Sync"] -.->|"configuration, indexing,\nwebhook targets"| Endpoint
-    Cron["Cron: cli/webhook_cron.php"] -->|"HMAC-POST reservierung_geaendert"| Extern["ERP / CRM / POS"]
+    Cron["Cron: dev_and_test/tes_seed/webhook_cron.php"] -->|"HMAC-POST reservierung_geaendert"| Extern["ERP / CRM / POS"]
 ```
 
 - **Switch:** `ki_aktiv` (Administration → AI) controls chat + all AI calls (emergency off).

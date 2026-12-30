@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "flags": {
+    "ldap": true,
+    "nextcloud": true,
+    "sso": true,
+    "authentik": false,
+    "payment_sim": true,
+    "mail_sim": true,
+    "pos_sim": true,
+    "llm": false,
+    "office": true,
+    "talk": true
+  }
+}

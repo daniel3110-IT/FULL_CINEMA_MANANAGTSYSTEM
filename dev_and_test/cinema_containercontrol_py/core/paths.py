@@ -63,6 +63,11 @@ def registry_file() -> Path:
     return package_dir() / "container_registry.json"
 
 
+def icons_dir() -> Path:
+    """Bundled CINEHAUS mascot icon set (generated from new_reference)."""
+    return package_dir() / "assets" / "icons"
+
+
 def _home_dir() -> Path:
     home = os.environ.get("HOME")
     return Path(home) if home else Path(os.path.expanduser("~"))

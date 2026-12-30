@@ -228,6 +228,14 @@ enum Seite: string
     // Rev. 112: POS & Display 1:n registries (kiosk lock, live preview, offline fallback).
     case AdminPosRegistry      = 'admin_pos_registry';
     case AdminDisplayRegistry  = 'admin_display_registry';
+    // Rev. 113 (wave refactor_media_data_separation, Slice P5): extension-module toggle.
+    case AdminModuleConfig     = 'admin_module_config';
+    // Rev. 114: public POS pairing entry (/pos) + public device JSON API.
+    case Pos                   = 'pos';
+    case ApiDevicePublic       = 'api_device_public';
+    // Rev. 114: Device Registration (System & Infrastruktur) + Display Configurator.
+    case AdminDeviceRegistration = 'admin_device_registration';
+    case AdminDisplayConfig      = 'admin_display_config';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
@@ -373,6 +381,13 @@ enum Seite: string
             // Rev. 112: POS & Display registries.
             self::AdminPosRegistry     => 'Management Center: Kassen-Registry – CINEHAUS',
             self::AdminDisplayRegistry => 'Management Center: Display-Registry – CINEHAUS',
+            // Rev. 113 (Slice P5): extension modules on/off.
+            self::AdminModuleConfig    => 'Management Center: Modul-Konfiguration – CINEHAUS',
+            // Rev. 114: POS pairing entry, device API, Device Registration, Display Configurator.
+            self::Pos                   => 'POS-Terminal – CINEHAUS',
+            self::ApiDevicePublic       => 'Geräte-API – CINEHAUS',
+            self::AdminDeviceRegistration => 'Management Center: Geräte-Registrierung – CINEHAUS',
+            self::AdminDisplayConfig      => 'Management Center: Display-Konfigurator – CINEHAUS',
         };
     }
 }
@@ -442,6 +457,15 @@ $GLOBALS['CINEHAUS_SEITE'] = $gueltig ? $seite->value : '';
 // (Single Source of Truth: seiten_recht_map(); unbekannte admin_*-Routen → 403).
 if ($gueltig) {
     route_guard($roh);
+}
+// Rev. 113 (wave refactor_media_data_separation, Slice P5): extension-module
+// route gate — routes of a DEACTIVATED module answer 404 (module_registry.php).
+// Active only when the `modules` table exists (legacy DBs keep full access).
+if ($gueltig && is_file(__DIR__ . '/modules/module_registry.php')) {
+    require_once __DIR__ . '/modules/module_registry.php';
+    if (module_db_rows() !== [] && !module_route_allowed($roh)) {
+        $gueltig = false;
+    }
 }
 // Rev. 41: current route for layout/active states (header, admin panel).
 $aktiv = $gueltig ? $seite->value : '';
@@ -547,6 +571,19 @@ if ($gueltig && $roh === 'display') {
     exit;
 }
 
+// Rev. 114: standalone zero-auth POS terminal pairing shell (/pos).
+if ($gueltig && $roh === 'pos') {
+    include __DIR__ . '/pages/pos.php';
+    exit;
+}
+
+// Rev. 114: PUBLIC device JSON API (register/status/heartbeat/config) —
+// dispatched before the layout so the response is pure JSON, no token.
+if ($gueltig && $roh === 'api_device_public') {
+    include __DIR__ . '/pages/api_device_public.php';
+    exit;
+}
+
 // Rev. 107: protected signage JSON API (screens/pairing/playlist/live ops).
 if ($gueltig && $roh === 'admin_signage' && isset($_GET['api'])) {
     include __DIR__ . '/pages/admin_signage_api.php';
@@ -631,6 +668,10 @@ $adminShellRoutes = [
     'admin_site_map', 'admin_floor_plans',
     // Rev. 112: POS & Display 1:n registries.
     'admin_pos_registry', 'admin_display_registry',
+    // Rev. 113 (Slice P5): extension modules on/off.
+    'admin_module_config',
+    // Rev. 114: Device Registration + Display Configurator in the panel shell.
+    'admin_device_registration', 'admin_display_config',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

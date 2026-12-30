@@ -19,13 +19,14 @@
 | `mascots/kids/` | Dedicated kids' version (softer proportions, playful colors) |
 | `vectors/` | Clean vector logos, fake-brand marks, scalable outlines (.svg/.eps) |
 | `events/` | Themed event key art (Horror Nights, Halloween, Classics, Sneak, Cult, Kids) |
+| `branding_template/` | Test/deco/fake branding seed — 20 Chehaus templates (8 icons, 4 mascot poses, 4 layouts, 4 PDFs, kebab-case). Regenerate: `php dev_and_test/tes_seed/seed_branding_templates.php` or `python3 scripts/generate_templates.py` |
 
 ## Naming conventions (binding)
 
 | Type | Pattern | Example |
 |---|---|---|
 | Poster | `poster-<seq>-<slug>.svg` / `.png` | `poster-001-horror-night-2026.svg` |
-| Mascot | `mascot-owl-<variant>.svg` | `mascot-owl-comic-action-pose1.svg` |
+| Mascot | `mascot-cinehaus-<variant>.png` (legacy `mascot-owl-*.svg` wrappers) | `mascot-cinehaus-usher-256.png` |
 | Fake brand | `logo-<brand>.svg` | `logo-fizzpop.svg` |
 | Banner | `banner-<brand>-<format>.svg` | `banner-fizzpop-horizontal.svg` |
 | Event art | `event-<type>-<seq>.svg` | `event-horror-night-001.svg` |

@@ -1,6 +1,6 @@
 # 05 — Facility Rooms (facility_rooms table)
 
-> Source: `app/cli/seed_facility.php` → table `facility_rooms`
+> Source: `dev_and_test/tes_seed/seed_facility.php` → table `facility_rooms`
 > (room_number, name, room_type, floor_level, building_section, area_sqm,
 > capacity, access_level). Admin: route `admin_facility`
 > (`app/includes/facility_lib.php`).
@@ -92,7 +92,7 @@
 
 ## DB seeding of the interactive-map data (Rev. 109/110)
 
-`app/cli/seed_interactive_map.php` (idempotent, wired into `seed_all.php`) fills the
+`dev_and_test/tes_seed/seed_interactive_map.php` (idempotent, wired into `seed_all.php`) fills the
 existing tables with the map dataset — **no schema change**:
 
 | Table | Rows | Notes |
@@ -100,4 +100,4 @@ existing tables with the map dataset — **no schema change**:
 | `facility_rooms` | 86 | room numbers `IM-<FLOOR>-<nn>` (`IM-SITE-01` … `IM-F5-05`), `name`/`name_en` from the map registry, enum-mapped `room_type`, `floor_level` (b3 −3 … f5 5, gf/site 0), `building_section`, `area_sqm`, `capacity`, `has_hall`, `coordinates_json` `{x,y,width,height}`, `access_level` |
 | `parking_spaces` | 1,235 | zones L1–L5 (136 each = 680, levels 1–5), V-UG1/V-UG2 (120 each), DIS 35, EV 25, VIP 20, MC 25, P-B1..P-B3 (70 each = 210); grid `map_coordinates_json` `{x,y}` from the 250 × 180 m plan |
 
-Run: `php app/cli/seed_interactive_map.php` (or the normal `seed_all.php` chain).
+Run: `php dev_and_test/tes_seed/seed_interactive_map.php` (or the normal `seed_all.php` chain).

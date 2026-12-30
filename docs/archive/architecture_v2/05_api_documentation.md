@@ -190,7 +190,7 @@ php dev_and_test/tests/api_smoke.php saele
 ## 5. Webhooks (write side, brief overview)
 
 Signed status notifications (HMAC-SHA256) to registered targets,
-event `reservierung_geaendert`; dispatch run: `php cli/webhook_cron.php`
+event `reservierung_geaendert`; dispatch run: `php dev_and_test/tes_seed/webhook_cron.php`
 (cron). Administration + test payload: Website → Administration → "API & Sync".
 Details: `docs/archive/architecture_v2/01_system_overview.md` (API chapter)
 and `app/includes/webhooks.php`.

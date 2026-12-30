@@ -12,12 +12,12 @@
 // Rev. 109: owner & site address come from the same Konfiguration as the footer
 // and receipts (firma_name / firma_strasse / firma_ort) — no placeholder text.
 $impName     = trim((string)konfiguration('firma_name', 'CINEHAUS Kino- und Veranstaltungs-GmbH'));
-$impStrasse  = trim((string)konfiguration('firma_strasse', 'Kinogasse 1'));
-$impOrt      = trim((string)konfiguration('firma_ort', '60311 Frankfurt am Main'));
+$impStrasse  = trim((string)konfiguration('firma_strasse', 'Altenhöferallee'));
+$impOrt      = trim((string)konfiguration('firma_ort', '60438 Frankfurt-Nord-West'));
 $impStandort = trim((string)konfiguration('standort_info_text', ''));
 if ($impName === '')    { $impName = 'CINEHAUS Kino- und Veranstaltungs-GmbH'; }
-if ($impStrasse === '') { $impStrasse = 'Kinogasse 1'; }
-if ($impOrt === '')     { $impOrt = '60311 Frankfurt am Main'; }
+if ($impStrasse === '') { $impStrasse = 'Altenhöferallee'; }
+if ($impOrt === '')     { $impOrt = '60438 Frankfurt-Nord-West'; }
 ?>
 <h2 class="ch-subtitle">Verantwortlich für den Inhalt dieser Webseite (Eigentümer):</h2>
 <address>
@@ -28,7 +28,7 @@ if ($impOrt === '')     { $impOrt = '60311 Frankfurt am Main'; }
 
 <h2 class="ch-subtitle">Standort</h2>
 <p>
-    CINEHAUS – Kinostandort <strong>Frankfurt am Main</strong><br>
+    CINEHAUS – Kinostandort <strong>Frankfurt-Nord-West</strong><br>
     <?= e($impStrasse) ?>, <?= e($impOrt) ?>
     <?php if ($impStandort !== '') : ?>
         <br><small class="ch-text-muted"><?= e($impStandort) ?></small>
@@ -41,12 +41,12 @@ if ($impOrt === '')     { $impOrt = '60311 Frankfurt am Main'; }
 
 <h2 class="ch-subtitle">Lage (OpenStreetMap)</h2>
 <div class="ch-aspect ch-aspect--wide ch-mb">
-    <iframe title="Karte: CINEHAUS Frankfurt am Main (OpenStreetMap)" loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=8.645%2C50.100%2C8.720%2C50.125&amp;layer=mapnik&amp;marker=50.110%2C8.682"
+    <iframe title="Karte: CINEHAUS Frankfurt-Nord-West (OpenStreetMap)" loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=8.620%2C50.168%2C8.648%2C50.181&amp;layer=mapnik&amp;marker=50.174%2C8.634"
             style="border:0" allowfullscreen
             referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
-<p><a href="https://www.openstreetmap.org/?mlat=50.110&amp;mlon=8.682#map=14/50.110/8.682"
+<p><a href="https://www.openstreetmap.org/?mlat=50.174&amp;mlon=8.634#map=15/50.174/8.634"
        rel="noopener" target="_blank">Größere Karte bei OpenStreetMap anzeigen</a></p>
 
 <h2 class="ch-subtitle">Haftungsausschluss</h2>

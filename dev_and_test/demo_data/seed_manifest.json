@@ -1,0 +1,1494 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-29T20:19:08",
+  "cinema_name": "CINEHAUS",
+  "total_companies": 12,
+  "total_contacts": 18,
+  "total_b2c_customers": 8,
+  "total_events": 15,
+  "total_invoices": 20,
+  "total_payments": 16,
+  "total_documents": 23,
+  "cross_references": {
+    "dolibarr": {
+      "config": {
+        "configured": true,
+        "steps": [
+          {
+            "step": "status",
+            "ok": true,
+            "detail": "{'success': {'code': 200, 'access_locked': '0', 'dolibarr_version': '24.0.4'}}"
+          },
+          {
+            "step": "company_info",
+            "ok": true,
+            "detail": "{'id': 0, 'entity': 1, 'import_key': None, 'array_options': [], 'array_languages': None, 'contacts_ids': None, 'contacts"
+          },
+          {
+            "step": "vat_rate_19",
+            "ok": false,
+            "detail": "HTTP 404: {'error': {'code': 404, 'message': 'Not Found'}, 'debug': {'source': 'Routes.php:457 at route stage', 'stages': {'success': ['get'], 'failure': ['route', 'negotiate', 'message']}}}"
+          },
+          {
+            "step": "vat_rate_7",
+            "ok": false,
+            "detail": "HTTP 404: {'error': {'code': 404, 'message': 'Not Found'}, 'debug': {'source': 'Routes.php:457 at route stage', 'stages': {'success': ['get'], 'failure': ['route', 'negotiate', 'message']}}}"
+          },
+          {
+            "step": "module_projet",
+            "ok": false,
+            "detail": "HTTP 404: {'error': {'code': 404, 'message': 'Not Found'}, 'debug': {'source': 'Routes.php:457 at route stage', 'stages': {'success': ['get'], 'failure': ['route', 'negotiate', 'message']}}}"
+          },
+          {
+            "step": "module_commande",
+            "ok": false,
+            "detail": "HTTP 404: {'error': {'code': 404, 'message': 'Not Found'}, 'debug': {'source': 'Routes.php:457 at route stage', 'stages': {'success': ['get'], 'failure': ['route', 'negotiate', 'message']}}}"
+          },
+          {
+            "step": "module_facture",
+            "ok": false,
+            "detail": "HTTP 404: {'error': {'code': 404, 'message': 'Not Found'}, 'debug': {'source': 'Routes.php:457 at route stage', 'stages': {'success': ['get'], 'failure': ['route', 'negotiate', 'message']}}}"
+          }
+        ],
+        "soft_failures": [
+          "vat_rate_19",
+          "vat_rate_7",
+          "module_projet",
+          "module_commande",
+          "module_facture"
+        ]
+      },
+      "thirdparties": [
+        {
+          "local_id": 1000,
+          "dolibarr_id": 1,
+          "name": "Nordlicht Filmverleih GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1001,
+          "dolibarr_id": 2,
+          "name": "Alsterlicht Filmvertrieb GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1002,
+          "dolibarr_id": 3,
+          "name": "Hanseatische Filmverleih KG",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1003,
+          "dolibarr_id": 4,
+          "name": "ElbCatering Hamburg GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1004,
+          "dolibarr_id": 5,
+          "name": "Goldmarie Eventcatering GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1005,
+          "dolibarr_id": 6,
+          "name": "Hafenküche Catering & Events e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1006,
+          "dolibarr_id": 7,
+          "name": "Eventwerk Hamburg GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1007,
+          "dolibarr_id": 8,
+          "name": "Lichtblick Veranstaltungsmanagement GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1008,
+          "dolibarr_id": 9,
+          "name": "NordEvent Agentur e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1009,
+          "dolibarr_id": 10,
+          "name": "KinoTech Nord GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1010,
+          "dolibarr_id": 11,
+          "name": "Projektionsdienst Altona e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1011,
+          "dolibarr_id": 12,
+          "name": "Licht & Ton Hamburg GmbH",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "contacts": [
+        {
+          "local_id": 2000,
+          "dolibarr_id": 1,
+          "name": "Paul Krüger",
+          "company_local_id": 1000,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2001,
+          "dolibarr_id": 2,
+          "name": "Sophie Meyer",
+          "company_local_id": 1000,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2002,
+          "dolibarr_id": 3,
+          "name": "Katharina Lange",
+          "company_local_id": 1001,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2003,
+          "dolibarr_id": 4,
+          "name": "Jonas Richter",
+          "company_local_id": 1001,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2004,
+          "dolibarr_id": 5,
+          "name": "Sophie Schulz",
+          "company_local_id": 1002,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2005,
+          "dolibarr_id": 6,
+          "name": "Sarah Wagner",
+          "company_local_id": 1003,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2006,
+          "dolibarr_id": 7,
+          "name": "Tobias Krüger",
+          "company_local_id": 1003,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2007,
+          "dolibarr_id": 8,
+          "name": "Monika Schmitt",
+          "company_local_id": 1004,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2008,
+          "dolibarr_id": 9,
+          "name": "Claudia Werner",
+          "company_local_id": 1005,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2009,
+          "dolibarr_id": 10,
+          "name": "Sarah Schulz",
+          "company_local_id": 1005,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2010,
+          "dolibarr_id": 11,
+          "name": "Nicole Neumann",
+          "company_local_id": 1006,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2011,
+          "dolibarr_id": 12,
+          "name": "Anna Werner",
+          "company_local_id": 1006,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2012,
+          "dolibarr_id": 13,
+          "name": "Lea Schmidt",
+          "company_local_id": 1007,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2013,
+          "dolibarr_id": 14,
+          "name": "Sabine Meier",
+          "company_local_id": 1007,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2014,
+          "dolibarr_id": 15,
+          "name": "Sabine Hofmann",
+          "company_local_id": 1008,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2015,
+          "dolibarr_id": 16,
+          "name": "Finn Zimmermann",
+          "company_local_id": 1009,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2016,
+          "dolibarr_id": 17,
+          "name": "Petra Schmidt",
+          "company_local_id": 1010,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 2017,
+          "dolibarr_id": 18,
+          "name": "Hannah Schäfer",
+          "company_local_id": 1011,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "projects": [
+        {
+          "local_id": 3000,
+          "dolibarr_id": 1,
+          "title": "Premiere: Der letzte Tango in Altona",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3001,
+          "dolibarr_id": 2,
+          "title": "Sommeropenair: Klassiker unter Sternen",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3002,
+          "dolibarr_id": 3,
+          "title": "IMAX-Special: Wüste atmet",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3003,
+          "dolibarr_id": 4,
+          "title": "Schulvorstellung: Die unendliche Geschichte",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3004,
+          "dolibarr_id": 5,
+          "title": "Corporate Event: Jahresabschluss-Veranstaltung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3005,
+          "dolibarr_id": 6,
+          "title": "Filmreihe: Norddeutsches Kino der 60er",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3006,
+          "dolibarr_id": 7,
+          "title": "Special Screening: Regisseur im Gespräch",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3007,
+          "dolibarr_id": 8,
+          "title": "Stummfilmgala mit Live-Begleitung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3008,
+          "dolibarr_id": 9,
+          "title": "Kino & Kulinarik: Weinprobe mit Film",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3009,
+          "dolibarr_id": 10,
+          "title": "Kinderkino: Animationsfilm-Matinée",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3010,
+          "dolibarr_id": 11,
+          "title": "Retro-Abend: DDR-Kino-Klassiker",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3011,
+          "dolibarr_id": 12,
+          "title": "Filmfestival-Highlight: Berlinale-Besten",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3012,
+          "dolibarr_id": 13,
+          "title": "Gala-Vorstellung: 25 Jahre CINEHAUS",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3013,
+          "dolibarr_id": 14,
+          "title": "Dokumentarfilm-Abend: Hamburg im Wandel",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 3014,
+          "dolibarr_id": 15,
+          "title": "Mitternachtsvorstellung: Kultfilme der 80er",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "invoices": [
+        {
+          "local_id": 5000,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0001",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5001,
+          "dolibarr_id": 1,
+          "ref": "RE-2026-0002",
+          "total_gross": 1642.27,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5002,
+          "dolibarr_id": 2,
+          "ref": "RE-2026-0003",
+          "total_gross": 1804.48,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5003,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0004",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5004,
+          "dolibarr_id": 3,
+          "ref": "RE-2026-0005",
+          "total_gross": 6344.46,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5005,
+          "dolibarr_id": 4,
+          "ref": "RE-2026-0006",
+          "total_gross": 1284.8,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5006,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0007",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5007,
+          "dolibarr_id": 5,
+          "ref": "RE-2026-0008",
+          "total_gross": 1765.33,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5008,
+          "dolibarr_id": 6,
+          "ref": "RE-2026-0009",
+          "total_gross": 713.06,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5009,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0010",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5010,
+          "dolibarr_id": 7,
+          "ref": "RE-2026-0011",
+          "total_gross": 1227.46,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5011,
+          "dolibarr_id": 8,
+          "ref": "RE-2026-0012",
+          "total_gross": 5629.03,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5012,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0013",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5013,
+          "dolibarr_id": 9,
+          "ref": "RE-2026-0014",
+          "total_gross": 626.2,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5014,
+          "dolibarr_id": 10,
+          "ref": "RE-2026-0015",
+          "total_gross": 1810.35,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5015,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0016",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5016,
+          "dolibarr_id": 11,
+          "ref": "RE-2026-0017",
+          "total_gross": 4812.36,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5017,
+          "dolibarr_id": 12,
+          "ref": "RE-2026-0018",
+          "total_gross": 2663.23,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5018,
+          "dolibarr_id": null,
+          "ref": "RE-2026-0019",
+          "ok": false,
+          "error": "no thirdparty mapping (B2C client)"
+        },
+        {
+          "local_id": 5019,
+          "dolibarr_id": 13,
+          "ref": "RE-2026-0020",
+          "total_gross": 4134.02,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "products": [
+        {
+          "ref": "GASTRO-AL-001",
+          "label": "Pils 0,33 l",
+          "dolibarr_id": "106",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-AL-002",
+          "label": "Weißbier 0,5 l",
+          "dolibarr_id": "107",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-AL-003",
+          "label": "Radler 0,33 l",
+          "dolibarr_id": "108",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-AL-004",
+          "label": "Rotwein 0,15 l",
+          "dolibarr_id": "109",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-AL-005",
+          "label": "Weißwein 0,15 l",
+          "dolibarr_id": "110",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-AL-006",
+          "label": "Sekt 0,1 l",
+          "dolibarr_id": "111",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-001",
+          "label": "Kaffee 0,2 l",
+          "dolibarr_id": "100",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-002",
+          "label": "Cappuccino 0,2 l",
+          "dolibarr_id": "101",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-003",
+          "label": "Latte Macchiato 0,3 l",
+          "dolibarr_id": "102",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-004",
+          "label": "Schwarztee 0,2 l",
+          "dolibarr_id": "103",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-005",
+          "label": "Kräutertee 0,2 l",
+          "dolibarr_id": "104",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-HG-006",
+          "label": "Heiße Schokolade 0,2 l",
+          "dolibarr_id": "105",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-001",
+          "label": "Cola 0,5 l",
+          "dolibarr_id": "93",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-002",
+          "label": "Cola light 0,5 l",
+          "dolibarr_id": "94",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-003",
+          "label": "Orangenlimonade 0,5 l",
+          "dolibarr_id": "95",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-004",
+          "label": "Zitronenlimonade 0,5 l",
+          "dolibarr_id": "96",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-005",
+          "label": "Mineralwasser still 0,5 l",
+          "dolibarr_id": "97",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-006",
+          "label": "Apfelschorle 0,5 l",
+          "dolibarr_id": "98",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-KG-007",
+          "label": "Eistee Pfirsich 0,5 l",
+          "dolibarr_id": "99",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-001",
+          "label": "Popcorn klassisch (klein)",
+          "dolibarr_id": "81",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-002",
+          "label": "Popcorn klassisch (groß)",
+          "dolibarr_id": "82",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-003",
+          "label": "Popcorn mit Butter (groß)",
+          "dolibarr_id": "83",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-004",
+          "label": "Nachos mit Käsesauce",
+          "dolibarr_id": "84",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-005",
+          "label": "Tortilla-Chips gesalzen",
+          "dolibarr_id": "85",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-PO-006",
+          "label": "Snack-Mix (Erdnüsse, Cashew, Salzgebäck)",
+          "dolibarr_id": "86",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-001",
+          "label": "Fruchtgummis (Tüte)",
+          "dolibarr_id": "87",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-002",
+          "label": "Schokolinsen (Becher)",
+          "dolibarr_id": "88",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-003",
+          "label": "Vollmilch-Schokoriegel",
+          "dolibarr_id": "89",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-004",
+          "label": "Salzige Lakritz (Tüte)",
+          "dolibarr_id": "90",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-005",
+          "label": "Waffeleis-Schokolade",
+          "dolibarr_id": "91",
+          "ok": true
+        },
+        {
+          "ref": "GASTRO-SW-006",
+          "label": "Bonbons bunt (Tüte)",
+          "dolibarr_id": "92",
+          "ok": true
+        }
+      ]
+    },
+    "invoice_ninja": {
+      "clients": [
+        {
+          "local_id": 1000,
+          "ninja_id": "MVyb8mdvAZ",
+          "name": "Nordlicht Filmverleih GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1001,
+          "ninja_id": "VWPe9xdLyw",
+          "name": "Alsterlicht Filmvertrieb GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1002,
+          "ninja_id": "QnXe0vbxrL",
+          "name": "Hanseatische Filmverleih KG",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1003,
+          "ninja_id": "WjnegJYdwZ",
+          "name": "ElbCatering Hamburg GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1004,
+          "ninja_id": "VolejRRejN",
+          "name": "Goldmarie Eventcatering GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1005,
+          "ninja_id": "WpmbkR5azJ",
+          "name": "Hafenküche Catering & Events e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1006,
+          "ninja_id": "OpnelY5aKB",
+          "name": "Eventwerk Hamburg GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1007,
+          "ninja_id": "wMvbmZOdYA",
+          "name": "Lichtblick Veranstaltungsmanagement GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1008,
+          "ninja_id": "4open5Rd7A",
+          "name": "NordEvent Agentur e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1009,
+          "ninja_id": "WJxbo2jagw",
+          "name": "KinoTech Nord GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1010,
+          "ninja_id": "k8mepY2aMy",
+          "name": "Projektionsdienst Altona e.K.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 1011,
+          "ninja_id": "l4zbqx2apr",
+          "name": "Licht & Ton Hamburg GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4000,
+          "ninja_id": "yMYerkEaOB",
+          "name": "Alster & Partner Werbeagentur GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4001,
+          "ninja_id": "gl9av2maG1",
+          "name": "Nordwind Logistik GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4002,
+          "ninja_id": "7LDdwpRe1Y",
+          "name": "HanseWerk IT Solutions GmbH",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4003,
+          "ninja_id": "JX7axk9eyv",
+          "name": "ElbSegel Sportverein e.V.",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4004,
+          "ninja_id": "kzPdyP7bQr",
+          "name": "Kanzlei Bergmann & Kollegen",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4005,
+          "ninja_id": "mxkazpYdJ0",
+          "name": "Nordstern Versicherungsmakler AG",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4006,
+          "ninja_id": "4w9aADOevM",
+          "name": "Schlosserei & Metallbau Timm",
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 4007,
+          "ninja_id": "X46dBBXd79",
+          "name": "Reederei Nordstern GmbH",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "invoices": [
+        {
+          "local_id": 5000,
+          "ninja_id": "4y1aKReQGw",
+          "number": "RE-2026-0001",
+          "total_gross": 823.56,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5001,
+          "ninja_id": "q9wdLwbjPX",
+          "number": "RE-2026-0002",
+          "total_gross": 1642.27,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5002,
+          "ninja_id": "7N1aMAaWmp",
+          "number": "RE-2026-0003",
+          "total_gross": 1804.48,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5003,
+          "ninja_id": "QJ0dN6dLOv",
+          "number": "RE-2026-0004",
+          "total_gross": 737.63,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5004,
+          "ninja_id": "z3YaOpbxql",
+          "number": "RE-2026-0005",
+          "total_gross": 6344.46,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5005,
+          "ninja_id": "mWZdPwbKgR",
+          "number": "RE-2026-0006",
+          "total_gross": 1284.8,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5006,
+          "ninja_id": "LYqaQlenjk",
+          "number": "RE-2026-0007",
+          "total_gross": 3259.64,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5007,
+          "ninja_id": "JAPdRqbGyO",
+          "number": "RE-2026-0008",
+          "total_gross": 1765.33,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5008,
+          "ninja_id": "Oy5eVMdEP4",
+          "number": "RE-2026-0009",
+          "total_gross": 713.06,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5009,
+          "ninja_id": "rlNbWJayg5",
+          "number": "RE-2026-0010",
+          "total_gross": 2076.6,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5010,
+          "ninja_id": "kQBeXWdyK8",
+          "number": "RE-2026-0011",
+          "total_gross": 1227.46,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5011,
+          "ninja_id": "W4QbYKezqM",
+          "number": "RE-2026-0012",
+          "total_gross": 5629.03,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5012,
+          "ninja_id": "joQeZJepZV",
+          "number": "RE-2026-0013",
+          "total_gross": 1090.6,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5013,
+          "ninja_id": "EKQe1RaJYv",
+          "number": "RE-2026-0014",
+          "total_gross": 626.2,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5014,
+          "ninja_id": "yJrb2KdWLD",
+          "number": "RE-2026-0015",
+          "total_gross": 1810.35,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5015,
+          "ninja_id": "GELe3Mb698",
+          "number": "RE-2026-0016",
+          "total_gross": 1548.89,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5016,
+          "ninja_id": "KGRb41dBLZ",
+          "number": "RE-2026-0017",
+          "total_gross": 4812.36,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5017,
+          "ninja_id": "qM7e5Ba2vp",
+          "number": "RE-2026-0018",
+          "total_gross": 2663.23,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5018,
+          "ninja_id": "QK9b6nbEvY",
+          "number": "RE-2026-0019",
+          "total_gross": 1495.41,
+          "ok": true,
+          "error": null
+        },
+        {
+          "local_id": 5019,
+          "ninja_id": "O5xe7jd7rJ",
+          "number": "RE-2026-0020",
+          "total_gross": 4134.02,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "payments": [
+        {
+          "invoice_local_id": 5000,
+          "invoice_ninja_id": "4y1aKReQGw",
+          "amount": 823.56,
+          "date": "2026-01-24",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5001,
+          "invoice_ninja_id": "q9wdLwbjPX",
+          "amount": 1642.27,
+          "date": "2026-02-11",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5002,
+          "invoice_ninja_id": "7N1aMAaWmp",
+          "amount": 1804.48,
+          "date": "2026-02-18",
+          "method": "SEPA-Lastschrift",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5003,
+          "invoice_ninja_id": "QJ0dN6dLOv",
+          "amount": 545.85,
+          "date": "2026-02-20",
+          "method": "SEPA-Lastschrift",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5004,
+          "invoice_ninja_id": "z3YaOpbxql",
+          "ok": true,
+          "status": "unpaid (kept open)"
+        },
+        {
+          "invoice_local_id": 5005,
+          "invoice_ninja_id": "mWZdPwbKgR",
+          "amount": 1284.8,
+          "date": "2026-03-10",
+          "method": "Kreditkarte",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5006,
+          "invoice_ninja_id": "LYqaQlenjk",
+          "amount": 3259.64,
+          "date": "2026-03-20",
+          "method": "Barzahlung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5007,
+          "invoice_ninja_id": "JAPdRqbGyO",
+          "amount": 1765.33,
+          "date": "2026-03-28",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5008,
+          "invoice_ninja_id": "Oy5eVMdEP4",
+          "amount": 713.06,
+          "date": "2026-04-03",
+          "method": "Barzahlung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5009,
+          "invoice_ninja_id": "rlNbWJayg5",
+          "ok": true,
+          "status": "unpaid (kept open)"
+        },
+        {
+          "invoice_local_id": 5010,
+          "invoice_ninja_id": "kQBeXWdyK8",
+          "amount": 994.24,
+          "date": "2026-04-21",
+          "method": "Kreditkarte",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5011,
+          "invoice_ninja_id": "W4QbYKezqM",
+          "amount": 5629.03,
+          "date": "2026-05-01",
+          "method": "SEPA-Lastschrift",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5012,
+          "invoice_ninja_id": "joQeZJepZV",
+          "amount": 1090.6,
+          "date": "2026-05-20",
+          "method": "Barzahlung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5013,
+          "invoice_ninja_id": "EKQe1RaJYv",
+          "amount": 626.2,
+          "date": "2026-05-10",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5014,
+          "invoice_ninja_id": "yJrb2KdWLD",
+          "ok": true,
+          "status": "unpaid (kept open)"
+        },
+        {
+          "invoice_local_id": 5015,
+          "invoice_ninja_id": "GELe3Mb698",
+          "amount": 1548.89,
+          "date": "2026-05-28",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5016,
+          "invoice_ninja_id": "KGRb41dBLZ",
+          "amount": 4812.36,
+          "date": "2026-06-17",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5017,
+          "invoice_ninja_id": "qM7e5Ba2vp",
+          "amount": 2210.48,
+          "date": "2026-07-06",
+          "method": "Kreditkarte",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5018,
+          "invoice_ninja_id": "QK9b6nbEvY",
+          "amount": 1495.41,
+          "date": "2026-06-26",
+          "method": "Überweisung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "invoice_local_id": 5019,
+          "invoice_ninja_id": "O5xe7jd7rJ",
+          "ok": true,
+          "status": "unpaid (kept open)"
+        }
+      ]
+    },
+    "nextcloud": {
+      "groups": [
+        {
+          "group_id": "geschaeftsfuehrung",
+          "display_name": "Geschäftsführung",
+          "ok": true,
+          "already_exists": true,
+          "admin_added": true,
+          "error": "OCS 102: {'ocs': {'meta': {'status': 'failure', 'statuscode': 102, 'message': 'group exists', 'totalitems': '', 'itemsperpage': ''}, 'data': []}}"
+        },
+        {
+          "group_id": "theaterleitung",
+          "display_name": "Theaterleitung",
+          "ok": true,
+          "already_exists": true,
+          "admin_added": true,
+          "error": "OCS 102: {'ocs': {'meta': {'status': 'failure', 'statuscode': 102, 'message': 'group exists', 'totalitems': '', 'itemsperpage': ''}, 'data': []}}"
+        },
+        {
+          "group_id": "vertrieb_events",
+          "display_name": "Vertrieb Events",
+          "ok": true,
+          "already_exists": true,
+          "admin_added": true,
+          "error": "OCS 102: {'ocs': {'meta': {'status': 'failure', 'statuscode': 102, 'message': 'group exists', 'totalitems': '', 'itemsperpage': ''}, 'data': []}}"
+        },
+        {
+          "group_id": "buchhaltung",
+          "display_name": "Buchhaltung",
+          "ok": true,
+          "already_exists": true,
+          "admin_added": true,
+          "error": "OCS 102: {'ocs': {'meta': {'status': 'failure', 'statuscode': 102, 'message': 'group exists', 'totalitems': '', 'itemsperpage': ''}, 'data': []}}"
+        },
+        {
+          "group_id": "technik",
+          "display_name": "Technik",
+          "ok": true,
+          "already_exists": true,
+          "admin_added": true,
+          "error": "OCS 102: {'ocs': {'meta': {'status': 'failure', 'statuscode': 102, 'message': 'group exists', 'totalitems': '', 'itemsperpage': ''}, 'data': []}}"
+        }
+      ],
+      "folders": [
+        {
+          "path": "Geschäftsführung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Geschäftsführung/Verträge",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Geschäftsführung/Budgetplanung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Theaterleitung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Theaterleitung/Veranstaltungen",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Vertrieb Events",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Vertrieb Events/Angebote",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Buchhaltung",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Buchhaltung/Rechnungen",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Technik",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "Technik/Ausstattung",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "uploads": [
+        {
+          "file": "ANGEBOT-RE-2026-0002.pdf",
+          "remote_path": "Vertrieb Events/Angebote/ANGEBOT-RE-2026-0002.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "ANGEBOT-RE-2026-0003.pdf",
+          "remote_path": "Vertrieb Events/Angebote/ANGEBOT-RE-2026-0003.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "ANGEBOT-RE-2026-0005.pdf",
+          "remote_path": "Vertrieb Events/Angebote/ANGEBOT-RE-2026-0005.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "BUCHUNG-3000.pdf",
+          "remote_path": "Vertrieb Events/Angebote/BUCHUNG-3000.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "BUCHUNG-3001.pdf",
+          "remote_path": "Vertrieb Events/Angebote/BUCHUNG-3001.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "EMAIL-ANFRAGE-3000.eml",
+          "remote_path": "Geschäftsführung/Verträge/EMAIL-ANFRAGE-3000.eml",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "EMAIL-ANFRAGE-3001.eml",
+          "remote_path": "Geschäftsführung/Verträge/EMAIL-ANFRAGE-3001.eml",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "EMAIL-LIEFERANT-1000.eml",
+          "remote_path": "Geschäftsführung/Verträge/EMAIL-LIEFERANT-1000.eml",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "EMAIL-LIEFERANT-1001.eml",
+          "remote_path": "Geschäftsführung/Verträge/EMAIL-LIEFERANT-1001.eml",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "KALKULATION-3000.xlsx",
+          "remote_path": "Buchhaltung/Rechnungen/KALKULATION-3000.xlsx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "KALKULATION-3001.xlsx",
+          "remote_path": "Buchhaltung/Rechnungen/KALKULATION-3001.xlsx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "KALKULATION-3002.xlsx",
+          "remote_path": "Buchhaltung/Rechnungen/KALKULATION-3002.xlsx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "KICKOFF-3000.pptx",
+          "remote_path": "Geschäftsführung/Budgetplanung/KICKOFF-3000.pptx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "KICKOFF-3001.pptx",
+          "remote_path": "Geschäftsführung/Budgetplanung/KICKOFF-3001.pptx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "PROTOKOLL-3000.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/PROTOKOLL-3000.docx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "PROTOKOLL-3001.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/PROTOKOLL-3001.docx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "STUNDEN-3000.xlsx",
+          "remote_path": "Buchhaltung/Rechnungen/STUNDEN-3000.xlsx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "STUNDEN-3001.xlsx",
+          "remote_path": "Buchhaltung/Rechnungen/STUNDEN-3001.xlsx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "VERANSTALTUNGSKONZEPT-3000.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/VERANSTALTUNGSKONZEPT-3000.docx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "VERANSTALTUNGSKONZEPT-3001.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/VERANSTALTUNGSKONZEPT-3001.docx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "VERANSTALTUNGSUEBERSICHT-2026.pdf",
+          "remote_path": "Vertrieb Events/Angebote/VERANSTALTUNGSUEBERSICHT-2026.pdf",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "VERTRAG-1000.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/VERTRAG-1000.docx",
+          "ok": true,
+          "error": null
+        },
+        {
+          "file": "VERTRAG-1001.docx",
+          "remote_path": "Theaterleitung/Veranstaltungen/VERTRAG-1001.docx",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "teams": [
+        {
+          "circle_id": "W5Pb9BeE9TpmF2oJsg1vsc4wKZBDnic",
+          "name": "Einlass & Gästeservice",
+          "members": 1795
+        },
+        {
+          "circle_id": "S4y6Clj3SysParSp1ywR3Emx8tNuE8N",
+          "name": "Entertainment & Freizeit",
+          "members": 54
+        },
+        {
+          "circle_id": "mcJiBuPN91PQ1elqDHkmYaKtsRgjxBB",
+          "name": "Führung & Verwaltung",
+          "members": 439
+        },
+        {
+          "circle_id": "fp7lZMjMUFWEXUSV2gqEEUOkOU96q12",
+          "name": "Gastronomie & Hospitality",
+          "members": 101
+        },
+        {
+          "circle_id": "lqxYkm21EWV6J6qHdKGvB3tfgmo6e2a",
+          "name": "Marketing, Events & B2B",
+          "members": 329
+        },
+        {
+          "circle_id": "wC2u2696i3M6VoKiGF17HYObVAyrmgf",
+          "name": "Technik, Facility & Sicherheit",
+          "members": 812
+        }
+      ]
+    }
+  }
+}

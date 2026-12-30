@@ -2,18 +2,18 @@
 
 > **Dev/Test ONLY.** Nothing in this directory may be imported into a
 > production installation. Production uses the clean install
-> (`php app/cli/install_clean.php`) — see `docs/guides/setup/quick_start.md`.
+> (`php dev_and_test/tes_seed/install_clean.php`) — see `docs/guides/setup/quick_start.md`.
 
 Two-mode initialisation (Rev. 70):
 
 | Mode | Entry point | What happens |
 |---|---|---|
-| **A — Clean / Production** | `php app/cli/install_clean.php --login=<admin> --password=<pw>` | Full DDL from `app/sql/cinehausdb.sql`, **all demo/test seed rows skipped**, initial website admin (`Rolle='mgmt'`) + DB account created. |
-| **B — Dev/Test demo data** | `php app/cli/seed_all.php` (PHP chain) and/or `sql/` files below (SQL-only path) | Populates test users, movies, showtimes, bookings, members, POS demo data, etc. |
+| **A — Clean / Production** | `php dev_and_test/tes_seed/install_clean.php --login=<admin> --password=<pw>` | Full DDL from `app/sql/cinehausdb.sql`, **all demo/test seed rows skipped**, initial website admin (`Rolle='mgmt'`) + DB account created. |
+| **B — Dev/Test demo data** | `php dev_and_test/tes_seed/seed_all.php` (PHP chain) and/or `sql/` files below (SQL-only path) | Populates test users, movies, showtimes, bookings, members, POS demo data, etc. |
 
 ## 1. PHP seeder chain (canonical, idempotent)
 
-`app/cli/seed_all.php` runs the seeders in order (each in its own PHP process):
+`dev_and_test/tes_seed/seed_all.php` runs the seeders in order (each in its own PHP process):
 
 | Seeder | Content | Fixed ID band |
 |---|---|---|
@@ -53,7 +53,7 @@ The generator is covered by `dev_and_test/tests/test_sql_seeds.py`.
 
 ```bash
 # PHP chain (host or container):
-php app/cli/seed_all.php
+php dev_and_test/tes_seed/seed_all.php
 docker exec cinehaus-web php cli/seed_all.php
 
 # SQL-only path (clean DB first):
@@ -70,11 +70,11 @@ machine-readable for tooling (Control Center, CI, future Testcontainers).
 
 ## 5. Additional seed orchestrators (Rev. 71–85)
 
-- `php app/cli/seed_massive.php` — massive deterministic dataset (customers 50000+,
+- `php dev_and_test/tes_seed/seed_massive.php` — massive deterministic dataset (customers 50000+,
   LDAP staff 80000+, F&B 90000+, movies 95000+; bands in `seed_manifest.json`).
-- `php app/cli/seed_rev85.php [--only=a,b] [--reset]` — Rev. 85 modules: `ldap_staff`,
+- `php dev_and_test/tes_seed/seed_rev85.php [--only=a,b] [--reset]` — Rev. 85 modules: `ldap_staff`,
   `customers_orgs`, `fnb_catalog`, `fanshop`, `movies_imdb`, `news_events`, `hall_tech`.
-- `php app/cli/seed_sim_test_data.php [--benutzer=N]` — payment/receipt simulation
+- `php dev_and_test/tes_seed/seed_sim_test_data.php [--benutzer=N]` — payment/receipt simulation
   records (optional, not part of the `seed_all.php` chain).
 - Note: the `seed_all.php` header docblock still lists only 5 seeders — the actual chain
   runs 10 (table §1); docblock fix tracked in Deepdrift report 04 (B-08).

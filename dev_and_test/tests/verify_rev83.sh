@@ -56,7 +56,7 @@ run_gate "yaml checks (dev apps + prod apps + internal contract)" python3 -c \
 if [ "${SKIP_PHP:-0}" = "1" ]; then
     skip "php -l" "SKIP_PHP=1"
 elif command -v php >/dev/null 2>&1; then
-    run_gate "php -l touched Rev. 83 files" bash -c 'for f in app/includes/app_mode.php app/includes/data_gateway.php app/includes/catalog_gateway.php app/includes/booking_gateway.php app/includes/member_gateway.php app/includes/admin_gateway.php app/includes/weather.php app/api/internal.php app/cli/ensure_webadmin.php app/cli/erp_sync.php app/controllers/faq.php app/controllers/admin_erp_sync.php app/controllers/admin_shifts.php app/controllers/admin_setup.php app/index.php app/includes/auth.php; do php -l "$f" >/dev/null || exit 1; done'
+    run_gate "php -l touched Rev. 83 files" bash -c 'for f in app/includes/app_mode.php app/includes/data_gateway.php app/includes/catalog_gateway.php app/includes/booking_gateway.php app/includes/member_gateway.php app/includes/admin_gateway.php app/includes/weather.php app/api/internal.php dev_and_test/tes_seed/ensure_webadmin.php dev_and_test/tes_seed/erp_sync.php app/controllers/faq.php app/controllers/admin_erp_sync.php app/controllers/admin_shifts.php app/controllers/admin_setup.php app/index.php app/includes/auth.php; do php -l "$f" >/dev/null || exit 1; done'
 else
     skip "php -l" "php CLI absent"
 fi

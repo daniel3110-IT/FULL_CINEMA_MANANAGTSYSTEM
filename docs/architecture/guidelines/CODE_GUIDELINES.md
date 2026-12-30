@@ -36,7 +36,7 @@ flowchart TB
 | `app/pages/` | **one** file per route, filename = enum value (`admin_films.php` ↔ `'admin_films'`) | reads input, calls includes, renders HTML with `ch-*`; admin pages start with `requireRolle('mgmt')`; partials with `_` prefix (`_snack_form_fields.php`) |
 | `app/includes/` | reusable functions/classes (auth, i18n, security, integrations, secrets, payments, mail, receipt, pdf, numbers, voucher, snacks, members, poster, rss, webhooks, ai, rag, bridges, clients, header/footer) | no output except `header.php`/`footer.php`; external calls only with `integration_guard()` |
 | `app/api/` | stateless JSON endpoints | no layout, uniform error format, token from env |
-| `app/cli/` | seeds, cron, ops | header: `if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }` |
+| `dev_and_test/tes_seed/` | seeds, cron, ops | header: `if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }` |
 | `app/tools/` | generators (idempotent) | generated files are committed |
 | `app/sql/` | `cinehausdb.sql` + SQL seeds | **no** new migration files |
 | `tools/` (root) | Python host tools | stdlib + `customtkinter`, no Docker SDK |
@@ -51,8 +51,8 @@ flowchart TB
 | add a **client for an external service** | `app/includes/<service>_client.php` (`final class`) | flag in `integrations.php` docs, `integrations.example.json`, `dev_and_test/tools_dev/stack_registry.json` |
 | add a **REST endpoint** | new `case` in `app/api/index.php` | `app/api/openapi.yaml`, `05_api_documentation.md`, `api/docs/` |
 | add a **table/column** | `app/sql/cinehausdb.sql` (`CREATE TABLE IF NOT EXISTS` or guarded ALTER) | `02_data_model.md`, seeder |
-| add **test data** | `app/cli/seed_<topic>.php` with a fixed ID band | entry in `seed_all.php` |
-| add a **cron job** | `app/cli/<job>.php` | cron example in the file header, `AGENT.md` |
+| add **test data** | `dev_and_test/tes_seed/seed_<topic>.php` with a fixed ID band | entry in `seed_all.php` |
+| add a **cron job** | `dev_and_test/tes_seed/<job>.php` | cron example in the file header, `AGENT.md` |
 | add a **UI component** | `app/assets/css/components.css` (tokens only) | `DESIGN_SYSTEM.md` |
 | add **JS behaviour** | `app/assets/js/<module>.js` as ES module `export function xInit(root = document)` | import in `cinehaus.js` |
 | add an **icon** | definition in `app/tools/icon_generator.php`, then run it | commit `icons.json`/`sprite.svg` |

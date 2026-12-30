@@ -25,6 +25,7 @@ from core.transport import Transport
 from app_actions import ActionsMixin
 from app_logs import LogsMixin
 from app_tools import ToolsMixin
+from ui.app_icon import APP_ID, apply_taskbar_identity, apply_window_icon
 from ui.container_tree import ContainerTree
 from ui.drawer import Drawer
 from ui.top_bar import TopBar
@@ -36,12 +37,16 @@ class CinemaApp(LogsMixin, ToolsMixin, ActionsMixin, ctk.CTk):
     """Main window: header + container tree + logs drawer + status bar."""
 
     def __init__(self, registry: Registry):
-        super().__init__()
+        # className keeps X11/Wayland WM_CLASS from defaulting to "Tk" so the
+        # Ubuntu dock hover shows "Cinema Container Control", not "tk".
+        super().__init__(className=APP_ID)
         ctk.set_appearance_mode("dark")
         self.title(f"{paths.APP_NAME} {paths.APP_VERSION} — dev container administration")
         self.geometry("1480x960")
         self.minsize(1180, 760)
         self.configure(fg_color=theme.WINDOW_BG)
+        apply_taskbar_identity(self, APP_ID)
+        apply_window_icon(self)
         self.registry = registry
         self.model = StateModel(registry)
         self.profiles = ProfileStore.load()

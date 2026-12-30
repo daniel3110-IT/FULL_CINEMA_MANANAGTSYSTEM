@@ -3,7 +3,7 @@
     "rev": 108,
     "brand": "CINEHAUS",
     "co_brand": "Kimni und Falk",
-    "generated_by": "app/cli/seed_display_campaign.php",
+    "generated_by": "dev_and_test/tes_seed/seed_display_campaign.php",
     "renderer": "VectorCraft CLI (flatpak ai.storyteller.vectorcraft convert --width 1920)",
     "resolution": {
         "width": 1920,

@@ -3,7 +3,7 @@
 /**
  * Controller: admin_webhooks (Rev. 53, P2-1) — Webhook retry queue management.
  * Logic/state only; output: app/views/admin_webhooks.php.
- * The delivery worker already exists: app/cli/webhook_cron.php (cron every
+ * The delivery worker already exists: dev_and_test/tes_seed/webhook_cron.php (cron every
  * 5 minutes) processes the queue via webhook_queue_abarbeiten().
  * Rights: mgmt OR permission `webhooks.manage` (route_guard in index.php).
  */

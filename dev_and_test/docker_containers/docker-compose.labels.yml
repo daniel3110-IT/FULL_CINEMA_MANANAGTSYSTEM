@@ -19,11 +19,11 @@ x-cc-core-web: &cc-core-web
 x-cc-core-db: &cc-core-db
   cinehaus.group: core
   cinehaus.subgroup: databases
-x-cc-core-identity: &cc-core-identity
-  cinehaus.group: core
+x-cc-mgmt-identity: &cc-mgmt-identity
+  cinehaus.group: management
   cinehaus.subgroup: identity_sso
-x-cc-core-bus: &cc-core-bus
-  cinehaus.group: core
+x-cc-mgmt-bus: &cc-mgmt-bus
+  cinehaus.group: management
   cinehaus.subgroup: caching_bus
 x-cc-mgmt-files: &cc-mgmt-files
   cinehaus.group: management
@@ -37,21 +37,18 @@ x-cc-mgmt-mail: &cc-mgmt-mail
 x-cc-mgmt-erp: &cc-mgmt-erp
   cinehaus.group: management
   cinehaus.subgroup: erp_invoicing
-x-cc-sim-pos: &cc-sim-pos
-  cinehaus.group: simulation
-  cinehaus.subgroup: sim_pos
 
 services:
   web: { labels: *cc-core-web }
   db: { labels: *cc-core-db }
-  erp-db: { labels: *cc-core-db }
-  ldap: { labels: *cc-core-identity }
-  authentik-server: { labels: *cc-core-identity }
-  authentik-worker: { labels: *cc-core-identity }
-  authentik-db: { labels: *cc-core-identity }
-  authentik-redis: { labels: *cc-core-identity }
-  redis: { labels: *cc-core-bus }
-  mqtt: { labels: *cc-core-bus }
+  erp-db: { labels: *cc-mgmt-erp }
+  ldap: { labels: *cc-mgmt-identity }
+  authentik-server: { labels: *cc-mgmt-identity }
+  authentik-worker: { labels: *cc-mgmt-identity }
+  authentik-db: { labels: *cc-mgmt-identity }
+  authentik-redis: { labels: *cc-mgmt-identity }
+  redis: { labels: *cc-mgmt-bus }
+  mqtt: { labels: *cc-mgmt-bus }
   nextcloud: { labels: *cc-mgmt-files }
   nextcloud-db: { labels: *cc-mgmt-files }
   collabora: { labels: *cc-mgmt-files }
@@ -60,4 +57,8 @@ services:
   stalwart-mail: { labels: *cc-mgmt-mail }
   dolibarr: { labels: *cc-mgmt-erp }
   invoice-ninja: { labels: *cc-mgmt-erp }
-  pos-simulator: { labels: *cc-sim-pos }
+# Rev. 112: the old single-function `pos-simulator` service was consolidated
+# into sim-bundle-pos / sim-bundle-payment (docker-compose.sim-bundles.yml) —
+# those now carry the simulation/sim_pos labels via docker-compose.sim.labels.yml.
+# An entry here for a non-existent service would invalidate the whole merged
+# compose project ("neither an image nor a build context"), so it was removed.

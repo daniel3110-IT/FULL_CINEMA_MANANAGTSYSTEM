@@ -8,7 +8,7 @@
  * statements (`pdo()->prepare(...)->execute([...])`, `PDO::FETCH_ASSOC`,
  * `fetchAll()`, `lastInsertId()`, `rowCount()`); the former mysqli
  * compatibility shim was removed.
- * Recommended pattern: see app/cli/backup.php.
+ * Recommended pattern: see dev_and_test/tes_seed/backup.php.
  */
 
 declare(strict_types=1);
@@ -98,7 +98,46 @@ function konfiguration(string $schluessel, string $default = '0'): string
             // Table not created yet (fresh instance) → use defaults.
         }
     }
-    return $cache[$schluessel] ?? $default;
+    $wert = $cache[$schluessel] ?? $default;
+    // Rev. 113 (2026-12-29): read-time migration for the cinema address
+    // relocation — legacy seed values from pre-relocation DBs are mapped to
+    // the new address (Altenhöferallee, 60438 Frankfurt-Nord-West).
+    return konfiguration_adresse_aktuell($schluessel, $wert);
+}
+
+/**
+ * Rev. 113: map legacy cinema-address seed values to the relocated site.
+ *
+ * Databases seeded before the relocation still hold the old address rows
+ * (Kinoweg/Kinogasse 1, Nidderau/Innenstadt) because INSERT IGNORE never
+ * overwrites existing rows. Every exact legacy SEED value is answered with
+ * the new address; any custom admin value passes through unchanged. The
+ * persistent fix stays database/migrations/rev113_address_altenhoeferallee.sql
+ * (or saving the field once in Admin → System, which writes the new value).
+ */
+function konfiguration_adresse_aktuell(string $schluessel, string $wert): string
+{
+    $alt = [
+        'firma_strasse' => [
+            'Kinoweg 1'   => 'Altenhöferallee',
+            'Kinogasse 1' => 'Altenhöferallee',
+        ],
+        'firma_ort' => [
+            '61194 Nidderau'          => '60438 Frankfurt-Nord-West',
+            '60311 Frankfurt am Main' => '60438 Frankfurt-Nord-West',
+        ],
+        'standort_info_text' => [
+            'CINEHAUS Neubau im Gewerbegebiet zwischen Frankfurt am Main und Bad Homburg – nicht in der Innenstadt, dafür kostenloser Kundenparkplatz direkt vor dem Haus.'
+                => 'CINEHAUS Frankfurt – Altenhöferallee, 60438 Frankfurt-Nord-West (Riedberg).',
+            'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).'
+                => 'CINEHAUS Frankfurt – Altenhöferallee, 60438 Frankfurt-Nord-West (Riedberg).',
+        ],
+    ];
+    $karte = $alt[$schluessel] ?? null;
+    if ($karte === null) {
+        return $wert;
+    }
+    return $karte[trim($wert)] ?? $wert;
 }
 
 /**

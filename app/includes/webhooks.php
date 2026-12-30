@@ -3,7 +3,7 @@
 /**
  * Webhooks (Rev. 9, Phase P14): ausgehende, HMAC-signierte POSTs an externe
  * Systeme (ERP/CRM/Kasse). Admin-Interface: „Admin-Interface → API & Sync" (admin_api);
- * dispatch runs via CLI cli/webhook_cron.php (e.g. cron every 5 minutes).
+ * dispatch runs via CLI dev_and_test/tes_seed/webhook_cron.php (e.g. cron every 5 minutes).
  *
  * Sicherheit:
  * - Secret only as env variable (webhook_secret_env) – never in the DB.

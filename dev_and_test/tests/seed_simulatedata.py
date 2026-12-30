@@ -2,7 +2,7 @@
 """
 CINEHAUS – Testdaten-Seeding Teil 2 (simulierte Daten, Rev. 8 / Phase 6).
 
-Python-Gegenstück zu `app/cli/seed_test_data.php` (läuft auch ohne PHP-CLI,
+Python-Gegenstück zu `dev_and_test/tes_seed/seed_test_data.php` (läuft auch ohne PHP-CLI,
 nutzt die DML-Rechte von cinehaus_app auf `cinemagsys`).
 
 Idempotent via fester ID-Bereiche – Test-Daten werden bei jedem Lauf neu

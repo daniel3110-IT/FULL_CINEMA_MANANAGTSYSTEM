@@ -134,7 +134,7 @@ cd dev_and_test/cinema_containercontrol && cargo run --release
 - Never copy credentials into this directory — secrets live in `.env` files only
   (`dev_and_test/docker_containers/.env`, root `.env`).
 - Test/demo data (fixed ID bands, fictional) may be regenerated at any time from
-  `app/sql/cinehausdb.sql` + `app/cli/seed_*.php`.
+  `app/sql/cinehausdb.sql` + `dev_and_test/tes_seed/seed_*.php`.
 - Fixtures/mocks found during future scans belong here, not in `app/`.
 - Sensitive leftovers/backups (e.g. `backupdata_notauch/`) are gitignored
   (Rev. 83) and must be erased with `dev_and_test/tools_dev/secure_erase.sh`

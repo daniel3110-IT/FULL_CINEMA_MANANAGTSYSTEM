@@ -168,7 +168,7 @@ flowchart LR
     Auth --> ApiZugriff[("ApiZugriff log")]
     Auth -->|"filme/vorstellungen/reservierungen/\numsatz/lager/benutzer"| DB[(MariaDB)]
     Buchung["Booking (web checkout/POS)"] -->|"GeaendertAm"| DB
-    Cron["Cron: cli/webhook_cron.php"] --> DB
+    Cron["Cron: dev_and_test/tes_seed/webhook_cron.php"] --> DB
     Cron -->|"JSON-POST + X-Cinehaus-Signatur\n(HMAC-SHA256, env KINO_WEBHOOK_SECRET)"| Ext
     Cron --> WebhookLog[("WebhookLog")]
 ```
@@ -176,6 +176,6 @@ flowchart LR
 - The REST API is the **only** way for external systems to reach booking/
   program data (no direct DB access from outside); personal data only in the
   endpoint `benutzer` (GDPR: legal basis/processing agreement required).
-- Webhooks run batch-like via cron (`cli/webhook_cron.php`, time window
+- Webhooks run batch-like via cron (`dev_and_test/tes_seed/webhook_cron.php`, time window
   via `Konfiguration.webhook_last_run` + `Reservierung.GeaendertAm`);
   target management + test payload: **Administration → API & Sync**.

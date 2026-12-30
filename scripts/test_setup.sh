@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Usage: bash scripts/test_setup.sh [--clean | --with-demo]
 #   --clean      (default) schema + initial website admin only (NO demo data)
-#   --with-demo  + full Dev/Test demo dataset (php app/cli/seed_all.php)
+#   --with-demo  + full Dev/Test demo dataset (php dev_and_test/tes_seed/seed_all.php)
 #
 # Stack: docker-compose.dev.yml  (web :8081  +  db, project cinemagsys-quickdev)
 # Env:   repo-root .env (gitignored) - KINO_DB_PASS + KINO_DB_ROOT_PASS required.

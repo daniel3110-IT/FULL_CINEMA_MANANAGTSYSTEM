@@ -4,7 +4,7 @@
 > + `map-data-extra.php` (`imap_rooms_extra()`, Rev. 110 additions).
 > Grid: `viewBox="0 0 250 180"`, **1 SVG unit = 1 metre** = 45,000 m² (4.5 ha),
 > Kinogasse 1, 60311 Frankfurt am Main. Columns: `x,y,w,h` in metres.
-> **DB mirror (Rev. 109/110):** `app/cli/seed_interactive_map.php` seeds these 86 rooms
+> **DB mirror (Rev. 109/110):** `dev_and_test/tes_seed/seed_interactive_map.php` seeds these 86 rooms
 > into `facility_rooms` as `IM-<FLOOR>-<nn>` (with `coordinates_json`) plus 1,235
 > planned `parking_spaces` — see `05_code_and_database_structure.md` §6.
 

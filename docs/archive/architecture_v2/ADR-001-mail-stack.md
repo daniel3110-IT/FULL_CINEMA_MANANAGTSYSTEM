@@ -17,7 +17,7 @@ environment):
 | `stack_registry.json` budgets **5200 MB** total but reserves **6144 MB** for Mailcow → keeping it always needs the over-budget confirmation | `dev_and_test/tools_dev/stack_registry.json`; `requirement_mailcow_evaluation.md` §Risks |
 | Mailcow includes SOGo groupware (CalDAV/CardDAV) which **overlaps Nextcloud** (already deployed on `:8080`) | `requirement_mailcow_evaluation.md` |
 | Stalwart proposal: single binary, JMAP/IMAP4rev2/SMTP, LDAP bind, NFR ≤ 256 MB, new compose profile, new flag channel `integration_enabled('mail')` | `requirement_stalwart_mail_server.md` |
-| The webapp's mail queue (`MailOutbox`, `includes/mail.php`) is independent of the transport choice | `includes/mail.php`, `app/cli/mail_queue.php` |
+| The webapp's mail queue (`MailOutbox`, `includes/mail.php`) is independent of the transport choice | `includes/mail.php`, `dev_and_test/tes_seed/mail_queue.php` |
 
 ## Options
 

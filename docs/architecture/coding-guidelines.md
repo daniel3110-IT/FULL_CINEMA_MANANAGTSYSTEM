@@ -40,7 +40,7 @@
 | New page/route | `app/pages/<route>.php` + `case` in `enum Seite` (`app/index.php`) + `seiten_recht_map()` entry |
 | Shared logic used ≥ 2× | `app/includes/<domain>.php` (e.g. `voucher.php`, `poster.php`) |
 | New REST endpoint | `app/api/index.php` (`case '<name>'`) + `app/api/openapi.yaml` |
-| Ops/seed task | `app/cli/<verb>_<object>.php`, register in `seed_all.php` if it seeds |
+| Ops/seed task | `dev_and_test/tes_seed/<verb>_<object>.php`, register in `seed_all.php` if it seeds |
 | Asset generation | `app/tools/generate_*.php` / `*.py` |
 | Schema/seed data | `app/sql/cinehausdb.sql` (append to the matching block) |
 | Dev tooling | `tools/` (Python) |

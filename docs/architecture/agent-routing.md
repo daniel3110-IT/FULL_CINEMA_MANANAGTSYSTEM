@@ -39,7 +39,8 @@ Conflict → the higher rank wins. If #2 and #3 disagree, fix #3 in the same cha
 | Style question | `coding-guidelines.md`, then style guide §1–3 | `CODE_GUIDELINES.md` |
 | Legacy behaviour ("why is it like this?") | `../reference/status_history/change_system.md` | `../legacy/` |
 | Assets / generators / mascots | [`../toolbox/generators/README.md`](../toolbox/generators/README.md) | — |
-| Asset storage & naming | [`../assets/README.md`](../assets/README.md) | — |
+| Asset storage & naming | `app/assets/` (runtime CSS/JS/img) · `app/media/` (posters, ads) | — |
+| Audit & screenshot playbook (Rev. 115) | [`../AUDIT/README.md`](../AUDIT/README.md) | — |
 
 ## 3. Context budgets (enforce them)
 

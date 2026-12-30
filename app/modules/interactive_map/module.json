@@ -1,0 +1,10 @@
+{
+  "key": "interactive_map",
+  "display_name": "Interactive Cinema Map",
+  "description": "Interactive floorplan, site map and parking zones.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["facility_map", "gallery_vector_map", "admin_floor_plans", "admin_site_map"],
+  "author": "CINEHAUS"
+}

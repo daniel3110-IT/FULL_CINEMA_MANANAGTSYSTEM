@@ -4,7 +4,7 @@ Static wiring tests for the Rev. 71 S7 seed engine (massive seed data).
 
 No PHP runtime / database required — asserts cross-file consistency:
 
-  * `app/cli/seed_massive.php` orchestrator with the documented flags
+  * `dev_and_test/tes_seed/seed_massive.php` orchestrator with the documented flags
   * CLI-only guard (PHP_SAPI !== 'cli')
   * deterministic PRNG + fixed ID bands (50000 customers, 80000 staff)
   * chunked inserts (≤ 1000 rows per batch) + INSERT IGNORE idempotency

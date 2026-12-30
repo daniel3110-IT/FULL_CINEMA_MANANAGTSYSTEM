@@ -1,156 +1,245 @@
-"""Secure manual API-key store (``.secrets.json``, mode 0600).
+"""Zero-exposure API-key handling — OS keyring first, env vars as fallback.
 
-Security-first: this module NEVER reads any parent ``.env`` or external
-credential store. The operator enters keys manually through the Config
-Settings Popup (``config_ui.py``). All writes are atomic (tempfile → rename)
-and permissions are forced to owner read/write only (0600).
+Threat model: no coding agent, file scanner or git commit may read API keys
+from project files or config JSONs. Therefore:
+
+* Keys are stored ONLY in the OS native keyring (Python ``keyring`` library,
+  service ``full_cinema_ai_toolbox``).
+* Fallback is runtime-only environment variables (``<PROVIDER>_API_KEY``) —
+  never written to disk inside the repository.
+* Nothing in this module ever prints or logs key values or key lengths.
+  ``mask_key``/``key_status`` expose only ``configured`` vs ``missing``.
+* A legacy plaintext ``.secrets.json`` from older versions can be migrated
+  into the keyring and deleted via ``migrate_legacy_secrets()``.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import stat
-import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
-SECRETS_PATH: Path = Path(__file__).resolve().parent / ".secrets.json"
+SERVICE_NAME = "full_cinema_ai_toolbox"
+LEGACY_SECRETS_PATH: Path = Path(__file__).resolve().parent / ".secrets.json"
 
-_EMPTY: dict[str, Any] = {
-    "api_keys": {},
-    "custom_providers": {},
-    "budget": {"daily": {}, "monthly": {}},
-    "updated_at": "",
-}
+CONFIGURED_KEYRING = "Configured in Keyring"
+CONFIGURED_ENV = "Configured via Environment"
+MISSING = "Missing"
+NOT_REQUIRED = "Not required"
+
+try:  # keyring is optional at import time (headless/minimal hosts)
+    import keyring as _keyring  # type: ignore
+    from keyring.errors import KeyringError  # type: ignore
+except Exception:  # pragma: no cover - dependency optional
+    _keyring = None  # type: ignore
+
+    class KeyringError(Exception):  # type: ignore
+        """Fallback error type when the keyring package is unavailable."""
 
 
-def _empty_store() -> dict[str, Any]:
-    import copy
-
-    return copy.deepcopy(_EMPTY)
+def _account(provider: str) -> str:
+    return f"{provider.strip().lower()}_api_key"
 
 
-def load_secrets() -> dict[str, Any]:
-    """Return the parsed secrets store. Missing/corrupt file → empty store."""
-    if not SECRETS_PATH.is_file():
-        return _empty_store()
+def _env_var(provider: str) -> str:
+    return provider.strip().upper().replace("-", "_") + "_API_KEY"
+
+
+def keyring_available() -> bool:
+    """True when a working OS keyring backend is importable."""
+    if _keyring is None:
+        return False
     try:
-        with SECRETS_PATH.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        if not isinstance(data, dict):
-            return _empty_store()
-        for key, default in _EMPTY.items():
-            data.setdefault(key, _empty_store()[key])
-        return data
-    except (OSError, ValueError):
-        return _empty_store()
+        backend = _keyring.get_keyring()
+        name = type(backend).__name__.lower()
+        return "fail" not in name and "null" not in name
+    except Exception:
+        return False
 
 
-def save_secrets(data: dict[str, Any]) -> None:
-    """Atomic write of the secrets store with 0600 permissions."""
-    data = dict(data)
-    data["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    SECRETS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        dir=str(SECRETS_PATH.parent), prefix=".secrets-", suffix=".tmp"
-    )
+def keyring_backend_name() -> str:
+    """Human-readable keyring backend name (never a secret)."""
+    if not keyring_available():
+        return "unavailable"
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, indent=2, ensure_ascii=False)
-        os.chmod(tmp_name, stat.S_IRUSR | stat.S_IWUSR)  # 0600
-        os.replace(tmp_name, SECRETS_PATH)
-    except BaseException:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-        raise
+        return str(_keyring.get_keyring().name)
+    except Exception:
+        return "unavailable"
+
+
+def env_key_configured(provider: str) -> bool:
+    """True when a runtime env variable supplies the key (value unseen)."""
+    return bool(os.environ.get(_env_var(provider), "").strip())
+
+
+def keyring_key_configured(provider: str) -> bool:
+    """True when the OS keyring holds a key for ``provider``."""
+    if not keyring_available():
+        return False
+    try:
+        return bool(_keyring.get_password(SERVICE_NAME, _account(provider)))
+    except KeyringError:
+        return False
+    except Exception:
+        return False
 
 
 def get_api_key(provider: str) -> str | None:
-    """Return the raw API key for ``provider`` or None when not configured."""
-    keys = load_secrets().get("api_keys", {})
-    val = keys.get(provider)
-    return str(val) if val else None
+    """Return the raw key: keyring first, runtime env var fallback, else None."""
+    if keyring_available():
+        try:
+            stored = _keyring.get_password(SERVICE_NAME, _account(provider))
+            if stored:
+                return str(stored)
+        except KeyringError:
+            pass
+        except Exception:
+            pass
+    env_value = os.environ.get(_env_var(provider), "").strip()
+    return env_value or None
 
 
 def set_api_key(provider: str, key: str) -> None:
-    """Store/overwrite the API key for ``provider``."""
-    store = load_secrets()
-    store.setdefault("api_keys", {})[provider] = key
-    save_secrets(store)
+    """Store/overwrite the key in the OS keyring (never on disk in the repo)."""
+    if not keyring_available():
+        raise RuntimeError(
+            "OS keyring is not available. Install the 'keyring' package and a "
+            "SecretService backend, or provide keys via runtime environment "
+            f"variables ({_env_var(provider)})."
+        )
+    if not key.strip():
+        raise ValueError("API key must not be empty")
+    _keyring.set_password(SERVICE_NAME, _account(provider), key)
 
 
 def remove_api_key(provider: str) -> None:
-    """Delete the API key for ``provider`` if present."""
-    store = load_secrets()
-    if provider in store.get("api_keys", {}):
-        del store["api_keys"][provider]
-        save_secrets(store)
-
-
-def mask_key(key: str | None) -> str:
-    """Mask a secret for display: shows only the first/last characters."""
-    if not key:
-        return "(not configured)"
-    if len(key) <= 6:
-        return (key[:1] + "…") if key else ""
-    return f"{key[:3]}…{key[-3:]}"
+    """Delete the key for ``provider`` from the OS keyring if present."""
+    if not keyring_available():
+        return
+    try:
+        _keyring.delete_password(SERVICE_NAME, _account(provider))
+    except KeyringError:
+        pass
+    except Exception:
+        pass
 
 
 def is_configured(provider: str) -> bool:
-    """True when an API key exists for ``provider`` (value never revealed)."""
-    return bool(get_api_key(provider))
+    """True when a key exists in the keyring or runtime env (never revealed)."""
+    return keyring_key_configured(provider) or env_key_configured(provider)
 
 
-def list_provider_status() -> dict[str, bool]:
-    """Map every provider that has a key → True (configured) or False."""
-    keys = load_secrets().get("api_keys", {})
-    return {name: bool(val) for name, val in keys.items()}
+def key_status(provider: str, *, requires_key: bool = True) -> str:
+    """Status label for UI display — never reveals key content or length."""
+    if keyring_key_configured(provider):
+        return CONFIGURED_KEYRING
+    if env_key_configured(provider):
+        return CONFIGURED_ENV
+    if not requires_key:
+        return NOT_REQUIRED
+    return MISSING
 
 
-def get_custom_providers() -> dict[str, dict[str, Any]]:
-    """Return the operator-defined custom provider definitions."""
-    return dict(load_secrets().get("custom_providers", {}))
+def list_provider_status(providers: list[str] | None = None) -> dict[str, str]:
+    """Map provider id → status label (no secret material)."""
+    if providers is None:
+        from .providers import list_available_providers
+
+        providers = list_available_providers()
+    return {p: key_status(p) for p in providers}
 
 
-def add_custom_provider(name: str, endpoint: str, models: list[str], *,
-                        auth_header_key: str = "Authorization",
-                        auth_header_format: str = "Bearer {}") -> None:
-    """Store a custom provider (OpenAI-compatible / local ComfyUI / Ollama)."""
-    store = load_secrets()
-    store.setdefault("custom_providers", {})[name] = {
-        "label": name,
-        "endpoint": endpoint,
-        "models": list(models),
-        "default_model": models[0] if models else "",
-        "auth_header_key": auth_header_key,
-        "auth_header_format": auth_header_format,
-        "category": "custom",
-    }
-    save_secrets(store)
+def mask_key(key: str | None) -> str:
+    """Backward-compatible display helper — shows only configured/missing."""
+    return "(configured)" if key else "(missing)"
 
 
-def remove_custom_provider(name: str) -> None:
-    """Remove a custom provider definition if present."""
-    store = load_secrets()
-    if name in store.get("custom_providers", {}):
-        del store["custom_providers"][name]
-        save_secrets(store)
+class SecretVault:
+    """Secure gateway capsule for API keys (agent-proof by design).
+
+    No AI agent, log line, config dict or ``repr()`` can read a key from this
+    object. Callers hand in a short-lived ``request_callback(key)``; the raw key
+    exists only for the duration of that call and only the *result* is returned.
+    """
+
+    def __init__(self, service: str = SERVICE_NAME) -> None:
+        self._service = service
+
+    def has_key(self, provider: str) -> bool:
+        """True when a key exists (keyring or runtime env) — never reveals it."""
+        return is_configured(provider)
+
+    def set_key(self, provider: str, api_key: str) -> None:
+        """Store a key in the OS keyring (never on disk inside the repo)."""
+        set_api_key(provider, api_key)
+
+    def remove_key(self, provider: str) -> None:
+        """Delete the provider key from the OS keyring."""
+        remove_api_key(provider)
+
+    def _internal_key(self, provider: str) -> str | None:
+        return get_api_key(provider)
+
+    def execute_authorized_request(self, provider: str,
+                                   request_callback: Any, *,
+                                   requires_key: bool = True) -> Any:
+        """Run ``request_callback(key)`` without returning the key to the caller.
+
+        Raises ``PermissionError`` when a key is required but missing.
+        """
+        key = self._internal_key(provider)
+        if requires_key and not key:
+            raise PermissionError(
+                f"Kein API-Key für Provider '{provider}' konfiguriert.")
+        return request_callback(key or "")
+
+    def __repr__(self) -> str:
+        return "<SecretVault: PROTECTED>"
+
+    def __str__(self) -> str:
+        return "<SecretVault: PROTECTED>"
 
 
-def get_budget_caps() -> dict[str, dict[str, float]]:
-    """Return stored daily/monthly budget caps per provider."""
-    caps = load_secrets().get("budget", {})
-    return {"daily": dict(caps.get("daily", {})), "monthly": dict(caps.get("monthly", {}))}
+VAULT = SecretVault()
 
 
-def set_budget_cap(period: str, provider: str, amount: float) -> None:
-    """Set a daily/monthly cap for ``provider``."""
-    if period not in ("daily", "monthly"):
-        raise ValueError("period must be 'daily' or 'monthly'")
-    store = load_secrets()
-    store.setdefault("budget", {}).setdefault(period, {})[provider] = float(amount)
-    save_secrets(store)
+def migrate_legacy_secrets() -> dict[str, Any]:
+    """Move a legacy plaintext ``.secrets.json`` into keyring + config store.
+
+    Returns a summary dict: ``{"migrated_keys": int, "removed_file": bool}``.
+    Only non-secret values (custom providers, budget caps) go to config_store.
+    """
+    summary: dict[str, Any] = {"migrated_keys": 0, "removed_file": False}
+    if not LEGACY_SECRETS_PATH.is_file():
+        return summary
+    try:
+        data = json.loads(LEGACY_SECRETS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return summary
+    if not isinstance(data, dict):
+        return summary
+
+    from . import config_store
+
+    for provider, key in (data.get("api_keys") or {}).items():
+        if provider and isinstance(key, str) and key and keyring_available():
+            try:
+                set_api_key(provider, key)
+                summary["migrated_keys"] += 1
+            except Exception:
+                continue
+
+    store = config_store.load_config()
+    if data.get("custom_providers"):
+        store.setdefault("custom_providers", {}).update(data["custom_providers"])
+    if data.get("budget"):
+        store["budget"] = data["budget"]
+    config_store.save_config(store)
+
+    try:
+        LEGACY_SECRETS_PATH.unlink()
+        summary["removed_file"] = True
+    except OSError:
+        pass
+    return summary

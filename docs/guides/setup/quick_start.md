@@ -9,9 +9,9 @@
 > [`../operations/production_runbook.md`](../operations/production_runbook.md) (production).
 
 > **Two-mode initialisation (Rev. 70):** the clean-vs-seed split is implemented.
-> `app/cli/install_clean.php` applies the schema from `app/sql/cinehausdb.sql`
+> `dev_and_test/tes_seed/install_clean.php` applies the schema from `app/sql/cinehausdb.sql`
 > but **skips every demo/test seed row** and creates ONLY the initial website
-> admin account. Dev/Test demo data stays in the `app/cli/seed_*.php` seed
+> admin account. Dev/Test demo data stays in the `dev_and_test/tes_seed/seed_*.php` seed
 > bundle (Mode B, see [`seed_dev_test.md`](seed_dev_test.md)).
 
 ---
@@ -50,7 +50,7 @@ cp .env.example .env
 # Needs a DDL-capable DB account (default root): KINO_DB_ROOT_USER / KINO_DB_ROOT_PASS.
 KINO_ADMIN_LOGIN=admin@cinehaus.local \
 KINO_ADMIN_PASSWORD='<strong-password-min-10-chars>' \
-php app/cli/install_clean.php
+php dev_and_test/tes_seed/install_clean.php
 ```
 
 What it does:
@@ -78,10 +78,10 @@ sudo mariadb -u root < app/sql/cinehausdb.sql
 
 | Account | Purpose | Where configured |
 |---|---|---|
-| Website admin | first login to `?seite=admin_panel` and `?seite=management` | `KINO_ADMIN_LOGIN` / `KINO_ADMIN_PASSWORD` → `install_clean.php` (or `app/cli/reset_password.php` later) |
+| Website admin | first login to `?seite=admin_panel` and `?seite=management` | `KINO_ADMIN_LOGIN` / `KINO_ADMIN_PASSWORD` → `install_clean.php` (or `dev_and_test/tes_seed/reset_password.php` later) |
 | DB account | `cinehaus_app` (DML-only) | `.env` / MariaDB grants |
 
-- **Do not** run `php app/cli/seed_all.php` for a clean baseline — it also
+- **Do not** run `php dev_and_test/tes_seed/seed_all.php` for a clean baseline — it also
   loads demo users, bookings and demo catalogues (Mode B, Dev/Test only).
 - Change the initial admin password immediately after the first login.
 - Cinema master data (owner, company, address, VAT rates, halls, films,
@@ -144,10 +144,10 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
 - Compose file: `docker-compose.dev.yml` — web on **http://localhost:8081** +
   MariaDB 11.4 (project `cinehaus-quickdev`; phpMyAdmin via
   `docker compose -f docker-compose.dev.yml --profile tools up -d` on :8082).
-- `--clean` drops the database and runs `app/cli/install_clean.php` (admin login
+- `--clean` drops the database and runs `dev_and_test/tes_seed/install_clean.php` (admin login
   = `KINO_ADMIN_LOGIN`, default `admin`; password `KINO_ADMIN_PASSWORD`, default
   `Admin#2026!` — change it after first login).
-- `--with-demo` runs `app/cli/seed_all.php` (Mode B; seed bundle:
+- `--with-demo` runs `dev_and_test/tes_seed/seed_all.php` (Mode B; seed bundle:
   `database/seeds/dev_test/` — see [`seed_dev_test.md`](seed_dev_test.md)).
 - Re-seed a running stack: `bash scripts/seed_dev.sh [--synthetic]`.
 

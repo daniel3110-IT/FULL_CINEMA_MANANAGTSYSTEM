@@ -13,7 +13,7 @@
   (`app/includes/integrations.php`; resolution: `dev_and_test/docker_containers/integrations.json` →
   `CINEHAUS_INTEGRATION_LDAP=1` → default **OFF**).
 - Consumers: `app/pages/login.php` (Z.33), `app/includes/auth_ldap.php` (Z.38),
-  `app/includes/ldap_client.php` (Z.56), `app/cli/iam_sync.php`, `app/cli/ldap_probe.php`.
+  `app/includes/ldap_client.php` (Z.56), `dev_and_test/tes_seed/iam_sync.php`, `dev_and_test/tes_seed/ldap_probe.php`.
 
 ## 2. Login flow — LDAP-first, local fallback, break-glass
 

@@ -1,0 +1,10 @@
+{
+  "key": "marketing",
+  "display_name": "Cinema Marketing",
+  "description": "Campaigns, ads, social posts, promo codes and templates.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["admin_marketing", "admin_campaigns", "admin_ads", "admin_social_posts", "admin_email_campaigns", "admin_messenger", "admin_promo_codes", "admin_template_editor", "admin_sim_marketing", "admin_event_marketing"],
+  "author": "CINEHAUS"
+}

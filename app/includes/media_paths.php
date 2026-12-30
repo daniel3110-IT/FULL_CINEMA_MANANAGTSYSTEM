@@ -57,3 +57,16 @@ function cinema_asset_url(string $relative): ?string
     }
     return is_file(__DIR__ . '/../' . $clean) ? $clean : null;
 }
+
+/**
+ * Wave refactor_media_data_separation: resolve the Dev/Test demo-data root.
+ * Env CINEMA_DEMO_DATA_ROOT (relative to the project root) wins; fallback
+ * dev_and_test/demo_data. Production paths never call this helper.
+ */
+function demo_data_root(): string
+{
+    $env = trim((string)(getenv('CINEMA_DEMO_DATA_ROOT') ?: ''));
+    $rel = $env !== '' ? $env : 'dev_and_test/demo_data';
+    $abs = __DIR__ . '/../../' . ltrim($rel, '/');
+    return realpath($abs) ?: $abs;
+}

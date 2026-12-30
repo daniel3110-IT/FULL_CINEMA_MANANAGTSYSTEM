@@ -1,0 +1,53 @@
+{
+  "wave": "refactor_media_data_separation",
+  "created": "2026-12-29",
+  "scope": "dev-test-only",
+  "folders": {
+    "sql": {
+      "purpose": "modular demo SQL seeds",
+      "sources": [
+        "database/schema read-through: extracted demo statements (90_schema_demo_seeds_partNNN.sql)",
+        "91_modules_seed.sql (extension module registry rows)"
+      ],
+      "runner": "dev_and_test/seed_cli.py seed --module=static|modules"
+    },
+    "openldap": {
+      "purpose": "demo employee accounts, groups, mail configs",
+      "sources": [
+        "dev_and_test/docker_containers/ldap/ (LDIF templates + generated bootstrap)",
+        "dev_and_test/tes_seed/seed_ldap_users.py"
+      ],
+      "runner": "dev_and_test/tes_seed/orchestrator.py"
+    },
+    "nextcloud": {
+      "purpose": "demo files and Nextcloud test data",
+      "sources": ["dev_and_test/tes_seed/orchestrator.py + docker_containers/bin/nc-provision.sh"],
+      "runner": "dev_and_test/tes_seed/orchestrator.py"
+    },
+    "dolibarr": {
+      "purpose": "ERP/inventory test data",
+      "sources": ["dev_and_test/tes_seed/seed_dolibarr_records.py", "scripts/seed_dolibarr_gastro.php"],
+      "runner": "dev_and_test/tes_seed/orchestrator.py"
+    },
+    "config": {
+      "purpose": "demo config.json and test configs",
+      "sources": ["dev_and_test/docker_containers/integrations.example.json"],
+      "runner": "preflight.sh / Control Center write integrations.json"
+    },
+    "assets": {
+      "purpose": "demo assets & interactive-map test data",
+      "sources": ["dev_and_test/test_assets_media/", "dev_and_test/assets/dev_test_media/"],
+      "runner": "dev_and_test/tools_dev/seed_media_assets.py"
+    },
+    "media": {
+      "purpose": "exact mirror of app/media (images, videos, audio)",
+      "sources": ["app/media/ (one-way sync)"],
+      "runner": "dev_and_test/sync_demo_media.py --watch|--once"
+    },
+    "profiles": {
+      "purpose": "test environment presets",
+      "sources": ["minimal_cinema.env", "standard_cinema.env", "full_enterprise.env"],
+      "runner": "dev_and_test/seed_cli.py seed --profile=<name>"
+    }
+  }
+}

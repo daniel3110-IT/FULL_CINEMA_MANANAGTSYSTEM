@@ -46,6 +46,14 @@ function mgmt_nav_categories(): array
                     'admin_reservations', 'admin_vouchers', 'admin_snacks', 'admin_scan',
                     'admin_pricing_rules', 'admin_loyalty', 'admin_loyalty_tiers',
                 ]],
+                // Rev. 114: the old Rev. 112 registries were superseded — Device
+                // Registration lives under System & Infrastruktur, the Display
+                // Configurator under Marketing & Events. This group keeps the POS
+                // workspace entry only.
+                [
+                    'label' => ['POS & Display Integrationen', 'POS & display integrations'],
+                    'items' => ['admin_pos'],
+                ],
             ],
         ],
         [
@@ -71,43 +79,86 @@ function mgmt_nav_categories(): array
             'id'    => 'system',
             'label' => ['System & Infrastruktur', 'System & Infrastructure'],
             'icon'  => 'key',
-            'groups' => [
+            // Rev. 115: 29 items / 5 groups -> 4 tabs (<= 11 items per tab,
+            // <= 6 items per group) per the Management Center audit (report 02).
+            'tabs'  => [
                 [
-                    'label' => ['Simulation & Test-Container', 'Simulation & test containers'],
-                    'items' => [
-                        'admin_sim_containers', 'admin_sim_marketing',
+                    'id'     => 'ops',
+                    'label'  => ['Betrieb & Monitoring', 'Operations & monitoring'],
+                    'groups' => [
+                        [
+                            'label' => ['System & Integration', 'System & integration'],
+                            'items' => [
+                                'admin_system', 'admin_sso', 'admin_nextcloud',
+                                'admin_external_links', 'admin_erp_sync', 'admin_accounting_config',
+                            ],
+                        ],
+                        [
+                            'label' => ['Setup & Module', 'Setup & modules'],
+                            'items' => ['admin_setup', 'admin_module_config', 'admin_api_view'],
+                        ],
+                        [
+                            'label' => ['Test & Simulation', 'Test & simulation'],
+                            'items' => ['admin_sim_containers', 'admin_sim_marketing'],
+                        ],
                     ],
                 ],
                 [
-                    'label' => ['Infrastruktur & Status', 'Infrastructure & status'],
-                    'items' => [
-                        'admin_system', 'admin_sso', 'admin_nextcloud',
-                        'admin_external_links', 'admin_api_view', 'admin_setup',
-                        'admin_erp_sync', 'admin_accounting_config',
+                    'id'     => 'devices',
+                    'label'  => ['Geräte & Hardware', 'Devices & Hardware'],
+                    'groups' => [
+                        // Rev. 114/115: one device-registration entry per device type
+                        // (derived from the extensible device_type_definitions()).
+                        [
+                            'label' => ['Geräte-Registrierung', 'Device registration'],
+                            'items' => mgmt_device_reg_items(),
+                        ],
+                        [
+                            'label' => ['Display-Konfigurator', 'Display configurator'],
+                            'items' => ['admin_display_config'],
+                        ],
+                        [
+                            'label' => ['POS-Konfiguration', 'POS configuration'],
+                            'items' => ['admin_pos_config', 'admin_templates'],
+                        ],
                     ],
                 ],
                 [
-                    'label' => ['KI & Logs', 'AI & logs'],
-                    'items' => [
-                        'admin_ai', 'admin_ai_chat', 'admin_knowledge', 'admin_webhooks',
-                        'admin_api', 'admin_talk',
+                    'id'     => 'ai',
+                    'label'  => ['KI & Kommunikation', 'AI & Communication'],
+                    'groups' => [
+                        [
+                            'label' => ['KI-Dienste', 'AI services'],
+                            'items' => ['admin_ai', 'admin_ai_chat', 'admin_knowledge'],
+                        ],
+                        [
+                            'label' => ['API & Ereignisse', 'API & events'],
+                            'items' => ['admin_api', 'admin_webhooks'],
+                        ],
+                        [
+                            'label' => ['Team-Kommunikation', 'Team communication'],
+                            'items' => ['admin_talk'],
+                        ],
                     ],
                 ],
                 [
-                    'label' => ['Inhalte & Katalog', 'Content & catalog'],
-                    'items' => [
-                        'admin_pos_config', 'admin_templates', 'admin_floors',
-                        'admin_restaurant', 'admin_bar', 'admin_guestbook',
-                        'admin_news',
-                    ],
-                ],
-                // Rev. 103: "Galerie" section with three clear subcategories
-                // (Vector Map, VectorCraft, PhotoCraft) + photo gallery admin.
-                [
-                    'label' => ['Galerie', 'Gallery'],
-                    'items' => [
-                        'gallery_vector_map', 'gallery_vectorcraft',
-                        'gallery_photocraft', 'admin_gallery',
+                    'id'     => 'content',
+                    'label'  => ['Inhalte & Medien', 'Content & Media'],
+                    'groups' => [
+                        [
+                            'label' => ['Raum & Betrieb', 'Space & operations'],
+                            'items' => ['admin_floors', 'admin_restaurant', 'admin_bar'],
+                        ],
+                        [
+                            'label' => ['Community', 'Community'],
+                            'items' => ['admin_guestbook', 'admin_news'],
+                        ],
+                        // Rev. 103/115: Galerie subcategories — the duplicate
+                        // gallery_vector_map entry was removed (kept in Start only).
+                        [
+                            'label' => ['Galerie', 'Gallery'],
+                            'items' => ['admin_gallery', 'gallery_vectorcraft', 'gallery_photocraft'],
+                        ],
                     ],
                 ],
             ],
@@ -137,6 +188,9 @@ function mgmt_nav_categories(): array
                         'admin_event_marketing', 'admin_template_editor',
                     ],
                 ],
+                // Rev. 115: Display Configurator moved to System & Infrastruktur
+                // → tab "Geräte & Hardware" (same hardware workflow domain as
+                // device registration).
             ],
         ],
         // Rev. 108+: Facility management — category "Haustechnik & Gelände".
@@ -169,84 +223,43 @@ function mgmt_nav_categories(): array
  *
  * @return array<string,array{label:array{0:string,1:string},icon:string,requires:?string}>
  */
+/** Rev. 114: mega-menu keys for the device-registration entries (one per type). */
+function mgmt_device_reg_items(): array
+{
+    require_once __DIR__ . '/device_registry.php';
+    $keys = [];
+    foreach (device_type_definitions() as $type => $def) {
+        if (($def['menu_entry'] ?? true) === false) {
+            continue;   // Rev. 114: per-type menu visibility (e.g. POS hidden on client order)
+        }
+        $keys[] = 'device_reg_' . strtolower((string)$type);
+    }
+    return $keys;
+}
+
 function mgmt_meganav_meta(): array
 {
-    return [
+    $meta = [
         'admin_panel' => [
             'label'    => ['Website-Admin', 'Website Admin'],
             'icon'     => 'menu',
             'requires' => null,
         ],
     ];
-}
-
-/**
- * Build the rendered mega-menu model: resolves labels/icons from the canonical
- * registry and applies the same RBAC visibility rules the sidebar used
- * (mgmt short-circuit OR staff self-service OR granted right).
- *
- * @param list<array<string,mixed>> $categories
- * @return list<array<string,mixed>>
- */
-function mgmt_meganav_build(array $categories, string $active): array
-{
-    global $managementNavConfig;
-    $meta = mgmt_meganav_meta();
-    foreach (($managementNavConfig ?? []) as $gruppe) {
-        foreach (($gruppe['items'] ?? []) as $key => $item) {
-            $meta[(string)$key] = $item;
-        }
-    }
-    $rechtMap = seiten_recht_map();
-    $istMgmt = hat_rolle('mgmt');
-    $staffFrei = ['my_account', 'admin_launcher', 'employee_profile', 'facility_map', 'gallery_vector_map'];
-    $personal = function_exists('ist_personal') && ist_personal();
-
-    $out = [];
-    foreach ($categories as $cat) {
-        $groups = [];
-        $aktiv = false;
-        foreach ($cat['groups'] as $group) {
-            $items = [];
-            foreach ($group['items'] as $key) {
-                $key = (string)$key;
-                if (!isset($meta[$key])) {
-                    continue;
-                }
-                $m = $meta[$key];
-                $recht = $m['requires'] ?? ($rechtMap[$key] ?? null);
-                $frei = in_array($key, $staffFrei, true) && $personal;
-                if (!$istMgmt && !$frei && !($recht !== null && hat_recht((string)$recht))) {
-                    continue;
-                }
-                $items[$key] = [
-                    'label' => __t((string)$m['label'][0], (string)$m['label'][1]),
-                    'icon'  => (string)$m['icon'],
-                ];
-                if ($key === $active) {
-                    $aktiv = true;
-                }
-            }
-            if ($items === []) {
-                continue;
-            }
-            $groups[] = [
-                'label' => isset($group['label'])
-                    ? __t((string)$group['label'][0], (string)$group['label'][1])
-                    : '',
-                'items' => $items,
-            ];
-        }
-        if ($groups === []) {
+    // Rev. 114: one device-registration menu entry per registered device type
+    // (tab deep-link). New types added to device_type_definitions() show up here
+    // automatically — POS registration first, further types listed below it.
+    require_once __DIR__ . '/device_registry.php';
+    foreach (device_type_definitions() as $type => $def) {
+        if (($def['menu_entry'] ?? true) === false) {
             continue;
         }
-        $out[] = [
-            'id'     => (string)$cat['id'],
-            'label'  => __t((string)$cat['label'][0], (string)$cat['label'][1]),
-            'icon'   => (string)$cat['icon'],
-            'active' => $aktiv,
-            'groups' => $groups,
+        $meta['device_reg_' . strtolower((string)$type)] = [
+            'label'    => $def['menu_label'],
+            'icon'     => (string)$def['icon'],
+            'requires' => 'devices.manage',
+            'url'      => 'index.php?seite=admin_device_registration&tab=' . $type,
         ];
     }
-    return $out;
+    return $meta;
 }

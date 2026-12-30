@@ -20,7 +20,7 @@
 --   sudo mariadb -u root < app/sql/cinehausdb.sql
 -- This is the ONLY database command (Rev. 30, client order). Account-based
 -- test data (users with argon2id hashes, dynamic bookings, vouchers) is
--- created by:  php app/cli/seed_all.php  (one command, all seeders).
+-- created by:  php dev_and_test/tes_seed/seed_all.php  (one command, all seeders).
 -- ---------------------------------------------------------------------------
 
 SET NAMES utf8mb4;
@@ -469,7 +469,7 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
 -- ---------------------------------------------------------------------------
 -- Rev. 45 (G6-01 / G9-05 / G9-06): provider registry as JSON, price defaults
 -- for the ai_logs cost estimate (USD per 1M tokens) and retention defaults for
--- app/cli/prune.php. Registry is optional: empty/invalid JSON falls back to
+-- dev_and_test/tes_seed/prune.php. Registry is optional: empty/invalid JSON falls back to
 -- the ki_* / comfyui_* keys (see app/includes/ai.php ki_provider_registry()).
 -- ---------------------------------------------------------------------------
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
@@ -1149,7 +1149,7 @@ CREATE TABLE IF NOT EXISTS `webhooks` (
 
 -- Log of webhook deliveries (success/failure per target).
 -- Rev. 46 (M-2): retry queue for failed webhook deliveries (exponential backoff,
--- processed by cli/webhook_cron.php; max 5 attempts then dropped).
+-- processed by dev_and_test/tes_seed/webhook_cron.php; max 5 attempts then dropped).
 CREATE TABLE IF NOT EXISTS `webhook_queue` (
   `id`               bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `webhook_id`       bigint(20) UNSIGNED NOT NULL,
@@ -1187,7 +1187,7 @@ CREATE TABLE IF NOT EXISTS `api_access_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Rev. 45 (G9-04): Idempotency-Key-Speicher für POST-Endpunkte (z. B. api/ai.php).
--- Ein Key gilt max. 24 h (Prune über app/cli/prune.php, retention_idem_tage).
+-- Ein Key gilt max. 24 h (Prune über dev_and_test/tes_seed/prune.php, retention_idem_tage).
 CREATE TABLE IF NOT EXISTS `api_idempotency` (
   `key_name` varchar(128) NOT NULL,
   `endpoint`   varchar(60) NOT NULL,
@@ -1357,7 +1357,7 @@ INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('ki_embedding_modell', '',                'Eigenes Embedding-Modell für RAG (zwingend für RAG; Rev. 48: kein Fallback aufs Chat-Modell)'),
   ('api_token_env',       'KINO_API_TOKEN',  'Name der Env-Variable mit dem REST-API-Token (Token-Wert NIEMALS hier)'),
   ('webhook_secret_env',  'KINO_WEBHOOK_SECRET', 'Name der Env-Variable für die Webhook-HMAC-Signatur'),
-  ('webhook_last_run',    '',                'Zeitstempel des letzten Webhook-Laufs (verwaltet von cli/webhook_cron.php)');
+  ('webhook_last_run',    '',                'Zeitstempel des letzten Webhook-Laufs (verwaltet von dev_and_test/tes_seed/webhook_cron.php)');
 
 -- Combo discount rules (Rev. 11.1, A2): percentage discount on snack positions,
 -- active from N positions (sum of quantities). Default: discount off (0 %).
@@ -1482,7 +1482,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- ---------------------------------------------------------------------------
 -- Rev. 39 (§5.1, T-205): mail-Outbox. Wenn der mail-Simulator bzw. SMTP nicht
 -- erreichbar ist, blockiert KEINE Buchung – die mail wird hier gepuffert und
--- von app/cli/mail_queue.php (Cron/GUI) später zugestellt.
+-- von dev_and_test/tes_seed/mail_queue.php (Cron/GUI) später zugestellt.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mail_outbox` (
   `id`      bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -1525,8 +1525,8 @@ CREATE TABLE IF NOT EXISTS `invoices` (
 
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('firma_name',       'CINEHAUS Kino- und Veranstaltungs-GmbH', 'Absender/Rechungssteller: Firmenname (Admin → System)'),
-  ('firma_strasse',    'Kinogasse 1',                            'Firmenstraße für Belege'),
-  ('firma_ort',        '60311 Frankfurt am Main',                'Firmen PLZ/Ort für Belege'),
+  ('firma_strasse',    'Altenhöferallee',                        'Firmenstraße für Belege'),
+  ('firma_ort',        '60438 Frankfurt-Nord-West',              'Firmen PLZ/Ort für Belege'),
   ('firma_land',       'DE',                                     'Ländercode Absender'),
   ('firma_steuernr',   '',                                       'Steuernummer (optional, wenn keine USt-IdNr.)'),
   ('firma_ust_id',     '',                                       'USt-IdNr. (leer = kein Ausweis der IdNr.)'),
@@ -1582,7 +1582,7 @@ ALTER TABLE `snacks` MODIFY `category` enum(
 
 INSERT IGNORE INTO `configurations` (`key_name`, `value`, `description`) VALUES
   ('standort_info_text',
-   'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).',
+   'CINEHAUS Frankfurt – Altenhöferallee, 60438 Frankfurt-Nord-West (Riedberg).',
    'Standorthinweis für Footer + Belege');
 
 -- Rev. 109: align legacy Nidderau/Kinoweg footer defaults with the Frankfurt
@@ -1595,6 +1595,18 @@ UPDATE `configurations`
    SET `value` = 'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).'
  WHERE `key_name` = 'standort_info_text'
    AND `value` = 'CINEHAUS Neubau im Gewerbegebiet zwischen Frankfurt am Main und Bad Homburg – nicht in der Innenstadt, dafür kostenloser Kundenparkplatz direkt vor dem Haus.';
+
+-- Rev. 113 (2026-12-29): site relocated to Altenhöferallee, 60438 Frankfurt-Nord-West
+-- (Riedberg). Guarded migration from the former Kinogasse/Innenstadt values;
+-- custom admin edits stay untouched.
+UPDATE `configurations` SET `value` = 'Altenhöferallee'
+ WHERE `key_name` = 'firma_strasse' AND `value` = 'Kinogasse 1';
+UPDATE `configurations` SET `value` = '60438 Frankfurt-Nord-West'
+ WHERE `key_name` = 'firma_ort' AND `value` = '60311 Frankfurt am Main';
+UPDATE `configurations`
+   SET `value` = 'CINEHAUS Frankfurt – Altenhöferallee, 60438 Frankfurt-Nord-West (Riedberg).'
+ WHERE `key_name` = 'standort_info_text'
+   AND `value` = 'CINEHAUS Frankfurt – Kinogasse 1, 60311 Frankfurt am Main (Innenstadt). RMV S-/U-Bahn ≤ 3 Gehminuten, 8 ZOB-Busbuchten, Taxi & Kiss & Ride, Besucher-Parkhaus L1–L5 (680 Plätze) + Tiefgarage V-UG1/V-UG2 (240 Plätze).';
 
 -- Seed: Bar – cocktails (research: German bar classics, €6.50–8.90)
 INSERT IGNORE INTO `snacks`
@@ -1803,7 +1815,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- ---------------------------------------------------------------------------
 -- Test & demo data (static parts – client order Rev. 30: ALL test data in
 -- ONE file). Account-based data (users with runtime argon2id password hashes,
--- dynamic bookings, vouchers) is created by:  php app/cli/seed_all.php
+-- dynamic bookings, vouchers) is created by:  php dev_and_test/tes_seed/seed_all.php
 -- ---------------------------------------------------------------------------
 -- Demo news (IDs 6001–6007; relative ages days/weeks/months/years; 6007 is
 -- deliberately expired to demo the CMS "auto-vanish" archive behaviour):
@@ -2312,7 +2324,7 @@ UPDATE `external_links` SET `description` = 'Groupware & Dateien'
 --   * film_collections / collection_films – curated collections / theme weeks
 --   Static seeds: 4 loyalty tiers, 5 reward templates, config flags.
 --   Dynamic data (150 members, 22 movies, 30 archive/classics, 8 collections)
---   is created by: php app/cli/seed_all.php (Rev. 63 seeders).
+--   is created by: php dev_and_test/tes_seed/seed_all.php (Rev. 63 seeders).
 -- ===========================================================================
 
 -- 1) Extended member master data on members (additive, guarded) -------------
@@ -4050,4 +4062,61 @@ INSERT IGNORE INTO `department_permissions` (`department_id`,`permission`) VALUE
   (6,'facility.manage'),(6,'maintenance.manage'),(6,'equipment.manage'),
   (6,'parking.manage'),(6,'maps.view');
 
-SELECT 'cinehausdb.sql Rev. 108 marketing + facility schema OK' AS status;
+-- ===========================================================================
+-- Rev. 114: Multi-Instance Device Registration, Live Monitoring & Display
+-- Configurator. 4 tables + guarded permission seeds.
+--   device_counters  - atomic sequential ID generator (POS / DISPLAY)
+--   devices          - pending + registered POS terminals and displays
+--   master_configs   - reusable multi-display configuration templates
+--   display_configs  - per-display config (individual or master-assigned)
+-- ===========================================================================
+
+CREATE TABLE IF NOT EXISTS `device_counters` (
+  `device_type` VARCHAR(10) NOT NULL PRIMARY KEY COMMENT 'POS or DISPLAY',
+  `last_number` INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `device_counters` (`device_type`, `last_number`) VALUES ('POS', 0), ('DISPLAY', 0);
+
+CREATE TABLE IF NOT EXISTS `devices` (
+  `id`               VARCHAR(20) NOT NULL PRIMARY KEY COMMENT 'e.g. pos-0001, disp-0001',
+  `device_type`      ENUM('POS','DISPLAY') NOT NULL,
+  `name`             VARCHAR(100) NULL COMMENT 'Optional friendly device name',
+  `registration_key` VARCHAR(64) NOT NULL UNIQUE COMMENT 'Pairing key shown on screen',
+  `status`           ENUM('pending','registered') NOT NULL DEFAULT 'pending',
+  `launch_url`       VARCHAR(255) NULL COMMENT 'Full URL to open this device instance',
+  `last_seen_at`     DATETIME NULL COMMENT 'Last heartbeat timestamp',
+  `created_at`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_device_status` (`status`),
+  INDEX `idx_device_type` (`device_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `master_configs` (
+  `id`          BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `name`        VARCHAR(100) NOT NULL,
+  `description` TEXT NULL,
+  `orientation` INT NOT NULL DEFAULT 0 COMMENT 'Degrees: 0, 90, 180, 270',
+  `scenes_json` TEXT NOT NULL COMMENT 'JSON array of scene definitions',
+  `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `display_configs` (
+  `display_id`              VARCHAR(20) NOT NULL PRIMARY KEY,
+  `active_master_config_id` BIGINT(20) UNSIGNED NULL COMMENT 'NULL = individual config active',
+  `orientation`             INT NOT NULL DEFAULT 0,
+  `individual_scenes_json`  TEXT NOT NULL COMMENT 'JSON scenes used when no master config assigned',
+  `updated_at`              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_dc_device` FOREIGN KEY (`display_id`) REFERENCES `devices`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_dc_master` FOREIGN KEY (`active_master_config_id`) REFERENCES `master_configs`(`id`) ON DELETE SET NULL,
+  INDEX `idx_dc_master` (`active_master_config_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Rev. 114: permission seeds for the new admin routes (idempotent).
+INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
+  (1,'devices.manage'),(1,'displays.configure'),
+  (5,'devices.view'),(5,'displays.view'),
+  (15,'devices.view');
+
+SELECT 'cinehausdb.sql Rev. 114 device registration + display config OK' AS status;

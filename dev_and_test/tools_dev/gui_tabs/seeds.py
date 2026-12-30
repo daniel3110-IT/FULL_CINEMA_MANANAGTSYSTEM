@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeds tab (Rev. 71) — massive seed runner controls (`app/cli/seed_massive.php`).
+"""Seeds tab (Rev. 71) — massive seed runner controls (`dev_and_test/tes_seed/seed_massive.php`).
 
 Headless-safe command builders + `open_window(app)` for the Tk window.
 Execution prefers `docker exec cinemagsys-web php cli/seed_massive.php …` when
@@ -14,7 +14,7 @@ from typing import Any
 
 TARGET_OPTIONS: tuple[int, ...] = (5000, 6000, 7000, 8000)
 MODULE_OPTIONS: tuple[str, ...] = ("customers", "staff", "catalog", "concessions", "erp")
-SCRIPT = "app/cli/seed_massive.php"
+SCRIPT = "dev_and_test/tes_seed/seed_massive.php"
 
 
 def build_argv(mode: str, target: int, modules: list[str] | None = None) -> list[str]:

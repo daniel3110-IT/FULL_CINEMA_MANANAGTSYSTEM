@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _cmd_providers(ns: Any) -> int:
     from .providers import BUILTIN_PROVIDERS
-    from .secrets import add_custom_provider, get_custom_providers, remove_custom_provider
+    from .config_store import add_custom_provider, get_custom_providers, remove_custom_provider
     if ns.action == "list":
         print("Built-in:", ", ".join(BUILTIN_PROVIDERS.keys()))
         print("Custom:", ", ".join(get_custom_providers().keys()) or "(none)")
@@ -165,7 +165,7 @@ def _cmd_providers(ns: Any) -> int:
 
 def _cmd_budget(ns: Any) -> int:
     from .budget import budget_report
-    from .secrets import set_budget_cap
+    from .config_store import set_budget_cap
     if ns.action == "show":
         print(json.dumps(budget_report(), indent=2))
         return 0

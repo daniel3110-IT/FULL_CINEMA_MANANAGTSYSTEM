@@ -1,0 +1,14 @@
+{
+  "custom_providers": {},
+  "budget": {
+    "daily": {},
+    "monthly": {}
+  },
+  "providers_disabled": [],
+  "active_provider": "openrouter",
+  "output_dir": "output",
+  "updated_at": "2026-12-29T23:22:08",
+  "active_project_config": "config/configproject.confproject.json",
+  "defaults": {},
+  "project_schema": ""
+}

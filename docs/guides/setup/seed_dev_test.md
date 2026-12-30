@@ -10,10 +10,10 @@
 > **Mode B of the two-mode initialisation (Rev. 70):** everything in this guide
 > is **Dev/Test-only** — never run these seeders in production. The clean
 > production path (schema + initial admin only) is
-> [`quick_start.md`](quick_start.md) → `app/cli/install_clean.php`, which
+> [`quick_start.md`](quick_start.md) → `dev_and_test/tes_seed/install_clean.php`, which
 > skips the static catalogue rows that still ship inside
 > `app/sql/cinehausdb.sql` (snacks, news, wiki articles, film series).
-> The `app/cli/seed_*.php` scripts below plus `seed_all.php` form the
+> The `dev_and_test/tes_seed/seed_*.php` scripts below plus `seed_all.php` form the
 > dedicated Dev/Test seed bundle for a fully populated instance.
 
 ---
@@ -22,18 +22,18 @@
 
 | Source | Content | ID band (fixed) |
 |---|---|---|
-| `app/cli/seed_test_data.php` | test users, bookings, vouchers, guest book | users 100–105, bookings 9001–9099 |
-| `app/cli/seed_personal.php` | 8 test users + 4 staff + admin + members | 200– |
-| `app/cli/seed_bulk.php` | admin + named staff + ~440 bulk records | members up to 2050, bookings 9500–9799 |
-| `app/cli/seed_demo_data.php` | 150 dashboard records | users 201–220 |
-| `app/cli/seed_news.php` | demo news | 6001–6007 |
-| `app/cli/seed_films.php` | catalogue expansion | — |
-| `app/cli/seed_movies_2026.php` | 22 Now Showing / Upcoming movies + showtimes | films 401–422 |
-| `app/cli/seed_archive_collections.php` | 30 archive/classics + 8 collections | films 501–530 |
-| `app/cli/seed_members_expanded.php` | 150 members + watchlist/journal/prefs | 2001–2150 |
-| `app/cli/import_knowledge.php` | knowledge base MD → `WikiArtikel` | — |
-| `app/cli/seed_sim_test_data.php` | payment/receipt simulation records (`--benutzer=N`) | — |
-| `app/cli/seed_synthetic.php` | synthetic generator (+40 per module, via `--mit-synthetic`) | 50000–79999 |
+| `dev_and_test/tes_seed/seed_test_data.php` | test users, bookings, vouchers, guest book | users 100–105, bookings 9001–9099 |
+| `dev_and_test/tes_seed/seed_personal.php` | 8 test users + 4 staff + admin + members | 200– |
+| `dev_and_test/tes_seed/seed_bulk.php` | admin + named staff + ~440 bulk records | members up to 2050, bookings 9500–9799 |
+| `dev_and_test/tes_seed/seed_demo_data.php` | 150 dashboard records | users 201–220 |
+| `dev_and_test/tes_seed/seed_news.php` | demo news | 6001–6007 |
+| `dev_and_test/tes_seed/seed_films.php` | catalogue expansion | — |
+| `dev_and_test/tes_seed/seed_movies_2026.php` | 22 Now Showing / Upcoming movies + showtimes | films 401–422 |
+| `dev_and_test/tes_seed/seed_archive_collections.php` | 30 archive/classics + 8 collections | films 501–530 |
+| `dev_and_test/tes_seed/seed_members_expanded.php` | 150 members + watchlist/journal/prefs | 2001–2150 |
+| `dev_and_test/tes_seed/import_knowledge.php` | knowledge base MD → `WikiArtikel` | — |
+| `dev_and_test/tes_seed/seed_sim_test_data.php` | payment/receipt simulation records (`--benutzer=N`) | — |
+| `dev_and_test/tes_seed/seed_synthetic.php` | synthetic generator (+40 per module, via `--mit-synthetic`) | 50000–79999 |
 
 All seeders are **idempotent** and use fixed ID bands — re-running refreshes
 the same rows instead of duplicating them.
@@ -43,7 +43,7 @@ the same rows instead of duplicating them.
 ## 2. One command: all seeders in order
 
 ```bash
-php app/cli/seed_all.php
+php dev_and_test/tes_seed/seed_all.php
 ```
 
 - Runs every seeder in its own PHP process (a failing seeder aborts the chain).
@@ -58,13 +58,13 @@ php app/cli/seed_all.php
 
 ```bash
 # skip modules
-php app/cli/seed_all.php --ohne=seed_news.php,seed_films.php
+php dev_and_test/tes_seed/seed_all.php --ohne=seed_news.php,seed_films.php
 
 # with synthetic data
-php app/cli/seed_all.php --mit-synthetic
+php dev_and_test/tes_seed/seed_all.php --mit-synthetic
 
 # payment simulation dataset (e.g. 45 customers with receipts)
-php app/cli/seed_sim_test_data.php --benutzer=45
+php dev_and_test/tes_seed/seed_sim_test_data.php --benutzer=45
 ```
 
 ---
@@ -81,7 +81,7 @@ bash scripts/test_reset.sh --with-demo    # wipe + fresh seed (destructive)
 
 - Compose file: `docker-compose.dev.yml` (web :8081 + MariaDB 11.4).
 - Seed bundle home: **`database/seeds/dev_test/`** — contains the PHP chain entry
-  (`app/cli/seed_all.php`), the SQL-only seed files (`sql/`), the machine-readable
+  (`dev_and_test/tes_seed/seed_all.php`), the SQL-only seed files (`sql/`), the machine-readable
   `seed_manifest.json` and the SQL runner `run_dev_test_seeds.sh`.
 
 ### 3b. Full dev stack (`dev_and_test/docker_containers/`)
@@ -107,8 +107,8 @@ docker exec cinehaus-web php cli/seed_all.php
 |---|---|
 | Preview before seeding | run the specific seeder with its `--dry-run` flag where available (`prune.php`, `restore_cinehaus.sh` support dry runs) |
 | Wipe + full re-seed | `bash dev_and_test/bin/demo.sh reset --yes` (dev stack, destructive) |
-| Re-seed without wiping | re-run `php app/cli/seed_all.php` — idempotent |
-| Reset selected servers only | `php app/cli/seed_all.php --ohne=…` to skip |
+| Re-seed without wiping | re-run `php dev_and_test/tes_seed/seed_all.php` — idempotent |
+| Reset selected servers only | `php dev_and_test/tes_seed/seed_all.php --ohne=…` to skip |
 | Backup before destructive ops | `bash dev_and_test/tools_dev/backup_cinehaus.sh` (SQL dump + JSON tables + SHA-256 sums) |
 
 > **Never run reset commands against a database with data you want to keep.**

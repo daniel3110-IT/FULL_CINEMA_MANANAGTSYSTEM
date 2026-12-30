@@ -1,6 +1,6 @@
 # 02 — Parking (Parkplatzverwaltung)
 
-> Source: `app/cli/seed_facility.php` (`parking_spaces`), site plan generator.
+> Source: `dev_and_test/tes_seed/seed_facility.php` (`parking_spaces`), site plan generator.
 > DB table: `parking_spaces` (zone, space_number, level, space_type, is_occupied,
 > reserved_until, hourly_rate, map_coordinates_json).
 > Admin: route `admin_parking` (`views/admin_parking.php`).

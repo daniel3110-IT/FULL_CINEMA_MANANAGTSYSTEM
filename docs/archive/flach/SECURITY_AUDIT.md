@@ -51,5 +51,5 @@ Scope: CINEHAUS web app (PHP 8.3, MariaDB), REST API v1/v2, local dev stacks
 ## 5. Production hardening reminder
 
 Rotate all demo passwords; enable HSTS + CSP switches; set `KINO_DEBUG=0`;
-move behind TLS reverse proxy; run database backups (`app/cli/backup.php`);
+move behind TLS reverse proxy; run database backups (`dev_and_test/tes_seed/backup.php`);
 see `docs/guides/` production guide.

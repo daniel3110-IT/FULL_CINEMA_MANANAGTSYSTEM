@@ -126,7 +126,7 @@ Kette nach der Reservierungs-Transaktion (`seats.php` / `reservation_ticket.php`
    sonst Simulator/Live (paypal/stripe/kreditkarte); bei `keine` bewusst `uebersprungen`.
 3. USt-Aufteilung + `Rechnung` (`RE-YYYY-#####`) + PDF-Bestätigung/Rechnung (`receipts/`).
 4. `mail_versenden()`: SMTP → Simulation → **`MailOutbox`** (Fallback, nie blockierend).
-5. Webhook entkoppelt: `php cli/webhook_cron.php` (Cron, 5 min) sendet `reservierung_geaendert` mit
+5. Webhook entkoppelt: `php dev_and_test/tes_seed/webhook_cron.php` (Cron, 5 min) sendet `reservierung_geaendert` mit
    HMAC-Signatur an aktive Ziele und schreibt `WebhookLog`.
 
 Test (ohne UI, im Container):

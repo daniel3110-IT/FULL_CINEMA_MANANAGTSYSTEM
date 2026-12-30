@@ -90,7 +90,10 @@ foreach ($megaKats as $cat) {
             $paletteEintraege[] = [
                 'label'  => (string)$item['label'],
                 'gruppe' => (string)$cat['label'],
-                'url'    => seite((string)$seiteKey),
+                // Rev. 114: palette honours the optional explicit href (tab deep-links).
+                'url'    => (string)($item['url'] ?? '') !== ''
+                    ? (string)$item['url']
+                    : seite((string)$seiteKey),
             ];
         }
     }

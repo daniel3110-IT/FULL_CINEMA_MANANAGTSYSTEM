@@ -32,7 +32,7 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | [`templates/`](templates/00_README.md) | requirement-lifecycle templates (formerly `00_PROJECT_TEMPLATES/`) |
 | [`toolbox/`](toolbox/README.md) | ENV_SETUP template + **free generators** (`generators/`) + **asset pipelines** (`pipelines/`) + **scripts** (`scripts/`) |
 | [`toolbox/scripts/`](toolbox/scripts/README.md) | template copies of repo `scripts/` — Dev/Test one-command helpers · production preflight · Dolibarr gastroseeders · asset pipeline scripts |
-| [`assets/`](assets/README.md) | generated visual assets (avatars, mascots, icons, photos, fonts) |
+| [`AUDIT/`](AUDIT/README.md) | reusable audit & screenshot playbook, deep-code checklist, report templates |
 | [`archive/`](archive/README.md) | superseded — `legacy/` · `flach/` · `architecture_v2/` (reference only) |
 
 **UI mockups:** [`../mockups/README.md`](../mockups/README.md) — inspect before any UI/frontend work
@@ -41,7 +41,7 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
 **Highlights:** free generators → [`toolbox/generators/README.md`](toolbox/generators/README.md) ·
 asset pipelines → [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) ·
-generated asset storage → [`assets/README.md`](assets/README.md) ·
+audit & screenshot playbook → [`AUDIT/README.md`](AUDIT/README.md) ·
 audit report → [`DOCS_REPORT.md`](reference/DOCS_REPORT.md) ·
 updated architecture → [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md).
 
@@ -58,7 +58,7 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 | AI Media Generation Toolbox (Rev. 112 — config popup, cinema presets, budget, status) | [`toolbox/ai_toolbox/README.md`](toolbox/ai_toolbox/README.md) · guide: [`toolbox/ai_toolbox/GUIDE.md`](toolbox/ai_toolbox/GUIDE.md) |
 | Site & facility (master plan, rooms, LDAP, plans) | [`site_and_facility/README.md`](site_and_facility/README.md) |
 | Interactive map specification (Rev. 109–112 — architecture, 86-room coordinates on 10 floors, safety layers, display/kiosk UX, implemented vanilla code & DB structure, public transport sim container architecture) | [`interactive_map/01_architecture_and_ui_plan.md`](interactive_map/01_architecture_and_ui_plan.md) · [`interactive_map/05_code_and_database_structure.md`](interactive_map/05_code_and_database_structure.md) · [`interactive_map/06_bus_sim_container_architecture.md`](interactive_map/06_bus_sim_container_architecture.md) · originals: [`interactive_map/originals/README.md`](interactive_map/originals/README.md) · vanilla module notes: [`interactive_map/prototype/README.md`](interactive_map/prototype/README.md) |
-| Generated asset storage & naming | [`assets/README.md`](assets/README.md) |
+| Audit & screenshot playbook (reusable) | [`AUDIT/README.md`](AUDIT/README.md) |
 | Updated architecture (Rev. 97+) | [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md) |
 | Project overview, stack, quickstart | [`../README.md`](../README.md) |
 | Feature catalogue (grouped: features · simulation fleet · Dev/Test · production) | [`../FEATURES.md`](../FEATURES.md) |
@@ -68,6 +68,7 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 | Dev/Test setup (clean database) | [`guides/setup/quick_start.md`](guides/setup/quick_start.md) |
 | Dev/Test setup (seed dataset) | [`guides/setup/seed_dev_test.md`](guides/setup/seed_dev_test.md) |
 | Media & test assets: Production-clean vs. Dev/Test-seeded | [`guides/setup/media_assets.md`](guides/setup/media_assets.md) |
+| Local admin & offline access (production without LDAP) | [`guides/setup/local_admin_offline_access.md`](guides/setup/local_admin_offline_access.md) |
 | Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
 | Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
 | Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`reference/deepdrift_reports/`](reference/deepdrift_reports) · export: [`reference/deepdrift_exports/`](reference/deepdrift_exports) |
@@ -172,7 +173,7 @@ Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](project/topics/0
 | [`toolbox/pipelines/comfyui-pipeline.md`](toolbox/pipelines/comfyui-pipeline.md) | condensed agent-facing ComfyUI pipeline summary |
 | [`toolbox/pipelines/fallback-routes.md`](toolbox/pipelines/fallback-routes.md) | PhotoCraft / VectorCraft / PDFCraft / Tier-1 generators |
 | [`toolbox/pipelines/comfyui-recovery.md`](toolbox/pipelines/comfyui-recovery.md) | ComfyUI abort, recovery & fast settings |
-| [`assets/`](assets/README.md) | generated visual asset storage — `avatars/`, `mascots/`, `icons/`, `photos/`, `fonts/` with naming conventions & prompt library |
+| [`AUDIT/`](AUDIT/README.md) | reusable audit suite — screenshot playbook, deep-code checklist, report templates (Rev. 115) |
 
 ---
 
@@ -230,4 +231,5 @@ archive consolidation.*
 | 85 | wave registers `Rev85_CineHaus_IAM_i18n_Integration/` (10 docs) + `Rev85_ContainerControl_Standalone/` (4 docs) · ADRs `adr/ADR-Rev85-*` · Deepdrift audit 2026-12-24 (`reference/deepdrift_reports/` 6 files + `reference/deepdrift_exports/`) · **measured 2026-12-24: 96 enum routes · 89 tables · 38 simulation services · 63 container targets · 530 unittest green** |
 | 88 | Dolibarr gastronomy integration `project/topics/07_Cinema_Domain_and_Features/06_dolibarr_gastro_integration.md` · wave register `Rev88_Gastronomy_Dolibarr/` · unified gastro catalog UI (`app/views/gastro_catalog.php`, `gastronomie.js`) + "Gastronomie" header dropdown |
 | 92 | LDAP role consolidation 60 → 16 roles across 6 departments (`ou=groups` removed) · `Rev92_LDAP_Role_Consolidation/` mapping + permission matrix · `../dev_and_test/credentials/01_ldap_accounts.md` |
-| 93 | Website-Admin RBAC reflected in docs (ADR-Rev83-02 revised) · main test account seed `Test`/`test@example.org` (Platinum, 999999 points, `app/cli/seed_test_data.php`) · `completed/requirements/requirement_webadmin_rbac_and_main_test_account/` |
+| 93 | Website-Admin RBAC reflected in docs (ADR-Rev83-02 revised) · main test account seed `Test`/`test@example.org` (Platinum, 999999 points, `dev_and_test/tes_seed/seed_test_data.php`) · `completed/requirements/requirement_webadmin_rbac_and_main_test_account/` |
+| 114 | **Device Registration + Display Configurator** — 4 tables (`device_counters`, `devices`, `master_configs`, `display_configs`), public device API (`?seite=api_device_public`), routes `pos` / `api_device_public` / `admin_device_registration` / `admin_display_config`, pairing gate on `/pos` + `/display`, 15 s heartbeat, launcher Sections 1+2: [`features/rev114-device-registration-display-config/overview.md`](features/rev114-device-registration-display-config/overview.md) · [schema](features/rev114-device-registration-display-config/schema.md) · [api](features/rev114-device-registration-display-config/api.md) · [admin guide](features/rev114-device-registration-display-config/admin-guide.md) |

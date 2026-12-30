@@ -46,6 +46,8 @@ services:
     volumes:
       # Live code mount (hot reload) - image contents are replaced by the host dir.
       - ./app:/var/www/html/app
+      # CLI-Migration: dev_and_test/tes_seed haelt 'php cli/...' im Web-Container am Leben
+      - ./dev_and_test/tes_seed:/var/www/html/app/cli
     depends_on:
       db:
         condition: service_healthy
@@ -75,7 +77,7 @@ services:
       - cinemagsys-quick-db-data:/var/lib/mysql
       # Schema + static demo catalogue import on first start (idempotent).
       # For the CLEAN baseline (no demo rows) scripts/test_setup.sh --clean
-      # drops the database and runs app/cli/install_clean.php instead.
+      # drops the database and runs dev_and_test/tes_seed/install_clean.php instead.
       - ./app/sql/cinehausdb.sql:/docker-entrypoint-initdb.d/10-cinehausdb.sql:ro
     restart: "no"
     healthcheck:

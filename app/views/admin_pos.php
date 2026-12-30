@@ -313,3 +313,14 @@ $initialState = [
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG
         | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
     ) ?></script>
+<?php
+// Rev. 114: registered POS device instance — 15 s heartbeat worker via
+// device_pairing.js when the workspace was opened with ?device=pos-0001.
+$posDeviceParam = preg_replace('/[^a-z0-9\-]/', '', strtolower((string)($_GET['device'] ?? ''))) ?? '';
+if ($posDeviceParam !== '' && str_starts_with($posDeviceParam, 'pos-')) {
+    $posPairJsVer = (int)(@filemtime(__DIR__ . '/../assets/js/device_pairing.js') ?: 1);
+    ?>
+<div data-device-root data-device-type="POS" data-device-id="<?= e($posDeviceParam) ?>"></div>
+<script src="assets/js/device_pairing.js?v=<?= $posPairJsVer ?>" defer></script>
+<?php } ?>
+

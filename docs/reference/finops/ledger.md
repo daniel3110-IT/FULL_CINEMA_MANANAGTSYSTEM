@@ -119,7 +119,7 @@ und `dev_and_test/docker_containers/docker-compose.yml` (dev) entfernt — die f
 - `05_ROLES_PERMISSIONS_AND_ADMIN.md` (Budget-/Routing-Details, Phase 5)
 - `docs/_project-templates/finops/{cost-tracking-template,model-routing-table,llm-token-optimization,infrastructure-cost-control}.md`
 - `app/includes/ai.php`, `KiLog`, `ApiZugriff` — Retention seit 15.12.2026 über
-  `app/cli/prune.php` (G9-05): KiLog 90 Tage, ApiZugriff/LoginVersuch/ChatNachricht 30 Tage
+  `dev_and_test/tes_seed/prune.php` (G9-05): KiLog 90 Tage, ApiZugriff/LoginVersuch/ChatNachricht 30 Tage
   (Defaults über Konfiguration `retention_*_tage` überschreibbar, `--dry-run` verfügbar).
 
 ## Rev. 84 — CineHouse Enterprise Expansion (2026-12-24)

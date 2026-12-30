@@ -58,10 +58,17 @@ function modus_routen(string $modus): array
         'news_rss',
         // Rev. 107: public zero-auth Digital Signage (kiosk page + public API).
         'display', 'api_public_display',
+        // Rev. 114: POS pairing entry + public device API (register/status/
+        // heartbeat/config) — the /pos and /display pairing screens poll these.
+        'pos', 'api_device_public',
     ];
-    $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback'];
+    $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback',
+        // Rev. 114: POS device pairing screen + public device API (pairing/heartbeat).
+        'pos', 'api_device_public'];
     // Rev. 107: public zero-auth Digital Signage container (kiosk display).
-    $kioskDisplay = ['display', 'api_public_display', 'news_rss'];
+    $kioskDisplay = ['display', 'api_public_display', 'news_rss',
+        // Rev. 114: pairing lock + heartbeat/config for registered displays.
+        'api_device_public'];
     $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback'];
     return match ($modus) {
         'public'  => $public,
@@ -69,18 +76,28 @@ function modus_routen(string $modus): array
         'pos'     => $pos,
         'control' => $control,
         'kiosk_display' => $kioskDisplay,
-        // Admin-Suite: Internal Management + Website-Admin + SSO entry, but NOT
-        // the POS workspace and NOT the Cinema Control Center (own containers).
+        // Admin-Suite: Internal Management + Website-Admin + SSO entry.
+        // Rev. 113 (follow-up): admin_pos / admin_pos_bon / admin_scan are served
+        // here too — the "Verkauf & Kasse" menu links them (Kassensystem,
+        // Ticket-Scan) and the old exclusion produced dead 404 menu links.
+        // Only the customer kiosk and the Cinema Control Center keep their own
+        // containers (ADR-01 app-mode isolation).
         // Rev. 87: the management AI chat endpoints (JSON, dispatched before the
         // layout) are not in seiten_recht_map() — add them explicitly, otherwise
         // the widget 404s on the Admin Suite (:8098).
         'admin'   => array_values(array_unique(array_merge(
             array_diff(array_keys(seiten_recht_map()),
-                ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'cinema_control']),
+                ['kiosk', 'cinema_control']),
             // Rev. 89: "Mein Konto" employee self-service hub lives in the
             // Management Center (admin mode) — add the non-admin_* route.
-            ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status', 'my_account',
-             'facility_map', 'gallery_vector_map']
+            // Rev. 115: chat_status is served in admin mode too (204-free JSON
+            // poll) — prevents 404 noise if the widget ever polls here.
+            ['login', 'logout', 'sso', 'sso_callback', 'chat_mgmt_send', 'chat_mgmt_status',
+             'chat_status', 'my_account',
+             'facility_map', 'gallery_vector_map',
+             // Rev. 114: launcher Section 1 links + device API + device pairing
+             // shells must open from the Management Center too.
+             'pos', 'display', 'api_device_public', 'api_public_display']
         ))),
         default   => [],
     };

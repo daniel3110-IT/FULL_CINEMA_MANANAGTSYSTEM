@@ -69,7 +69,7 @@ class Rev64KlassikerRouteTest(unittest.TestCase):
 class Rev64PosterFallbackTest(unittest.TestCase):
     def test_generated_poster_step_between_original_and_placeholder(self) -> None:
         poster = read("includes/poster.php")
-        self.assertIn("media/movies/posters/' . $slug . '_poster.'", poster)
+        self.assertIn("media/movies/placeholderposter/' . $slug . '_poster.'", poster)
         i_original = poster.index("_original.' . $ext;")
         i_generated = poster.index("_poster.' . $ext;")
         i_placeholder = poster.index("_placeholder.svg';")

@@ -74,8 +74,8 @@ php_lint_rev63() {
     for f in app/includes/member_center.php app/includes/member_actions.php \
              app/includes/group_booking.php app/api/v2.php \
              app/controllers/member.php app/controllers/seats.php \
-             app/controllers/admin_pos.php app/cli/seed_members_expanded.php \
-             app/cli/seed_movies_2026.php app/cli/seed_archive_collections.php; do
+             app/controllers/admin_pos.php dev_and_test/tes_seed/seed_members_expanded.php \
+             dev_and_test/tes_seed/seed_movies_2026.php dev_and_test/tes_seed/seed_archive_collections.php; do
         php -l "$f" >/dev/null || return 1
     done
 }
@@ -95,9 +95,9 @@ fi
 if [ "${SKIP_SEED:-0}" = "1" ] || ! command -v php >/dev/null 2>&1; then
     skip "Rev. 63 seeders (movies/archive/members)" "SKIP_SEED=1 or php CLI missing"
 else
-    run "seed: movies 2026" bash -c 'php app/cli/seed_movies_2026.php'
-    run "seed: archive/collections" bash -c 'php app/cli/seed_archive_collections.php'
-    run "seed: members expanded" bash -c 'php app/cli/seed_members_expanded.php'
+    run "seed: movies 2026" bash -c 'php dev_and_test/tes_seed/seed_movies_2026.php'
+    run "seed: archive/collections" bash -c 'php dev_and_test/tes_seed/seed_archive_collections.php'
+    run "seed: members expanded" bash -c 'php dev_and_test/tes_seed/seed_members_expanded.php'
 fi
 
 rev63_counters() {

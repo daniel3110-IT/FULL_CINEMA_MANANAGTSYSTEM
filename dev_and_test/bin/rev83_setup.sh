@@ -81,7 +81,7 @@ if [ "$YES" -eq 1 ]; then
             docker exec -e KINO_WEBADMIN_PASSWORD="$WA_PW" "$WEB_CT" \
                 php cli/ensure_webadmin.php --login="$WA_LOGIN" || fail "ensure_webadmin.php fehlgeschlagen"
         else
-            info "4/6 web-Container laeuft nicht – uebersprungen (spaeter: php app/cli/ensure_webadmin.php)."
+            info "4/6 web-Container laeuft nicht – uebersprungen (spaeter: php dev_and_test/tes_seed/ensure_webadmin.php)."
         fi
     else
         info "4/6 uebersprungen: KINO_WEBADMIN_PASSWORD nicht in $ENV_FILE gesetzt."

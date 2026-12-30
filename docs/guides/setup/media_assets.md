@@ -81,7 +81,7 @@ static tests); the constant file is required for the constants above.
 
 ```bash
 # 1) DB seed chain (Mode B) — see seed_dev_test.md
-php app/cli/seed_all.php
+php dev_and_test/tes_seed/seed_all.php
 
 # 2) Media seeding — copy (default) or host-only symlinks
 python3 dev_and_test/tools_dev/seed_media_assets.py            # copy seed files (Docker + host)
@@ -137,10 +137,10 @@ Only `<slug>_original.<ext>` counts as an **original poster** (real artwork).
 | Way | How | Writes |
 |---|---|---|
 | Admin UI | Programm & Kinoplan → Filme → Film bearbeiten → "Poster-Datei hochladen" (JPG/PNG/WEBP/AVIF, max 5 MB) | `app/media/movies/poster/<slug>_original.<ext>` + `films.poster_url` |
-| Local folder import (CLI) | `php app/cli/attach_posters.php [--dir=~/Downloads] [--dry-run] [--overwrite] [--report]` | same naming; matches downloaded files by film title/slug, copies ≤ 5 MB images, sets `poster_url` |
+| Local folder import (CLI) | `php dev_and_test/tes_seed/attach_posters.php [--dir=~/Downloads] [--dry-run] [--overwrite] [--report]` | same naming; matches downloaded files by film title/slug, copies ≤ 5 MB images, sets `poster_url` |
 | Online fetch (CLI) | `php app/tools/fetch_posters.php [--alle] [--film=ID]` (Wikipedia keyless, TMDB with `TMDB_API_KEY`) | local original file + `poster_url` |
 
-Status / gaps: `php app/cli/attach_posters.php --report` lists every film that
+Status / gaps: `php dev_and_test/tes_seed/attach_posters.php --report` lists every film that
 still has only a generated or placeholder poster (expected target filename per
 film). As of Rev. 109 the 69 seeded films split into 26 originals and 43 generated
 posters — the 43 are the visible letter-card posters; drop the downloaded images

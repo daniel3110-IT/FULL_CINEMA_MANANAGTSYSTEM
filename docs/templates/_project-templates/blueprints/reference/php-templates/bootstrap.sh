@@ -47,7 +47,7 @@ mkdir -p "$TARGET"
 cd "$TARGET"
 mkdir -p \
     app/public/assets/css app/public/assets/js app/public/assets/fonts app/public/assets/img/icons \
-    app/src app/pages app/views app/cli app/tools \
+    app/src app/pages app/views dev_and_test/tes_seed app/tools \
     database/migrations database/seeds \
     docker/app docker/dev \
     tests/unit tests/e2e tools \
@@ -69,7 +69,7 @@ cp "$TPL/docker-compose.yml"      docker/dev/docker-compose.yml
 cp "$TPL/core/bootstrap.php"      app/src/bootstrap.php
 cp "$TPL/core/integrations.php"   app/src/integrations.php
 cp "$TPL/core/index.php"          app/public/index.php
-cp "$TPL/core/migrate.php"        app/cli/migrate.php
+cp "$TPL/core/migrate.php"        dev_and_test/tes_seed/migrate.php
 cp "$TPL/core/0001_init.sql"      database/migrations/0001_init.sql
 cp "$TPL/core/tokens.css"         app/public/assets/css/tokens.css
 cp "$TPL/core/smoke.sh"           tests/e2e/smoke.sh
@@ -289,7 +289,7 @@ phpMyAdmin (optional): `docker compose --env-file .env -f docker/dev/docker-comp
 ## Structure
 
 `app/public` (only web root) · `app/src` (bootstrap, integrations) · `app/pages` (one file per route) ·
-`app/views` (layout) · `app/cli` (migrate, cron) · `database/migrations` · `docker/` · `tests/` · `docs/`
+`app/views` (layout) · `dev_and_test/tes_seed` (migrate, cron) · `database/migrations` · `docker/` · `tests/` · `docs/`
 
 Secrets live only in `.env` (generated, gitignored). See `AGENT.md` for conventions.
 MD

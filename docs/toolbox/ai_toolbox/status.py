@@ -1,6 +1,6 @@
 """Fast status dashboard and interactive terminal menu.
 
-<10 ms status scan: file-existence checks only, no deep directory walks.
+<10 ms status scan: keyring + file-existence checks only, no deep walks.
 Never prints raw secrets — API keys show only as configured/missing.
 """
 
@@ -14,7 +14,7 @@ from . import __version__
 from .budget import budget_report
 from .generator import output_dir_healthy, recent_history
 from .providers import provider_summary
-from .secrets import SECRETS_PATH
+from .secrets import keyring_available, keyring_backend_name
 
 
 def collect_status() -> dict[str, Any]:
@@ -24,7 +24,8 @@ def collect_status() -> dict[str, Any]:
     missing = [p["id"] for p in providers if not p["configured"]]
     return {
         "toolbox_version": __version__,
-        "secrets_file_exists": SECRETS_PATH.is_file(),
+        "keyring_available": keyring_available(),
+        "keyring_backend": keyring_backend_name(),
         "providers": providers,
         "configured_count": len(configured),
         "missing_count": len(missing),
@@ -40,7 +41,8 @@ def _print_table(status: dict[str, Any]) -> None:
     """Render a compact human-readable dashboard to stdout."""
     print(f"CINEHAUS AI Media Toolbox v{status['toolbox_version']}")
     print("=" * 62)
-    print(f"Secrets file: {'OK' if status['secrets_file_exists'] else 'MISSING (run config-ui)'}")
+    keyring_note = status.get("keyring_backend", "unavailable")
+    print(f"Keyring:      {'available (' + keyring_note + ')' if status.get('keyring_available') else 'UNAVAILABLE (env fallback only)'}")
     print(f"Output dir:   {'healthy' if status['output_dir_healthy'] else 'UNHEALTHY'}")
     print(f"History:      {status['history_size']} recent generation(s)")
     print("-" * 62)

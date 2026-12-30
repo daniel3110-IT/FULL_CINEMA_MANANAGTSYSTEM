@@ -21,31 +21,32 @@ Conventions: networks `ch_core` (internal) · `ch_edge` · `ch_integration` (ext
 `cinehaus_integration`); per-service `json-file` logging (10m × 3); healthchecks with
 `start_period`; `restart: "no"` in Dev / `unless-stopped` in Prod; loopback-only ports.
 
-## 2. Registered container targets (64) — registry v2
+## 2. Registered container targets (34) — registry v2
 
 | Group | Subgroup | Services |
 |---|---|---|
-| **Core (17)** | `web_app` | web, public-web, admin-suite, pos-kiosk, cinema-control, quick-web |
+| **Core (7)** | `web_app` | public-web, management, pos-kiosk, cinema-control, kiosk-display |
 | | `api_gateway` | core-api |
-| | `databases` | db, erp-db, quick-db |
+| | `databases` | db |
+| **Management (17)** | `files_collab` | nextcloud, nextcloud-db, collabora, talk-turn |
+| | `admin_uis` | phpmyadmin, lam |
+| | `mail_groupware` | stalwart-mail |
+| | `erp_invoicing` | dolibarr, invoice-ninja, erp-db |
 | | `identity_sso` | ldap, authentik-server, authentik-worker, authentik-db, authentik-redis |
 | | `caching_bus` | redis, mqtt |
-| **Management (10)** | `files_collab` | nextcloud, nextcloud-db, collabora |
-| | `admin_uis` | phpmyadmin, lam, quick-pma |
-| | `mail_groupware` | stalwart-mail |
-| | `erp_invoicing` | dolibarr, invoice-ninja |
-| **Simulation (37)** | `sim_pos` | pos-simulator, sim-payment (host ×3: paypal/stripe/credit_card), sim-tse-printer, sim-pos-hardware, sim-customer-display, sim-tip-jar, sim-cash-recycler |
-| | `sim_hardware` | sim-cinema-control, sim-screen-masking, sim-3d-cinema-rig, sim-vip-seating, sim-projector-thermals, sim-saal-cctv |
-| | `sim_gate` | sim-nfc-tap, sim-gate-turnstile, sim-wallet-pass |
-| | `sim_chaos` | sim-webhook-race, sim-overflow-trigger, sim-chaos-engine, sim-split-brain |
-| | `sim_foyer` | sim-foyer-signage, sim-trailer-stream, sim-pa-intercom, sim-wifi-captive, sim-concessions-iot, sim-dispenser, sim-greta-accessibility, sim-screenreader, sim-contrast-stress |
-| | `sim_data` | sim-sepa-bank, sim-datev-validator, sim-dsfinvk-validator, sim-ticket-bot, sim-floor-staff, sim-year-timelapse |
-| | `sim_mail` | sim-mail (host) |
-| | `sim_transit` | sim-map-transit (Rev. 111/112 — public transport state machines bus · shuttle · taxi · S-Bahn · U-Bahn for the interactive site map, dedicated stdlib server `dev_and_test/services/sim_map_transit`, see `docs/interactive_map/06_bus_sim_container_architecture.md`) |
+| **Simulation (10)** | `sim_bundle` | sim-bundle-hardware, sim-bundle-pos, sim-bundle-gate, sim-bundle-chaos, sim-bundle-foyer, sim-bundle-a11y, sim-bundle-data, sim-bundle-transit, sim-bundle-payment, sim-bundle-mail |
 
-Sources of truth: `container_registry.json` (64) for the standalone GUI
-(`dev_and_test/cinema_containercontrol/`); legacy `tools_dev/stack_registry.json` (56) is still
-read by the web Sim Deck (`cinema_control_lib.php`) — **dual-registry drift**, see §6.
+Core = Web & App + API & Gateway + the main MariaDB (`db`) only — every Core
+service has `profile: null`, and `core_preset: true` covers exactly these 7
+services, so a Core start never pulls in LDAP / Authentik SSO / Nextcloud /
+Mail / ERP profiles. Everything else lives in Management; the 10 `sim-bundle-*`
+containers carry the simulator fleet (Rev. 112 consolidation of 39 single
+functions, `docker-compose.sim-bundles.yml` + `docker-compose.sim.labels.yml`).
+
+Sources of truth: `dev_and_test/cinema_containercontrol_py/container_registry.json`
+(34, registry v2) for the standalone GUI; legacy `tools_dev/stack_registry.json` (56)
+is still read by the web Sim Deck (`cinema_control_lib.php`) — **dual-registry
+drift**, see §6.
 
 ## 3. Simulation services — measured inventory (39)
 
@@ -158,7 +159,7 @@ stack control (start/stop/restart/delete + clone) in the standalone GUI, (c) sch
   (final name is a user decision; alternative `cinehaus_schema_v1.sql`).
 - Reference sweep required in the rename slice: compose mounts (`docker-compose.dev.yml`, root
   `docker-compose.yml`, `docker-compose.prod.apps.yml`, `dev_and_test/docker_containers/initdb/`),
-  `dev_and_test/docker_containers/bin/db-ensure-schema.sh`, `app/cli/install_clean.php`,
+  `dev_and_test/docker_containers/bin/db-ensure-schema.sh`, `dev_and_test/tes_seed/install_clean.php`,
   `dev_and_test/bin/demo.sh`, `scripts/*`, schema tests (`test_sql_seeds`, `test_schema_completeness`),
   docs mentioning `cinehausdb.sql`.
 - Rules: single-file schema law unchanged; content untouched; **no rename/deletion without an
@@ -172,5 +173,5 @@ stack control (start/stop/restart/delete + clone) in the standalone GUI, (c) sch
 - AI Media Generation Toolbox: `docs/toolbox/ai_toolbox/` (config-ui popup, cinema presets, budget caps, fast status, interactive menu).
 - Admin Suite container relabeled **Management** in `container_registry.json` (Docker name `cinemagsys-admin-suite` preserved).
 - POS & Display Integrations registries: routes `admin_pos_registry`, `admin_display_registry` (1:n, kiosk lock, offline fallback) under System & Infrastruktur.
-- Poster lifecycle: originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill CLI `app/cli/backfill_posters.php`.
+- Poster lifecycle: originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill CLI `dev_and_test/tes_seed/backfill_posters.php`.
 - Simulation state engine: `dev_and_test/simulations/sim_state.json` (profiles + auto-stop timers; configuration via Management Center only).

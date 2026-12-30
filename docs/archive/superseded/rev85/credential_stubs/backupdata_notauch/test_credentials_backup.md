@@ -145,7 +145,7 @@ Passwords are stored as argon2id hashes in the database — never in plain text.
 Seed commands (idempotent, fixed ID ranges):
 
 ```bash
-php app/cli/seed_all.php         # Rev. 30: ONE command – users 100–105 incl. "Test",
+php dev_and_test/tes_seed/seed_all.php         # Rev. 30: ONE command – users 100–105 incl. "Test",
                                    # staff/members via seed_personal.php (8 test users,
                                    # 4 employees, admin demo, 2 members), bookings
                                    # 9001–9099, vouchers 8001–8003, guestbook, 150
@@ -157,7 +157,7 @@ php app/cli/seed_all.php         # Rev. 30: ONE command – users 100–105 incl
                                    # (bookings 9500–9799 incl. seat occupancy/snacks,
                                    # vouchers 8500–8549, payment/invoice,
                                    # guestbook 7500–7549).
-php app/cli/seed_sim_test_data.php  # optional: Rev. 24 payment + receipt sim records
+php dev_and_test/tes_seed/seed_sim_test_data.php  # optional: Rev. 24 payment + receipt sim records
 ```
 
 > **SQL-only path (Rev. 31):** Without the PHP CLI the same accounts and
@@ -170,7 +170,7 @@ php app/cli/seed_sim_test_data.php  # optional: Rev. 24 payment + receipt sim re
 > Generator of the hash files: `app/tools/generate_sql_seeds.py`.
 
 Management accounts with their own passwords are created locally via
-`app/cli/seed_mgmt.php <email> <password>` — choose values yourself; they are
+`dev_and_test/tes_seed/seed_mgmt.php <email> <password>` — choose values yourself; they are
 deliberately **not** listed here (they go into your local notes/`.env`).
 The script enforces a **minimum of 10 characters** — use a strong password
 with upper/lower case, digits and a special character (Rev. 30.3 policy, e.g.
@@ -354,9 +354,9 @@ accounts have `PassHash='!ldap'` and **no** local fallback (by design).
 
 | Generator | Area | Scope |
 |---|---|---|
-| `php app/cli/seed_synthetic.php` | IDs `50000–79999` (user slots of 2,500 each) | +40 per module (factor 1) … +2,480 (factor 62) |
-| `php app/cli/seed_sim_test_data.php` | `Reservierung.Mail LIKE 'sim.kunde.%'` | 30 runs, now idempotent (`--keep` for repeated runs) |
-| `php app/cli/seed_synthetic.php --ldif=…` | generated LDIF | `uid=syn.<name>` (LDAP parity test) |
+| `php dev_and_test/tes_seed/seed_synthetic.php` | IDs `50000–79999` (user slots of 2,500 each) | +40 per module (factor 1) … +2,480 (factor 62) |
+| `php dev_and_test/tes_seed/seed_sim_test_data.php` | `Reservierung.Mail LIKE 'sim.kunde.%'` | 30 runs, now idempotent (`--keep` for repeated runs) |
+| `php dev_and_test/tes_seed/seed_synthetic.php --ldif=…` | generated LDIF | `uid=syn.<name>` (LDAP parity test) |
 
 Password of all synthetic accounts: `Synthetic#2026!` (fictional). All names/
 addresses are invented; domains exclusively `example.org`/`cinehaus.local`.
@@ -514,7 +514,7 @@ Check: `SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMN
 |---|---|
 | Loyalty redemption | Combo checkout (`?seite=seats&screening=<id>&modus=combo`), logged-in user with >= 100 points: field `loyalty_redeem` (step 100, min 100, max = balance) |
 | Redemption rate | `loyalty_euro_per_100_points` (default 5.00) -> 100 pts = 5.00 EUR discount |
-| KPI aggregation | `php app/cli/aggregate_kpi.php --all` (or `--date=YYYY-MM-DD`) fills `TagesKPI` |
+| KPI aggregation | `php dev_and_test/tes_seed/aggregate_kpi.php --all` (or `--date=YYYY-MM-DD`) fills `TagesKPI` |
 | Analytics page | `?seite=admin_analytics` (mgmt or `analytics.view`) — date range `von`/`bis` (YYYY-MM-DD) |
 | Forecasting page | `?seite=admin_forecasting` (mgmt or `forecasting.view`) — button "Prognose erstellen" calls the configured LLM |
 | Forecasting without AI | Expected friendly error "Forecast failed: ..." (no fatal) |
@@ -539,10 +539,10 @@ Check: `SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMN
 
 ```bash
 sudo mariadb -u root < app/sql/cinehausdb.sql   # Rev. 63 block: 12 tables + 10 Benutzer columns + seeds
-php app/cli/seed_all.php                        # chain incl. the 3 Rev. 63 seeders below
-php app/cli/seed_movies_2026.php                # 22 films (IDs 401–422) + showtimes
-php app/cli/seed_archive_collections.php        # 30 archive/classics (501–530) + 8 collections
-php app/cli/seed_members_expanded.php           # 150 members (IDs 2001–2150) + satellites
+php dev_and_test/tes_seed/seed_all.php                        # chain incl. the 3 Rev. 63 seeders below
+php dev_and_test/tes_seed/seed_movies_2026.php                # 22 films (IDs 401–422) + showtimes
+php dev_and_test/tes_seed/seed_archive_collections.php        # 30 archive/classics (501–530) + 8 collections
+php dev_and_test/tes_seed/seed_members_expanded.php           # 150 members (IDs 2001–2150) + satellites
 ```
 
 ### 13.2 Documented member logins (IDs 2001–2006, password `Kunde#2026x`)

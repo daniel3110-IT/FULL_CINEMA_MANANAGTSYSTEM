@@ -15,7 +15,7 @@
 
 | Old (German) | New (English) | References updated |
 |---|---|---|
-| `app/cli/passwort_zuruecksetzen.php` | `app/cli/reset_password.php` | new English CLI content; docs `SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md` |
+| `dev_and_test/tes_seed/passwort_zuruecksetzen.php` | `dev_and_test/tes_seed/reset_password.php` | new English CLI content; docs `SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md` |
 | `app/pages/admin_films_archiv.php` | `app/pages/admin_films_archive.php` | route + view + nav + RBAC map + tests |
 | `app/views/admin_films_archiv.php` | `app/views/admin_films_archive.php` | all `seite('…')` links, hidden inputs |
 | `app/views/_pos_belege_modal.php` | `app/views/_pos_receipts_modal.php` | `views/admin_pos.php` include, rev69 tests |

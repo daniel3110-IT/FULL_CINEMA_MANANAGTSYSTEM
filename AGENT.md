@@ -36,13 +36,13 @@
 | `app/config.php` | `.env` loader + config array. **No secrets in code.** |
 | `app/api/index.php` | REST API v1: own router, `X-API-Token`, 23 endpoints, rate limit 300 req/min/IP, brute-force lockout (Rev. 46/K-2), error envelope `{error:{code,message}}` + legacy `{fehler,code}` (H-5). |
 | `app/api/openapi.yaml` | API spec — keep in sync with route changes. |
-| `app/cli/` | 23 ops/seed CLIs; `seed_all.php` orchestrates the seeders. |
+| `dev_and_test/tes_seed/` | 23 ops/seed CLIs; `seed_all.php` orchestrates the seeders. |
 | `app/tools/` | Generators: posters/trailers, icons, content/AI images, SQL seed files. |
 | `app/sql/cinehausdb.sql` | THE schema (33 tables, idempotent) + static test data. Root import only. |
 | `app/assets/` | `css/` (`ch-*` design system, tokens), `js/`, `fonts/`, `img/` (posters, icons, seat plans). |
 | `dev_and_test/` (Rev. 46) | **Centralized dev/test assets** — `tools_dev/` (legacy Control Center shim, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh`), `cinema_containercontrol/` (Rev. 86 native Rust ContainerControl GUI — eframe/egui + tokio, `src/` + `Cargo.toml` + shared registry v2; legacy Python GUI removed in Rev. 87), `docker_containers/` (dev stack, 9 services + profiles, `bin/preflight.sh`, `bin/ldap-render.sh`, `bin/db-sync-credentials.sh`, `bin/db-ensure-schema.sh`, LDIF templates), `dev_and_test/tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`), `dev_and_test/simulations/` (4 mock servers + `simctl.sh`), `dev_and_test/e2e/` (pytest suite: `test_all_services_auth.py`, `conftest.py`, `ldap_proxy.php`), `bin/demo.sh` (demo-data lifecycle). **No compat symlinks:** the legacy root paths (`tools`, `tests`, `simulations`, `docker/dev`) were removed in Rev. 46 — only the canonical `dev_and_test/...` paths are valid. |
-| `app/cli/` seeders | `seed_all.php` etc. stay app code; run via `bash dev_and_test/bin/demo.sh seed` (or `docker exec cinehaus-web php cli/seed_all.php`). |
-| `database/seeds/dev_test/` | **Dev/Test seed bundle** (Mode B, never production): `sql/` seed files, `seed_manifest.json`, `run_dev_test_seeds.sh`, `README.md`. Clean install (Mode A) = `app/cli/install_clean.php`. |
+| `dev_and_test/tes_seed/` seeders | `seed_all.php` etc. stay app code; run via `bash dev_and_test/bin/demo.sh seed` (or `docker exec cinehaus-web php cli/seed_all.php`). |
+| `database/seeds/dev_test/` | **Dev/Test seed bundle** (Mode B, never production): `sql/` seed files, `seed_manifest.json`, `run_dev_test_seeds.sh`, `README.md`. Clean install (Mode A) = `dev_and_test/tes_seed/install_clean.php`. |
 | `scripts/` | One-command Dev/Test helpers: `test_setup.sh [--clean\|--with-demo]`, `test_reset.sh`, `seed_dev.sh`. |
 | `docker-compose.dev.yml` | Quick Dev/Test stack (web :8081 + MariaDB 11.4, project `cinehaus-quickdev`; separate from the full `dev_and_test/docker_containers/` stack). |
 | `docs/` | Themed English docs — index: `docs/README.md`; setup guides: `docs/guides/setup/quick_start.md` (clean) + `docs/guides/setup/seed_dev_test.md` (seeded). |
@@ -58,7 +58,8 @@
 - Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/project/topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/reference/deepdrift_reports/01…06`.
 - Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/project/topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/architecture/adr/ADR-Rev86-01-*`.
 - Rev. 87: remediation wave (`docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
-- Rev. 112: **AI Media Toolbox** (`docs/toolbox/ai_toolbox/`) — Python CLI with manual API-key Config Settings Popup (`config-ui`), 5 built-in providers (OpenRouter, fal.ai, Replicate, OpenAI, Stability AI), cinema presets (movie_poster 2:3, display_landscape 16:9, display_portrait 9:16, marketing_banner 21:9), budget guardrails and fast `status` dashboard. **Admin Suite container relabeled Management** in the container registry (Docker name `cinemagsys-admin-suite` preserved). **POS & Display Integrations** (1:n registries `admin_pos_registry`, `admin_display_registry`; kiosk lock, offline fallback); menu group `pos_display`. **Movie poster lifecycle** — originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill `app/cli/backfill_posters.php`; simulation state engine `dev_and_test/simulations/sim_state.json`.
+- Rev. 112: **AI Media Toolbox** (`docs/toolbox/ai_toolbox/`) — Python CLI with manual API-key Config Settings Popup (`config-ui`), 5 built-in providers (OpenRouter, fal.ai, Replicate, OpenAI, Stability AI), cinema presets (movie_poster 2:3, display_landscape 16:9, display_portrait 9:16, marketing_banner 21:9), budget guardrails and fast `status` dashboard. **Admin Suite container relabeled Management** in the container registry (Docker name `cinemagsys-admin-suite` preserved). **POS & Display Integrations** (1:n registries `admin_pos_registry`, `admin_display_registry`; kiosk lock, offline fallback); menu group `pos_display`. **Movie poster lifecycle** — originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill `dev_and_test/tes_seed/backfill_posters.php`; simulation state engine `dev_and_test/simulations/sim_state.json`.
+- Rev. 114: **Multi-instance device registration, live monitoring & Display Configurator** — 4 tables (`device_counters`, `devices`, `master_configs`, `display_configs`), `includes/device_registry.php`, public device API `?seite=api_device_public` (register/status/heartbeat/config), routes `pos` + `admin_device_registration` (devices.manage) + `admin_display_config` (displays.configure), unified pairing lock on `/pos` + `/display`, 15 s heartbeat (offline > 30 s), launcher Sections 1 (new instance) + 2 (registered devices); docs `docs/features/rev114-device-registration-display-config/`.
 - Rev. 57: **single-tenant cleanup** — removed the multi-tenant (`Mandant`, `includes/tenant.php`, `admin_tenant`, `tenant.manage`), staff-shift (`Schicht`, `includes/shifts.php`, `admin_shifts`, `shifts.manage`), analytics (`TagesKPI`, `includes/analytics.php`, `admin_analytics`, `analytics.view`, `cli/aggregate_kpi.php`) and AI-forecast (`Prognose`, `includes/forecasting.php`, `admin_forecasting`, `forecasting.view`) extensions. No multi-tenant code remains.
 - DB `cinemagsys`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
 - Auth: roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt` plus RBAC (`hat_recht()`, `requireRecht()`, `seiten_recht_map()`).
@@ -94,11 +95,11 @@ python3 -m unittest discover -s dev_and_test/tests
 
 # schema + seeds (idempotent, fixed ID bands)
 sudo mariadb -u root < app/sql/cinehausdb.sql
-php app/cli/webhook_cron.php                 # Rev. 9/46: webhook delivery + retry queue (cron every 5 min)
-php app/cli/seed_all.php                     # all account/demo data
-php app/cli/seed_all.php --ohne=news,films   # skip modules
-php app/cli/seed_all.php --mit-synthetic     # + synthetic band 50000–79999
-php app/cli/seed_sim_test_data.php --benutzer=45
+php dev_and_test/tes_seed/webhook_cron.php                 # Rev. 9/46: webhook delivery + retry queue (cron every 5 min)
+php dev_and_test/tes_seed/seed_all.php                     # all account/demo data
+php dev_and_test/tes_seed/seed_all.php --ohne=news,films   # skip modules
+php dev_and_test/tes_seed/seed_all.php --mit-synthetic     # + synthetic band 50000–79999
+php dev_and_test/tes_seed/seed_sim_test_data.php --benutzer=45
 
 # dev stack — STRICT lifecycle: always via docker compose from dev_and_test/docker_containers
 # (docs/architecture/guidelines/DOCKER_STACK_LIFECYCLE.md; docker compose ps = read-only status,
@@ -123,8 +124,8 @@ python -m docs.toolbox.ai_toolbox --help
 python -m docs.toolbox.ai_toolbox config-ui      # manual API-key Config Popup
 python -m docs.toolbox.ai_toolbox status         # fast status dashboard
 python -m docs.toolbox.ai_toolbox menu           # interactive terminal menu
-php app/cli/backfill_posters.php --dry-run       # placeholder poster backfill preview
-php app/cli/backfill_posters.php                 # execute placeholder backfill
+php dev_and_test/tes_seed/backfill_posters.php --dry-run       # placeholder poster backfill preview
+php dev_and_test/tes_seed/backfill_posters.php                 # execute placeholder backfill
 ```
 
 ## 6. Code rules (summary — full list: `docs/architecture/guidelines/CODING_GUIDELINES.md`)

@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     tasks = {
         "audit-posters": paths.dev_and_test() / "tools_dev" / "audit_posters.py",
         "backfill-posters": paths.dev_and_test() / "tools_dev" / "backfill_posters.py",
-        "seed": paths.dev_and_test() / "seeding" / "orchestrator.py",
+        "seed": paths.dev_and_test() / "tes_seed" / "orchestrator.py",
     }
     if argv and argv[0] in tasks:
         return subprocess.run([sys.executable, str(tasks[argv[0]]), *argv[1:]]).returncode

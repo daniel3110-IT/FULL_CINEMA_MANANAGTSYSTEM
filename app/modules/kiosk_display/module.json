@@ -1,0 +1,10 @@
+{
+  "key": "kiosk_display",
+  "display_name": "Kiosk & Digital Signage",
+  "description": "Self-service kiosks, foyer displays and playlists.",
+  "version": "1.0.0",
+  "default_active": true,
+  "requires": [],
+  "routes": ["display", "api_public_display", "admin_signage", "admin_display_registry"],
+  "author": "CINEHAUS"
+}

@@ -9,7 +9,7 @@ set -euo pipefail
 #                 ID band 50000-79999)
 #
 # Idempotent (fixed ID bands). Never run against production data.
-# Full seeder chain: app/cli/seed_all.php (see database/seeds/dev_test/README.md).
+# Full seeder chain: dev_and_test/tes_seed/seed_all.php (see database/seeds/dev_test/README.md).
 # =============================================================================
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

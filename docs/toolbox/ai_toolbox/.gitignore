@@ -1,5 +1,10 @@
-# Secrets — never commit
+# Secrets — never commit (keys live in the OS keyring; these are local env/cache only)
 .secrets.json
+*.secrets.json
+.env
+.env.*
+*.local.json
+setup.cfg.local
 *.tmp
 
 # Caches — never commit
@@ -7,7 +12,14 @@ __pycache__/
 *.pyc
 *.pyo
 .cache/
+.pytest_cache/
 
-# Local outputs — regenerated per run
-output/
+# Local outputs — regenerated per run (the standalone output/ folder itself
+# stays in the repo via .gitkeep; its generated contents are ignored)
+output/*
+!output/.gitkeep
 history.json
+
+# Project JSON data (project_presets.json, project_requirements.json) lives in
+# the project folder and is tracked; templates are the *.example.json files.
+

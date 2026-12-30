@@ -145,7 +145,7 @@ class PhpVersionPinTest(unittest.TestCase):
         self.assertNotIn("PHP-8.6", src("app/index.php"))
 
     def test_config_check_verifies_version(self) -> None:
-        self.assertIn("PHP_VERSION_ID >= 80500", src("app/cli/config_check.php"))
+        self.assertIn("PHP_VERSION_ID >= 80500", src("dev_and_test/tes_seed/config_check.php"))
 
 
 class BackupRestoreAndRetentionTest(unittest.TestCase):

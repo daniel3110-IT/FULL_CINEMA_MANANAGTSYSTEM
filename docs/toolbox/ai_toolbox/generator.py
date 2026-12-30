@@ -6,11 +6,15 @@ Optimised for performance:
   - 64 KB chunked streaming downloads (large videos never fully in RAM),
   - budget guardrail checked before every paid call,
   - structured JSON error when no API key is configured.
+
+Multi-modal: image / video / audio / sound endpoints plus advanced option
+passthrough (see ``MEDIA_ENDPOINTS`` and the ``options`` kwarg).
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 import time
@@ -22,12 +26,49 @@ from typing import Any
 from .budget import BudgetTracker, estimate_cost
 from .presets import resolve_preset
 from .providers import auth_headers, get_provider_def
-from .secrets import get_api_key, is_configured
+from .secrets import VAULT, is_configured
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 HISTORY_PATH = OUTPUT_DIR / "history.json"
 CHUNK = 65536
+
+MEDIA_ENDPOINTS: dict[str, str] = {
+    "image": "/images/generations",
+    "video": "/video/generations",
+    "audio": "/audio/generations",
+    "sound": "/audio/generations",
+}
+MEDIA_EXTENSIONS: dict[str, str] = {
+    "image": ".png",
+    "video": ".mp4",
+    "audio": ".mp3",
+    "sound": ".wav",
+}
+
+# Options forwarded to the provider payload (anything else is ignored).
+_PASSTHROUGH_OPTIONS = (
+    "steps", "cfg_scale", "sampler", "seed", "negative_prompt", "duration",
+    "fps", "resolution", "motion_strength", "camera_control", "sample_rate",
+    "format", "voice", "style", "looping", "prompt_influence", "extra",
+    "temperature", "output_format",
+)
+
+
+def _active_output_dir(options: dict[str, Any] | None = None) -> Path:
+    """Resolve the output directory: explicit option → config default → local."""
+    explicit = (options or {}).get("output_dir")
+    if explicit:
+        return Path(str(explicit)).expanduser()
+    try:
+        from .config_store import get_output_dir
+
+        configured = get_output_dir()
+        if configured:
+            return Path(configured).expanduser()
+    except Exception:
+        pass
+    return OUTPUT_DIR
 
 
 def _no_key_error(provider: str) -> dict[str, Any]:
@@ -112,46 +153,67 @@ def output_dir_healthy() -> bool:
 
 def generate_sync(media_type: str, prompt: str, preset: str, *,
                   provider: str = "openrouter", **kwargs: Any) -> dict[str, Any]:
-    """Synchronous generation wrapper for CLI use.
+    """Synchronous generation wrapper for CLI + GUI use.
 
     Returns a structured dict: ``{"ok": bool, "files": [...], "error": str}``.
+    Extra keyword arguments: ``model``, ``count``, ``options`` (dict with
+    advanced parameters from the GUI Advanced Options panel).
     """
     if provider == "auto":
-        from .providers import list_available_providers
-        provider = next((p for p in list_available_providers() if is_configured(p)), "")
+        from .providers import list_enabled_providers
+        provider = next(
+            (p for p in list_enabled_providers()
+             if (get_provider_def(p) is not None and not get_provider_def(p).requires_key)
+             or is_configured(p)),
+            "",
+        )
     if not provider:
         return {"ok": False, "files": [], "error": {
             "error": "no_api_key",
             "action_required": (
-                "No provider API key configured. Open the Configuration Settings "
-                "Popup to enter your key: python -m docs.toolbox.ai_toolbox config-ui"
+                "No provider API key configured. Open File -> Config in the "
+                "AI Toolbox GUI (or config-ui) to store a key in the system keyring."
             ),
         }}
-    if not is_configured(provider):
-        return {"ok": False, "files": [], "error": _no_key_error(provider)}
     pdef = get_provider_def(provider)
     if pdef is None:
         return {"ok": False, "files": [], "error": f"Unknown provider: {provider}"}
+    if pdef.requires_key and not is_configured(provider):
+        return {"ok": False, "files": [], "error": _no_key_error(provider)}
+    options = dict(kwargs.get("options") or {})
     width, height = resolve_preset(preset)
     est = estimate_cost(provider, media_type)
     allowed, reason = BudgetTracker().check_and_record(provider, est)
     if not allowed:
         return {"ok": False, "files": [], "error": reason}
-    key = get_api_key(provider) or ""
-    headers = auth_headers(provider, key)
-    headers["Content-Type"] = "application/json"
-    payload = {
-        "model": kwargs.get("model", pdef.default_model),
+    payload: dict[str, Any] = {
+        "model": kwargs.get("model") or pdef.default_model,
         "prompt": prompt,
-        "width": width,
-        "height": height,
-        "n": int(kwargs.get("count", 1)),
+        "width": int(options.get("width", width)),
+        "height": int(options.get("height", height)),
+        "n": int(options.get("batch_count", kwargs.get("count", 1))),
     }
+    for option in _PASSTHROUGH_OPTIONS:
+        if option in options and options[option] not in (None, ""):
+            payload[option] = options[option]
+    endpoint = pdef.endpoint.rstrip("/") + MEDIA_ENDPOINTS.get(media_type, "/images/generations")
+
+    def _send(key: str) -> dict[str, Any]:
+        headers = auth_headers(provider, key)
+        headers["Content-Type"] = "application/json"
+        return _post_json(endpoint, payload, headers)
+
     try:
-        data = _post_json(pdef.endpoint.rstrip("/") + "/images/generations", payload, headers)
+        # Secure gateway: the vault hands the key to _send only — it never
+        # escapes to the caller, the agent or any log line.
+        data = VAULT.execute_authorized_request(
+            provider, _send, requires_key=pdef.requires_key)
+    except PermissionError:
+        return {"ok": False, "files": [], "error": _no_key_error(provider)}
     except Exception as exc:  # network/provider failure — never throw upward
         return {"ok": False, "files": [], "error": f"Provider request failed: {exc}"}
-    files = _persist_results(data, media_type, provider)
+    output_dir = _active_output_dir(options)
+    files = _persist_results(data, media_type, provider, output_dir=output_dir)
     entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "provider": provider,
              "model": payload["model"], "media_type": media_type,
              "preset": preset, "prompt": prompt[:200], "files": files,
@@ -169,19 +231,30 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str]) -> di
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _persist_results(data: dict[str, Any], media_type: str, provider: str) -> list[str]:
-    """Write generated assets (URLs or b64) into the output directory."""
+def _persist_results(data: dict[str, Any], media_type: str, provider: str,
+                     output_dir: Path | None = None) -> list[str]:
+    """Write generated assets (URLs, b64 JSON or plain text) into output_dir."""
     files: list[str] = []
     items = data.get("data") or data.get("images") or data.get("output") or []
     stamp = time.strftime("%Y%m%d-%H%M%S")
+    target = output_dir or OUTPUT_DIR
+    target.mkdir(parents=True, exist_ok=True)
+    ext = MEDIA_EXTENSIONS.get(media_type, ".bin")
     for idx, item in enumerate(items):
-        url = item.get("url") if isinstance(item, dict) else (item if isinstance(item, str) else None)
-        if not url:
+        url = None
+        b64_payload = None
+        if isinstance(item, dict):
+            url = item.get("url")
+            b64_payload = item.get("b64_json") or item.get("b64")
+        elif isinstance(item, str):
+            url = item
+        if not url and not b64_payload:
             continue
-        ext = ".png" if media_type == "image" else ".bin"
-        dest = OUTPUT_DIR / f"{media_type}-{stamp}-{idx}{ext}"
+        dest = target / f"{media_type}-{stamp}-{idx}{ext}"
         try:
-            if url.startswith("http"):
+            if b64_payload:
+                dest.write_bytes(base64.b64decode(b64_payload))
+            elif url.startswith("http"):
                 asyncio.run(download_stream(url, dest, provider))
             else:
                 dest.write_bytes(url.encode("utf-8"))

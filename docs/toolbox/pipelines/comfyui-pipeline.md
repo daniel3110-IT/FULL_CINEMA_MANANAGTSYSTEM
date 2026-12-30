@@ -20,7 +20,7 @@ empty-states) by driving a local ComfyUI instance through its HTTP API.
 | Health probe | `GET /system_stats` → `comfyui_version` |
 | Pipeline generator | `scripts/generate_cinema_assets.py` |
 | Manifest (source of truth) | `scripts/assets_manifest.json` |
-| ComfyUI app folder | `/home/daniel/pinokio/api/comfy/app` |
+| ComfyUI app folder | `$HOME/pinokio/api/comfy/app` |
 | Model root | `app/models/` below the app folder |
 
 ## 2. CLI contract
@@ -68,7 +68,7 @@ Speed levers: Flux steps `8 → 4`, halve resolution, `sdxl_lcm_lora.safetensors
 
 ## 5. Model files on disk
 
-ComfyUI model root: `/home/daniel/pinokio/api/comfy/app/models/`
+ComfyUI model root: `$HOME/pinokio/api/comfy/app/models/`
 
 | Folder | Notable files |
 |---|---|

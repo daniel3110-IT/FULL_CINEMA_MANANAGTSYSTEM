@@ -14,6 +14,7 @@
 | [`setup/seed_dev_test.md`](setup/seed_dev_test.md) | one-command seeded test dataset |
 | [`setup/media_assets.md`](setup/media_assets.md) | media & test assets separation (Rev. 66) |
 | [`setup/troubleshooting.md`](setup/troubleshooting.md) | Dev/Test troubleshooting |
+| [`setup/local_admin_offline_access.md`](setup/local_admin_offline_access.md) | local (offline) admin accounts — production setup & full access without LDAP |
 
 ## 2. `operations/` — production runbooks
 
@@ -35,6 +36,7 @@
 | [`03_guides/GUIDE_Production.md`](03_guides/GUIDE_Production.md) | production guide |
 | [`03_guides/GUIDE_Test_Environment.md`](03_guides/GUIDE_Test_Environment.md) | test environment guide |
 | [`03_guides/GUIDE_ContainerControl_Py.md`](03_guides/GUIDE_ContainerControl_Py.md) | legacy ContainerControl Python guide |
+| [`03_guides/GUIDE_INDEPENDENT_GROUP_STARTS.md`](03_guides/GUIDE_INDEPENDENT_GROUP_STARTS.md) | independent group starts — Core / Management / Simulation (CLI + GUI) |
 | [`03_guides/LDAP_AUTH.md`](03_guides/LDAP_AUTH.md) | LDAP authentication |
 | [`03_guides/STALWART_MAIL_DOCKER.md`](03_guides/STALWART_MAIL_DOCKER.md) | Stalwart mail Docker setup |
 | [`03_guides/SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md`](03_guides/SYSTEM_DEPENDENCIES_AND_ENV_MATRIX.md) | dependencies & env matrix |
