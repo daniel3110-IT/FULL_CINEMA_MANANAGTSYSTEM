@@ -21,6 +21,7 @@ require_once __DIR__ . '/../includes/numbers.php';
 require_once __DIR__ . '/../includes/pos_session.php';
 require_once __DIR__ . '/../includes/pos_booking.php';
 require_once __DIR__ . '/../includes/seats_lock.php';
+require_once __DIR__ . '/../includes/pos_tse_sim.php';   // Phase "POS": simulated TSE signing
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -191,6 +192,10 @@ if ($api === 'checkout') {
             'change'     => (float)$ergebnis['rueckgeld'],
             'receipt_id' => (int)$ergebnis['zahlung_id'],
             'total'      => (float)$ergebnis['summe'],
+            'tse'        => pos_tse_sim_sign([
+                'art' => 'snack', 'receipt_id' => (int)$ergebnis['zahlung_id'],
+                'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart,
+            ]),
         ]);
     }
     if ($screeningPost < 1) {
@@ -219,6 +224,10 @@ if ($api === 'checkout') {
         'change'     => (float)$ergebnis['rueckgeld'],
         'receipt_id' => (int)$ergebnis['zahlung_id'],
         'total'      => (float)$ergebnis['summe'],
+        'tse'        => pos_tse_sim_sign([
+            'art' => 'ticket', 'receipt_id' => (int)$ergebnis['zahlung_id'],
+            'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart,
+        ]),
     ]);
 }
 

@@ -6,13 +6,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 $wochentage = ['mo' => 'Mon', 'di' => 'Tue', 'mi' => 'Wed', 'do' => 'Thu', 'fr' => 'Fri', 'sa' => 'Sat', 'so' => 'Sun'];
 ?>
 <?php if (empty($inAdminShell)): ?>
-    <h1 class="ch-title">
-        <?= e(__t('Preisregeln (Dynamische Preisgestaltung)', 'Pricing rules (dynamic pricing)')) ?>
-    </h1>
+    <?= ch_page_header(__t('Preisregeln (Dynamische Preisgestaltung)', 'Pricing rules (dynamic pricing)')) ?>
 <?php endif; ?>
 
 <p class="ch-text-muted">
@@ -24,12 +23,7 @@ $wochentage = ['mo' => 'Mon', 'di' => 'Tue', 'mi' => 'Wed', 'do' => 'Thu', 'fr' 
     )) ?>
 </p>
 
-<?php foreach ($fehler as $f): ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php if ($okMeldung !== ''): ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($okMeldung) ?></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $okMeldung) ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= e(__t('Neue Regel anlegen', 'Create new rule')) ?></h2>

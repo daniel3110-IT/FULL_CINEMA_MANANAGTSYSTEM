@@ -2,8 +2,10 @@
 
 Left: ControlPanel (Media Type, Model, Preset, Prompt, Advanced Options,
 Generate CTA). Right: PreviewPanel + slim StatusStrip.
-Menu: File -> Config… / Reload JSON / Exit · Help -> About.
-Everything else (project config, schema, requirements) lives in Config.
+Menu: File -> Config… / Reload JSON / Exit · Tools -> Status… / Optimise
+image / Publish to Cinema / Batch generate (see ``panels/tools_menu.py``) ·
+Help -> About. Everything else (project config, schema, requirements) lives
+in Config.
 """
 
 from __future__ import annotations
@@ -13,20 +15,21 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from typing import Any
 
+from .generation_request import normalize_request, run_generation_request
 from .icon_manager import apply_taskbar_identity, apply_window_icon
 from .panels.config_dialog import ConfigDialog
 from .panels.control_panel import ControlPanel
 from .panels.preview_panel import PreviewPanel
+from .panels.queue_status_panel import QueueStatusPanel
 from .panels.requirements_dialog import RequirementsDialog
 from .panels.status_strip import StatusStrip
+from .panels.tools_menu import build_tools_menu
 from .theme import SPACING, WINDOW_MIN, WINDOW_SIZE, WINDOW_TITLE, apply_theme
 from .worker import JobHandle, ToolWorker
 from .. import __version__
-from ..agent import run_agent
 from ..config_manager import (ConfigManager, activate_schema, combined_document,
                               configured_schema_path)
 from ..config_store import config_path, get_active_project_config, set_active_project_config
-from ..generator import generate_sync
 from ..preset_loader import detect_json_kind, empty_project, load_project_presets
 from ..requirements_loader import empty_project as empty_requirements, load_requirements
 
@@ -66,6 +69,7 @@ class MainWindow(tk.Tk):
         file_menu.add_separator()
         file_menu.add_command(label="Exit", command=self._on_close)
         menubar.add_cascade(label="File", menu=file_menu)
+        build_tools_menu(menubar, self)   # Status / Optimise / Publish / Batch
         help_menu = tk.Menu(menubar, tearoff=0)
         help_menu.add_command(label="About", command=self._show_about)
         menubar.add_cascade(label="Help", menu=help_menu)
@@ -83,6 +87,8 @@ class MainWindow(tk.Tk):
 
         self.preview_panel = PreviewPanel(right)
         self.preview_panel.pack(fill="both", expand=True)
+        self.queue_status = QueueStatusPanel(right)
+        self.queue_status.pack(fill="x")
         ttk.Separator(right, orient="horizontal").pack(fill="x")
         self.status_strip = StatusStrip(right, on_cancel=self.cancel_job)
         self.status_strip.pack(fill="x")
@@ -242,31 +248,16 @@ class MainWindow(tk.Tk):
             self.notify("A generation is already running — cancel it first.",
                         error=True)
             return
+        request = normalize_request(request)
         media_type = request["media_type"]
-        model = request["model"]
         self._active_media_type = media_type
-        options = dict(request.get("options") or {})
-        extra = options.pop("extra", None)
-        if isinstance(extra, dict):
-            options.update(extra)
-        request = {**request, "options": options}
-        width, height = options.get("width"), options.get("height")
-        preset = f"{width}x{height}" if width and height else "display_landscape"
-        prompt = request["prompt"]
-        provider = request.get("provider") or "auto"
-        count = int(request.get("batch_count", 1) or 1)
-
-        job = JobHandle(label=f"{media_type}:{model}", media_type=media_type,
-                        model=model)
+        job = JobHandle(label=f"{media_type}:{request['model']}",
+                        media_type=media_type, model=request["model"])
 
         def _work(handle: JobHandle) -> dict[str, Any]:
             if handle.cancelled:
                 return {"ok": False, "files": [], "error": "Cancelled"}
-            if request.get("agent_mode"):
-                # 3-step agent workflow; the API key stays inside the SecretVault.
-                return run_agent(request, self.config_manager)
-            return generate_sync(media_type, prompt, preset, provider=provider,
-                                 model=model, count=count, options=options)
+            return run_generation_request(request, self.config_manager)
 
         if not self.worker.submit(job, _work, on_done=self._generation_done):
             self.notify("Worker busy.", error=True)
@@ -284,15 +275,30 @@ class MainWindow(tk.Tk):
         if not isinstance(result, dict):
             self.notify("Generation returned no result.", error=True)
             return
+        if result.get("results") is not None:
+            # Parallel batch summary (Rev. 116) — show per-task table.
+            self.queue_status.show_results(result)
         if result.get("ok"):
             files = result.get("files", [])
             self.preview_panel.show_result(files, self._active_media_type)
             prefix = "Agent done" if result.get("steps") else "Done"
             self.notify(f"{prefix} — {len(files)} file(s) generated.", error=False)
             return
-        err = result.get("error", "unknown error")
+        if result.get("results") is not None and result.get("succeeded"):
+            files = result.get("files", [])
+            self.preview_panel.show_result(files, self._active_media_type)
+            self.notify(
+                f"Parallel batch partly done — {result.get('succeeded')}/"
+                f"{result.get('total')} tasks ok.", error=False)
+            return
+        err = result.get("error", "")
         if isinstance(err, dict):
             err = err.get("action_required") or err.get("error") or "no_api_key"
+        if not err and result.get("errors"):
+            first = result["errors"][0]
+            err = first.get("error", "") if isinstance(first, dict) else first
+        if not err:
+            err = "unknown error"
         self.notify(f"Error: {str(err)[:90]}", error=True)
 
     # --- worker event dispatch --------------------------------------------

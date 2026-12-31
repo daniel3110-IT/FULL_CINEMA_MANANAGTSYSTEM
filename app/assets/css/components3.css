@@ -1,0 +1,249 @@
+/* --- D1: Konto-Chip (ersetzt die separate Login-Status-Leiste) --- */
+.ch-konto-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.3em 0.75em;
+    border-radius: var(--ch-radius-pill);
+    border: 1px solid var(--ch-color-line);
+    background: var(--ch-color-surface-2);
+}
+.ch-konto-chip::-webkit-details-marker { display: none; }
+.ch-konto-chip:hover { border-color: var(--ch-color-accent); }
+.ch-konto-chip__avatar {
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: var(--ch-gradient-akzent, var(--ch-color-accent));
+    color: var(--ch-color-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85em;
+}
+.ch-konto-chip__name { font-weight: 600; }
+.ch-konto-chip__rolle {
+    font-size: 0.72em;
+    color: var(--ch-color-muted);
+    border: 1px solid var(--ch-color-line);
+    border-radius: var(--ch-radius-pill);
+    padding: 0.1em 0.55em;
+}
+.ch-nav__konto .ch-nav__details > summary { display: inline-flex; }
+
+/* --- D3/V1: Admin-Nav als 5 gruppierte Pill-Dropdowns --- */
+/* Rev. 41: entfernt – die gruppierte Navigation lebt jetzt im admin_panel. */
+
+/* ===========================================================================
+   Rev. 48 – UI/UX Redesign (Admin/Management shell, landing, sub-page chrome)
+   New reusable components kept on existing tokens only (M3 token audit).
+   =========================================================================== */
+
+/* --- Breadcrumb (admin shell, admin landing, management) -------------------- */
+.ch-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: var(--ch-font-size-sm);
+  margin: 0 0 var(--ch-space-2);
+  color: var(--ch-color-muted);
+}
+.ch-breadcrumb a { color: var(--ch-color-accent-soft); }
+.ch-breadcrumb [aria-current="page"] { color: var(--ch-color-text); font-weight: 600; }
+
+/* --- Action bar / toolbar (consistent sub-page chrome, FR-3) ---------------- */
+.ch-actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-actionbar__spacer { flex: 1 1 auto; }
+
+/* --- Empty state (FR-12: no records / no permission / integration off) ------ */
+.ch-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-5) var(--ch-space-3);
+  text-align: center;
+  color: var(--ch-color-muted);
+  background: var(--ch-color-surface);
+  border: 1px dashed var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+}
+.ch-empty__icon {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--ch-color-muted);
+}
+.ch-empty__icon .ch-icon { width: 100%; height: 100%; }
+.ch-empty__titel { margin: 0; font-weight: 600; color: var(--ch-color-text); }
+.ch-empty__text { margin: 0; max-width: 46ch; font-size: var(--ch-font-size-sm); }
+
+/* --- Actionable KPI cards (admin landing, FR-6) ----------------------------- */
+.ch-kpi__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ch-space-2);
+  color: var(--ch-color-muted);
+}
+.ch-kpi__kopf .ch-icon { width: 1.1rem; height: 1.1rem; }
+.ch-kpi__pfeil { color: var(--ch-color-accent-soft); font-size: 0.8em; }
+.ch-kpi--link {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ch-kpi--link:hover,
+.ch-kpi--link:focus-visible {
+  border-color: var(--ch-color-accent);
+  box-shadow: var(--ch-shadow-1);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.ch-kpi__aktion { margin-top: var(--ch-space-2); }
+
+/* --- Chip list (rights list on the management page) ------------------------- */
+.ch-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  list-style: none;
+  margin: var(--ch-space-2) 0 0;
+  padding: 0;
+}
+.ch-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ch-space-1) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+}
+
+/* --- Rev. 48.3: quick-filter bar for "Im Kino" (master prompt §3.4) --------- */
+.ch-qf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-3);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-qf__gruppe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-1);
+}
+.ch-qf__label {
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+  margin-right: var(--ch-space-1);
+}
+.ch-qf__chip {
+  font: inherit;
+  cursor: pointer;
+}
+.ch-qf__chip:hover { border-color: var(--ch-color-accent); }
+.ch-qf__chip.is-active {
+  background: var(--ch-color-accent);
+  border-color: var(--ch-color-accent);
+  color: var(--ch-color-on-accent);
+}
+.ch-qf__select {
+  width: auto;
+  min-width: 10rem;
+}
+
+/* --- Area grid (ordered, role-aware management areas, FR-9) ----------------- */
+.ch-area-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--ch-space-3);
+  list-style: none;
+  margin: 0 0 var(--ch-space-4);
+  padding: 0;
+}
+.ch-area__nummer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--ch-color-on-accent);
+  background: var(--ch-color-accent);
+  border-radius: var(--ch-radius-pill);
+}
+.ch-area__fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2);
+  margin-top: var(--ch-space-2);
+}
+
+/* --- Command palette (moved from admin_panel_shell.php inline styles) ------- */
+.ch-cmd {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ch-z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: var(--ch-overlay-bg);
+}
+.ch-cmd[hidden] { display: none; }
+.ch-cmd__box {
+  width: min(560px, 92vw);
+  padding: var(--ch-space-3);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+  box-shadow: var(--ch-shadow-2);
+}
+.ch-cmd__list {
+  list-style: none;
+  margin: var(--ch-space-2) 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+.ch-cmd__list a {
+  display: block;
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border-radius: var(--ch-radius-sm);
+  color: var(--ch-color-text);
+  text-decoration: none;
+}
+.ch-cmd__list a.is-aktiv,
+.ch-cmd__list a:hover { background: var(--ch-color-accent); color: var(--ch-color-on-accent); }
+
+/* --- Embedded frame (API view) ---------------------------------------------- */
+.ch-frame {
+  width: 100%;
+  height: 72vh;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+}
+
+/* --- Responsive helpers (FR-4/FR-8) ----------------------------------------- */
+@media (max-width: 600px) {
+  .ch-hide-sm { display: none !important; }
+}
+

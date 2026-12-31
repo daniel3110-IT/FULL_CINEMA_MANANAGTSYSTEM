@@ -10,6 +10,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 /** Orientation options (degrees). */
 $dcOrientations = [0 => '0°', 90 => '90°', 180 => '180°', 270 => '270°'];
@@ -101,17 +102,10 @@ $dcScenesEditor = static function (array $scenes) use ($dcLayoutLabels, $dcModul
 };
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Display-Konfigurator', 'Display Configurator')) ?></h1>
+<?= ch_page_header(__t('Display-Konfigurator', 'Display Configurator')) ?>
 <?php endif; ?>
 
-<?php if (!empty($dispConfigErrors)) : ?>
-<div class="ch-alert ch-alert--error">
-    <?php foreach ($dispConfigErrors as $f) : ?><p><?= e($f) ?></p><?php endforeach; ?>
-</div>
-<?php endif; ?>
-<?php if ($dispConfigOk !== '') : ?>
-<div class="ch-alert ch-alert--ok"><p><?= e($dispConfigOk) ?></p></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $dispConfigErrors), $dispConfigOk) ?>
 
 <div class="ch-tabs" data-dcfg-tabs>
     <button type="button" class="ch-btn ch-btn--small ch-btn--primary" data-dcfg-tab="individual">

@@ -16,6 +16,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/ui/ch_skeleton.php';   // Phase II S2-006 skeleton kit
+
 /** Single value from a COUNT query. */
 function stat_zahl(string $sql, string $spalte = 'n'): int
 {
@@ -147,4 +149,23 @@ function stat_svg_verlauf(array $aksenDaten): string
     }
     $svg .= '<line x1="0" y1="210" x2="' . $breite . '" y2="210" stroke="currentColor" stroke-opacity="0.3"/>';
     return $svg . '</svg>';
+}
+
+/**
+ * Phase II S2-006: chart body with a per-chart skeleton placeholder while the
+ * dataset is still empty; otherwise the renderer returns the inline SVG.
+ *
+ * @param array<int|string,mixed> $daten
+ * @param callable(array<int|string,mixed>): string $render
+ */
+function stat_chart_body(array $daten, callable $render): string
+{
+    if ($daten === []) {
+        return '<div class="ch-stat-chart__leer" aria-busy="true">'
+            . ch_skeleton('card', 2) . '</div>'
+            . '<p class="ch-text-muted"><small>'
+            . e(__t('Keine Daten vorhanden.', 'No data available.'))
+            . '</small></p>';
+    }
+    return $render($daten);
 }

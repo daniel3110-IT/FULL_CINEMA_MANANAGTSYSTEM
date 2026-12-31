@@ -29,7 +29,7 @@ Der IMAX-Saal „Violett" und der Saal „Rot" laufen zusätzlich in 3D; die Lux
     ?> · nur für Events<?php
                                              endif; ?>)</span>
             </figcaption>
-            <img src="<?= CINEMA_ASSETS_WEB ?>/halls/hall_<?= (int)$saal['hall_id'] ?>.svg"
+            <img src="<?= MEDIA_CINEMA_ASSETS_WEB ?>/halls/hall_<?= (int)$saal['hall_id'] ?>.svg"
                  alt="Sitzplan <?= e($saal['name']) ?> (<?= $typLabel ?>)"
                  class="ch-img" loading="lazy">
         </figure>

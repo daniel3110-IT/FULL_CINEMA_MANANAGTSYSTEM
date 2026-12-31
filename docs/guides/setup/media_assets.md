@@ -115,8 +115,8 @@ python3 dev_and_test/tools_dev/seed_media_assets.py --clean
 | Step | Command / check |
 |---|---|
 | 1 | Deploy `app/` (Dockerfile build or LAMP copy). The **Dockerfile purges every seeded media entry** after `COPY app/` (Rev. 66 block) and creates the runtime dirs. |
-| 2 | LAMP copy only: run the same clean-up — remove `app/media/movies/placeholderposter/*`, `app/media/movies/backdrops/*`, `app/media/gallery/*`, `app/media/ads/*`, `app/assets/img/cinema_assets/badges/*`, `app/assets/img/cinema_assets/halls/*`; in `app/media/movies/poster/` keep only `coming_soon_placeholder.svg` and `special_placeholder.svg` (+ `.gitkeep`). |
-| 3 | Confirm the baseline: `find app/media app/assets/img/cinema_assets/badges app/assets/img/cinema_assets/halls -type l` → **no symlinks**; the dirs contain `.gitkeep` only. |
+| 2 | LAMP copy only: run the same clean-up — remove `app/media/movies/placeholderposter/*`, `app/media/movies/backdrops/*`, `app/media/gallery/*`, `app/media/ads/*`, `app/assets/img/cinema_assets/badges/*`, `app/media/cinema_assets/halls/*`; in `app/media/movies/poster/` keep only `coming_soon_placeholder.svg` and `special_placeholder.svg` (+ `.gitkeep`). |
+| 3 | Confirm the baseline: `find app/media app/assets/img/cinema_assets/badges app/media/cinema_assets/halls -type l` → **no symlinks**; the dirs contain `.gitkeep` only. |
 | 4 | Operator uploads real posters (admin → Filme), gallery images (admin → Galerie) and ads. `php app/tools/generate_halls.php` writes `hall_<ID>.svg` for the operator's own halls. |
 | 5 | Never copy `dev_and_test/` to the target host; `.dockerignore` also excludes it from the image build context. |
 

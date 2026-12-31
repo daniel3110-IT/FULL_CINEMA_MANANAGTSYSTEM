@@ -1,0 +1,4 @@
+# CINEHAUS AI Media Toolbox — Python dependencies (Dev/Test only)
+customtkinter>=5.2.0
+Pillow>=10.0.0
+requests>=2.31.0

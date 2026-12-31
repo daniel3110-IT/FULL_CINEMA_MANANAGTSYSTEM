@@ -63,7 +63,7 @@ are idempotent and documented for handover
   used in `views/seating_chart.php` (hall-wide, once) and
   `views/seats.php` (booking incl. occupied/locked).
 - **Per-hall legends removed:** `tools/generate_halls.php` (legend out,
-  `$LEGENDE=24`); the 9 existing `assets/img/cinema_assets/halls/hall_*.svg` cleaned by script
+  `$LEGENDE=24`); the 9 existing `media/cinema_assets/halls/hall_*.svg` cleaned by script
   (viewBox height −40).
 - **Couple-seat hint contextual:** `data-sitztyp` per seat (controller
   `seats.php`), hint box `#paar-sicht-hinweis` in `views/seats.php`
@@ -101,7 +101,7 @@ are idempotent and documented for handover
   `views/admin_films_archive.php` (new), `views/seating_chart.php`,
   `views/seats.php`, `views/admin_system.php`, `views/admin_ai.php`,
   `views/admin_api_view.php`; `pages/admin_films_archive.php`;
-  `tools/generate_halls.php`, `assets/img/cinema_assets/halls/hall_*.svg` (9),
+  `tools/generate_halls.php`, `media/cinema_assets/halls/hall_*.svg` (9),
   `assets/js/seats.js`, `assets/css/cinehaus.css`, `assets/css/layout.css`.
 - Docs: `docs/guides/03_guides/MIGRATION_RUNBOOK_REV66_SLICE1.md`,
   `docs/reference/status_history/rev66_vertical_slices_summary.md` (this file).

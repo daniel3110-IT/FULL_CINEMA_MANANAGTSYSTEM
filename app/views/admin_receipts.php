@@ -6,10 +6,11 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Belege / PDF-Vorschau', 'Admin Interface: Receipts / PDF preview')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: Belege / PDF-Vorschau', 'Admin Interface: Receipts / PDF preview')) ?><?php
 endif; ?>
 <p class="ch-text-muted">
     <?= e(__t('Automatisch erzeugte Rechnungen und Buchungsbestätigungen (Rev. 24-Pipeline).', 'Automatically generated invoices and booking confirmations (Rev. 24 pipeline).')) ?>

@@ -9,6 +9,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 // Rev. 58: endpoint list from the interactive docs (read-only parsed).
 $apiEndpunkte = [];
@@ -24,7 +25,7 @@ if (
 }
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: API-Ansicht (live)', 'Admin Interface: API view (live)')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: API-Ansicht (live)', 'Admin Interface: API view (live)')) ?><?php
 endif; ?>
 <p class="ch-text-muted"><small>
     <?= e(__t('Reine Ansicht der interaktiven API-Dokumentation', 'Read-only view of the interactive API documentation')) ?> (<code>app/api/docs/</code>) –

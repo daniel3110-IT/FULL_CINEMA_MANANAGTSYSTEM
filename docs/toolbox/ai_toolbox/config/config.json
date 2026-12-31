@@ -1,14 +1,93 @@
 {
   "custom_providers": {},
   "budget": {
-    "daily": {},
-    "monthly": {}
+    "daily": {
+      "openrouter": 15.0
+    },
+    "monthly": {
+      "openrouter": 15.0
+    },
+    "total": 15.0
   },
   "providers_disabled": [],
   "active_provider": "openrouter",
   "output_dir": "output",
-  "updated_at": "2026-12-29T23:22:08",
+  "updated_at": "2026-12-31T12:33:57",
   "active_project_config": "config/configproject.confproject.json",
   "defaults": {},
-  "project_schema": ""
+  "project_schema": "",
+  "model_slots": [
+    {
+      "slot": 1,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 2,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 3,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 4,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 5,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 6,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 7,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 8,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 9,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    },
+    {
+      "slot": 10,
+      "model_id": "",
+      "provider": "auto",
+      "enabled": false,
+      "label": ""
+    }
+  ],
+  "ui_mode": "parallel",
+  "custom_models": []
 }

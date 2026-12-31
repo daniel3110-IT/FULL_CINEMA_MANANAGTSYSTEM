@@ -7,9 +7,10 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 if (empty($inAdminShell)) {
-    echo '<h1 class="ch-title">' . e(__t('Haustechnik', 'Facility Management')) . '</h1>';
+    echo ch_page_header(__t('Haustechnik', 'Facility Management'));
 }
 ?>
 <div class="ch-container ch-stack">
@@ -42,7 +43,8 @@ if (empty($inAdminShell)) {
                 'Unified map like in the gallery: switch layers, click rooms, toggle 2D/3D view.'
             )) ?>
         </p>
-        <?php require_once __DIR__ . '/../includes/vector_map_component.php'; vector_map_render(['mode' => 'employee']); ?>
+        <?php require_once __DIR__ . '/../includes/vector_map_component.php'; ?>
+        <?php vector_map_render(['mode' => 'employee']); ?>
     </section>
 
     <section class="ch-card">

@@ -6,10 +6,11 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: News', 'Admin Interface: News')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: News', 'Admin Interface: News')) ?><?php
 endif; ?>
 <p class="ch-text-muted">
     <?= e(__t('Mini-CMS für die öffentliche News-Seite.', 'Mini CMS for the public news page.')) ?>
@@ -17,12 +18,7 @@ endif; ?>
     <strong><?= e(__t('Aktiv', 'Active')) ?></strong> <?= e(__t('schaltet sofort.', 'toggles immediately.')) ?>
 </p>
 
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <?php if ($bearbeiten !== null) : ?>
     <section class="ch-card ch-mb">

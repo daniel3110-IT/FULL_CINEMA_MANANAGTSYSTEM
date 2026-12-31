@@ -152,6 +152,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Phase II S2-003 (F-039): drag&drop row swap — exchange the times of two
+    // screenings in the same hall and on the same day (conflict-free by construction).
+    if ($aktion === 'tauschen') {
+        $idA = (int)($_POST['id_a'] ?? 0);
+        $idB = (int)($_POST['id_b'] ?? 0);
+        $sel = pdo()->prepare(
+            'SELECT screening_id, date, screening_time, hall_id FROM screenings WHERE screening_id IN (?, ?)'
+        );
+        $sel->execute([$idA, $idB]);
+        $paare = [];
+        foreach ($sel->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $paare[(int)$row['screening_id']] = $row;
+        }
+        if ($idA <= 0 || $idB <= 0 || $idA === $idB || !isset($paare[$idA], $paare[$idB])
+            || (int)$paare[$idA]['hall_id'] !== (int)$paare[$idB]['hall_id']
+            || (string)$paare[$idA]['date'] !== (string)$paare[$idB]['date']) {
+            $fehler[] = __t('Tausch nicht möglich.', 'Swap not possible.');
+        } else {
+            $upd = pdo()->prepare('UPDATE screenings SET screening_time = ? WHERE screening_id = ?');
+            $upd->execute([(string)$paare[$idB]['screening_time'], $idA]);
+            $upd->execute([(string)$paare[$idA]['screening_time'], $idB]);
+            audit('screening_tausch', 'Vorstellung#' . $idA . '↔#' . $idB, 'Zeitentausch');
+            $erfolg[] = __t('Zeiten getauscht.', 'Times swapped.');
+        }
+    }
+
     if ($aktion === 'loeschen') {
         $id = (int)($_POST['id_auffuehrung'] ?? 0);
         // Delete only when no reservation is attached (FK would otherwise block).
@@ -283,83 +309,5 @@ $plan = query_cache_holen(
     }
 );
 
-// ---- screening schedule (merged from admin_timeline, Rev. 48.10/58) ------
-$wochenKey = md5(json_encode([$filterSaal, $filterFilm, $von]));
-$vorfuehrungen = query_cache_holen(
-    'schedule:timeline:' . $wochenKey,
-    60,
-    static function () use ($von, $bis, $filterSaal, $filterFilm): array {
-        $wo = ['a.date BETWEEN ? AND ?'];
-        $p = [$von, $bis];
-        if ($filterSaal !== []) {
-            $wo[] = 'a.hall_id IN (' . implode(',', array_fill(0, count($filterSaal), '?')) . ')';
-            $p = array_merge($p, $filterSaal);
-        }
-        if ($filterFilm > 0) {
-            $wo[] = 'a.film_id = ?';
-            $p[] = $filterFilm;
-        }
-        $stmt = pdo()->prepare(
-            'SELECT a.screening_id, a.hall_id, a.date, a.screening_time, f.title, f.duration
-             FROM screenings a
-             JOIN films f ON f.film_id = a.film_id
-             JOIN halls s ON s.hall_id = a.hall_id
-             WHERE ' . implode(' AND ', $wo) . '
-             ORDER BY a.date, a.screening_time'
-        );
-        $stmt->execute($p);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-);
 
-// Estimate runtime as minutes ("120 Minuten", "2 h 5" …); fallback 100 min.
-$laufzeitMinuten = static function (string $laenge): int {
-    $stunden = preg_match('/(\d{1,3})\s*h/i', $laenge, $m) ? (int)$m[1] : 0;
-    $minuten = 0;
-    if (preg_match('/(\d{1,3})\s*min/i', $laenge, $m)) {
-        $minuten = (int)$m[1];
-    } elseif ($stunden === 0 && preg_match('/^(\d{1,3})/', $laenge, $m)) {
-        $minuten = (int)$m[1];
-    }
-    $min = $stunden * 60 + $minuten;
-    return $min > 0 ? $min : 100;
-};
-
-$tagesBeginnMin = 9 * 60;    // Ansicht 9:00–24:00 Uhr
-$tagesEndeMin   = 24 * 60;
-$fensterMin     = $tagesEndeMin - $tagesBeginnMin;
-
-$raster = [];
-// Rev. 94: per-screening seat occupancy for the timeline hover tooltips.
-$belegungJeScreening = [];
-try {
-    $bStmt = pdo()->prepare(
-        'SELECT rs.screening_id, COUNT(*) AS n
-           FROM reservation_seats rs
-           JOIN screenings s ON s.screening_id = rs.screening_id
-          WHERE s.date BETWEEN ? AND ?
-          GROUP BY rs.screening_id'
-    );
-    $bStmt->execute([$von, $bis]);
-    foreach ($bStmt->fetchAll(PDO::FETCH_ASSOC) as $bz) {
-        $belegungJeScreening[(int)$bz['screening_id']] = (int)$bz['n'];
-    }
-} catch (Throwable) {
-    $belegungJeScreening = [];
-}
-foreach ($vorfuehrungen as $v) {
-    $startUhr = (int)substr((string)$v['screening_time'], 0, 2) * 60 + (int)substr((string)$v['screening_time'], 3, 2);
-    $dauer = $laufzeitMinuten((string)$v['duration']) + 15;
-    $raster[(int)$v['hall_id']][(string)$v['date']][] = [
-        'id' => (int)$v['screening_id'], 'titel' => (string)$v['title'],
-        'start' => $startUhr, 'ende' => $startUhr + $dauer, 'uhr' => (string)$v['screening_time'],
-        'belegt' => $belegungJeScreening[(int)$v['screening_id']] ?? 0,
-    ];
-}
-
-// Rev. 58: multi-hall badges — films running in more than one hall.
-// Rev. 81: deterministic order (alphabetical) + extracted helper.
-$filmSaalBadges = schedule_mehrsaal_badges($plan);
-
-// G8-02 Phase 3: render the view only when the controller did not abort early.
-$renderView = true;
+require_once __DIR__ . '/../includes/admin_schedule_sections.php';   // Phase II S2-003: split tail

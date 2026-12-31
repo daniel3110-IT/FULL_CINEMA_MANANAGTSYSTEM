@@ -7,13 +7,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 $displayUrl = function_exists('service_url')
     ? service_url('kiosk_display') . '/?seite=display'
     : '/?seite=display';
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Kino-Display (Signage)', 'Cinema display (signage)')) ?></h1>
+<?= ch_page_header(__t('Kino-Display (Signage)', 'Cinema display (signage)')) ?>
 <?php endif; ?>
 <p class="ch-text-muted ch-mb">
     <?= e(__t(

@@ -36,7 +36,7 @@ the generator is fully automatic.
 4. Store it with the naming convention:
 
 ```
-docs/assets/avatars/avatar-<seq>-<description>.png
+app/media/avatars/avatar-<seq>-<description>.png
 ```
 
 Examples:

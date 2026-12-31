@@ -14,11 +14,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 require_once __DIR__ . '/../includes/interactive-map/map-renderer.php';
 
 if (empty($inAdminShell)) {
-    echo '<h1 class="ch-title">' . e(__t('Geländeplan & Grundrisse', 'Site & floor plans')) . '</h1>';
+    echo ch_page_header(__t('Geländeplan & Grundrisse', 'Site & floor plans'));
 }
 ?>
 <div class="ch-container ch-stack">
@@ -32,9 +33,11 @@ if (empty($inAdminShell)) {
         <p class="ch-text-muted">
             <?= e(__t(
                 'Einheitliche interaktive Karte: Außenanlage (4,5 ha) und alle Innenebenen (UG -3 bis 3. OG) '
-                . 'mit nahtlosem Etagenwechsel, Raum-Inspektor und Sicherheits-Layern (Tore, Schleusen, F90, Fluchtwege).',
+                . 'mit nahtlosem Etagenwechsel, Raum-Inspektor und Sicherheits-Layern '
+                . '(Tore, Schleusen, F90, Fluchtwege).',
                 'Unified interactive map: outdoor grounds (4.5 ha) and all indoor levels (UG -3 to 3. OG) '
-                . 'with seamless floor switching, room inspector and security layers (gates, locks, F90, escape routes).'
+                . 'with seamless floor switching, room inspector and security layers '
+                . '(gates, locks, F90, escape routes).'
             )) ?>
         </p>
         <?php imap_render(['mode' => 'employee']); ?>

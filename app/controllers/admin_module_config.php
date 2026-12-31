@@ -69,7 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit('module_table_ensure', 'modules', 'table created/seeded via admin_module_config');
             $okMeldung = 'Tabelle `modules` angelegt und Module eingetragen.';
         } catch (Throwable) {
-            $fehler[] = 'Anlegen fehlgeschlagen (DDL-Recht fehlt?) — bitte database/schema/99_modules_table.sql als root einspielen.';
+            $fehler[] = 'Anlegen fehlgeschlagen (DDL-Recht fehlt?) — bitte '
+                . 'database/schema/99_modules_table.sql als root einspielen.';
         }
         $modulTabelleOk = module_tabelle_da();
     } elseif ($aktion === 'toggle') {
@@ -88,7 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $fehler[] = (string)($res['error'] ?? 'Toggle failed.');
             }
         } else {
-            $fehler[] = 'Die Tabelle `modules` fehlt — bitte zuerst anlegen (Button) oder database/schema/99_modules_table.sql als root einspielen.';
+            $fehler[] = 'Die Tabelle `modules` fehlt — bitte zuerst anlegen (Button) oder '
+                . 'database/schema/99_modules_table.sql als root einspielen.';
         }
     }
 }

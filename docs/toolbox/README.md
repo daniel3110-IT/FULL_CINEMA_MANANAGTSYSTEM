@@ -10,9 +10,9 @@
 > they are written from; the filled document lives in the project repo (`docs/ENV_SETUP.md`).
 >
 > **What this folder is NOT:** the host inventory. Host OS, hardware, drivers, runtimes,
-> ports and paths are documented once in [`../SYSTEM_INVENTORY.md`](../SYSTEM_INVENTORY.md)
+> ports and paths are documented once in `SYSTEM_INVENTORY.md` (host inventory, external)
 > and are **referenced, never copied**. Machine-readable binding of one project:
-> [`../PROJECT_PROFILE.yaml`](../PROJECT_PROFILE.yaml).
+> [`../../PROJECT_PROFILE.yaml`](../../PROJECT_PROFILE.yaml).
 >
 > **English only · Dev/Test only — Production is AI-free** (`AGENTS.md` §2e).
 
@@ -47,8 +47,8 @@ cp toolbox/ENV_SETUP_TEMPLATE.md <project>/docs/ENV_SETUP.md
 
 | Concern | Single source of truth |
 |---|---|
-| Host OS, hardware, drivers, ports, paths, handover staging | [`../SYSTEM_INVENTORY.md`](../SYSTEM_INVENTORY.md) |
-| Project capability binding (tier · `security_mode` · capabilities · endpoints · constraints) | [`../PROJECT_PROFILE.yaml`](../PROJECT_PROFILE.yaml) |
+| Host OS, hardware, drivers, ports, paths, handover staging | `SYSTEM_INVENTORY.md` (host inventory, external) |
+| Project capability binding (tier · `security_mode` · capabilities · endpoints · constraints) | [`../../PROJECT_PROFILE.yaml`](../../PROJECT_PROFILE.yaml) |
 | Per-project environment document (the filled-in copy of this folder's template) | `<project>/docs/ENV_SETUP.md` |
 | Setup / pre-flight / dry-run / rollback contract | `blueprints/universal/universal-tool-and-setup-adapter.md` |
 | Disposable integration test environments (Tier 3+) | `blueprints/testing/integration-environments.md` |
@@ -120,9 +120,9 @@ asset-generation pipelines:
 | Content & branding templates (memes · thumbnails · stickers · character sheets) | [`content-branding.md`](templates/visual_assets/content-branding.md) |
 
 Generated file storage: runtime assets live in `app/assets/` and `app/media/`
-(the former `docs/assets/` folder was removed in Rev. 115).
+(the former docs asset folder was removed in Rev. 115 — runtime assets live in `app/media/`).
 
-## 7. AI Media Generation Toolbox (Rev. 112)
+## 7. AI Media Generation Toolbox (Rev. 112 · expanded Rev. 116)
 
 The universal Python CLI & package for AI-generated media assets lives in
 [`ai_toolbox/`](ai_toolbox/README.md):
@@ -131,8 +131,28 @@ The universal Python CLI & package for AI-generated media assets lives in
 |---|---|
 | Quick start, CLI reference, performance notes | [`ai_toolbox/README.md`](ai_toolbox/README.md) |
 | Step-by-step operator manual | [`ai_toolbox/GUIDE.md`](ai_toolbox/GUIDE.md) |
+| GUI module map, layout, threading model | [`ai_toolbox/GUI_ARCHITECTURE.md`](ai_toolbox/GUI_ARCHITECTURE.md) |
+| Revision history (Rev. 116 expansion) | [`ai_toolbox/CHANGELOG.md`](ai_toolbox/CHANGELOG.md) |
+| Batch config JSON/YAML schema | [`ai_toolbox/BATCH_CONFIG_SCHEMA.md`](ai_toolbox/BATCH_CONFIG_SCHEMA.md) |
 | Combined project config (requirements + presets + manifest) | [`ai_toolbox/config/configproject.confproject.json`](ai_toolbox/config/configproject.confproject.json) |
 | All JSON configs (config.json, schema, templates, project config) | [`ai_toolbox/config/`](ai_toolbox/config/) |
 
+Rev. 116 adds optional multi-modal reference inputs (up to 10 files per media
+type), multi-model slots (1–10 models in parallel), parallel multi-media /
+multi-format batch execution and an adaptive Simple/Parallel UI mode.
+
 Key commands: `python3 -m docs.toolbox.ai_toolbox --help` · `config-ui` ·
-`status` · `menu` · `generate` · `generate-batch` · `optimize` · `import`.
+`status` · `menu` · `generate` · `generate-batch` · `generate-parallel` ·
+`generate-batch-config` · `optimize` · `import`.
+
+### Phase II production run (2026-12-31) — 23 assets, ≤ $15 budget
+
+- Budget caps set first: `budget.total 15.00` · daily/monthly openrouter 15.00.
+- Models: `qwen/qwen-image-3-pro` (7 CineOwl mascots M1–M7 + 1 retry) ·
+  `black-forest-labs/flux.2-pro` (16 ads: 8 themes × banner + poster).
+- Output: `app/media/marketing/mascots/runtime/cino_*.png` (7) +
+  `app/media/marketing/ads/runtime/*_{banner,poster}.png` (16) — 23 assets,
+  41.8 MB; wired as 16 `marketing_ads` rows.
+- Spend: **$0.096** est. (history.json, 24 records) — 0.6 % of the cap;
+  ledger: `docs/reference/finops/ledger.md` · changelog: `ai_toolbox/CHANGELOG.md`
+  Rev. 117.

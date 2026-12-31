@@ -53,8 +53,8 @@ Copy one block, adjust the `<…>` slots, send:
 5. Store under:
 
 ```
-docs/assets/mascots/mascot-<seq>-<description>.png
-docs/assets/posters/poster-<seq>-<description>.png   (promo variants)
+app/media/marketing/mascots/mascot-<seq>-<description>.png
+app/media/movies/poster/poster-<seq>-<description>.png   (promo variants)
 ```
 
 Examples:

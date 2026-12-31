@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 requireRolle('mgmt');
 require_once __DIR__ . '/../includes/gallery.php';
+require_once __DIR__ . '/../includes/cms_pair_gate.php';   // Phase II S2-009 (F-072)
+require_once __DIR__ . '/../includes/media_pool.php';   // Phase II S2-009 (F-070)
 
 $fehler = [];
 $erfolg = [];
@@ -59,6 +61,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (mb_strlen($textDe) > 500 || mb_strlen($textEn) > 500) {
             $fehler[] = __t('Beschreibung zu lang (max. 500 Zeichen).', 'Description too long (max. 500 characters).');
+        }
+        // Phase II S2-009 (F-072): DE/EN pair gate — new uploads are published.
+        $chPaarFehler = cms_pair_fehler(
+            ['title_en' => $titelEn, 'text_en' => $textEn],
+            true,
+            __t('Fotogalerie', 'Photo gallery')
+        );
+        if ($chPaarFehler !== null) {
+            $fehler[] = $chPaarFehler;
         }
 
         $datei = $_FILES['bild_datei'] ?? null;
@@ -133,6 +144,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (mb_strlen($textDe) > 500 || mb_strlen($textEn) > 500) {
             $fehler[] = __t('Beschreibung zu lang (max. 500 Zeichen).', 'Description too long (max. 500 characters).');
+        }
+        // Phase II S2-009 (F-072): DE/EN pair gate — complete pair before publish.
+        $chPaarFehler = cms_pair_fehler(
+            ['title_en' => $titelEn, 'text_en' => $textEn],
+            $aktiv,
+            __t('Fotogalerie', 'Photo gallery')
+        );
+        if ($chPaarFehler !== null) {
+            $fehler[] = $chPaarFehler;
         }
         if ($fehler === []) {
             $gefunden = false;
@@ -220,6 +240,9 @@ if (isset($_GET['edit'])) {
 
 // PRG success feedback (controller → view variable, like admin_ai/admin_system).
 $gespeichertFlag = !empty($_GET['gespeichert']);
+
+// Phase II S2-009 (F-070): media pool browser reads app/media (read-only).
+$mediaPool = media_pool_ordner();
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.
 $renderView = true;

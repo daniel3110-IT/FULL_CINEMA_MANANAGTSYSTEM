@@ -22,7 +22,7 @@ app/media/
 | `images/icons/` | chat icon, content icons | `assets/img/cinema_assets/{chat,icons}/` |
 | `images/content/` | generated illustrations | `assets/img/cinema_assets/content/` |
 | `images/badges/` | tier/format/FSK badges | `assets/img/cinema_assets/badges/` |
-| `images/hall-plans/` | per-hall seat plan SVGs | `assets/img/cinema_assets/halls/` |
+| `images/hall-plans/` | per-hall seat plan SVGs | `media/cinema_assets/halls/` |
 | `images/vectors/` | VectorCraft graphics | `assets/img/vector/`, `media/templates/vectors/` |
 | `images/photocraft/` | PhotoCraft imagery | `assets/img/photocraft/` |
 | `images/floorplan/` | floor-plan graphics | `assets/images/floorplan/` |

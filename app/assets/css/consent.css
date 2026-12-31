@@ -14,10 +14,10 @@
 .ch-consent__box {
     max-width: 60rem;
     margin: 0 auto;
-    border: 1px solid var(--ch-grenz, #3a3a44);
+    border: 1px solid var(--ch-grenz, var(--ch-legacy-3a3a44));
     border-radius: 0.75rem;
     padding: 1rem 1.25rem;
-    color: var(--ch-text, #f2f2f5);
+    color: var(--ch-text, var(--ch-legacy-f2f2f5));
 }
 
 .ch-consent__titel {
@@ -32,14 +32,14 @@
 }
 
 .ch-consent__text a {
-    color: var(--ch-akzent, #f5c518);
+    color: var(--ch-akzent, var(--ch-legacy-f5c518));
 }
 
 .ch-consent__kategorien {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1.25rem;
-    border: 1px solid var(--ch-grenz, #3a3a44);
+    border: 1px solid var(--ch-grenz, var(--ch-legacy-3a3a44));
     border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
     margin-bottom: 0.75rem;

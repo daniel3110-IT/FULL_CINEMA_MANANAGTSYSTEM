@@ -13,6 +13,7 @@
 | [`topics/`](topics/README.md) | the 9-domain documentation hub (vision, architecture, database, API, UI, AI, cinema domain, DevOps, testing) + wave registers in `00_OPEN_TOPICS/` |
 | [`requirements/`](requirements) | requirement folders (management center redesign, web-admin RBAC, Rev. 97 full-stack, …) |
 | [`refactor_media_data_separation/`](refactor_media_data_separation/00_MASTER_PLAN.md) | wave register 2026-12-29 — media/data separation, clean schema, demo_data encapsulation, pluggable modules (8 `.md` files) |
+| [`future_roadmap/`](future_roadmap/01_TICKETING_POS_AND_GASTRO_ROADMAP.md) | Phase I future roadmap 2026-12-30 — 200 feature specs F-001…F-200 across 6 files (incl. design-only Multi-Tenancy reference) |
 
 ## 2. Key entries
 

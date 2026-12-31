@@ -10,18 +10,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Management-Interface: Filmarchiv', 'Management Interface: Film archive')) ?></h1><?php
+    ?><?= ch_page_header(__t('Management-Interface: Filmarchiv', 'Management Interface: Film archive')) ?><?php
 endif; ?>
 
-<?php foreach ($fehler as $f) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php foreach ($erfolg as $f) : ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($f) ?></div>
-<?php endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <div class="ch-actionbar">
     <a class="ch-btn" href="<?= e(seite('admin_films')) ?>">

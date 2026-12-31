@@ -58,6 +58,14 @@ _SPEC: dict[str, list[tuple[str, str, str, Any]]] = {
         ("looping", "Looping", "check", None),
         ("prompt_influence", "Prompt influence", "spin", (0.0, 1.0, 0.1)),
     ],
+    "music": [
+        ("duration", "Duration (s)", "spin", (1, 600, 1)),
+        ("sample_rate", "Sample rate (Hz)", "combo", ["22050", "44100", "48000"]),
+        ("format", "Format", "combo", [".wav", ".mp3"]),
+        ("style", "Music style", "entry", None),
+        ("looping", "Looping", "check", None),
+        ("prompt_influence", "Prompt influence", "spin", (0.0, 1.0, 0.1)),
+    ],
 }
 
 # Shared rows for every media type (structured prompt builder + parameters).

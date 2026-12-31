@@ -6,9 +6,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
-<h1 class="ch-title"><?= e(__t('Container-Status', 'Container status')) ?></h1>
+<?php if (empty($inAdminShell)) : ?>
+<?= ch_page_header(__t('Container-Status', 'Container status')) ?>
+<?php endif; ?>
 <?php // Rev. 58: deprecated — no navigation entry anymore; route kept for compatibility. ?>
 <div class="ch-alert ch-alert--info" role="status">
     <strong><?= e(__t('Veraltet (Rev. 58):', 'Deprecated (Rev. 58):')) ?></strong>

@@ -12,6 +12,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 require_once __DIR__ . '/../includes/ui_accordion.php';
 ?>
@@ -39,6 +40,9 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     </div>
     <?php
 };
+/** Phase II S2-006: per-chart CSV link (real aggregate export via ?csv=<key>). */
+$chartCsv = static fn (string $key, array $extra = []): string
+    => e(seite('admin_statistics', ['csv' => $key] + $extra));
 ?>
 
 <!-- ======================== Filter & Suche (Rev. 59 T1.5) ======================== -->
@@ -232,11 +236,14 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
             __t('Umsatzverlauf (letzte %d Tage)', 'Revenue trend (last %d days)'),
             $zeitraum
         )) ?></h2>
+        <a class="ch-btn ch-btn--ghost ch-btn--small"
+           href="<?= $chartCsv('verlauf', ['zeitraum' => $zeitraum]) ?>">CSV</a>
         <?= stat_svg_verlauf($umsatzAchs) ?>
         <p class="ch-text-muted"><small><?= e(__t('Balkenhöhe = Tagesumsatz (ohne Stornos); Hover für Details.', 'Bar height = daily revenue (excluding cancellations); hover for details.')) ?></small></p>
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Buchungen pro Wochentag (30 Tage)', 'Bookings per weekday (30 days)')) ?></h2>
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('wochentag') ?>">CSV</a>
         <?php $bwWerte = $bwMap ?? []; ?>
         <?= stat_svg_balken(array_map(
             static fn (string $tag): array => ['label' => $tag, 'wert' => (float)($bwWerte[$tag] ?? 0)],
@@ -246,14 +253,16 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Top-Filme (Buchungen)', 'Top films (bookings)')) ?></h2>
-        <?= stat_svg_balken(array_map(
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('topfilme') ?>">CSV</a>
+        <?= stat_chart_body($topFilme, static fn (array $d): string => stat_svg_balken(array_map(
             static fn (array $f): array => ['label' => (string)$f['title'], 'wert' => (int)$f['n']],
-            $topFilme
-        )) ?>
+            $d
+        ))) ?>
         <p class="ch-text-muted"><small><?= e(__t('Einheit: Buchungsanzahl je Film · Hover für Details.', 'Unit: booking count per film · hover for details.')) ?></small></p>
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Gutschein-Status', 'Voucher status')) ?></h2>
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('gutscheine') ?>">CSV</a>
         <?= stat_svg_balken([
             ['label' => __t('offen', 'open'), 'wert' => $gutStatus['offen']],
             ['label' => __t('eingelöst', 'redeemed'), 'wert' => $gutStatus['eingeloest']],
@@ -263,20 +272,23 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Genres (aktive Filme)', 'Genres (active films)')) ?></h2>
-        <?= stat_svg_balken(array_map(
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('genres') ?>">CSV</a>
+        <?= stat_chart_body($genre, static fn (array $d): string => stat_svg_balken(array_map(
             static fn (array $g): array => ['label' => (string)$g['genre'], 'wert' => (int)$g['n']],
-            $genre
-        ), '#134e5e') ?>
+            $d
+        ), '#134e5e')) ?>
         <p class="ch-text-muted"><small><?= e(__t('Einheit: aktive Filme je Genre · Hover für Details.', 'Unit: active films per genre · hover for details.')) ?></small></p>
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Saal-Auslastung (heute, in %)', 'Hall occupancy (today, in %)')) ?></h2>
-        <?= stat_svg_balken($saalAuslastung ?? []) ?>
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('auslastung') ?>">CSV</a>
+        <?= stat_chart_body($saalAuslastung ?? [], static fn (array $d): string => stat_svg_balken($d)) ?>
         <p class="ch-text-muted"><small><?= e(__t('Einheit: Auslastung in Prozent (belegte Sitze ÷ Kapazität, heute) · Hover für Details.', 'Unit: occupancy in percent (occupied seats ÷ capacity, today) · hover for details.')) ?></small></p>
     </section>
     <?php // Rev. 72 (Slice 5): new payment + revenue-split charts. ?>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Zahlungsarten – POS (30 Tage)', 'Payment methods – POS (30 days)')) ?></h2>
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('zahlungsarten') ?>">CSV</a>
         <?= stat_svg_balken([
             ['label' => __t('Bar', 'Cash'), 'wert' => round((float)$statErweitert['pos_bar_30'], 2)],
             ['label' => __t('EC / Karte', 'Card'), 'wert' => round((float)$statErweitert['pos_karte_30'], 2)],
@@ -285,6 +297,7 @@ $kpiKachel = static function (string $label, string $wert, string $sub = ''): vo
     </section>
     <section class="ch-card ch-stat-chart">
         <h2 class="ch-card__title"><?= e(__t('Umsatzverteilung (30 Tage)', 'Revenue split (30 days)')) ?></h2>
+        <a class="ch-btn ch-btn--ghost ch-btn--small" href="<?= $chartCsv('umsatzsplit') ?>">CSV</a>
         <?= stat_svg_balken([
             ['label' => __t('Tickets', 'Tickets'), 'wert' => round(
                 max(0.0, (float)$stat['umsatz_30_tage'] - (float)$statErweitert['snack_umsatz_30']),

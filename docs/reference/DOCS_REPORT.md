@@ -46,7 +46,7 @@
 | ID | Finding | Resolution |
 |---|---|---|
 | I-01 | Mixed naming conventions (numbered vs. bare directories) | Simplified to 8 semantic top-level groups (see §2) |
-| I-02 | No visual assets folder for avatars / mascots / promo art | New `docs/assets/` tree with README + conventions |
+| I-02 | No visual assets folder for avatars / mascots / promo art | New docs asset tree (superseded: runtime assets live in `app/media/`, Rev. 115) |
 | I-03 | Free AI generation tools undocumented | New `docs/toolbox/` hub with 15 tool docs |
 | I-04 | Revision markers frozen at Rev. 39–65 despite Rev. 97+ codebase | Revised docs carry current revision references |
 | I-05 | `project/topics/` sprawl hurts navigation and agent context reads | Consolidated under `project/topics/` (9-domain layout kept) |

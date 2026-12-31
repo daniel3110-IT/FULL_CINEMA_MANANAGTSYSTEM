@@ -1,0 +1,319 @@
+/* --- Aspect-Box (iframes, 16:9 / 4:3) ------------------------------------------------------ */
+.ch-aspect {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--ch-radius-sm);
+  overflow: hidden;
+  background: var(--ch-color-bg);
+}
+
+.ch-aspect--wide { aspect-ratio: 16 / 9; }
+
+.ch-aspect iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ch-trailer { margin: 0; }
+.ch-trailer figcaption { margin-top: var(--ch-space-1); font-size: var(--ch-font-size-sm); }
+
+/* --- Modal (einfach, mit Fokus-Falle) --------------------------------------------------------- */
+.ch-modal[hidden] { display: none; }
+
+.ch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ch-z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--ch-overlay-bg);
+  padding: var(--ch-space-3);
+}
+
+.ch-modal__dialog {
+  width: min(560px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--ch-space-4);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-modal__close { float: right; }
+
+/* --- Toast ------------------------------------------------------------------------------------------------ */
+.ch-toast-area {
+  position: fixed;
+  bottom: var(--ch-space-3);
+  right: var(--ch-space-3);
+  z-index: var(--ch-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2);
+}
+
+.ch-toast {
+  padding: var(--ch-space-2) var(--ch-space-4);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-left: 4px solid var(--ch-color-accent);
+  border-radius: var(--ch-radius-sm);
+  box-shadow: var(--ch-shadow-1);
+}
+
+.ch-toast--success { border-left-color: var(--ch-color-success); }
+.ch-toast--error { border-left-color: var(--ch-color-error); }
+
+/* --- Program-Zeitslots & Premieren (Rev. 8, Phase 2.1) -------------------- */
+.ch-slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2);
+  margin-block: var(--ch-space-2) var(--ch-space-3);
+}
+
+.ch-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-1) var(--ch-space-3);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-pill);
+}
+
+.ch-slot:hover {
+  background: var(--ch-color-accent);
+  border-color: var(--ch-color-accent);
+  color: var(--ch-color-on-accent);
+  text-decoration: none;
+}
+
+/* --- Gutscheine (Rev. 8, Phase 2.3) ---------------------------------------- */
+.ch-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  background: var(--ch-color-surface-2);
+  border: 1px dashed var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  padding: 0.1em 0.5em;
+}
+
+/* --- Kombi-Builder (Rev. 8, Phase 2.4) ------------------------------------- */
+.ch-kombi-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-3);
+  padding-block: var(--ch-space-1);
+  border-bottom: 1px solid var(--ch-color-line);
+}
+
+.ch-kombi-name { flex: 1 1 auto; }
+.ch-kombi-preis { flex: 0 0 auto; min-width: 5em; text-align: right; }
+.ch-kombi-menge { flex: 0 0 auto; width: 5em; }
+
+.ch-kombi-summe {
+  font-size: var(--ch-font-size-lg);
+  padding: var(--ch-space-3);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-left: 4px solid var(--ch-color-accent);
+  border-radius: var(--ch-radius-sm);
+}
+
+/* --- Startseite: Hero-Bühne (Rev. 8, Phase 3.2) ---------------------------- */
+.ch-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: var(--ch-space-5);
+  align-items: start;
+  padding: var(--ch-space-4);
+  margin-block: var(--ch-space-3) var(--ch-space-5);
+  background: linear-gradient(135deg, var(--ch-color-surface) 0%, var(--ch-hero-tint) 100%);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-lg);
+}
+
+@media (max-width: 720px) {
+  .ch-hero { grid-template-columns: 1fr; }
+}
+
+.ch-hero__poster img,
+.ch-hero__poster .ch-poster-ersatz {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;   /* Rev. P2 (UI-5): 2:3 poster ratio (CLS guard) */
+  object-fit: cover;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-hero__kicker {
+  font-size: var(--ch-font-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ch-color-accent-soft);
+  margin-block: 0 var(--ch-space-2);
+}
+
+.ch-hero__titel {
+  font-size: var(--ch-font-size-xl);
+  margin-block: 0 var(--ch-space-3);
+}
+
+.ch-hero__text { color: var(--ch-color-muted); }
+
+/* --- Poster (lokal, per Code generiert – Phase 3.3) ------------------------- */
+.ch-poster-ersatz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(135deg, var(--ch-color-surface-2), var(--ch-color-accent));
+  border-radius: var(--ch-radius-md);
+  color: var(--ch-color-on-accent);
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.ch-poster-ersatz--klein { font-size: 2rem; }
+
+/* --- „Im Kino"-Poster-Galerie (horizontal, Phase 3.2) ----------------------- */
+.ch-gallery {
+  display: flex;
+  gap: var(--ch-space-3);
+  overflow-x: auto;
+  padding-bottom: var(--ch-space-2);
+  scroll-snap-type: x proximity;
+}
+
+.ch-gallery__item {
+  flex: 0 0 180px;
+  scroll-snap-align: start;
+  display: block;
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ch-gallery__item:hover,
+.ch-gallery__item:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--ch-shadow-2);
+  text-decoration: none;
+}
+
+.ch-gallery__item img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.ch-gallery__titel {
+  display: block;
+  padding: var(--ch-space-2) var(--ch-space-2) 0;
+  font-weight: 600;
+}
+
+.ch-gallery__meta {
+  display: block;
+  padding: 0 var(--ch-space-2) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+  color: var(--ch-color-muted);
+}
+
+/* --- echtes Poster in Programmkarten (Rev. 12: Luxor-Optik „Im Kino“) ------- */
+.ch-card__poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+  margin-bottom: var(--ch-space-3);
+}
+
+/* --- Filmdetailseite (Phase 3.3) -------------------------------------------- */
+.ch-filmdetail {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: var(--ch-space-5);
+  align-items: start;
+  margin-block: var(--ch-space-3) var(--ch-space-5);
+}
+
+@media (max-width: 720px) {
+  .ch-filmdetail { grid-template-columns: 1fr; }
+}
+
+.ch-filmdetail__poster img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;   /* Rev. P2 (UI-5): 2:3 poster ratio (CLS guard) */
+  object-fit: cover;
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-filmdetail__warnung {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  padding: var(--ch-space-2) var(--ch-space-3);
+  border: 1px solid var(--ch-color-error);
+  border-radius: var(--ch-radius-sm);
+  color: var(--ch-color-error);
+  font-size: var(--ch-font-size-sm);
+}
+
+/* --- „Info"-Dropdown der Hauptnavigation (Phase 3.2, natives <details>) ----- */
+.ch-nav__dropdown { position: relative; }
+
+.ch-nav__details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.ch-nav__details > summary::-webkit-details-marker { display: none; }
+
+.ch-nav__sub {
+  position: absolute;
+  z-index: var(--ch-z-nav);
+  min-width: 220px;
+  margin: 0;
+  padding: var(--ch-space-2);
+  list-style: none;
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2);
+}
+
+.ch-nav__sub .ch-nav__link { display: block; width: 100%; }
+
+/* --- Footer als Sicherheitsnetz (Phase 3.2) ---------------------------------- */
+.ch-footer__nav { margin-bottom: var(--ch-space-2); }
+
+.ch-footer__kontakt {
+  margin-block: var(--ch-space-1) var(--ch-space-2);
+  font-size: var(--ch-font-size-sm);
+}
+/* ===========================================================================
+   Rev. 11.3 – Corporate-Design-Refresh (A6; Design_analyse D1/D3, V1):
+   Konto-Chip in der Nav + gruppierte Admin-Nav (5 Gruppen, native details).
+   Nutzt ausschließlich bestehende ch-*-Token – keine neuen Farbwerte.
+   =========================================================================== */
+

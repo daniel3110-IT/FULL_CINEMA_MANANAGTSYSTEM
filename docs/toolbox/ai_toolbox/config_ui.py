@@ -21,9 +21,12 @@ from .config_store import (
 )
 from .providers import BUILTIN_PROVIDERS, list_available_providers
 from .secrets import (
+    fallback_path,
     key_status,
     keyring_available,
     keyring_backend_name,
+    keyring_diagnosis,
+    keyring_install_hint,
     migrate_legacy_secrets,
     remove_api_key,
     set_api_key,
@@ -113,8 +116,12 @@ def _providers_tab(tk: Any, parent: Any) -> Any:
     ttk.Button(frame, text="Save to System Keyring", command=_save).grid(
         row=3, column=1, sticky="w", padx=6, pady=6)
     ttk.Button(frame, text="Remove Key", command=_clear).grid(row=3, column=2, sticky="w", padx=6)
-    backend = keyring_backend_name() if keyring_available() else "unavailable"
-    ttk.Label(frame, text=f"Keyring backend: {backend}").grid(
+    if keyring_available():
+        keyring_text = f"Keyring backend: {keyring_backend_name()}"
+    else:
+        keyring_text = (f"⚠ OS keyring unavailable — {keyring_diagnosis()}.\n"
+                        f"Fix: {keyring_install_hint()}")
+    ttk.Label(frame, text=keyring_text, wraplength=620, justify="left").grid(
         row=4, column=1, sticky="w", padx=6)
     frame.columnconfigure(1, weight=1)
     _refresh()
@@ -201,6 +208,10 @@ def _console_config_ui() -> int:
 
     print("AI Toolbox Config (console mode — no display detected)")
     print("Keyring backend:", keyring_backend_name())
+    if not keyring_available():
+        print(f"  ⚠ OS keyring unavailable — {keyring_diagnosis()}.")
+        print(f"  Fix: {keyring_install_hint()}")
+        print(f"  Fallback active: keys are saved to {fallback_path()}")
     print("Available providers:", ", ".join(list_available_providers()) or "(none)")
     try:
         provider = input("Provider id: ").strip().lower()

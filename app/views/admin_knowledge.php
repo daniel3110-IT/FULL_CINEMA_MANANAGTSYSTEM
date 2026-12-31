@@ -6,13 +6,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t(
+    ?><?= ch_page_header(__t(
         'Admin-Interface: Wissen (Wissensbasis)',
         'Admin Interface: Knowledge (knowledge base)'
-    )) ?></h1><?php
+    )) ?><?php
 endif; ?>
 <p class="ch-text-muted">
     <?= e(__t(
@@ -62,12 +63,7 @@ endif; ?>
         'Article deleted (incl. chunks).'
     )) ?></div>
 <?php endif; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success" role="status"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <?php
 $artikelTitel = $bearbeiten !== null

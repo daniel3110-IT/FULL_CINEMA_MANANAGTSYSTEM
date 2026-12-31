@@ -6,19 +6,15 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Bar & Lounge', 'Bar & Lounge')) ?></h1>
+<?= ch_page_header(__t('Bar & Lounge', 'Bar & Lounge')) ?>
 <?php endif; ?>
 
-<?php if ($barAdminOk !== '') : ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($barAdminOk) ?></div>
-<?php endif; ?>
-<?php if ($barAdminFehler !== []) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e(implode(' ', $barAdminFehler)) ?></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' ', $barAdminFehler), $barAdminOk) ?>
 
 <section class="ch-card">
     <h2 class="ch-card__title"><?= e(__t('Live-Auslastung', 'Live occupancy')) ?></h2>

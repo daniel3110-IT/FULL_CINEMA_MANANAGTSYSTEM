@@ -72,6 +72,37 @@ try {
         $kennzahlen[] = ['label' => __t('Aktuelle Auslastung der Säle', 'Current hall occupancy'),
                          'wert' => $auslastung . ' %', 'link' => seite('admin_statistics'), 'icon' => 'seat'];
     }
+    // Phase II S2-002 (F-036): revenue today · open drawer · webhook failures.
+    // Live SQL with a 30 s TTL cache (query_cache_holen); drilldown via ?kpi=.
+    require_once __DIR__ . '/../includes/query_cache.php';
+    if (hat_recht('accounting.view') || hat_recht('bookings.view')) {
+        $umsatzHeute = (float)query_cache_holen('mgmt_kpi_umsatz_heute', 30, static function (): float {
+            return (float)pdo()->query(
+                "SELECT COALESCE(SUM(amount), 0) AS s FROM payments
+                  WHERE status = 'bestätigt' AND created_at >= CURDATE()"
+            )->fetch(PDO::FETCH_ASSOC)['s'];
+        });
+        $kennzahlen[] = ['label' => __t('Umsatz heute', 'Revenue today'),
+                         'wert' => number_format($umsatzHeute, 2, ',', '.') . ' €',
+                         'link' => seite('admin_accounting', ['kpi' => 'umsatz']), 'icon' => 'ticket'];
+        $offeneKassen = (int)query_cache_holen('mgmt_kpi_open_drawer', 30, static function (): int {
+            return (int)pdo()->query(
+                "SELECT COUNT(*) AS n FROM pos_sessions WHERE status = 'offen'"
+            )->fetch(PDO::FETCH_ASSOC)['n'];
+        });
+        $kennzahlen[] = ['label' => __t('Offene Kassen', 'Open drawers'),
+                         'wert' => $offeneKassen,
+                         'link' => seite('admin_accounting', ['kpi' => 'kassen']), 'icon' => 'ticket'];
+    }
+    if (hat_recht('webhooks.manage') || hat_recht('api.manage')) {
+        $webhookFails = (int)query_cache_holen('mgmt_kpi_webhook_fail', 30, static function (): int {
+            return (int)pdo()->query('SELECT COUNT(*) AS n FROM webhook_queue')
+                ->fetch(PDO::FETCH_ASSOC)['n'];
+        });
+        $kennzahlen[] = ['label' => __t('Webhook-Warteschlange', 'Webhook failures (queue)'),
+                         'wert' => $webhookFails,
+                         'link' => seite('admin_webhooks', ['kpi' => 'webhooks']), 'icon' => 'info'];
+    }
     if (hat_recht('screenings.manage')) {
         $heuteVorstellungen = (int)pdo()->query(
             'SELECT COUNT(*) AS n FROM screenings WHERE date = CURDATE()'

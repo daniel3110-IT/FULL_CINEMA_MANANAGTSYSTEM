@@ -6,11 +6,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Nextcloud Talk', 'Nextcloud Talk')) ?></h1>
+<?= ch_page_header(__t('Nextcloud Talk', 'Nextcloud Talk')) ?>
 <?php endif; ?>
 
 <?php if (($talkHandover ?? []) !== []) : ?>

@@ -7,11 +7,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Management-KI', 'Management AI')) ?></h1>
+<?= ch_page_header(__t('Management-KI', 'Management AI')) ?>
 <?php endif; ?>
 
 <section class="ch-card">

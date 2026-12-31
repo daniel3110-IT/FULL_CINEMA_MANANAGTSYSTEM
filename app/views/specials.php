@@ -12,7 +12,17 @@
 </p>
 
 <?php if ($specials === []) : ?>
-    <p>Aktuell sind keine Specials angeboten.</p>
+    <div class="ch-empty">
+        <span class="ch-empty__icon" aria-hidden="true"><?= icon('star') ?></span>
+        <span class="ch-empty__titel"><?= e(__t(
+            'Aktuell sind keine Specials angeboten.',
+            'No specials on offer right now.'
+        )) ?></span>
+        <span class="ch-empty__text"><?= e(__t(
+            'Neue Specials und Events werden hier angekündigt.',
+            'New specials and events will be announced here.'
+        )) ?></span>
+    </div>
 <?php else : ?>
     <div class="ch-grid ch-grid--filme">
         <?php foreach ($specials as $s) : ?>

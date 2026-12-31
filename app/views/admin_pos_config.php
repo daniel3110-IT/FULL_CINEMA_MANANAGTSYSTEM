@@ -6,9 +6,10 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: POS-Konfiguration', 'Admin Interface: POS configuration')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: POS-Konfiguration', 'Admin Interface: POS configuration')) ?><?php
 endif; ?>
 <?php if ($posConfigMeldung !== '') : ?>
     <?php // Rev. 80: error vs. success alert (explicit write-failure feedback). ?>

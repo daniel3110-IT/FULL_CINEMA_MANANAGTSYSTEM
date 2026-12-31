@@ -6,12 +6,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Externe Links', 'Admin Interface: External links')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: Externe Links', 'Admin Interface: External links')) ?><?php
 endif; ?>
-<?php foreach ($fehler as $f) : ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php endforeach; ?>
-<?php foreach ($meldungen as $m) : ?><div class="ch-alert ch-alert--success" role="status"><?= e($m) ?></div><?php endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $meldungen)) ?>
 
 <p class="ch-text-muted ch-mb">
     <?= e(__t('Zentrale Registry externer Systeme (Nextcloud, Buchungssysteme …). URL-Vorlagen nutzen ${VAR}-Platzhalter aus der .env – keine fest verdrahteten Docker-Adressen.', 'Central registry of external systems (Nextcloud, booking systems …). URL templates use ${VAR} placeholders from .env – no hardcoded Docker addresses.')) ?>

@@ -68,9 +68,9 @@
 }
 
 .ch-pos-cat-chip.is-active {
-    background: linear-gradient(135deg, var(--ch-accent, #c8102e), #e8a33d);
+    background: linear-gradient(135deg, var(--ch-accent, var(--ch-legacy-c8102e)), var(--ch-legacy-e8a33d));
     border-color: transparent;
-    color: #0b0b10;
+    color: var(--ch-legacy-0b0b10);
     font-weight: 600;
 }
 
@@ -136,9 +136,9 @@
 
 .ch-pos-numpad__key--wide { grid-column: span 3; }
 .ch-pos-numpad__key--accent {
-    background: linear-gradient(135deg, #1c7c54, #2f9e6b);
+    background: linear-gradient(135deg, var(--ch-legacy-1c7c54), var(--ch-legacy-2f9e6b));
     border-color: transparent;
-    color: #fff;
+    color: var(--ch-pos-print-bg);
 }
 
 /* ---- Toast notifications ------------------------------------------------ */
@@ -155,8 +155,8 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
-.ch-pos-toast--success { background: #1c7c54; color: #fff; }
-.ch-pos-toast--error { background: #a8232d; color: #fff; }
+.ch-pos-toast--success { background: var(--ch-legacy-1c7c54); color: var(--ch-pos-print-bg); }
+.ch-pos-toast--error { background: var(--ch-legacy-a8232d); color: var(--ch-pos-print-bg); }
 
 /* ---- Restaurant: table selector (Table 1-12 vs. Counter) ---------------- */
 .ch-pos-table-select {
@@ -177,7 +177,7 @@
 }
 
 .ch-pos-table.is-selected {
-    outline: 2px solid var(--ch-accent, #e8a33d);
+    outline: 2px solid var(--ch-accent, var(--ch-legacy-e8a33d));
     outline-offset: 2px;
 }
 

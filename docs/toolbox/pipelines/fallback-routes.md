@@ -53,7 +53,7 @@ Always available — this is the repo's mandatory Tier-1 layer (AGENT.md §12.2)
 | Generator | Command | Output |
 |---|---|---|
 | Icon system | `php app/tools/icon_generator.php` | `app/assets/img/icons/sprite.svg` (32 `<symbol>`s), 32 single SVGs, `icons.json` — new icon = one entry + re-run |
-| Hall plans & content graphics | `php app/tools/generate_*.php` (existing generators) | `app/assets/img/cinema_assets/halls/hall_1…9.svg`, content/poster placeholders |
+| Hall plans & content graphics | `php app/tools/generate_*.php` (existing generators) | `app/media/cinema_assets/halls/hall_1…9.svg`, content/poster placeholders |
 | Poster placeholders | `app/includes/poster.php` (`poster_pfad()`) | `<slug>_placeholder.svg`, `coming_soon_placeholder.svg`, `special_placeholder.svg`, CSS `ch-poster-ersatz` |
 | Template generators (stdlib only) | `templates/scripts/asset_generator/` | icons, audio (WAV), diagrams, 3D placeholders (.obj) |
 | Gallery placeholders (already there) | — | `app/media/gallery/Cinehaus_Saal_001.svg`, `Cinehaus_Foyer_002.svg`, `Cinehaus_Abend_003.svg` |

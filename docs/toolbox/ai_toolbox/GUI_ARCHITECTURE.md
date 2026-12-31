@@ -26,6 +26,31 @@ the INDEPENDENT AI Toolbox logo icons (`assets/icons/ai-toolbox-*.png` — own
 cinema mascot; the mascot script never touches this folder) — the Ubuntu dock
 shows **AI Toolbox**, never "tk".
 
+## Studio UI — CustomTkinter (Rev. 118, primary front end)
+
+`gui_app.py` now opens `gui/app_window.py` (`StudioApp(ctk.CTk)`, dark theme,
+`minsize(1120, 740)`); the classic tkinter window below stays as automatic
+fallback when `customtkinter` is not importable.
+
+| File | Responsibility |
+|---|---|
+| `gui/app_window.py` | Toolbar (Config…, Modelle syncen, preview mode) · 2-column grid (controls weight 3, preview/queue weight 2) · prompt + token counter · **„Modus" segmented switch** (Image · Image-Edit · Video · Video-Edit, synced with the Tab-1 dropdown) · 5-tab CTkTabview (Basis & Presets · Modelle · Medien-Inputs · Advanced · Presets) · live **plan box** (what will be created — image + video) · fixed Generate footer with **„Vorschau"** (effective-prompt dialog) and live estimate |
+| `gui/tabs_controls.py` | CTkTabview core: Basis & Presets (Projekt-Datei + Projekt-Schema `configproject.schema.json` mit Change… / Prüfen und ✓/✗-Validierung via `validate_project_files` — shared mit CLI `config validate`), Modelle (10 slots + capability chips, **Modell-ID manuell; Pflicht für Generate, leer = `— (nicht gesetzt)`, kein Auto-Fallback**; `current_model()` liest den ersten aktiven Slot, persisted `output/model_slots.json`) |
+| `gui/tabs_media.py` | Media tab mixin (all editing lives here): **„Bild bearbeiten …"** button (picker → Image-Edit, ref #1 + markup base), **Bild-Aktion** dropdown (9 Higgsfield-style actions), reference stack (0/10, ↑↓/Remove/Clear), MarkupCanvas (Pinsel/Rechteck/Radierer, Rückgängig, Maske löschen), multi-turn hooks; video section: **„Video bearbeiten …"** button (picker → Video-Edit source), **Kamera-Preset** (65) + **Effekt** (43) dropdowns, first/last frame, ref media, resolution, duration slider + auto `-1`, native audio |
+| `gui/tabs_advanced.py` | Advanced tab mixin: style/system prompt, negative prompt, temperature, seed + random, batch count, aspect ratio, resolution, width/height, format, compression, steps, CFG, sampler, extra JSON + parallel options |
+| `gui/tabs_presets.py` | **„Presets" tab**: kind filter (Kamera/Effekt/Bild-Aktion), live search, scrollable preset list, click-to-apply (sets state var + switches media type), Zufall, Zurücksetzen, active summary + prompt-fragment hint — same catalogue as CLI `presets` |
+| `gui/markup_canvas.py` | Brush / rectangle / eraser canvas over reference #1 → transparent RGBA PNG export (`media_utils.save_markup_overlay`) |
+| `gui/preview_panel.py` | `DockablePreviewPanel` (view/transfer only — editing is in the left Medien-Inputs tab): docked · CTkToplevel popup (900×750) · hidden; variant switcher; Play / Open in Viewer / Open Folder / Als Ref #1 / Media-Pool import |
+| `gui/config_dialog.py` | `ConfigDialog(CTkToplevel)`: OpenRouter key (SecretVault), connection test (model catalog) — Budget-Guardrail-Anzeige entfernt |
+| `gui/studio_request.py` | `collect_request()` — tk state vars → studio request dict; `estimate_text()` |
+| `gui/studio_jobs.py` | `StudioJobRunner` worker thread + cancel event, `job_row_line()` for Queue Status |
+| `gui/studio_actions.py` | Mixin: multi-turn "Ergebnis als #1" + Undo stack, Config dialog, project picker, catalog sync |
+| `gui/image_photo.py` | Pillow → `tk.PhotoImage` PNG bridge (hosts without `python3-pil.imagetk`) |
+
+Queue Status (right column, bottom) shows job rows, an indeterminate progress
+bar, status label and a Cancel button; the preview container collapses while
+the popup is open so the control UI gets the full width.
+
 ## Module map
 
 | File | Lines | Responsibility |
@@ -34,21 +59,48 @@ shows **AI Toolbox**, never "tk".
 | `gui/theme.py` | ~155 | CineHouse palette, fonts, 8/12 px spacing, `apply_theme()` |
 | `gui/icon_manager.py` | ~85 | Multi-resolution icon loader (`wm_iconphoto`, WM_CLASS helper) |
 | `gui/worker.py` | ~110 | `ToolWorker` + `JobHandle` — cancellable background jobs |
-| `gui/main_window.py` | ~345 | `MainWindow(tk.Tk)` — menu bar, 2-column split, event dispatch, ConfigManager wiring |
-| `gui/panels/control_panel.py` | ~315 | Left column: Media Type, manual Model entry, Preset, Prompt, Agent toggle, CTA (scrollable) |
+| `gui/main_window.py` | ~330 | `MainWindow(tk.Tk)` — menu bar, 2-column split, event dispatch, ConfigManager wiring |
+| `gui/generation_request.py` | ~50 | Shared request → generator bridge (`normalize_request`, `preset_name`, `run_generation_request`) for Generate **and** Batch |
+| `gui/panels/control_panel.py` | ~340 | Left column: Media Type, manual Model entry, Preset, Prompt, Agent toggle, CTA (scrollable); `build_request()` for Generate + Batch |
 | `gui/panels/scroll_frame.py` | ~75 | `ScrollFrame` — Canvas+Scrollbar wrapper (mouse wheel, responsive width) |
 | `gui/panels/project_gating.py` | ~80 | `ProjectGateMixin` — strict dropdown/CTA gating + cost/token preview |
 | `gui/panels/advanced_panel.py` | ~310 | Shared prompt/parameter rows + media-type-aware Advanced Options + Extra JSON |
-| `gui/panels/preview_panel.py` | ~240 | Right column: live preview (image/video/audio waveform) |
+| `gui/panels/preview_panel.py` | ~245 | Right column: live preview (image/video/audio waveform); `files()` = current result |
 | `gui/panels/status_strip.py` | ~120 | Slim active-jobs strip (spinner, elapsed, Cancel) |
-| `gui/panels/config_dialog.py` | ~230 | Modal File -> Config dialog (provider dropdown, keyring key, add provider) |
+| `gui/panels/config_dialog.py` | ~260 | Modal File -> Config dialog (provider dropdown + enabled toggle, keyring key, add provider, 5 tabs) |
+| `gui/panels/config_budget_tab.py` | ~110 | Config tab **Budget Caps** — per-provider daily/monthly caps + spend |
 | `gui/panels/config_output_tab.py` | ~80 | Output tab of the Config dialog (output dir + ONE project config path) |
+| `gui/panels/config_model_slots_tab.py` | ~90 | Config tab **Model Slots** (Rev. 116) — 10 rows: enabled, model ID, provider, label |
+| `gui/panels/config_custom_models_tab.py` | ~115 | Config tab **Custom Models** (Rev. 116i) — add/remove custom models (CLI `models --add` twin) |
+| `cli_config.py` | ~190 | Rev. 116i — CLI `config` / `slots` / `providers` / `budget` handlers |
+| `gui/panels/mode_toggle.py` | ~70 | **Simple / Parallel mode toggle** (Rev. 116) — persisted `ui_mode` |
+| `gui/panels/collapsible_section.py` | ~65 | **CollapsibleSection** — accordion widget (toggle button + body, live-count titles) |
+| `gui/panels/model_search_combo.py` | ~70 | **ModelSearchCombo** (Rev. 116c) — filter entry + editable combobox over the model catalog |
+| `gui/panels/model_capabilities_panel.py` | ~70 | **ModelCapabilitiesPanel** (Rev. 116c) — 12 capability checkboxes, auto-loaded per model |
+| `gui/panels/model_state_mixin.py` | ~55 | `ModelStateMixin` (Rev. 116c) — model select → capability auto-load + provider hint + section title |
+| `model_catalog.py` | ~215 | Rev. 116c — ~45 models with capability sets + custom_models merge |
+| `cli_models.py` | ~65 | Rev. 116c — CLI `models` handler |
+| `agent_bridge.py` | ~210 | Rev. 116d — `GuiAgentBridge` + `GuiAgentRunner` (agent drives the GUI like a user) |
+| `cli_gui_script.py` | ~65 | Rev. 116d — CLI `gui-script` handler (launches GUI + runs action plan) |
+| `gui/panels/reference_slot_list.py` | ~120 | **Reference files** panel (Rev. 116) — ≤ 10 files, ✓/✗ badges, collapsible |
+| `gui/panels/model_slot_matrix.py` | ~135 | **Model slots** panel (Rev. 116) — 10 editable rows (checkbox · model ID · provider · Save slots), collapsible |
+| `gui/panels/parallel_options_panel.py` | ~100 | **Parallel media types / presets / formats** checkboxes (Rev. 116), collapsible |
+| `gui/panels/queue_status_panel.py` | ~85 | **Queue status** table (Rev. 116) — per-task results of parallel batches |
+| `gui/panels/project_state_mixin.py` | ~75 | `ProjectStateMixin` — project title + asset-type dropdown state (Rev. 116 split) |
+| `gui/panels/parallel_config_builder.py` | ~70 | Parallel config builder + mode visibility helper (Rev. 116 split) |
+| `gui/panels/status_dialog.py` | ~155 | Tools -> **Status…** dashboard (keyring, providers, budget, history) |
+| `gui/panels/tools_menu.py` | ~275 | Tools menu: Status / Optimise image / Publish to Cinema / Batch generate (+ `PublishDialog`) |
 | `gui/panels/requirements_dialog.py` | ~195 | Modal Project Requirements editor (Config → Output → Project Requirements…; load/save JSON) |
 | `gui/panels/requirements_tabs.py` | ~310 | Asset Types + File Formats editor tabs (free-form, extendable) |
 | `config_manager.py` | ~225 | `ConfigManager` — loads project JSON + schema, validates, gates all accessors |
 | `agent.py` | ~135 | 3-step agent pipeline `plan → synthesize → execute` (key stays in vault) |
 | `requirements_loader.py` | ~170 | Project requirements JSON loader (formats + asset types) |
-| `media_types.py` | ~15 | Shared media-type vocabulary (Image/Video/Audio/Sound) |
+| `media_types.py` | ~15 | Shared media-type vocabulary (Image/Video/Voice/Sound/Music) |
+| `validation.py` | ~110 | Rev. 116 — reference-file + model-id validation (max 10) |
+| `reference_manager.py` | ~65 | Rev. 116 — reference encoding (base64 + MIME) for provider payloads |
+| `multi_model_config.py` | ~95 | Rev. 116 — model slot CRUD (1–10 slots in config.json) |
+| `batch_config.py` | ~160 | Rev. 116 — batch config loader (JSON/YAML) + validation |
+| `parallel_engine.py` | ~150 | Rev. 116 — parallel task expansion + asyncio execution |
 
 All files stay under the 350-line cap (AGENTS.md §2d).
 
@@ -56,35 +108,48 @@ All files stay under the 350-line cap (AGENTS.md §2d).
 
 ```
 MainWindow (tk.Tk, className="ai-toolbox")
-├── MenuBar: File -> Config… | Reload JSON | Exit · Help -> About  (config/schema/requirements live in Config -> Output)
+├── MenuBar: File -> Config… | Reload JSON | Exit · Tools -> Status… | Optimise image | Publish to Cinema | Batch generate · Help -> About  (config/schema/requirements live in Config -> Output)
 └── ttk.PanedWindow (horizontal)
     ├── LEFT (~40-45 %)  ControlPanel (scrollable via ScrollFrame — wheel + scrollbar)
     │   ├── Project: <project title from the loaded JSON> (label + window title)
-    │   ├── Media Type  (Image / Video / Audio / Sound-SFX)
-    │   ├── Model       (manual entry — no dropdown)
+    │   ├── (no mode toggle — unified single + parallel UI since Rev. 116f)
+    │   ├── Media Type  (Image / Video / Voice / Sound-SFX / Music)
+    │   ├── ▾ Modell & Fähigkeiten  [collapsible, title shows model + caps]
+    │   │   ├── ModelSearchCombo (filter entry + catalog combobox)
+    │   │   └── ModelCapabilitiesPanel (12 capability checkboxes, auto-loaded)
     │   ├── Provider: <active provider> + Config… button
     │   ├── Asset Type (project requirements) + Formats hint
     │   ├── Project Preset + active file name + Change…
     │   ├── Prompt (text area)
+    │   ├── ▸ ReferenceSlotList (collapsible, ≤ 10 files, ✓/✗)
+    │   ├── ▸ ModelSlotMatrix   (collapsible, 10 editable rows — checkbox · model ID · provider · Save slots)
+    │   ├── ▸ ParallelOptionsPanel (collapsible, media types · presets · formats)
     │   ├── AdvancedPanel (shared prompt/parameter rows + per media type)
     │   ├── [ ] Als strukturierten AI-Agent ausführen (needs valid config + key)
     │   ├── [Generate] CTA (Accent.TButton)
     │   └── Estimate: n variant(s) · ≈ $… · prompt ≈ n tokens
     └── RIGHT (~55-60 %) (weight 3)
-        ├── PreviewPanel   (large live preview canvas + Play/Open buttons)
-        └── StatusStrip    (idle = minimal; running = spinner/model/elapsed/Cancel)
+        ├── PreviewPanel     (large live preview canvas + Play/Open buttons)
+        ├── QueueStatusPanel (per-task results table of parallel batches, Rev. 116)
+        └── StatusStrip      (idle = minimal; running = spinner/model/elapsed/Cancel)
 ```
 
 ## Configuration separation (File -> Config)
 
 All administrative controls live in the modal `ConfigDialog`, never in the
-main workspace. Three simple tabs:
+main workspace. Five tabs:
 
 - **Providers & Keys** — a **Provider dropdown** (all built-in + custom
   providers; the selected one is stored as `active_provider` and used for
-  generation), a masked **API Key** field (`show="*"`, *Save to System
-  Keyring* / *Remove Key*), the keyring status indicator (`Configured in
-  Keyring` / `Configured via Environment` / `Missing`), and an
+  generation), an **Enabled for generation** checkbox (`providers_disabled` —
+  the provider is skipped by `provider=auto`), a masked **API Key** field
+  (`show="*"`, *Save to System Keyring* / *Remove Key*), the keyring status
+  indicator (`Configured in
+  Keyring` / `Configured via Environment` / `Missing`), the **keyring backend
+  line** (when unusable it shows the diagnosis from `secrets.keyring_diagnosis()`
+  — missing package vs. no reachable secret service — plus the copy-pasteable
+  install command from `secrets.keyring_install_hint()` and the
+  `<PROVIDER>_API_KEY` runtime fallback), and an
   "Add new provider (extend the dropdown)" form (name + endpoint) to easily
   extend the list with a new entry.
 - **Output** — default output directory, the ONE active project config file
@@ -101,16 +166,42 @@ main workspace. Three simple tabs:
   *Budget for generation* (`budget.total`, USD — overall money provided for
   generation; enforced by `BudgetTracker.check_and_record` before every paid
   call; empty = unlimited).
+- **Budget Caps** — one row per provider: *Daily $* / *Monthly $* caps
+  (`budget.daily` / `budget.monthly`) plus the current spend — the GUI twin of
+  `budget show` / `budget set daily|monthly <provider> <amount>`. Empty field
+  = no cap (unlimited); *Save Caps* only writes values that actually changed.
+- **Model Slots** (Rev. 116) — 10 rows (`model_slots` in `config.json`):
+  enabled toggle, custom model ID, provider mapping dropdown, display label.
+  *Save Model Slots* persists; parallel-mode runs tick the slots in the
+  ModelSlotMatrix panel (A/B comparison across 1–10 models in parallel).
 
-There is no provider list table, no enabled toggle and no models field: the
-model ID is entered manually in the Generation workspace, and the provider
-comes from the dropdown above.
+There is no provider list table and no models field: the model ID is entered
+manually in the Generation workspace, and the provider comes from the dropdown
+above.
 
 **Toolbox-Config file:** the toolbox settings live in their own `config.json`
 — all JSON configs sit in the `config/` subfolder; `config_store.config_path()`
 resolves: project-local `docs/toolbox/ai_toolbox/config/config.json` (preferred
 when present) → `CINEHAUS_TOOLBOX_CONFIG_DIR` override → OS user config dir
 fallback.
+
+### Tools menu — full CLI parity (`gui/panels/tools_menu.py`)
+
+Everything the CLI can do is reachable from the GUI. `build_tools_menu()`
+attaches a **Tools** cascade to the main window:
+
+| Tools entry | CLI equivalent | What happens |
+|---|---|---|
+| **Status…** | `status` / `status --json` | `StatusDialog` — keyring backend (or diagnosis), output dir health, providers (OK / keyring env / missing, enabled, default model), budget spend vs. caps, last 12 generations; *Refresh* + *Open Output Folder* |
+| **Optimise image to WebP…** | `optimize --input … --output …` | file pickers → `image_opt.optimize_image` in the worker → result shown in Live Preview + `Optimised → name.webp (before → after)` notice (Pillow missing → readable error) |
+| **Publish to Cinema…** | `import <files>` / `generate --publish-to-cinema` | `PublishDialog` (files default to the current result, API base, **masked** token — pre-filled from `CINEHAUS_API_BASE` / `CINEHAUS_INTERNAL_TOKEN`, never stored) → `cinema_import.publish_to_cinema` in the worker → `Published n/m file(s) …` |
+| **Batch generate from prompts file…** | `generate-batch --prompts-file …` | prompts file (one per line, max 25) → `ControlPanel.build_request(prompt, batch_count=1)` per line → sequential `run_generation_request` in the worker (Cancel stops after the current prompt) → first result previewed, `Batch: n/m prompt(s) · k file(s)` |
+
+Design notes: all four run through the shared `ToolWorker` (the tkinter loop
+never blocks, the StatusStrip shows the spinner + Cancel), and `tools_menu.py`
+only builds requests on the UI thread — the worker receives plain dicts.
+`gui/generation_request.py` is the single bridge from a GUI request to
+`generate_sync`/`run_agent` so *Generate* and *Batch* cannot drift apart.
 
 ### Config validation & agent pipeline
 
@@ -203,6 +294,25 @@ complete schema for all of it (toolbox settings + `project` data + combined proj
 5. The tkinter main loop never blocks — UI stays responsive during
    network generation calls.
 
+## Performance (Rev. 119)
+
+- **Lazy tabs:** `ControlsTabs.__init__` builds only "Basis & Presets";
+  `ensure_tab(name)` builds "Modelle" / "Medien-Inputs" / "Advanced" /
+  "Presets" on first use (`CTkTabview(command=...)` -> `StudioApp._on_tab_changed`,
+  plus `_switch_tab`). The video half of the media tab builds on first video
+  mode (`_ensure_video_section`).
+- **Deferred right column:** `_build_right()` is scheduled with
+  `after(10, ...)`; callbacks guard `getattr(self, "preview", None)`.
+- **Preview:** `DockablePreviewPanel` debounces `<Configure>` via `after_idle`,
+  caches the `PhotoImage` per `(id(pil), size)` and skips renders when the
+  label box is unchanged (stops the configure->render->configure loop).
+- **Fast widget kit:** `tabs_base` provides dark-styled native tk helpers
+  (`_tk_label`, `_tk_button`, `_tk_menu`, `_tk_scale`, `_tk_check`) used by
+  the model slots, media sections and the Advanced tab — first draw is ~10x
+  faster than CTk widgets inside a `CTkTabview`; state vars/payloads unchanged.
+- **Presets list:** `tk.Listbox` + "Auswahl übernehmen"/double-click instead
+  of 65 CTk buttons.
+
 ## Security notes
 
 - API keys live only in the OS keyring (`secrets.py`, service
@@ -213,6 +323,11 @@ complete schema for all of it (toolbox settings + `project` data + combined proj
   only path to a key — no agent step, log or `repr()` can read it.
 - The GUI never reads repo-side secret files; legacy `.secrets.json` files
   are migrated into the keyring and deleted when the Config dialog opens.
+- When no OS keyring is reachable the dialog never silently falls back to a
+  file: it explains the cause (`secrets.keyring_diagnosis()`), prints the
+  matching install command (`secrets.keyring_install_hint()`, PEP 668 aware)
+  and points at the `<PROVIDER>_API_KEY` runtime env var — `status` shows the
+  same reason/fix lines.
 
 ## File-size compliance
 

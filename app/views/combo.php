@@ -22,7 +22,17 @@
 <?php endif; ?>
 
 <?php if ($filmeRes === []) : ?>
-    <p>Aktuell sind keine Filme im Programm.</p>
+    <div class="ch-empty">
+        <span class="ch-empty__icon" aria-hidden="true"><?= icon('film') ?></span>
+        <span class="ch-empty__titel"><?= e(__t(
+            'Aktuell sind keine Filme im Programm.',
+            'No films in the programme right now.'
+        )) ?></span>
+        <span class="ch-empty__text"><?= e(__t(
+            'Schau bald wieder vorbei oder öffne das gesamte Programm.',
+            'Check back soon or open the full programme.'
+        )) ?></span>
+    </div>
 <?php else : ?>
     <div class="ch-grid ch-grid--filme">
         <?php foreach ($filmeRes as $film) : ?>

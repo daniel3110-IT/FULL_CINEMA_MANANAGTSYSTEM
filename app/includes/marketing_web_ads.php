@@ -81,3 +81,42 @@ function renderMarketingAds(array $context = []): string
     }
     return $html === '' ? '' : '<div class="ch-ad-slot" data-ad-page="' . mwa_e($page) . '">' . $html . '</div>';
 }
+
+/**
+ * Phase "Media" (2026-12-31): discreet footer footnote banner — exactly ONE
+ * rotating ad from the active web pool (max. 32 rows), rendered small and
+ * muted at the bottom of every public page. Returns '' when nothing fits.
+ */
+function renderMarketingAdFootnote(): string
+{
+    $ads = marketing_active_ads_for_context('web', null);
+    if ($ads === []) {
+        return '';
+    }
+    $pool = array_slice(array_values($ads), 0, 32);
+    // Horizontal banner rows only — poster rows would render as a tiny sliver
+    // at footnote height (34 px).
+    $pool = array_values(array_filter(
+        $pool,
+        static fn(array $a): bool => (string)($a['type'] ?? 'banner') === 'banner'
+    ));
+    if ($pool === []) {
+        return '';
+    }
+    $ad = $pool[random_int(0, count($pool) - 1)];
+    $media = ltrim((string)($ad['media_path'] ?? ''), '/');
+    if ($media === '') {
+        return '';
+    }
+    $src = str_starts_with($media, 'media/') ? $media : 'media/' . $media;
+    if (!is_file(__DIR__ . '/../' . $src)) {
+        return '';
+    }
+    $label = function_exists('__t') ? __t('Anzeige', 'Advertisement') : 'Anzeige';
+    marketing_track_impression((int)$ad['ad_id'], 'web');
+    return '<aside class="ch-ad-footnote" data-ad-id="' . (int)$ad['ad_id'] . '" data-channel="web"'
+        . ' aria-label="' . mwa_e((string)$label) . '">'
+        . '<span class="ch-ad-footnote__label">' . mwa_e((string)$label) . '</span>'
+        . '<img class="ch-ad-footnote__img" src="' . mwa_e($src) . '"'
+        . ' alt="' . mwa_e((string)($ad['title'] ?? '')) . '" loading="lazy" decoding="async"></aside>';
+}

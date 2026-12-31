@@ -3,8 +3,9 @@
 /**
  * Rev. 66: central media/asset path constants (Production vs. Dev/Test).
  *
- * Production (clean):   the runtime directories under app/media/ and
- *                       app/assets/img/cinema_assets/{badges,halls}/ contain only
+ * Production (clean):   the runtime directories under app/media/ (incl.
+ *                       app/media/cinema_assets/halls/) and
+ *                       app/assets/img/cinema_assets/badges/ contain only
  *                       .gitkeep markers (+ two generic UI placeholders) and are
  *                       filled by the cinema operator (uploads, generators).
  * Dev/Test (seeded):    dev_and_test/assets/dev_test_media/ holds the demo media
@@ -20,6 +21,9 @@ declare(strict_types=1);
 
 /** Web root of the application-owned asset folder (logo, chat icon, content). */
 const CINEMA_ASSETS_WEB = 'assets/img/cinema_assets';
+
+/** Phase "Media" (2026-12-31): web root of the generated hall seat plans. */
+const MEDIA_CINEMA_ASSETS_WEB = 'media/cinema_assets';
 
 /** Web root of the runtime poster upload directory (operator originals). */
 const MEDIA_MOVIES_POSTER_WEB = 'media/movies/poster';

@@ -33,9 +33,10 @@ a:hover, a:focus-visible { text-decoration: underline; }
 
 img { max-width: 100%; height: auto; }
 
-/* Sichtbarer Fokus-Ring für Tastatur-Bedienung (A11y-Pflicht) */
+/* Sichtbarer Fokus-Ring für Tastatur-Bedienung (A11y-Pflicht)
+   Phase II S1-008: blueprint §3 — 2px crimson brand token + 2px offset. */
 :focus-visible {
-  outline: 3px solid var(--ch-color-accent-soft);
+  outline: 2px solid var(--ch-brand-crimson);
   outline-offset: 2px;
   border-radius: var(--ch-radius-sm);
 }

@@ -22,24 +22,24 @@
 }
 
 .sim-badge--running {
-    color: #46d68b;
+    color: var(--ch-legacy-46d68b);
     border-color: rgba(70, 214, 139, 0.45);
     background: rgba(70, 214, 139, 0.08);
 }
 
 .sim-badge--stopped {
-    color: #9aa0b4;
+    color: var(--ch-legacy-9aa0b4);
     border-color: rgba(154, 160, 180, 0.35);
 }
 
 .sim-badge--starting {
-    color: #f0b429;
+    color: var(--ch-legacy-f0b429);
     border-color: rgba(240, 180, 41, 0.45);
     background: rgba(240, 180, 41, 0.08);
 }
 
 .sim-badge--error {
-    color: #ff5c5c;
+    color: var(--ch-legacy-ff5c5c);
     border-color: rgba(255, 92, 92, 0.45);
     background: rgba(255, 92, 92, 0.08);
 }
@@ -71,7 +71,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.6rem;
-    background: var(--mc-section, #111827);
+    background: var(--mc-section, var(--ch-legacy-111827));
     border-bottom: 1px solid var(--mc-border, rgba(255, 255, 255, 0.08));
     font-size: 0.8rem;
 }
@@ -87,8 +87,8 @@
     padding: 0.7rem 0.8rem;
     max-height: 320px;
     overflow: auto;
-    background: #05080e;
-    color: #c8f7d4;
+    background: var(--ch-legacy-05080e);
+    color: var(--ch-legacy-c8f7d4);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.78rem;
     line-height: 1.45;

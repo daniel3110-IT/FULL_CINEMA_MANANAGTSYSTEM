@@ -139,3 +139,108 @@ und `dev_and_test/docker_containers/docker-compose.yml` (dev) entfernt — die f
 - Models: PLAN qwen/qwen3.6-plus → ACT deepseek/deepseek-v4.1-flash-1214 (fresh-chat handoff, no mode hopping).
 - Findings: 96 routes / 89 tables / 38 sim services / 63 container targets measured; 12 bug/security
   findings + consolidation blueprint (38 → 6 `fcms-sim-*`) + P0–P5 roadmap in docs/reference/deepdrift_reports/01…06.
+
+## Phase II — Asset Generation ledger (S4-001…S4-004, 2026-12-31)
+
+- Budget caps set BEFORE generation (S4-001): `budget.total = 15.00` ·
+  `daily openrouter = 15.00` · `monthly openrouter = 15.00` (toolbox status shows 0.00/15.00).
+- Generations: **23 assets** (7 mascots + 16 ads) · 24 history records (23 + 1 duplicate
+  M1 retry) in `docs/toolbox/ai_toolbox/output/history.json`.
+- Models: `qwen/qwen-image-3-pro` ×8 (mascots M1–M7 + retry) ·
+  `black-forest-labs/flux.2-pro` ×16 (ads A1–A8 × banner/poster).
+- Est. spend: **$0.096** (sum of history `est_cost` ≈ $0.004 per image) — 0.6 % of the
+  $15.00 cap; checkpoints 50 % ($7.50) / 80 % ($12.00) / 100 % ($15.00) not reached.
+- Files: `app/media/marketing/mascots/runtime/cino_*.png` (7, exact dims per preset) +
+  `app/media/marketing/ads/runtime/*_{banner,poster}.png` (16, 2560×1097 / 1080×1620);
+  total 41.8 MB, all non-zero.
+- Wiring (S4-005): 16 `marketing_ads` rows (8 banner + 8 poster, channels
+  `["lobby","preshow","web"]` / `["lobby","print"]`, priorities 10…3, slot_weight 2/1).
+- Status: ✅ within cap — spend ≤ $15.00.
+
+### Media expansion run (2026-12-31, post-Phase II)
+
+- 40 images via OpenRouter `black-forest-labs/flux.2-pro` — est. **$0.16**
+  (history.json: 40 records); cumulative Phase II est. spend ≈ $0.256 ≤ $15.00.
+- Destinations (all verified: exact dims, non-zero, 71.03 MB):
+  `app/media/gallery/` 8 (1920×1080) · `app/media/events/` 6 (1080×1620) ·
+  `app/media/marketing/mascots/runtime/` 6 style variants (1024×1024, with
+  CineOwl reference) · `app/media/marketing/ads/fake-brands-poster/` 5
+  (1080×1620) · `app/media/marketing/ads/fake-brands-banner/` 5 raster
+  (2560×1097) · `app/media/marketing/ads/runtime/` 10 Cinehaus self-promo ads
+  (5 themes × banner + poster).
+- Styles: 2D cartoon · 3D animation · anime · retro/synthwave · ultra-realistic.
+- Fake brands (existing SVG identities): CineCrunch (snack), FizzPop (soda),
+  KinoPerle (neighbourhood cinema), RetroVision (retro TV), TempusLux (watch).
+- Videos: **not generated** — OpenRouter has no video endpoint
+  (`/api/v1/video/generations` → 404) and lists no Wan models (491 models
+  checked); fal_ai key missing; local ComfyUI offline (port 8188).
+  User decision 2026-12-31: images only.
+
+### Media expansion run II (2026-12-31 — facility-aligned campaign set)
+
+- 40 images via OpenRouter `black-forest-labs/flux.2-pro` — est. **$0.16**;
+  cumulative Phase II est. spend ≈ $0.42 ≤ $15.00 cap.
+- Categories: gallery 10 · special events 8 · CineOwl mascots 8 · fake-brand
+  ads 6 · CineHouse self-promo ads 8 (incl. 2 branding-template campaign art).
+- Styles: 2d 5 · 3d 6 · anime 7 · photoreal 22; formats 16x9 (1920×1080),
+  9x16 (1080×1920), 1x1 (1024×1024), 4x3 (1440×1080).
+- Facility references: `docs/reference/site_and_facility` (Hall 1 IMAX 420 seats /
+  Atmos, Hall 5 VIP Luxury 64, main foyer 410 m², concessions, cocktail bar,
+  kids lounge, arcade & gaming zone, laser projection booth OG, open-air
+  arena in the park).
+- Registration diffs: `GalerieController` `$mkRoots` (fake-brands-banner,
+  fake-brands-poster, ads/runtime, branding_template, media/events) ·
+  `app/media/marketing/ads/ai_media_campaign_manifest.json` · gallery metadata
+  `galerie_eintraege` (bilingual DE/EN titles, 21 entries).
+
+### Media expansion run II — review follow-up (2026-12-31)
+
+- User review: mascots discontinued; gallery images and the mascot folders
+  (`mascots/{comic,kids,runtime}`, 10 gallery + 8 mascot files of this run)
+  were removed from disk; manifest updated to the **22 remaining assets**
+  (events 8 · fake-brands 6 · CineHouse ads 8).
+- Advertising consolidated to **exactly 32 web-enabled ads** in `marketing_ads`
+  (16 existing + 16 new = 32 rows, all enabled, channel incl. `web`).
+- Public display switched to a **discreet footer footnote banner**:
+  `renderMarketingAdFootnote()` in `app/includes/marketing_web_ads.php`, hooked
+  into `app/core/ui/shell/footer.php` (public/all mode only) — exactly ONE
+  rotating horizontal banner (34 px, opacity .55, label "Anzeige") on every
+  public page; per-view ad strips and all mascot placements reverted
+  (home, seats, combo, program, specials, gastronomie, bar, galerie, 404, POS).
+- Stale `galerie_eintraege` config row removed (files deleted);
+  `GalerieController` `$mkRoots` no longer lists `media/marketing/mascots`.
+- Verification: 15/15 public pages 200 · footnote=1 · mascot refs=0 ·
+  php -l clean · quality gate GRÜN.
+
+### Media Expansion III — 70-asset campaign (2026-12-31)
+
+- 70 AI images via OpenRouter `black-forest-labs/flux.2-pro` (~$0.004/img):
+  gallery 15 (ultra-real facility: foyer/box office, halls, VIP balcony,
+  restaurant, bar, stage, open-air arena) · in-house mascot cartoons 10
+  (2D/3D lynx) · photoreal in-house branding ads 10 (people + 3D mascot) ·
+  events 10 (mascot event posters) · fake-company ads 25 for 7 fictional
+  companies — catalogue: `app/media/marketing/ads/ads_catalog.md`.
+- Spend: est. ≈ $0.4–0.6 incl. re-runs after session interruptions
+  (`docs/toolbox/ai_toolbox/output/history.json`); cumulative Phase II ≈ ≤ $1.5
+  of the $15.00 cap.
+- Registration: `app/media/marketing/ads/media_expansion_iii_manifest.json`;
+  gallery titles via `configurations` key `galerie_eintraege` (15 bilingual
+  entries); `GalerieController` `$mkRoots` gains
+  `media/marketing/ads/fake-companies` + `media/marketing/inhous_ad_branding`.
+- Docs & relocations: `docs/site_and_facility/` → `docs/reference/site_and_facility/`
+  (all references updated); new English guide
+  `docs/reference/MEDIA_GENERATION_GUIDE.md`;
+  hall-plan SVGs `app/assets/img/cinema_assets/halls/` →
+  `app/media/cinema_assets/halls/` (const `MEDIA_CINEMA_ASSETS_WEB`);
+  toolbox `output/` emptied after sorting (only `history.json` remains).
+- Follow-up: featured fake companies get real-looking banner + poster sets —
+  **5 companies** (Glutwerk Burger · Sprudelkunst · Nordkraft Studio ·
+  Kornwerk Backhaus · Nordfaser) = 10 images
+  (`fake-brands-banner/*_banner_21x9.png` 2560×1097 and
+  `fake-brands-poster/*_poster_2x3.png` 1080×1620), generated with the
+  fake-company creatives as `--reference`.
+- Web optimization (2026-12-31): all raster assets in `app/media/gallery/` +
+  `app/media/marketing/` converted to **WebP q82** (77 files, 125.5 MB → 7.3 MB,
+  −94 %); `marketing_ads.media_path` (32 rows) and `galerie_eintraege` updated
+  to `.webp`, `GalerieController` accepts webp, manifests/catalog updated;
+  4 lynx sprites in `mascots/new_reference/` kept PNG (icon generator).

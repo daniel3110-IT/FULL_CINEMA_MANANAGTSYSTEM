@@ -13,9 +13,10 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Display-Registry', 'Display Registry')) ?></h1>
+<?= ch_page_header(__t('Display-Registry', 'Display Registry')) ?>
 <?php endif; ?>
 
 <?php if (!empty($displayFehler)) : ?>

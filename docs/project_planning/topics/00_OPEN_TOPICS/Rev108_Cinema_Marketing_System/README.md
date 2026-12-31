@@ -61,7 +61,7 @@ text editor (hard rule, grep-verified).
 
 | # | Decision | Rationale |
 |---|---|---|
-| D-108-01 | Mascot = CineOwl "Professor Reel" (refines existing owl concept) | Matches `docs/assets/mascots/`; European appeal; amber palette fits brand |
+| D-108-01 | Mascot = CineOwl "Professor Reel" (refines existing owl concept) | Matches the runtime mascot art in `app/media/marketing/mascots/runtime/`; European appeal; amber palette fits brand |
 | D-108-02 | No A/B testing anywhere | Explicit client constraint |
 | D-108-03 | Text editor is strictly text-only | Hard rule — never invokes ComfyUI/AI |
 | D-108-04 | ComfyUI stopped → Tier-1 deterministic SVG | Ambient constraint; manifests kept for regen |

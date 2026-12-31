@@ -88,7 +88,7 @@ function accounting_timelog_export(string $format, array $entries): void
     $xmlEsc = static fn(string $v): string => htmlspecialchars($v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
     header('Content-Type: application/xml; charset=utf-8');
     header('Content-Disposition: attachment; filename="datev_zeiterfassung_' . date('Ymd_His') . '.xml"');
-    echo '<?xml version="1.0" encoding="UTF-8"?'' . "\n";
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<DATEVExport version="1.0" typ="Zeiterfassung">' . "\n";
     echo '  <Mandant>' . $xmlEsc((string)konfiguration('firma_name', 'CINEHAUS')) . '</Mandant>' . "\n";
     echo '  <Erstellt>' . date('c') . '</Erstellt>' . "\n";
@@ -105,4 +105,4 @@ function accounting_timelog_export(string $format, array $entries): void
     }
     echo '  </ZeitEintraege>' . "\n";
     echo '</DATEVExport>' . "\n";
-}'
+}

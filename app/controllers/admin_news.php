@@ -14,6 +14,7 @@
 declare(strict_types=1);
 
 requireRolle('mitarbeiter');
+require_once __DIR__ . '/../includes/cms_pair_gate.php';   // Phase II S2-009 (F-072)
 
 $fehler = [];
 $erfolg = [];
@@ -35,6 +36,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($titelDe === '' || $textDe === '') {
             $fehler[] = __t('Deutsche Titel- und Textfelder sind Pflicht (EN optional).', 'German title and text fields are required (EN optional).');
+        }
+        // Phase II S2-009 (F-072): DE/EN pair gate — the EN pair must be
+        // complete (or fully empty) and is mandatory before publishing.
+        $chPaarFehler = cms_pair_fehler(
+            ['title_en' => $titelEn, 'text_en' => $textEn],
+            $aktiv === 1,
+            'News'
+        );
+        if ($chPaarFehler !== null) {
+            $fehler[] = $chPaarFehler;
         }
         if ($publiziert !== '' && DateTime::createFromFormat('Y-m-d H:i', $publiziert) === false) {
             $fehler[] = __t('Publikationsdatum muss JJJJ-MM-TT HH:MM sein (oder leer = jetzt).', 'Publication date must be YYYY-MM-DD HH:MM (or empty = now).');

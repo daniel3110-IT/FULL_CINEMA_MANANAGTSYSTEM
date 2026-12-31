@@ -1,0 +1,223 @@
+{
+  "campaign": "cinehouse_media_expansion_2026_12_31",
+  "generated_at": "2026-12-31",
+  "generator": "docs/toolbox/ai_toolbox (python3 -m docs.toolbox.ai_toolbox generate)",
+  "model": "black-forest-labs/flux.2-pro",
+  "provider": "openrouter",
+  "budget": {
+    "cap_total_usd": 15.0,
+    "est_spend_usd": 0.16
+  },
+  "categories": {
+    "event": 8,
+    "fakebrand": 6,
+    "ad": 8
+  },
+  "styles": {
+    "photoreal": 15,
+    "anime": 3,
+    "3d": 2,
+    "2d": 2
+  },
+  "items": [
+    {
+      "file": "media/marketing/events/cinehouse_event_premiere_gala_photoreal_9x16.png",
+      "category": "event",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Premiere Gala"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_halloween_horror_night_photoreal_9x16.png",
+      "category": "event",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Halloween Horror Night"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_anime_marathon_anime_9x16.png",
+      "category": "event",
+      "style": "anime",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Anime Marathon"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_retro_classics_3d_9x16.png",
+      "category": "event",
+      "style": "3d",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Retro Classics"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_live_sport_concert_photoreal_16x9.png",
+      "category": "event",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Live Sport Concert"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_family_sunday_2d_9x16.png",
+      "category": "event",
+      "style": "2d",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Family Sunday"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_open_air_arena_photoreal_16x9.png",
+      "category": "event",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Open Air Arena"
+    },
+    {
+      "file": "media/marketing/events/cinehouse_event_esports_gaming_anime_9x16.png",
+      "category": "event",
+      "style": "anime",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Esports Gaming"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-poster/cinehouse_fakebrand_tempuslux_watch_photoreal_9x16.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Tempuslux Watch"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-poster/cinehouse_fakebrand_cinecrunch_gourmet_nachos_photoreal_9x16.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Cinecrunch Gourmet Nachos"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-poster/cinehouse_fakebrand_zestcraft_lemonade_photoreal_9x16.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Zestcraft Lemonade"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-banner/cinehouse_fakebrand_voltrider_esports_car_photoreal_16x9.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Voltrider Esports Car"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-banner/cinehouse_fakebrand_echowave_headphones_photoreal_16x9.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Echowave Headphones"
+    },
+    {
+      "file": "media/marketing/ads/fake-brands-poster/cinehouse_fakebrand_fizzpop_soda_photoreal_1x1.png",
+      "category": "fakebrand",
+      "style": "photoreal",
+      "format": "1x1",
+      "width": 1024,
+      "height": 1024,
+      "title": "Fizzpop Soda"
+    },
+    {
+      "file": "media/marketing/branding_template/campaign_art/cinehouse_ad_cineclub_membership_3d_16x9.webp",
+      "category": "ad",
+      "style": "3d",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Cineclub Membership"
+    },
+    {
+      "file": "media/marketing/branding_template/campaign_art/cinehouse_ad_gift_card_anime_9x16.webp",
+      "category": "ad",
+      "style": "anime",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Gift Card"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_vip_lounge_hall5_photoreal_16x9.png",
+      "category": "ad",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Vip Lounge Hall5"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_gastro_bar_cocktail_photoreal_16x9.png",
+      "category": "ad",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Gastro Bar Cocktail"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_atmos_laser_experience_photoreal_16x9.png",
+      "category": "ad",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Atmos Laser Experience"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_kids_family_sunday_2d_16x9.png",
+      "category": "ad",
+      "style": "2d",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Kids Family Sunday"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_premiere_red_carpet_photoreal_9x16.png",
+      "category": "ad",
+      "style": "photoreal",
+      "format": "9x16",
+      "width": 1080,
+      "height": 1920,
+      "title": "Premiere Red Carpet"
+    },
+    {
+      "file": "media/marketing/ads/runtime/cinehouse_ad_open_air_arena_photoreal_16x9.png",
+      "category": "ad",
+      "style": "photoreal",
+      "format": "16x9",
+      "width": 1920,
+      "height": 1080,
+      "title": "Open Air Arena"
+    }
+  ],
+  "note": "10 gallery images + 8 mascot images were removed from disk on 2026-12-31 (mascots discontinued, gallery cleared); manifest lists the 22 remaining assets. Ads are served as a discreet footer footnote (32-ad pool)."
+}

@@ -25,59 +25,8 @@ $fehler = [];
 $meldungen = [];
 
 // ------------------------------------------------------------------ POST actions
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_verify($_POST['csrf_token'] ?? null);
-    $aktion = (string)($_POST['aktion'] ?? '');
-
-    if ($aktion === 'kasse_schliessen') {
-        $sessionIdPost = (int)($_POST['session_id'] ?? 0);
-        $sessionOffen = $sessionIdPost > 0 ? pos_session_holen($sessionIdPost) : null;
-        if ($sessionOffen === null || (string)$sessionOffen['status'] !== 'offen') {
-            $fehler[] = __t('Keine offene Kasse vorhanden.', 'No open register session.');
-        } else {
-            // Rev. 68 (Slice 2): optional Ist-Bestand + Notiz from the Z-report form.
-            $istRoh = trim((string)($_POST['ist_bestand'] ?? ''));
-            $istBestand = $istRoh !== ''
-                ? max(0.0, (float)str_replace(',', '.', $istRoh)) : null;
-            $notiz = (string)($_POST['notiz'] ?? '');
-            $abschluss = pos_session_schliessen($sessionIdPost, $benutzerId, false, $istBestand, $notiz);
-            audit(
-                'kasse_abgeschlossen',
-                'KassenSession#' . $sessionIdPost,
-                'Bar ' . number_format($abschluss['bar_summe'], 2, '.', '')
-                    . ' / Karte ' . number_format($abschluss['karte_summe'], 2, '.', '')
-                    . ($abschluss['differenz'] !== null
-                        ? ' / Differenz ' . number_format((float)$abschluss['differenz'], 2, '.', '')
-                        : '')
-            );
-            $meldungen[] = __t(
-                'Tagesabschluss gespeichert – Kasse geschlossen.',
-                'Daily closing saved – register closed.'
-            )
-                . ' Bar: ' . number_format($abschluss['bar_summe'], 2, ',', '.') . ' €'
-                . ' · Karte: ' . number_format($abschluss['karte_summe'], 2, ',', '.') . ' €';
-        }
-    } elseif ($aktion === 'rechnung_status') {
-        // Rev. 72 (Slice 6): invoice payment-status workflow (offen|bezahlt|storniert).
-        $rid = (int)($_POST['rechnung_id'] ?? 0);
-        $neu = (string)($_POST['neuer_status'] ?? '');
-        if ($rid > 0 && in_array($neu, ['offen', 'bezahlt', 'storniert'], true)) {
-            try {
-                $upd = pdo()->prepare('UPDATE invoices SET status = ? WHERE id = ?');
-                $upd->execute([$neu, $rid]);
-                audit('rechnung_status', 'Rechnung#' . $rid, $neu);
-                $meldungen[] = __t('Rechnungsstatus aktualisiert.', 'Invoice status updated.');
-            } catch (PDOException) {
-                $fehler[] = __t(
-                    'Rechnungsstatus konnte nicht gespeichert werden.',
-                    'Invoice status could not be saved.'
-                );
-            }
-        } else {
-            $fehler[] = __t('Ungültiger Rechnungsstatus.', 'Invalid invoice status.');
-        }
-    }
-}
+// Phase II S3-005: accounting POST handlers split into a partial (same scope).
+require __DIR__ . '/_admin_accounting_post.php';
 
 // ------------------------------------------------------------------ Filters
 $statusFilter = (string)($_GET['status'] ?? '');
@@ -243,81 +192,8 @@ $zeitEintraege = time_tracking_all_entries(
     300
 );
 
-// Rev. 72 (Slice 6): apply the multi-criteria booking filter + compute summary.
-$alleBuchungenAnzeige = $alleBuchungen;
-if ($buchungenFilterAktiv) {
-    $alleBuchungenAnzeige = array_values(array_filter(
-        $alleBuchungen,
-        static function (array $b) use ($bq, $bQuelle, $bZahlart, $bVon, $bBis, $bMin, $bMax): bool {
-            if ($bQuelle !== '' && (string)$b['quelle'] !== $bQuelle) {
-                return false;
-            }
-            if ($bZahlart !== '' && (string)$b['zahlungsart'] !== $bZahlart) {
-                return false;
-            }
-            if ($bVon !== '' && substr((string)$b['zeit'], 0, 10) < $bVon) {
-                return false;
-            }
-            if ($bBis !== '' && substr((string)$b['zeit'], 0, 10) > $bBis) {
-                return false;
-            }
-            if ($bMin !== null && (float)$b['betrag'] < $bMin) {
-                return false;
-            }
-            if ($bMax !== null && (float)$b['betrag'] > $bMax) {
-                return false;
-            }
-            if ($bq !== '') {
-                $heu = mb_strtolower(
-                    (string)$b['buchung'] . ' ' . (string)$b['kunde'] . ' '
-                    . (string)$b['typ'] . ' ' . (string)$b['zahlungsart']
-                );
-                if (!str_contains($heu, mb_strtolower($bq))) {
-                    return false;
-                }
-            }
-            return true;
-        }
-    ));
-}
-$buchungenSummen = [
-    'anzahl' => count($alleBuchungenAnzeige), 'summe' => 0.0, 'schnitt' => 0.0,
-    'web_guest' => 0.0, 'web_member' => 0.0, 'pos' => 0.0,
-];
-foreach ($alleBuchungenAnzeige as $b) {
-    $buchungenSummen['summe'] = round($buchungenSummen['summe'] + (float)$b['betrag'], 2);
-    $quelleSchluessel = (string)$b['quelle'];
-    if (isset($buchungenSummen[$quelleSchluessel])) {
-        $buchungenSummen[$quelleSchluessel] = round(
-            $buchungenSummen[$quelleSchluessel] + (float)$b['betrag'],
-            2
-        );
-    }
-}
-$buchungenSummen['schnitt'] = $buchungenSummen['anzahl'] > 0
-    ? round($buchungenSummen['summe'] / $buchungenSummen['anzahl'], 2)
-    : 0.0;
-
-// Rev. 80: apply the selected sort order to the unified bookings list.
-usort($alleBuchungenAnzeige, static function (array $a, array $b) use ($sortBy, $sortDir): int {
-    switch ($sortBy) {
-        case 'betrag':
-            $cmp = ((float)$a['betrag']) <=> ((float)$b['betrag']);
-            break;
-        case 'status':
-            $cmp = strcmp((string)$a['status'], (string)$b['status']);
-            break;
-        case 'zahlungsart':
-            $cmp = strcmp((string)$a['zahlungsart'], (string)$b['zahlungsart']);
-            break;
-        case 'quelle':
-            $cmp = strcmp((string)$a['quelle'], (string)$b['quelle']);
-            break;
-        default: // datum
-            $cmp = strcmp((string)$a['zeit'], (string)$b['zeit']);
-    }
-    return $sortDir === 'ASC' ? $cmp : -$cmp;
-});
+// Phase II S3-005: unified-bookings filter/summary/sort moved to a partial (same scope).
+require __DIR__ . '/_admin_accounting_buchungen.php';
 
 // Rev. 72 (Slice 6): invoice list (Rechnung) for the payment-status workflow panel.
 $rechnungen = [];

@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_ID = "cinehaus.project_presets.v1"
-MEDIA_TYPES = ("image", "video", "audio", "sound")
+MEDIA_TYPES = ("image", "video", "audio", "sound", "music")
 
 _REQUIRED_ENTRY_KEYS = ("id", "name", "media_type", "area")
 

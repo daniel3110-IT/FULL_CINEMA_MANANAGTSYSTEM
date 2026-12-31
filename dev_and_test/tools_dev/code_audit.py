@@ -70,6 +70,10 @@ FORBIDDEN_CODE = [
 ]
 
 MAX_LINE = 120
+# Phase II S3-006 (F-142): hard 350-line cap for deliverable PHP code files
+# (guardrail G4; exemptions: legacy bootstrap files + G3-protected seeders).
+MAX_FILE_LINES = 350
+LINE_CAP_EXEMPT_PREFIXES = ("dev_and_test/tes_seed/",)
 SECRET_ALLOW = re.compile(
     r"(changeme|REPLACE|hierDB|example|dummy|your[-_]|placeholder|dev-api-token"
     r"|dev-webhook-secret|\$\{|\{\{|getenv|process\.env|os\.environ|<[a-z_]+>)",
@@ -129,6 +133,14 @@ def check_php(path: Path) -> list[Finding]:
                                f"hardcoded secret-like value '{m.group(1)}'"))
         if TODO_RE.search(line):
             out.append(Finding(str(path), i, "todo", "TODO/FIXME marker"))
+    # Phase II S3-006 (F-142): 350-line cap for deliverable code files.
+    if (
+        not legacy
+        and len(lines) > MAX_FILE_LINES
+        and not rel.startswith(LINE_CAP_EXEMPT_PREFIXES)
+    ):
+        out.append(Finding(str(path), 1, "max-lines",
+                           f"{len(lines)} > {MAX_FILE_LINES} lines"))
     # Rev. P2 regression patterns (must stay at 0).
     for i, line in enumerate(lines, 1):
         stripped = line.lstrip()

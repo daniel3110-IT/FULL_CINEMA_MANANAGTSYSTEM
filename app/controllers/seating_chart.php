@@ -3,7 +3,7 @@
 /**
  * Controller: seating_chart (G8-02 Phase 3) – Logik/State; Ausgabe: app/views/seating_chart.php.
  * Seat plan (Rev. 20): SVG seat plans are generated via code
- * (tools/generate_halls.php → assets/img/cinema_assets/halls/hall_<ID>.svg) and come
+ * (tools/generate_halls.php → media/cinema_assets/halls/hall_<ID>.svg) and come
  * directly from database consistency. All 9 halls of the new build:
  * 3 large (Rot = 2D+3D, Blau, Violett = IMAX 2D+3D), 4 small
  * (Grün/Gelb/Orange/Türkis) and 2 luxury lounges (Gold/Platin).

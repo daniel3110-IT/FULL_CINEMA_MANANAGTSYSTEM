@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 $dbZelle = $setupConn['db']
     ? '✅ ' . e(__t('erreichbar', 'reachable'))
@@ -32,7 +33,7 @@ $opHinweis = e(__t(
 ?>
 
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Setup & Demo-Daten', 'Setup & demo data')) ?></h1>
+<?= ch_page_header(__t('Setup & Demo-Daten', 'Setup & demo data')) ?>
 <?php endif; ?>
 
 <section class="ch-card">

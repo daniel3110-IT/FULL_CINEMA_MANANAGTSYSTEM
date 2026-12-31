@@ -11,7 +11,17 @@ declare(strict_types=1);
 ?>
 <?php if ($hero === null) : ?>
     <h1 class="ch-title">Herzlich willkommen im CINEHAUS</h1>
-    <p>Aktuell sind keine Filme im Programm.</p>
+    <div class="ch-empty">
+        <span class="ch-empty__icon" aria-hidden="true"><?= icon('film') ?></span>
+        <span class="ch-empty__titel"><?= e(__t(
+            'Aktuell sind keine Filme im Programm.',
+            'No films in the programme right now.'
+        )) ?></span>
+        <span class="ch-empty__text"><?= e(__t(
+            'Das neue Programm erscheint in Kürze.',
+            'The new programme will be published shortly.'
+        )) ?></span>
+    </div>
 <?php else :
     $f = $hero['film'];
     $poster = poster_pfad($f); ?>

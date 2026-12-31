@@ -6,7 +6,7 @@ Last updated: 2026-12-29 (**docs-root reorg: ≤ 2 root `.md` + lifecycle folder
 Project overview & quickstart: [`../README.md`](../README.md) ·
 Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
-> **Single source of truth for active work:** [`project/topics/`](project/topics).
+> **Single source of truth for active work:** [`project/topics/`](project_planning/topics).
 > Older hubs were consolidated into the 9-domain structure; legacy folders live
 > under [`archive/`](archive/README.md) — reference only.
 
@@ -20,14 +20,14 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 
 | Directory | Content |
 |---|---|
-| [`planning/`](planning/README.md) | lifecycle (active) — upcoming work, wave registers, open topics (hub: `project/topics/`) |
+| [`planning/`](planning/) | lifecycle (active) — upcoming work, wave registers, open topics (hub: `project/topics/`) |
 | [`features/`](features/README.md) | lifecycle (active) — feature specifications in progress |
 | [`processes/`](processes/README.md) | lifecycle (active) — `PIPELINE_SPEC.md` · `API_ROUTING_MATRIX.md` |
 | [`design/`](design/README.md) | lifecycle (active) — design system, UI specs, `MOCKUP_AND_UI_DESIGN_PLAN.md` |
 | [`completed/`](completed/README.md) | lifecycle (completed) — finished requirements (`requirements/` — 6 folders) |
 | [`guides/`](guides/README.md) | all how-to guides — `setup/` · `operations/` (production, AI-free) · `03_guides/` |
 | [`architecture/`](architecture/README.md) | updated architecture · coding guidelines · agent routing · `guidelines/` · `adr/` · `knowledge/` |
-| [`project/`](project/README.md) | active hub — `topics/` (9 domains + wave registers) · `requirements/` |
+| [`project/`](project_planning/README.md) | active hub — `topics/` (9 domains + wave registers) · `requirements/` |
 | [`reference/`](reference/README.md) | `status_history/` · `finops/` · `deepdrift_reports/` · `deepdrift_exports/` · `openapi/` · `workflows/` |
 | [`templates/`](templates/00_README.md) | requirement-lifecycle templates (formerly `00_PROJECT_TEMPLATES/`) |
 | [`toolbox/`](toolbox/README.md) | ENV_SETUP template + **free generators** (`generators/`) + **asset pipelines** (`pipelines/`) + **scripts** (`scripts/`) |
@@ -35,7 +35,7 @@ Agent cheat sheet: [`../AGENT.md`](../AGENT.md)
 | [`AUDIT/`](AUDIT/README.md) | reusable audit & screenshot playbook, deep-code checklist, report templates |
 | [`archive/`](archive/README.md) | superseded — `legacy/` · `flach/` · `architecture_v2/` (reference only) |
 
-**UI mockups:** [`../mockups/README.md`](../mockups/README.md) — inspect before any UI/frontend work
+**UI mockups:** `mockups/README.md` (not present in this snapshot) — inspect before any UI/frontend work
 (naming, screen inventory, breakpoints, design-to-code mapping). Simulation budget (≤ 15 containers):
 [`design/MOCKUP_AND_UI_DESIGN_PLAN.md`](design/MOCKUP_AND_UI_DESIGN_PLAN.md) §4.
 
@@ -56,29 +56,30 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 | Asset pipelines (ComfyUI + fallbacks) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
 | Media Studio module (Rev. 108 — presets, editing, inpaint, external tools) | [`toolbox/pipelines/media-studio.md`](toolbox/pipelines/media-studio.md) |
 | AI Media Generation Toolbox (Rev. 112 — config popup, cinema presets, budget, status) | [`toolbox/ai_toolbox/README.md`](toolbox/ai_toolbox/README.md) · guide: [`toolbox/ai_toolbox/GUIDE.md`](toolbox/ai_toolbox/GUIDE.md) |
-| Site & facility (master plan, rooms, LDAP, plans) | [`site_and_facility/README.md`](site_and_facility/README.md) |
+| Site & facility (master plan, rooms, LDAP, plans) — now under `docs/reference/` | [`site_and_facility/README.md`](reference/site_and_facility/README.md) |
+| Media generation & asset sorting guide (AI toolbox workflow, naming, relocation rules) | [`reference/MEDIA_GENERATION_GUIDE.md`](reference/MEDIA_GENERATION_GUIDE.md) |
 | Interactive map specification (Rev. 109–112 — architecture, 86-room coordinates on 10 floors, safety layers, display/kiosk UX, implemented vanilla code & DB structure, public transport sim container architecture) | [`interactive_map/01_architecture_and_ui_plan.md`](interactive_map/01_architecture_and_ui_plan.md) · [`interactive_map/05_code_and_database_structure.md`](interactive_map/05_code_and_database_structure.md) · [`interactive_map/06_bus_sim_container_architecture.md`](interactive_map/06_bus_sim_container_architecture.md) · originals: [`interactive_map/originals/README.md`](interactive_map/originals/README.md) · vanilla module notes: [`interactive_map/prototype/README.md`](interactive_map/prototype/README.md) |
 | Audit & screenshot playbook (reusable) | [`AUDIT/README.md`](AUDIT/README.md) |
 | Updated architecture (Rev. 97+) | [`architecture/high-level-architecture.md`](architecture/high-level-architecture.md) |
 | Project overview, stack, quickstart | [`../README.md`](../README.md) |
 | Feature catalogue (grouped: features · simulation fleet · Dev/Test · production) | [`../FEATURES.md`](../FEATURES.md) |
 | Agent behaviour contract & rules | [`../AGENT.md`](../AGENT.md) |
-| Active work hub (planning, slices, status) | [`project/topics/README.md`](project/topics/README.md) |
-| Implementation status tracker | [`project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
+| Active work hub (planning, slices, status) | [`project/topics/README.md`](project_planning/topics/README.md) |
+| Implementation status tracker | [`project/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md`](project_planning/topics/09_Testing_QA_and_Operations/04_implementation_status_tracker.md) |
 | Dev/Test setup (clean database) | [`guides/setup/quick_start.md`](guides/setup/quick_start.md) |
 | Dev/Test setup (seed dataset) | [`guides/setup/seed_dev_test.md`](guides/setup/seed_dev_test.md) |
 | Media & test assets: Production-clean vs. Dev/Test-seeded | [`guides/setup/media_assets.md`](guides/setup/media_assets.md) |
 | Local admin & offline access (production without LDAP) | [`guides/setup/local_admin_offline_access.md`](guides/setup/local_admin_offline_access.md) |
-| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
-| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
+| Latest audit & cleanup report (2026-12-21, `kino/`→`app/`, seeds, Docker) | [`project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](project_planning/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md) |
+| Asset separation & docs rename report (Rev. 66, 2026-12-21) | [`project/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md`](project_planning/topics/99_undievinet/AUDIT_AND_ASSET_MIGRATION_REPORT.md) |
 | Deepdrift audit 2026-12-24 (baseline Rev. 85, 6 reports) | [`reference/deepdrift_reports/`](reference/deepdrift_reports) · export: [`reference/deepdrift_exports/`](reference/deepdrift_exports) |
 | Root system docs (Deepdrift 2026-12-24) | [`../SYSTEM_OVERVIEW_AND_SITEMAP.md`](reference/SYSTEM_OVERVIEW_AND_SITEMAP.md) · [`../DOCKER_AND_INFRASTRUCTURE.md`](../DOCKER_AND_INFRASTRUCTURE.md) · [`../SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`](guides/operations/SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md) · [`../INTERFACES_AND_DEPRECATED_AUDIT.md`](reference/INTERFACES_AND_DEPRECATED_AUDIT.md) |
 | Production deployment (AI-free runbook) | [`guides/operations/production_runbook.md`](guides/operations/production_runbook.md) |
 | Production 5-container Docker stack (Rev. 83, human-run) | [`guides/operations/prod_5container_deploy.md`](guides/operations/prod_5container_deploy.md) |
 | Safe production updates | [`guides/operations/safe_updates.md`](guides/operations/safe_updates.md) |
 | Backup & recovery | [`guides/operations/backup_recovery.md`](guides/operations/backup_recovery.md) |
-| FinOps ledger & effort report | [`reference/finops/ledger.md`](reference/finops/ledger.md) · [`reference/status_history/effort_estimate_ai_vs_developers.md`](reference/status_history/effort_estimate_ai_vs_developers.md) |
-| Management Center redesign & SSO audit (Rev. 92) | [`project/requirements/requirement_mgmt_center_redesign/`](project/requirements/requirement_mgmt_center_redesign) |
+| FinOps ledger & effort report | [`reference/finops/ledger.md`](reference/finops/ledger.md) · `effort_estimate_ai_vs_developers.md` (not present in this snapshot) |
+| Management Center redesign & SSO audit (Rev. 92) | [`project/requirements/requirement_mgmt_center_redesign/`](project_planning/requirements/requirement_mgmt_center_redesign) |
 | Website-Admin RBAC docs alignment + main test account seed (Rev. 93) | [`completed/requirements/requirement_webadmin_rbac_and_main_test_account/`](completed/requirements/requirement_webadmin_rbac_and_main_test_account) |
 | Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav (Rev. 97) | [`completed/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui/`](completed/requirements/requirement_rev97_fullstack_pos_infra_schedule_ui) |
 | Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`toolbox/pipelines/comfyui-asset-spec.md`](toolbox/pipelines/comfyui-asset-spec.md) |
@@ -93,33 +94,33 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 
 | Domain | Content |
 |---|---|
-| [`01_Vision_and_Concept/`](project/topics/01_Vision_and_Concept) | vision, business model, personas, roadmap, intake queue, active tasks |
-| [`02_Architecture_and_SystemDesign/`](project/topics/02_Architecture_and_SystemDesign) | C4 overview, tech stack & ADRs, slice blueprints |
-| [`03_Database_and_DataModels/`](project/topics/03_Database_and_DataModels) | ERD, core schemas, tenant isolation & indexing |
-| [`04_Backend_and_API/`](project/topics/04_Backend_and_API) | API guidelines, auth & RBAC, endpoint specs, webhooks |
-| [`05_Frontend_and_UI_UX/`](project/topics/05_Frontend_and_UI_UX) | UI architecture, wireframes, design system & theming |
-| [`06_AI_and_Automation/`](project/topics/06_AI_and_Automation) | AI use cases, dynamic pricing, assistant prompts |
-| [`07_Cinema_Domain_and_Features/`](project/topics/07_Cinema_Domain_and_Features) | ticketing & seat engine, screening programming, POS & concessions, hardware |
-| [`08_DevOps_Security_and_Deployment/`](project/topics/08_DevOps_Security_and_Deployment) | infrastructure, CI/CD, security & GDPR |
-| [`09_Testing_QA_and_Operations/`](project/topics/09_Testing_QA_and_Operations) | testing strategy, QA checklist, runbooks, implementation tracker |
+| [`01_Vision_and_Concept/`](project_planning/topics/01_Vision_and_Concept) | vision, business model, personas, roadmap, intake queue, active tasks |
+| [`02_Architecture_and_SystemDesign/`](project_planning/topics/02_Architecture_and_SystemDesign) | C4 overview, tech stack & ADRs, slice blueprints |
+| [`03_Database_and_DataModels/`](project_planning/topics/03_Database_and_DataModels) | ERD, core schemas, tenant isolation & indexing |
+| [`04_Backend_and_API/`](project_planning/topics/04_Backend_and_API) | API guidelines, auth & RBAC, endpoint specs, webhooks |
+| [`05_Frontend_and_UI_UX/`](project_planning/topics/05_Frontend_and_UI_UX) | UI architecture, wireframes, design system & theming |
+| [`06_AI_and_Automation/`](project_planning/topics/06_AI_and_Automation) | AI use cases, dynamic pricing, assistant prompts |
+| [`07_Cinema_Domain_and_Features/`](project_planning/topics/07_Cinema_Domain_and_Features) | ticketing & seat engine, screening programming, POS & concessions, hardware |
+| [`08_DevOps_Security_and_Deployment/`](project_planning/topics/08_DevOps_Security_and_Deployment) | infrastructure, CI/CD, security & GDPR |
+| [`09_Testing_QA_and_Operations/`](project_planning/topics/09_Testing_QA_and_Operations) | testing strategy, QA checklist, runbooks, implementation tracker |
 
-Top-level documents: [`_New_Topics.md`](project/topics/_New_Topics.md) (wave spec) ·
-[`Open_New_Topics.md`](project/topics/Open_New_Topics.md) (task checklist) ·
-[`IMPLEMENTATION_STATUS.md`](project/topics/IMPLEMENTATION_STATUS.md) (wave status) ·
-[`_project-templates/`](project/topics/_project-templates) (wave templates).
-Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/00_EXECUTION_PLAN.md)
+Top-level documents: [`_New_Topics.md`](project_planning/topics/_New_Topics.md) (wave spec) ·
+[`Open_New_Topics.md`](project_planning/topics/Open_New_Topics.md) (task checklist) ·
+[`IMPLEMENTATION_STATUS.md`](project_planning/topics/IMPLEMENTATION_STATUS.md) (wave status) ·
+[`_project-templates/`](project_planning/topics/_project-templates) (wave templates).
+Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](project_planning/topics/00_OPEN_TOPICS/00_EXECUTION_PLAN.md)
 — Cinema Control Center, RBAC/LDAP, massive seed engine, simulator mesh, Nextcloud/ERP, Control GUI
 (open-topics index, specs pending Act Mode).
 **Rev. 83 wave (unified luxury UI/UX · MariaDB isolation · 5-container split):**
-[`00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md)
+[`00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md`](project_planning/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/00_EXECUTION_PLAN.md)
 — audit report · design-system spec · target architecture · slice plan · ADRs · database strategy · auth domains.
 **Rev. 87 wave (stack · auth · routing · ContainerControl remediation):**
-[`00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md`](project/topics/00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md)
+[`00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md`](project_planning/topics/00_OPEN_TOPICS/Rev87_Remediation/00_EXECUTION_PLAN.md)
 — .env/compose fix · Authentik startup fix · LDAP-only staff · unified login (no SSO button) · split-stack :8081/:8098/:8099/:8100 · Rust GUI scale & legacy cleanup.
 **Rev. 91 wave (cinemagsys rename · English schema · `members` table):**
-[`10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md`](project/topics/10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md)
+[`10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md`](project_planning/topics/10_cinemagsys_schema_migration/01_cinemagsys_database_and_container_setup.md)
 — database `cinemagsys` (was `cinodamenDB`), `cinemagsys-*` containers/volumes/network, `Benutzer`→`members` · full old→new mapping:
-[`10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md`](project/topics/10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md).
+[`10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md`](project_planning/topics/10_cinemagsys_schema_migration/02_schema_mapping_german_to_english.md).
 
 ### 2.2 Guides — `guides/` (setup & operations)
 
@@ -198,7 +199,7 @@ Rev. 71 planning specs: [`00_OPEN_TOPICS/00_EXECUTION_PLAN.md`](project/topics/0
 | [`../README.md`](../README.md) | English entry point: overview, stack, quickstart |
 | [`../FEATURES.md`](../FEATURES.md) | permanent grouped feature catalogue (features · simulation fleet · Dev/Test · production) |
 | [`../AGENT.md`](../AGENT.md) | operating rules for AI coding agents |
-| [`../test_credentials.md`](../test_credentials.md) | fictional demo/test credentials (pointer to `dev_and_test/credentials/`) |
+| `test_credentials.md` (not in repo) | fictional demo/test credentials (pointer to `dev_and_test/credentials/`) |
 | [`../.env.example`](../.env.example) | local secrets template (real `.env` is gitignored) |
 | [`../dev_and_test/`](../dev_and_test) | centralized dev/test assets (stack, tests, simulators, tooling) |
 | [`../LICENSE`](../LICENSE) | MIT |

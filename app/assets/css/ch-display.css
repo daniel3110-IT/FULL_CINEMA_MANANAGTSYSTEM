@@ -5,17 +5,17 @@
    scrollbars + mouse cursor for Smart-TV / kiosk browsers.
    =========================================================================== */
 :root {
-    --dsp-bg: #090a0f;
-    --dsp-surface: #12141d;
-    --dsp-surface2: #1a1d28;
-    --dsp-text: #eef1f8;
-    --dsp-muted: #9aa3b5;
-    --dsp-gold: #e5c158;
-    --dsp-crimson: #ff2a5f;
-    --dsp-amber: #ff8c00;
-    --dsp-green: #34d399;
-    --dsp-red: #f87171;
-    --dsp-gradient: linear-gradient(135deg, #ff2a5f 0%, #ff8c00 100%);
+    --dsp-bg: var(--ch-color-bg);
+    --dsp-surface: var(--ch-color-surface);
+    --dsp-surface2: var(--ch-color-surface-2);
+    --dsp-text: var(--ch-color-text);
+    --dsp-muted: var(--ch-color-muted);
+    --dsp-gold: var(--ch-color-accent-soft);
+    --dsp-crimson: var(--ch-brand-crimson);
+    --dsp-amber: var(--ch-brand-amber);
+    --dsp-green: var(--ch-color-success);
+    --dsp-red: var(--ch-color-error);
+    --dsp-gradient: linear-gradient(135deg, var(--ch-brand-crimson) 0%, var(--ch-brand-amber) 100%);
 }
 
 html, body { margin: 0; height: 100%; }
@@ -135,7 +135,7 @@ html, body { margin: 0; height: 100%; }
     background: var(--dsp-surface);
     border: 1px solid rgba(148, 163, 204, 0.16);
 }
-.dsp-show__poster { width: 84px; height: 120px; object-fit: cover; border-radius: 10px; background: #0b0e15; }
+.dsp-show__poster { width: 84px; height: 120px; object-fit: cover; border-radius: 10px; background: var(--ch-legacy-0b0e15); }
 .dsp-show__title { font-size: 1.35rem; font-weight: 700; }
 .dsp-show__meta { color: var(--dsp-muted); font-size: 1rem; margin-top: 0.2rem; }
 .dsp-show__time { font-variant-numeric: tabular-nums; font-size: 1.9rem; font-weight: 800; color: var(--dsp-gold); text-align: right; }
@@ -146,7 +146,7 @@ html, body { margin: 0; height: 100%; }
     padding: 0.1rem 0.6rem;
     border-radius: 999px;
     background: var(--dsp-gradient);
-    color: #0b0e15;
+    color: var(--ch-legacy-0b0e15);
     font-size: 0.85rem;
     font-weight: 800;
 }
@@ -212,3 +212,9 @@ html, body { margin: 0; height: 100%; }
 .dsp-main[data-layout="CONCESSION_BOARD"] .dsp-media,
 .dsp-main[data-layout="AUDITORIUM_DOOR"] .dsp-media { display: none; }
 
+
+/* Phase II S4-009: offline banner (sleeping CineOwl M7) while on cached payload. */
+.dsp-offline { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; margin-bottom: .6rem;
+  font-size: .85rem; opacity: .92; }
+.dsp-offline__art { height: 44px; width: auto; border-radius: 6px; }

@@ -108,7 +108,7 @@ badge or seat plan is part of a production deployment:
 | `app/media/gallery/` | `.gitkeep` | operator gallery uploads |
 | `app/media/ads/` | `.gitkeep` | operator ads uploads |
 | `app/assets/img/cinema_assets/badges/` | `.gitkeep` | generated demo only |
-| `app/assets/img/cinema_assets/halls/` | `.gitkeep` | `php app/tools/generate_halls.php` (operator halls) |
+| `app/media/cinema_assets/halls/` | `.gitkeep` | `php app/tools/generate_halls.php` (operator halls) |
 
 - **Docker image:** the Dockerfile purges any seeded media after `COPY app/`
   (Rev. 66 block) — nothing to do.

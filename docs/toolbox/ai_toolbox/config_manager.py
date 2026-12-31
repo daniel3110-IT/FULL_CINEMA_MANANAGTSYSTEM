@@ -257,3 +257,60 @@ class ConfigManager:
             return ""
         return str(self.project_data.get("project_name") or "")
 
+
+def _resolve_toolbox_path(value: str) -> Path:
+    """Resolve a CLI/GUI path: absolute, toolbox-relative (APP_DIR) or cwd."""
+    from .config_paths import APP_DIR
+
+    candidate = Path(str(value).strip()).expanduser()
+    if candidate.is_absolute():
+        return candidate
+    toolbox_candidate = APP_DIR / candidate
+    if toolbox_candidate.is_file():
+        return toolbox_candidate.resolve()
+    cwd_candidate = Path.cwd() / candidate
+    if cwd_candidate.is_file():
+        return cwd_candidate.resolve()
+    return toolbox_candidate.resolve()
+
+
+def validate_project_files(project: str | Path | None = None,
+                           schema: str | Path | None = None) -> dict[str, Any]:
+    """Validate project config JSON against the schema (shared GUI + CLI path).
+
+    Defaults: active project config (or the bundled confproject file) and the
+    configured schema (or ``configproject.schema.json``). Returns
+    ``{ok, project, schema, project_name, asset_types, presets, error}``.
+    """
+    from .config_store import get_active_project_config, portable_path
+
+    project_raw = str(project or "").strip()
+    schema_raw = str(schema or "").strip()
+    schema_path = (_resolve_toolbox_path(schema_raw) if schema_raw
+                   else configured_schema_path())
+    result: dict[str, Any] = {
+        "ok": False, "project": "", "schema": portable_path(str(schema_path)),
+        "project_name": "", "asset_types": 0, "presets": 0, "error": "",
+    }
+    if project_raw:
+        project_path = _resolve_toolbox_path(project_raw)
+    else:
+        active = get_active_project_config()
+        if active:
+            project_path = _resolve_toolbox_path(active)
+        else:
+            bundled = DEFAULT_SCHEMA_PATH.parent / "configproject.confproject.json"
+            project_path = bundled
+    result["project"] = portable_path(str(project_path))
+    if not project_path.is_file():
+        result["error"] = f"Projekt-Konfiguration nicht gefunden: {result['project']}"
+        return result
+    manager = ConfigManager(schema_path=schema_path)
+    if manager.load(project_path):
+        result.update(ok=True, project_name=manager.project_name(),
+                      asset_types=len(manager.get_asset_types()),
+                      presets=len(manager.get_presets()))
+    else:
+        result["error"] = manager.last_error or "Projekt-Konfiguration ungültig."
+    return result
+

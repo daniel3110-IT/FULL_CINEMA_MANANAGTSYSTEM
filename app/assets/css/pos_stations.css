@@ -27,14 +27,14 @@
 .ch-pos-station-tab.is-active {
   background: var(--ch-gradient-primary);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--ch-pos-print-bg);
 }
 
 /* --- Cohesive payment buttons (replaces the clashing bar/karte colours) --- */
 .ch-pos-pay--bar,
 .ch-pos-pay--karte {
   background: var(--ch-gradient-primary);
-  color: #ffffff;
+  color: var(--ch-pos-print-bg);
   border: 0;
   font-weight: 700;
 }
@@ -132,7 +132,7 @@
   border: 0;
   border-radius: var(--ch-radius-md);
   background: var(--ch-gradient-primary);
-  color: #ffffff;
+  color: var(--ch-pos-print-bg);
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;

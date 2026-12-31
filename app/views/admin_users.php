@@ -6,18 +6,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Benutzer', 'Admin Interface: Users')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: Benutzer', 'Admin Interface: Users')) ?><?php
 endif; ?>
 
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= e(__t('Administratoren / Management', 'Administrators / Management')) ?> (<?= count($admins) ?>)</h2>
@@ -80,8 +76,8 @@ endforeach; ?>
     <?php else : ?>
         <div class="ch-table-scroll">
             <table class="ch-table">
-                <thead><tr><th><?= e(__t('E-Mail', 'Email')) ?></th><th>Name</th><th class="ch-hide-sm"><?= e(__t('Kunden-Nr.', 'Customer no.')) ?></th>
-                    <th><?= e(__t('Telefon / Ort', 'Phone / City')) ?></th><th>Status</th><th class="ch-hide-sm"><?= e(__t('Seit', 'Since')) ?></th><th></th></tr></thead>
+                <thead><tr><th><?= e(__t('E-Mail', 'Email')) ?></th><th><?= ch_table_sort_link('admin_users', __t('Name', 'Name'), 'name', $chSortSpalte, $chSortDir) ?></th><th class="ch-hide-sm"><?= ch_table_sort_link('admin_users', __t('Kunden-Nr.', 'Customer no.'), 'id', $chSortSpalte, $chSortDir) ?></th>
+                    <th><?= e(__t('Telefon / Ort', 'Phone / City')) ?></th><th>Status</th><th class="ch-hide-sm"><?= ch_table_sort_link('admin_users', __t('Seit', 'Since'), 'created_at', $chSortSpalte, $chSortDir) ?></th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($kunden as $b) :
                     $istIch = ((int)$b['member_id'] === $meineId); ?>
@@ -124,5 +120,6 @@ endforeach; ?>
                 </tbody>
             </table>
         </div>
+        <?= ch_table_pagination('admin_users', $chSeiteNr, $chKundenSeiten) ?>
     <?php endif; ?>
 </section>

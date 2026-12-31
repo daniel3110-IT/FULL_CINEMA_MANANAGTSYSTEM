@@ -22,10 +22,10 @@
 5. Store the favicon set:
 
 ```
-docs/assets/icons/favicon/favicon.ico
-docs/assets/icons/favicon/favicon-16x16.png
-docs/assets/icons/favicon/favicon-32x32.png
-docs/assets/icons/favicon/apple-touch-icon.png
+app/assets/img/icons/favicon/favicon.ico
+app/assets/img/icons/favicon/favicon-16x16.png
+app/assets/img/icons/favicon/favicon-32x32.png
+app/assets/img/icons/favicon/apple-touch-icon.png
 ```
 
 **Use case:** browser tab icon for the CINEHAUS web app (`app/assets/img/` deploy copy).
@@ -39,7 +39,7 @@ docs/assets/icons/favicon/apple-touch-icon.png
 5. Store:
 
 ```
-docs/assets/icons/icon-<name>.svg
+app/assets/img/icons/icon-<name>.svg
 examples: icon-ticket.svg · icon-popcorn.svg · icon-film-reel.svg
 ```
 
@@ -50,7 +50,7 @@ examples: icon-ticket.svg · icon-popcorn.svg · icon-film-reel.svg
 1. Search the same keywords as above.
 2. Download SVG (free with attribution).
 3. Attribution format: `Icon by <author> from Noun Project`.
-4. Store under `docs/assets/icons/nounproject/` with a per-file attribution note in
+4. Store under `app/assets/img/icons/nounproject/` with a per-file attribution note in
    [`../assets/README.md`](../../assets/README.md).
 
 ## 5. Design-system alignment
@@ -64,7 +64,7 @@ suitable local SVG does not exist.
 | Colour | SVG icons inherit `currentColor`; no baked-in fills where possible |
 | Size | 24 px base grid (16 / 24 / 32 px variants) |
 | Attribution | record author + source URL per downloaded icon |
-| Location | `docs/assets/icons/` (documentation assets), app copy in `app/assets/img/` |
+| Location | `app/assets/img/icons/` (documentation assets), app copy in `app/assets/img/` |
 
 ## 6. Usage & attribution notes
 

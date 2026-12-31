@@ -222,27 +222,32 @@ while ($saalZeile = $saalRez->fetch(PDO::FETCH_ASSOC)) {
     ];
 }
 
-// Rev. 72 (Slice 5): CSV export of the filtered bookings (pre-layout dispatch
-// in app/index.php — pure CSV, no HTML around it).
+// Rev. 115 (Phase II S2-006): CSV export — one dataset per chart (`?csv=<key>`)
+// plus the legacy filtered booking list (`?csv=1`). Pure CSV, dispatched
+// before any layout output; aggregates are the real SQL numbers computed above.
 if (isset($_GET['csv'])) {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="statistik_buchungen_' . date('Ymd_His') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM for Excel
-    fputcsv($out, ['Buchung', 'films', 'date', 'screening_time', 'status', 'amount', 'Geaendert'], ';', '"', '\\');
-    foreach ($buchungenFilter as $bf) {
-        fputcsv($out, [
-            (string)($bf['booking_number'] ?? ''),
-            (string)($bf['title'] ?? ''),
-            (string)($bf['date'] ?? ''),
-            substr((string)($bf['screening_time'] ?? ''), 0, 5),
-            (string)($bf['status'] ?? ''),
-            number_format((float)($bf['total_price'] ?? 0), 2, ',', ''),
-            (string)($bf['updated_at'] ?? ''),
-        ], ';', '"', '\\');
+    require_once __DIR__ . '/../includes/statistics_csv.php';
+    $csvTyp = (string)$_GET['csv'];
+    if ($csvTyp === '' || $csvTyp === '1') {
+        $csvTyp = 'buchungen';
     }
-    fclose($out);
-    exit;
+    $csvExportiert = stat_csv_export($csvTyp, [
+        'verlauf'    => $umsatzAchs,
+        'wochentag'  => $bwMap,
+        'topfilme'   => $topFilme,
+        'gutscheine' => $gutStatus,
+        'genres'     => $genre,
+        'auslastung' => $saalAuslastung,
+        'bar'        => $statErweitert['pos_bar_30'],
+        'karte'      => $statErweitert['pos_karte_30'],
+        'tickets'    => max(0.0, (float)$stat['umsatz_30_tage']
+            - (float)$statErweitert['snack_umsatz_30']),
+        'snacks'     => $statErweitert['snack_umsatz_30'],
+        'buchungen'  => $buchungenFilter,
+    ]);
+    if ($csvExportiert) {
+        exit;
+    }
 }
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.

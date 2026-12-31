@@ -6,15 +6,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Gästebuch', 'Admin Interface: Guestbook')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: Gästebuch', 'Admin Interface: Guestbook')) ?><?php
 endif; ?>
 
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], '', implode(' · ', $erfolg)) ?>
 
 <section class="ch-card">
     <h2 class="ch-card__title"><?= e(__t('Einträge (neueste zuerst, max. 200)', 'Entries (newest first, max. 200)')) ?></h2>

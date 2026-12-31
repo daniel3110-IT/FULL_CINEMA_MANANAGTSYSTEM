@@ -6,9 +6,10 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)): ?>
-    <h1 class="ch-title"><?= e(__t('Ticket-Scan (QR)', 'QR ticket scan')) ?></h1>
+    <?= ch_page_header(__t('Ticket-Scan (QR)', 'QR ticket scan')) ?>
 <?php endif; ?>
 
 <p class="ch-text-muted">
@@ -18,9 +19,7 @@ declare(strict_types=1);
     )) ?>
 </p>
 
-<?php foreach ($fehler as $f): ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler)) ?>
 
 <?php if (is_array($erfolg)): ?>
     <div class="ch-alert ch-alert--success" role="status">

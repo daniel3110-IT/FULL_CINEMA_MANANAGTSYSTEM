@@ -14,7 +14,13 @@ from . import __version__
 from .budget import budget_report
 from .generator import output_dir_healthy, recent_history
 from .providers import provider_summary
-from .secrets import keyring_available, keyring_backend_name
+from .secrets import (
+    fallback_path,
+    keyring_available,
+    keyring_backend_name,
+    keyring_diagnosis,
+    keyring_install_hint,
+)
 
 
 def collect_status() -> dict[str, Any]:
@@ -22,10 +28,18 @@ def collect_status() -> dict[str, Any]:
     providers = provider_summary()
     configured = [p["id"] for p in providers if p["configured"]]
     missing = [p["id"] for p in providers if not p["configured"]]
+    try:
+        from .multi_model_config import enabled_model_slots
+        model_slots = [{"slot": s["slot"], "model_id": s["model_id"],
+                        "provider": s["provider"]}
+                       for s in enabled_model_slots()]
+    except Exception:
+        model_slots = []
     return {
         "toolbox_version": __version__,
         "keyring_available": keyring_available(),
         "keyring_backend": keyring_backend_name(),
+        "keyring_diagnosis": keyring_diagnosis(),
         "providers": providers,
         "configured_count": len(configured),
         "missing_count": len(missing),
@@ -34,6 +48,7 @@ def collect_status() -> dict[str, Any]:
         "budget": budget_report(),
         "output_dir_healthy": output_dir_healthy(),
         "history_size": len(recent_history(limit=50)),
+        "model_slots_enabled": model_slots,
     }
 
 
@@ -42,9 +57,17 @@ def _print_table(status: dict[str, Any]) -> None:
     print(f"CINEHAUS AI Media Toolbox v{status['toolbox_version']}")
     print("=" * 62)
     keyring_note = status.get("keyring_backend", "unavailable")
-    print(f"Keyring:      {'available (' + keyring_note + ')' if status.get('keyring_available') else 'UNAVAILABLE (env fallback only)'}")
+    if status.get("keyring_available"):
+        print(f"Keyring:      available ({keyring_note})")
+    else:
+        print("Keyring:      UNAVAILABLE (local key-file fallback active)")
+        print(f"              reason: {status.get('keyring_diagnosis', '')}")
+        print(f"              fix:    {keyring_install_hint()}")
+        print(f"              keys:   {fallback_path()}")
     print(f"Output dir:   {'healthy' if status['output_dir_healthy'] else 'UNHEALTHY'}")
     print(f"History:      {status['history_size']} recent generation(s)")
+    slots = status.get("model_slots_enabled") or []
+    print(f"Model slots:  {len(slots)} enabled (multi-model parallel ready)")
     print("-" * 62)
     print("Providers:")
     print(f"  {'ID':<12} {'Status':<12} {'Default model'}")

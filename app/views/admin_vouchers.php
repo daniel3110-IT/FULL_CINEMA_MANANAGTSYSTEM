@@ -8,17 +8,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/ui_accordion.php';
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
-<?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Gutscheine', 'Admin Interface: Vouchers')) ?></h1><?php
-endif; ?>
+<?php if (empty($inAdminShell)) : ?>
+    <?= ch_page_header(__t('Admin-Interface: Gutscheine', 'Admin Interface: Vouchers')) ?>
+<?php endif; ?>
 
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success" role="status"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 <?php if ($neu !== null) : ?>
     <div class="ch-alert ch-alert--info" role="status">
         Neuer Code: <strong class="ch-code"><?= e($neu['code']) ?></strong>
@@ -45,6 +41,10 @@ endforeach; ?>
                         <option value="<?= (int)$i ?>"><?= e($v['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+            <div class="ch-field">
+                <label class="ch-label" for="g-anzahl"><?= e(__t('Anzahl (1–50)', 'Count (1–50)')) ?></label>
+                <input class="ch-input" id="g-anzahl" type="number" name="anzahl" min="1" max="50" value="1">
             </div>
             <div class="ch-field">
                 <label class="ch-label" for="g-benutzer"><?= e(__t('Benutzerkonto (optional zuordnen)', 'User account (optional assignment)')) ?></label>

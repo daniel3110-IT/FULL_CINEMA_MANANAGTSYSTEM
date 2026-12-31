@@ -1,24 +1,24 @@
-"""Zero-exposure API-key handling — OS keyring first, env vars as fallback.
+"""Zero-exposure API-key handling — OS keyring first, graceful fallbacks.
 
-Threat model: no coding agent, file scanner or git commit may read API keys
-from project files or config JSONs. Therefore:
-
-* Keys are stored ONLY in the OS native keyring (Python ``keyring`` library,
-  service ``full_cinema_ai_toolbox``).
-* Fallback is runtime-only environment variables (``<PROVIDER>_API_KEY``) —
-  never written to disk inside the repository.
-* Nothing in this module ever prints or logs key values or key lengths.
-  ``mask_key``/``key_status`` expose only ``configured`` vs ``missing``.
-* A legacy plaintext ``.secrets.json`` from older versions can be migrated
-  into the keyring and deleted via ``migrate_legacy_secrets()``.
+* OS keyring (``keyring``, service ``full_cinema_ai_toolbox``) when available;
+  runtime env vars (``<PROVIDER>_API_KEY``) override; no keyring → per-user
+  key file from ``key_fallback_store.py`` (0600, outside the repo).
+* Never prints or logs key values/lengths; ``key_status`` shows only
+  configured vs. missing. Legacy ``.secrets.json`` → ``migrate_legacy_secrets()``.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+from .key_fallback_store import (  # noqa: F401 — re-exported
+    CONFIGURED_FILE, FALLBACK_KEYS_FILENAME, _read_fallback,
+    _write_fallback, fallback_key_configured, fallback_path,
+)
 
 SERVICE_NAME = "full_cinema_ai_toolbox"
 LEGACY_SECRETS_PATH: Path = Path(__file__).resolve().parent / ".secrets.json"
@@ -46,26 +46,109 @@ def _env_var(provider: str) -> str:
     return provider.strip().upper().replace("-", "_") + "_API_KEY"
 
 
-def keyring_available() -> bool:
-    """True when a working OS keyring backend is importable."""
+def _backend_usable(backend: Any) -> bool:
+    """True when ``backend`` is a real secret store (not keyring's fail/null)."""
+    blob = " ".join((
+        type(backend).__module__,
+        type(backend).__name__,
+        str(getattr(backend, "name", "")),
+    )).lower()
+    return not any(bad in blob for bad in ("fail", "null"))
+
+
+def _usable_backend() -> Any | None:
+    """Return the active keyring backend, or None when no key can be stored.
+
+    ``keyring.get_keyring()`` falls back to ``keyring.backends.fail.Keyring``
+    (class name ``Keyring``, module ``keyring.backends.fail``) when no secret
+    service is reachable — checking the class name alone would wrongly report
+    "available", therefore module + ``name`` are inspected as well.
+    """
     if _keyring is None:
-        return False
+        return None
     try:
         backend = _keyring.get_keyring()
-        name = type(backend).__name__.lower()
-        return "fail" not in name and "null" not in name
     except Exception:
-        return False
+        return None
+    if type(backend).__name__ == "ChainerBackend":
+        for inner in list(getattr(backend, "backends", []) or []):
+            if type(inner).__name__ != "ChainerBackend" and _backend_usable(inner):
+                return inner
+        return None
+    return backend if _backend_usable(backend) else None
+
+
+def keyring_available() -> bool:
+    """True when a working OS keyring backend is importable."""
+    return _usable_backend() is not None
 
 
 def keyring_backend_name() -> str:
     """Human-readable keyring backend name (never a secret)."""
-    if not keyring_available():
+    backend = _usable_backend()
+    if backend is None:
         return "unavailable"
     try:
-        return str(_keyring.get_keyring().name)
+        return str(backend.name)
     except Exception:
         return "unavailable"
+
+
+def env_var_name(provider: str) -> str:
+    """Name of the runtime environment variable that may hold ``provider``'s key."""
+    return _env_var(provider)
+
+
+def keyring_diagnosis() -> str:
+    """Why the OS keyring is unusable ('' when it works) — never a secret."""
+    if keyring_available():
+        return ""
+    if _keyring is None:
+        return ("the Python 'keyring' package is not installed for "
+                f"{sys.executable or 'this interpreter'}")
+    try:
+        reported = str(getattr(_keyring.get_keyring(), "name", "") or "no backend")
+    except Exception:
+        reported = "no backend"
+    return ("the 'keyring' package found no usable OS secret service "
+            f"(reported backend: {reported})")
+
+
+def _pip_managed_interpreter() -> bool:
+    """True when PEP 668 marks this interpreter as externally managed."""
+    try:
+        import sysconfig  # stdlib, imported lazily (only used for the hint)
+        stdlib = sysconfig.get_path("stdlib")
+    except Exception:
+        return False
+    return bool(stdlib) and (Path(stdlib) / "EXTERNALLY-MANAGED").is_file()
+
+
+def keyring_install_hint() -> str:
+    """Copy-pasteable fix for the interpreter that is running right now."""
+    py = sys.executable or "python3"
+    if sys.platform == "win32":
+        return f'"{py}" -m pip install --user keyring'
+    pip_cmd = f"{py} -m pip install --user keyring secretstorage"
+    if _pip_managed_interpreter():
+        # PEP 668: pip refuses --user installs without this flag (Ubuntu/Debian)
+        pip_cmd = (f"{py} -m pip install --user --break-system-packages "
+                   "keyring secretstorage")
+    if sys.platform.startswith("linux"):
+        return (f"{pip_cmd}   (Ubuntu/Debian alternative: "
+                "sudo apt install python3-keyring gnome-keyring)")
+    return pip_cmd
+
+
+def keyring_unavailable_message(provider: str = "") -> str:
+    """Actionable message for UI/CLI when no key can be written to the keyring."""
+    env_var = _env_var(provider) if provider else "<PROVIDER>_API_KEY"
+    return (
+        f"OS keyring is not available — {keyring_diagnosis()}. "
+        f"Fix: {keyring_install_hint()} — then restart the toolbox. "
+        f"Alternative: provide the key at runtime via the {env_var} "
+        "environment variable (never written to disk)."
+    )
 
 
 def env_key_configured(provider: str) -> bool:
@@ -97,37 +180,53 @@ def get_api_key(provider: str) -> str | None:
         except Exception:
             pass
     env_value = os.environ.get(_env_var(provider), "").strip()
-    return env_value or None
+    if env_value:
+        return env_value
+    return _read_fallback().get(provider.strip().lower()) or None
 
 
 def set_api_key(provider: str, key: str) -> None:
-    """Store/overwrite the key in the OS keyring (never on disk in the repo)."""
-    if not keyring_available():
-        raise RuntimeError(
-            "OS keyring is not available. Install the 'keyring' package and a "
-            "SecretService backend, or provide keys via runtime environment "
-            f"variables ({_env_var(provider)})."
-        )
+    """Store/overwrite the key: OS keyring first, per-user fallback file
+    (0600, outside the repo) when no OS keyring is available."""
     if not key.strip():
         raise ValueError("API key must not be empty")
-    _keyring.set_password(SERVICE_NAME, _account(provider), key)
+    if keyring_available():
+        try:
+            _keyring.set_password(SERVICE_NAME, _account(provider), key)
+        except Exception as exc:  # locked collection, D-Bus error, … (no key)
+            raise RuntimeError(
+                f"Could not write to the OS keyring ({keyring_backend_name()}): "
+                f"{type(exc).__name__} — unlock the keyring and retry, or use "
+                f"the {_env_var(provider)} environment variable."
+            ) from None
+        return
+    data = _read_fallback()
+    data[provider.strip().lower()] = key
+    _write_fallback(data)
 
 
 def remove_api_key(provider: str) -> None:
-    """Delete the key for ``provider`` from the OS keyring if present."""
-    if not keyring_available():
-        return
-    try:
-        _keyring.delete_password(SERVICE_NAME, _account(provider))
-    except KeyringError:
-        pass
-    except Exception:
-        pass
+    """Delete the key for ``provider`` from keyring and fallback file."""
+    if keyring_available():
+        try:
+            _keyring.delete_password(SERVICE_NAME, _account(provider))
+        except KeyringError:
+            pass
+        except Exception:
+            pass
+    data = _read_fallback()
+    if data.pop(provider.strip().lower(), None) is not None:
+        try:
+            _write_fallback(data)
+        except OSError:
+            pass
 
 
 def is_configured(provider: str) -> bool:
-    """True when a key exists in the keyring or runtime env (never revealed)."""
-    return keyring_key_configured(provider) or env_key_configured(provider)
+    """True when a key exists in keyring, env or fallback file (unrevealed)."""
+    return (keyring_key_configured(provider)
+            or env_key_configured(provider)
+            or fallback_key_configured(provider))
 
 
 def key_status(provider: str, *, requires_key: bool = True) -> str:
@@ -136,6 +235,8 @@ def key_status(provider: str, *, requires_key: bool = True) -> str:
         return CONFIGURED_KEYRING
     if env_key_configured(provider):
         return CONFIGURED_ENV
+    if fallback_key_configured(provider):
+        return CONFIGURED_FILE
     if not requires_key:
         return NOT_REQUIRED
     return MISSING

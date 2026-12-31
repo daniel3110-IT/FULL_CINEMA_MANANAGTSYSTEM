@@ -10,9 +10,10 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Kassen-Registry', 'POS Terminal Registry')) ?></h1>
+<?= ch_page_header(__t('Kassen-Registry', 'POS Terminal Registry')) ?>
 <?php endif; ?>
 
 <?php if (!empty($posFehler)) : ?>
@@ -54,7 +55,9 @@ declare(strict_types=1);
 <section class="ch-card">
     <h2 class="ch-card__title"><?= e(__t('Registrierte POS-Terminals', 'Registered POS terminals')) ?></h2>
     <?php if (empty($posTerminals)) : ?>
-        <p class="ch-muted"><?= e(__t('Noch keine POS-Terminals registriert.', 'No POS terminals registered yet.')) ?></p>
+        <p class="ch-muted">
+            <?= e(__t('Noch keine POS-Terminals registriert.', 'No POS terminals registered yet.')) ?>
+        </p>
     <?php else : ?>
         <div class="ch-grid ch-grid--cards">
             <?php foreach ($posTerminals as $t) : ?>

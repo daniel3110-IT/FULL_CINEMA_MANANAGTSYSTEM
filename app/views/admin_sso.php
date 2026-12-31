@@ -6,12 +6,13 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable URLs
 
 ?>
 <?php if (empty($inAdminShell)) : ?>
-    <h1 class="ch-title"><?= e(__t('Admin-Interface: SSO / Authentik', 'Admin Interface: SSO / Authentik')) ?></h1>
+    <?= ch_page_header(__t('Admin-Interface: SSO / Authentik', 'Admin Interface: SSO / Authentik')) ?>
 <?php endif; ?>
 <p class="ch-text-muted">
     <?= e(__t(
@@ -22,14 +23,8 @@ require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable
     )) ?>
 </p>
 
-<?php if ($gespeichert) : ?>
-    <div class="ch-alert ch-alert--success" role="status">
-        <?= e(__t('Einstellung gespeichert.', 'Setting saved.')) ?>
-    </div>
-<?php endif; ?>
-<?php foreach ($fehler as $f) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
+<?php $chOk = $gespeichert ? __t('Einstellung gespeichert.', 'Setting saved.') : ''; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $chOk) ?>
 
 <!-- ===== Status & Toggle ===== -->
 <details class="ch-card ch-mb" open>

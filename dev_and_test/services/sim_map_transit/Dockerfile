@@ -7,5 +7,5 @@ COPY server.py /app/server.py
 ENV SIM_PORT=9034 PYTHONDONTWRITEBYTECODE=1
 EXPOSE 9034
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- "http://localhost:${SIM_PORT}/health" >/dev/null || exit 1
+    CMD wget -qO- "http://127.0.0.1:${SIM_PORT}/health" >/dev/null || exit 1
 CMD ["python3", "/app/server.py"]

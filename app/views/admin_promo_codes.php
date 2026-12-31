@@ -9,14 +9,15 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
+
 if (empty($inAdminShell)) {
-    echo '<h1 class="ch-title">' . e(__t('Promo-Codes', 'Promo Codes')) . '</h1>';
+    echo ch_page_header(__t('Promo-Codes', 'Promo Codes'));
 }
 $types = ['discount_pct', 'discount_fixed', 'combo_deal', 'free_item', 'event_pass'];
 ?>
 <div class="ch-container ch-stack">
-    <?php foreach ($erfolg as $m): ?><p class="ch-ok"><?= e($m) ?></p><?php endforeach; ?>
-    <?php foreach ($fehler as $m): ?><p class="ch-err"><?= e($m) ?></p><?php endforeach; ?>
+    <?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neuer Promo-Code', 'New promo code')) ?></h2>

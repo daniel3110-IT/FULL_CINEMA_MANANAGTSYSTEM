@@ -224,3 +224,73 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Phase 'Media' 2026-12-31: legacy color values centralised from component CSS. */
+:root {
+  --ch-legacy-05080e: #05080e;
+  --ch-legacy-0b0b10: #0b0b10;
+  --ch-legacy-0b0e15: #0b0e15;
+  --ch-legacy-0b0f17: #0B0F17;
+  --ch-legacy-0c0e15: #0c0e15;
+  --ch-legacy-0d6efd: #0d6efd;
+  --ch-legacy-0f1117: #0f1117;
+  --ch-legacy-111827: #111827;
+  --ch-legacy-13161f: #13161f;
+  --ch-legacy-141926: #141926;
+  --ch-legacy-14361f: #14361f;
+  --ch-legacy-17335c: #17335c;
+  --ch-legacy-191d28: #191d28;
+  --ch-legacy-1a1206: #1a1206;
+  --ch-legacy-1a1d26: #1a1d26;
+  --ch-legacy-1a2234: #1A2234;
+  --ch-legacy-1b1b22: #1b1b22;
+  --ch-legacy-1c7c54: #1c7c54;
+  --ch-legacy-23232c: #23232c;
+  --ch-legacy-232736: #232736;
+  --ch-legacy-252a37: #252a37;
+  --ch-legacy-2563eb: #2563eb;
+  --ch-legacy-2a2f42: #2a2f42;
+  --ch-legacy-2f9e6b: #2f9e6b;
+  --ch-legacy-3a1518: #3a1518;
+  --ch-legacy-3a2f12: #3a2f12;
+  --ch-legacy-3a3a44: #3a3a44;
+  --ch-legacy-46d68b: #46d68b;
+  --ch-legacy-475569: #475569;
+  --ch-legacy-4b5563: #4b5563;
+  --ch-legacy-5a3d05: #5a3d05;
+  --ch-legacy-7c3aed: #7c3aed;
+  --ch-legacy-7ce38b: #7ce38b;
+  --ch-legacy-94a3b8: #94a3b8;
+  --ch-legacy-9aa0b4: #9aa0b4;
+  --ch-legacy-9ba6bc: #9ba6bc;
+  --ch-legacy-a5a5b0: #a5a5b0;
+  --ch-legacy-a8232d: #a8232d;
+  --ch-legacy-c3cbdc: #c3cbdc;
+  --ch-legacy-c8102e: #c8102e;
+  --ch-legacy-c8f7d4: #c8f7d4;
+  --ch-legacy-c9cfdd: #c9cfdd;
+  --ch-legacy-d7263d: #d7263d;
+  --ch-legacy-dbeafe: #dbeafe;
+  --ch-legacy-e11d48: #e11d48;
+  --ch-legacy-e2e8f0: #e2e8f0;
+  --ch-legacy-e50914: #e50914;
+  --ch-legacy-e8a33d: #e8a33d;
+  --ch-legacy-e8c14a: #e8c14a;
+  --ch-legacy-e8c15a: #e8c15a;
+  --ch-legacy-e8ecf5: #e8ecf5;
+  --ch-legacy-eceef6: #eceef6;
+  --ch-legacy-edf1fa: #edf1fa;
+  --ch-legacy-eeeeee: #eeeeee;
+  --ch-legacy-f0b429: #f0b429;
+  --ch-legacy-f2f2f5: #f2f2f5;
+  --ch-legacy-f5c518: #f5c518;
+  --ch-legacy-f5f6fa: #f5f6fa;
+  --ch-legacy-f97316: #f97316;
+  --ch-legacy-fbbf24: #fbbf24;
+  --ch-legacy-ff5c5c: #ff5c5c;
+  --ch-legacy-ff6b6b: #ff6b6b;
+  --ch-legacy-ff8f8f: #ff8f8f;
+  --ch-legacy-ff9d76: #ff9d76;
+  --ch-legacy-ffd479: #ffd479;
+  --ch-legacy-ffe9b3: #ffe9b3;
+}

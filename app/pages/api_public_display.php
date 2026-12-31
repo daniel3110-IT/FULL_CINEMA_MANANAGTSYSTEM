@@ -257,6 +257,30 @@ try {
             ];
         }
 
+        // Phase II S4-009: up to 8 active lobby/preshow banner ads (21:9) for the
+        // rotation (real marketing_ads rows, no PII, public media paths only).
+        $ads = [];
+        try {
+            foreach (pdo()->query(
+                "SELECT ad_id, title, media_path FROM marketing_ads
+                  WHERE enabled = 1 AND type = 'banner'
+                    AND (start_date IS NULL OR start_date <= CURDATE())
+                    AND (end_date IS NULL OR end_date >= CURDATE())
+                  ORDER BY priority DESC, ad_id LIMIT 8"
+            )->fetchAll(PDO::FETCH_ASSOC) as $adRow) {
+                $ads[] = [
+                    'id'    => (int)$adRow['ad_id'],
+                    'title' => (string)$adRow['title'],
+                    'url'   => 'media/' . ltrim((string)$adRow['media_path'], '/'),
+                ];
+            }
+        } catch (Throwable) {
+            $ads = [];
+        }
+        $mascotOffline = is_file(
+            __DIR__ . '/../media/marketing/mascots/runtime/cino_sleep_offline.png'
+        ) ? 'media/marketing/mascots/runtime/cino_sleep_offline.png' : null;
+
         // Admission traffic light (per auditorium).
         $audId = isset($screen['auditorium_id']) ? (int)$screen['auditorium_id'] : 0;
         $doorsOpen = false;
@@ -291,6 +315,8 @@ try {
             'showtimes'    => $showtimes,
             'concessions'  => $concessions,
             'playlist'     => $playlist,
+            'ads'          => $ads,
+            'mascot_offline' => $mascotOffline,
         ]);
     }
 

@@ -134,8 +134,8 @@
   border-bottom: 1px solid var(--ch-color-line);
 }
 
-.ch-env-banner--dev { background: #17335c; color: #dbeafe; }
-.ch-env-banner--sim { background: #5a3d05; color: #ffe9b3; }
+.ch-env-banner--dev { background: var(--ch-legacy-17335c); color: var(--ch-legacy-dbeafe); }
+.ch-env-banner--sim { background: var(--ch-legacy-5a3d05); color: var(--ch-legacy-ffe9b3); }
 
 /* --- Management AI chat (Rev. 84 S6d) -------------------------------------- */
 .mgmt-chat__log {

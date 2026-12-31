@@ -8,18 +8,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Buchungen / Rechnungswesen', 'Bookings / Accounting')) ?></h1>
+<?= ch_page_header(__t('Buchungen / Rechnungswesen', 'Bookings / Accounting')) ?>
 <?php endif; ?>
 
-<?php foreach ($fehler as $f) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php foreach ($meldungen as $m) : ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($m) ?></div>
-<?php endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $meldungen)) ?>
 
 <!-- Rev. 68 (Slice 2): KPI summary cards -->
 <section class="ch-grid--kpi ch-mb" aria-label="<?= e(__t('Kennzahlen', 'Key figures')) ?>">

@@ -13,9 +13,9 @@ COLORS: dict[str, str] = {
     "bg": "#090A0F",
     "surface": "#12141D",
     "surface_alt": "#1B1E2B",
-    "border": "#2A2E3F",
+    "border": "#353B52",
     "fg": "#E8E6F0",
-    "fg_muted": "#8B8FA3",
+    "fg_muted": "#A4AABF",
     "accent": "#D64541",
     "accent_hover": "#F5A623",
     "success": "#3FB950",
@@ -122,12 +122,44 @@ def apply_theme(root: Any) -> None:
         insertcolor=COLORS["fg"],
         bordercolor=COLORS["border"],
     )
+    style.map(
+        "TEntry",
+        fieldbackground=[
+            ("readonly", COLORS["surface"]),
+            ("disabled", COLORS["bg"]),
+        ],
+        foreground=[("disabled", COLORS["fg_muted"])],
+        selectbackground=[("!disabled", COLORS["border"])],
+        selectforeground=[("!disabled", COLORS["fg"])],
+    )
     style.configure(
         "TCombobox",
         fieldbackground=COLORS["surface"],
         background=COLORS["surface_alt"],
         foreground=COLORS["fg"],
         arrowcolor=COLORS["fg"],
+        bordercolor=COLORS["border"],
+        lightcolor=COLORS["border"],
+        darkcolor=COLORS["border"],
+        insertcolor=COLORS["fg"],
+    )
+    style.map(
+        "TCombobox",
+        fieldbackground=[
+            ("readonly", COLORS["surface"]),
+            ("disabled", COLORS["surface"]),
+        ],
+        background=[
+            ("readonly", COLORS["surface_alt"]),
+            ("disabled", COLORS["surface"]),
+        ],
+        foreground=[
+            ("readonly", COLORS["fg"]),
+            ("disabled", COLORS["fg_muted"]),
+        ],
+        selectbackground=[("readonly", COLORS["surface"])],
+        selectforeground=[("readonly", COLORS["fg"])],
+        arrowcolor=[("disabled", COLORS["fg_muted"])],
     )
     style.configure(
         "TSpinbox",

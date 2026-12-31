@@ -12,6 +12,7 @@
 declare(strict_types=1);
 
 requireRolle('mgmt');
+require_once __DIR__ . '/../core/ui/ch_table_nav.php';   // Phase II S3-001 sort/pagination kit
 
 $fehler = [];
 $erfolg = [];
@@ -87,10 +88,27 @@ $admins = pdo()->query(
     "SELECT member_id, name, role, is_active, created_at, customer_number
      FROM members WHERE role = 'mgmt' ORDER BY name"
 )->fetchAll(PDO::FETCH_ASSOC);
-$kunden = pdo()->query(
+
+// Phase II S3-001 (F-055): server-side sort (whitelist) + pagination (50/page)
+// for the customer list – state travels via GET (?sort=&dir=&seite_nr=).
+[$chSortSpalte, $chSortDir] = ch_table_sort_state(['id', 'name', 'created_at']);
+$chOrderMap = ['id' => 'member_id', 'name' => 'name', 'created_at' => 'created_at'];
+$chOrderSql = $chOrderMap[$chSortSpalte] . ' ' . strtoupper($chSortDir);
+$chProSeite = 50;
+$chSeiteNr = max(1, (int)($_GET['seite_nr'] ?? 1));
+$chKundenGesamt = (int)pdo()->query(
+    "SELECT COUNT(*) FROM members WHERE role = 'kunde'"
+)->fetchColumn();
+$chKundenSeiten = max(1, (int)ceil($chKundenGesamt / $chProSeite));
+$chSeiteNr = min($chSeiteNr, $chKundenSeiten);
+$chKundenStmt = pdo()->prepare(
     "SELECT member_id, email, name, role, is_active, created_at, customer_number, phone, city
-     FROM members WHERE role = 'kunde' ORDER BY name"
-)->fetchAll(PDO::FETCH_ASSOC);
+     FROM members WHERE role = 'kunde' ORDER BY " . $chOrderSql . ' LIMIT ? OFFSET ?'
+);
+$chKundenStmt->bindValue(1, $chProSeite, PDO::PARAM_INT);
+$chKundenStmt->bindValue(2, ($chSeiteNr - 1) * $chProSeite, PDO::PARAM_INT);
+$chKundenStmt->execute();
+$kunden = $chKundenStmt->fetchAll(PDO::FETCH_ASSOC);
 
 // G8-02 Phase 3: render the view only when the controller did not abort early.
 $renderView = true;

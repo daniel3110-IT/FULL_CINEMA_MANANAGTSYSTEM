@@ -1,0 +1,253 @@
+/* --- Photo gallery (Rev. 48, M1 – Fotogalerie) ------------------------------- */
+.ch-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--ch-space-3);
+  margin-block: var(--ch-space-3) var(--ch-space-4);
+}
+.ch-photo {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-md);
+  overflow: hidden;
+}
+.ch-photo__link { display: block; color: inherit; }
+.ch-photo__link:hover { text-decoration: none; }
+.ch-photo__link picture { display: block; }
+.ch-photo__bild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;              /* fixed ratio → no layout shift */
+  object-fit: cover;
+  background: var(--ch-color-bg);
+}
+.ch-photo__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-2) var(--ch-space-3) var(--ch-space-3);
+}
+.ch-photo__titel { font-weight: 600; color: var(--ch-color-text); }
+.ch-photo__beschreibung { font-size: var(--ch-font-size-sm); color: var(--ch-color-muted); }
+.ch-photo--detail .ch-photo__bild {
+  aspect-ratio: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+.ch-photo__vorschau {
+  display: block;
+  width: 84px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}
+
+/* --- M2 (Rev. 48): touch targets ≥ 44 px on touch devices ------------------- */
+@media (pointer: coarse) {
+  .ch-btn,
+  .ch-nav__link,
+  .ch-slot,
+  .ch-badge--ok,
+  .ch-qf__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .ch-input,
+  .ch-nav__toggle {
+    min-height: 44px;
+  }
+}
+
+/* --- Rev. 57: News split-screen (left: internal news articles · right: RSS) -- */
+.ch-news-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ch-space-4);
+  margin-block: var(--ch-space-3);
+}
+.ch-news-split__rss { min-width: 0; }
+@media (min-width: 960px) {
+  .ch-news-split {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+  /* inside the 2fr column the film grid uses two columns (not three) */
+  .ch-news-split .ch-grid--filme { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 959px) {
+  /* mobile/tablet: stack — news articles first, RSS feed below */
+  .ch-news-split__rss { order: 2; }
+}
+
+/* --- Rev. 58: API-Ansicht (full-height frame + expandable endpoint viewer) -- */
+.ch-api-frame {
+  width: 100%;
+  height: calc(100dvh - var(--ch-header-h) - 150px);
+  min-height: 420px;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface);
+}
+.ch-api-list { display: grid; gap: var(--ch-space-2); margin-block: var(--ch-space-2); }
+.ch-api-item {
+  padding: var(--ch-space-2) var(--ch-space-3);
+  background: var(--ch-color-surface-2);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm);
+}
+.ch-api-item summary { cursor: pointer; font-weight: 600; }
+.ch-api-item summary code { margin-right: 0.4em; }
+.ch-api-url {
+  display: block;
+  margin-block: var(--ch-space-2);
+  padding: var(--ch-space-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--ch-font-size-sm);
+  background: var(--ch-color-bg);
+  border-radius: var(--ch-radius-sm);
+  word-break: break-all;
+}
+
+/* --- Rev. 58: collapsible card (<details class="ch-card ch-details-card">) - */
+.ch-details-card > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--ch-font-size-lg);
+}
+.ch-details-card[open] > summary { margin-bottom: var(--ch-space-3); }
+
+/* --- Rev. 58: top filter bar (Reservierungen / Kinoplan) ------------------- */
+.ch-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ch-space-2);
+  margin-block: 0 var(--ch-space-3);
+}
+.ch-filterbar .ch-field { min-width: 9rem; }
+
+/* --- Rev. 80: Role selection grid (Mitarbeiter anlegen) --------------------- */
+.ch-grid--roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--ch-space-2, .5rem) var(--ch-space-4, 1rem);
+  margin: var(--ch-space-2, .5rem) 0;
+  padding: var(--ch-space-3, .75rem);
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm, 4px);
+  background: var(--ch-color-surface-2, rgba(255, 255, 255, .04));
+}
+.ch-role-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-2, .5rem);
+  padding: .35rem .5rem;
+  border-radius: var(--ch-radius-sm, 4px);
+  cursor: pointer;
+  transition: background .15s;
+}
+.ch-role-item:hover { background: var(--ch-color-surface-3, rgba(255, 255, 255, .06)); }
+.ch-role-item input[type="checkbox"] {
+  accent-color: var(--ch-color-accent);
+  width: 1rem;
+  height: 1rem;
+}
+@media (max-width: 768px) {
+  .ch-grid--roles { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
+@media (max-width: 480px) {
+  .ch-grid--roles { grid-template-columns: 1fr; }
+}
+
+/* --- Rev. 80: Tab navigation (Mein Konto / Mitgliederbereich) ---------------- */
+.ch-tabs {
+  display: flex;
+  gap: .25rem;
+  flex-wrap: wrap;
+  margin: .75rem 0 1.25rem;
+  border-bottom: 1px solid var(--ch-color-line);
+  padding-bottom: .5rem;
+}
+.ch-tab {
+  padding: .5rem 1rem;
+  border-radius: var(--ch-radius-sm, 4px) var(--ch-radius-sm, 4px) 0 0;
+  color: var(--ch-color-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all .15s;
+}
+.ch-tab:hover {
+  color: var(--ch-color-text);
+  background: var(--ch-color-surface-2, rgba(255, 255, 255, .04));
+}
+.ch-tab--active {
+  color: var(--ch-color-accent);
+  background: var(--ch-color-surface-3, rgba(255, 255, 255, .08));
+  border-bottom: 2px solid var(--ch-color-accent);
+}
+.ch-tabs--sm { gap: .25rem; margin: .5rem 0; border: none; padding: 0; }
+/* Rev. 89: login account-type toggle – two equal buttons, active = primary fill */
+.ch-login-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--ch-space-2, .5rem);
+  margin: 0 0 var(--ch-space-4, 1rem);
+}
+.ch-login-toggle .ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Rev. 91: login page — centred card column below the navigation bar.
+   `.ch-login-page` lives on <main> (header.php); heading, tab switcher and
+   form share one 480px max-width and are flex-centred horizontally + vertically. */
+.ch-container.ch-login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - var(--ch-header-h));
+  padding-block: var(--ch-space-5);
+}
+.ch-login {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+}
+.ch-login .ch-title {
+  margin: 0 0 var(--ch-space-3);
+  text-align: center;
+}
+.ch-login .ch-title::after {
+  margin-inline: auto;   /* centre the luxury gold rule under "Anmelden" */
+}
+.ch-login .ch-login-toggle { width: 100%; }
+.ch-login .ch-form { width: 100%; max-width: none; }
+.ch-login .ch-alert { margin-block: 0 var(--ch-space-3); }
+.ch-payment-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .5rem .75rem;
+  margin: .25rem 0;
+  border: 1px solid var(--ch-color-line);
+  border-radius: var(--ch-radius-sm, 4px);
+}
+/* Rev. 80: reservation status badge colors
+   Phase II S1-009: raw hex replaced by semantic tokens (dark ink on bright surface). */
+.ch-badge--reserviert { background: var(--ch-brand-amber); color: var(--ch-color-on-accent); }
+.ch-badge--bezahlt { background: var(--ch-color-success); color: var(--ch-color-on-accent); }
+.ch-badge--storniert { background: var(--ch-color-error); color: var(--ch-color-on-accent); }
+.ch-badge--bestaetigt { background: var(--ch-color-info); color: var(--ch-color-on-accent); }
+

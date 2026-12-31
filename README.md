@@ -113,8 +113,8 @@ bash scripts/test_reset.sh --with-demo   # tear down + fresh seed (destructive)
   [`docs/guides/setup/seed_dev_test.md`](docs/guides/setup/seed_dev_test.md) (seeded)
 - Operations: [`docs/guides/operations/production_runbook.md`](docs/guides/operations/production_runbook.md)
 - Guidelines (binding): [`docs/architecture/guidelines/CODING_GUIDELINES.md`](docs/architecture/guidelines/CODING_GUIDELINES.md)
-- Open topics & audit: [`docs/project/topics/`](docs/project/topics/)
-- Latest audit: [`docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/project/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
+- Open topics & audit: [`docs/project_planning/topics/`](docs/project_planning/topics/)
+- Latest audit: [`docs/project_planning/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md`](docs/project_planning/topics/99_undievinet/AUDIT_AND_CLEANUP_REPORT.md)
 - Deepdrift audit (2026-12-24): [`docs/reference/deepdrift_reports/`](docs/reference/deepdrift_reports/) · root system docs:
   [`SYSTEM_OVERVIEW_AND_SITEMAP.md`](docs/reference/SYSTEM_OVERVIEW_AND_SITEMAP.md) ·
   [`DOCKER_AND_INFRASTRUCTURE.md`](DOCKER_AND_INFRASTRUCTURE.md) ·
@@ -138,7 +138,7 @@ MIT — see [`LICENSE`](LICENSE). Third-party content (movie posters, fonts) kee
 Public brand **CineHouse**: luxury gastronomy & bar pages, workforce surcharges & DATEV cost
 centers, dev/sim account isolation, optional Nextcloud Talk page and an RBAC-scoped management
 AI chat. Wave register:
-`docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
+`docs/project_planning/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/00_EXECUTION_PLAN.md`.
 
 ## Rev. 85 — IAM, i18n & Multi-Instance Hub + ContainerControl (2026-12-24)
 

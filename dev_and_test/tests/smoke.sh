@@ -65,14 +65,22 @@ pruefe "Sprachumschalter (DE/EN vorhanden)" "$BASE/index.php?seite=home" 200 "ch
 # Rev. 48 (M1): Fotogalerie + legacy alias + admin guard
 pruefe "Fotogalerie"              "$BASE/index.php?seite=gallery"          200 "Fotogalerie"
 pruefe "Fotogalerie (Alias)"      "$BASE/index.php?seite=galerie"          200 "Fotogalerie"
-pruefe "Admin Galerie ohne Login (403)" "$BASE/index.php?seite=admin_gallery" 403 "verweigert"
-pruefe "Admin Filmarchiv ohne Login (403)" "$BASE/index.php?seite=admin_films_archive" 403 "verweigert"
+# Phase "Split" (2026-12-31): admin routes live on the admin surface (:8098) —
+# without a session they answer 302 → login. If the admin surface is not
+# reachable (public-only / core-only setups) the guard checks are skipped.
+ADMIN_BASE="${ADMIN_BASE:-http://localhost:8098}"
+if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$ADMIN_BASE/index.php?seite=login" || echo 000)" != "000" ]; then
+    pruefe "Admin Galerie ohne Login (302→Login)" "$ADMIN_BASE/index.php?seite=admin_gallery" 302 ""
+    pruefe "Admin Filmarchiv ohne Login (302→Login)" "$ADMIN_BASE/index.php?seite=admin_films_archive" 302 ""
+    pruefe "Admin ohne Login (302→Login)"   "$ADMIN_BASE/index.php?seite=admin_films" 302 ""
+    pruefe "Admin KI ohne Login (302→Login)" "$ADMIN_BASE/index.php?seite=admin_ai" 302 ""
+    pruefe "Admin Wissen ohne Login (302→Login)" "$ADMIN_BASE/index.php?seite=admin_knowledge" 302 ""
+    pruefe "Admin API ohne Login (302→Login)" "$ADMIN_BASE/index.php?seite=admin_api" 302 ""
+else
+    echo "HINWEIS  Admin-Oberflaeche ($ADMIN_BASE) nicht erreichbar – 6 Guard-Checks uebersprungen."
+fi
 pruefe "Unbekannte Route (404)"   "$BASE/index.php?seite=xyz-gibts-nicht"  404 "404"
-pruefe "Admin ohne Login (403)"   "$BASE/index.php?seite=admin_films"      403 "verweigert"
 # Rev. 9/10: KI-Management-Interface-Seiten + Chat-Endpunkt + REST-API
-pruefe "Admin KI ohne Login (403)"     "$BASE/index.php?seite=admin_ai"     403 "verweigert"
-pruefe "Admin Wissen ohne Login (403)" "$BASE/index.php?seite=admin_knowledge" 403 "verweigert"
-pruefe "Admin API ohne Login (403)"    "$BASE/index.php?seite=admin_api"    403 "verweigert"
 pruefe "Chat-Status (JSON)"            "$BASE/index.php?seite=chat_status"  200 "aktiv"
 pruefe "Chat-Kontakt GET (405)"        "$BASE/index.php?seite=chat_kontakt" 405 "POST"
 # Rev. 52 (B-06): die Prompt-Chips des Chat-Widgets waren 404 (Route fehlte).
@@ -106,12 +114,12 @@ fi
 
 echo "== 2) Statische Assets (SVG-Saalpläne, Sprite, Poster, Fonts) =="
 for i in 1 2 3 4 5 6; do
-    pruefe "Saalplan-SVG saal_$i.svg" "$BASE/assets/img/cinema_assets/halls/hall_$i.svg" 200 "<svg"
+    pruefe "Saalplan-SVG saal_$i.svg" "$BASE/media/cinema_assets/halls/hall_$i.svg" 200 "<svg"
 done
 pruefe "Icon-Sprite (popcorn)"   "$BASE/assets/img/icons/sprite.svg"    200 "icon-popcorn"
 # Rev. 45: Poster-Namenskonvention = <slug>_original.<ext> / <slug>_placeholder.svg (film_<ID> nur noch Legacy).
 pruefe "Poster Avatar (Original)"  "$BASE/media/movies/poster/Avatar_Fire_and_Ash_original.jpg" 200 ""
-pruefe "Poster Avatar (Platzhalter)" "$BASE/media/movies/poster/Avatar_Fire_and_Ash_placeholder.svg" 200 "<svg"
+pruefe "Poster Avatar (Platzhalter)" "$BASE/media/movies/placeholderposter/Avatar_Fire_and_Ash_placeholder.svg" 200 "<svg"
 pruefe "Font OpenSans.ttf"       "$BASE/assets/fonts/OpenSans.ttf"      200 ""
 
 echo
@@ -129,14 +137,36 @@ if [ -z "${KINO_DB_PASS:-}" ] && [ -f "$SMOKE_ENV_DATEI" ]; then
     . "$SMOKE_ENV_DATEI"
     set +a
 fi
-if command -v mariadb >/dev/null 2>&1 && [ -n "${KINO_DB_PASS:-}" ]; then
-    DB_USER="${KINO_DB_USER:-cinehaus_app}"
-    DB_PASS="$KINO_DB_PASS"
-    # Rev. 52 (N-05): Der Client braucht Host+Port. Vorher verband er sich
-    # immer mit dem lokalen Socket -> im Docker-Dev-Stack waren alle 16
-    # Seed-Checks falsch "LEER" (nur weil 2>/dev/null den Fehler verschluckte).
-    DB_HOST="${KINO_DB_HOST:-127.0.0.1}"
-    DB_PORT="${KINO_DB_PORT:-3306}"
+# Phase "Split" (2026-12-31): the DB runs inside the docker dev stack; a host
+# client often cannot reach 127.0.0.1:3306. Prefer `docker exec cinemagsys-db
+# mariadb` (docker stack credentials), fall back to a reachable local client.
+SMOKE_DOCKER_ENV="$SMOKE_ROOT/dev_and_test/docker_containers/.env"
+SMOKE_DB_MODE=""
+DB_USER="${KINO_DB_USER:-cinehaus_app}"
+DB_PASS="${KINO_DB_PASS:-}"
+# Rev. 52 (N-05): Der Client braucht Host+Port. Vorher verband er sich
+# immer mit dem lokalen Socket -> im Docker-Dev-Stack waren alle 16
+# Seed-Checks falsch "LEER" (nur weil 2>/dev/null den Fehler verschluckte).
+DB_HOST="${KINO_DB_HOST:-127.0.0.1}"
+DB_PORT="${KINO_DB_PORT:-3306}"
+if command -v docker >/dev/null 2>&1 && [ -f "$SMOKE_DOCKER_ENV" ]; then
+    set -a
+    # shellcheck disable=SC1090
+    . "$SMOKE_DOCKER_ENV"
+    set +a
+    DB_USER="${KINO_DB_USER:-$DB_USER}"
+    DB_PASS="${KINO_DB_PASS:-$DB_PASS}"
+    if docker exec cinemagsys-db mariadb -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASS" \
+         cinemagsys -N -B -e "SELECT 1" >/dev/null 2>&1; then
+        SMOKE_DB_MODE="docker"
+    fi
+fi
+if [ -z "$SMOKE_DB_MODE" ] && command -v mariadb >/dev/null 2>&1 && [ -n "$DB_PASS" ] \
+   && mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" cinemagsys \
+        -N -B -e "SELECT 1" >/dev/null 2>&1; then
+    SMOKE_DB_MODE="local"
+fi
+if [ -n "$SMOKE_DB_MODE" ]; then
     DB_FEHLER_GEMELDET=0
 
     # erwarte <Name> <SQL mit JA/NEIN-Ausgabe>
@@ -146,6 +176,10 @@ if command -v mariadb >/dev/null 2>&1 && [ -n "${KINO_DB_PASS:-}" ]; then
         err="$(mktemp)"
         wert=$(mariadb -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" \
                cinemagsys -N -B -e "$sql" 2>"$err")
+        if [ "$SMOKE_DB_MODE" = "docker" ]; then
+            wert=$(docker exec cinemagsys-db mariadb -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASS" \
+                   cinemagsys -N -B -e "$sql" 2>"$err")
+        fi
         if [ -s "$err" ] && [ -z "$wert" ] && [ "${DB_FEHLER_GEMELDET:-0}" = "0" ]; then
             printf 'HINWEIS  DB nicht erreichbar (%s:%s): %s\n' "$DB_HOST" "$DB_PORT" \
                    "$(head -1 "$err")"
@@ -200,12 +234,8 @@ if command -v mariadb >/dev/null 2>&1 && [ -n "${KINO_DB_PASS:-}" ]; then
     erwarte "Tabelle Webhook existiert (Migration)" \
         "SELECT IF(COUNT(*) > 0, 'JA', 'NEIN') FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'webhooks'"
 else
-    if command -v mariadb >/dev/null 2>&1; then
-        echo "ÜBERSPRUNGEN (KINO_DB_PASS nicht gesetzt – DB-Checks übersprungen;"
-        echo "               Zugangsdaten siehe test_credentials.md, nicht im Repo)."
-    else
-        echo "ÜBERSPRUNGEN (kein mariadb-Client gefunden – Teil 3 auslassen)."
-    fi
+    echo "ÜBERSPRUNGEN (DB nicht erreichbar – weder lokaler mariadb-Client noch"
+    echo "               docker-Container cinemagsys-db; Teil 3 ausgelassen)."
 fi
 
 echo

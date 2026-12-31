@@ -6,28 +6,29 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)): ?>
-    <h1 class="ch-title"><?= e(__t('Modul-Konfiguration', 'Module configuration')) ?></h1>
+    <?= ch_page_header(__t('Modul-Konfiguration', 'Module configuration')) ?>
 <?php endif; ?>
 
 <p class="ch-text-muted">
     <?= e(__t(
-        'Erweiterungs-Module zur Laufzeit aktivieren/deaktivieren. Deaktivieren blendet Routen, Menüpunkte und Rechte aus — vorhandene Daten bleiben erhalten.',
-        'Activate/deactivate extension modules at runtime. Deactivating hides routes, menu entries and permissions — existing data is preserved.'
+        'Erweiterungs-Module zur Laufzeit aktivieren/deaktivieren. Deaktivieren blendet Routen, '
+            . 'Menüpunkte und Rechte aus — vorhandene Daten bleiben erhalten.',
+        'Activate/deactivate extension modules at runtime. Deactivating hides routes, '
+            . 'menu entries and permissions — existing data is preserved.'
     )) ?>
 </p>
 
-<?php foreach ($fehler as $f): ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php if ($okMeldung !== ''): ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($okMeldung) ?></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $okMeldung) ?>
 
 <?php if (!$modulTabelleOk): ?>
     <div class="ch-alert ch-alert--error" role="alert">
-        <?= e(__t('Die Tabelle `modules` fehlt — Modul-Status kann nicht gespeichert werden.', 'The `modules` table is missing — module state cannot be saved.')) ?>
+        <?= e(__t(
+            'Die Tabelle `modules` fehlt — Modul-Status kann nicht gespeichert werden.',
+            'The `modules` table is missing — module state cannot be saved.'
+        )) ?>
         <?= e(__t('Einmal als root einspielen:', 'Import once as root:')) ?>
         <code>database/schema/99_modules_table.sql</code>
         <form method="post" style="display:inline">
@@ -78,10 +79,14 @@ declare(strict_types=1);
                             <input type="hidden" name="module_key" value="<?= e($m['module_key']) ?>">
                             <?php if (!empty($m['is_active'])): ?>
                                 <input type="hidden" name="ziel" value="off">
-                                <button class="ch-btn ch-btn--danger" type="submit"><?= e(__t('Deaktivieren', 'Deactivate')) ?></button>
+                                <button class="ch-btn ch-btn--danger" type="submit">
+                                    <?= e(__t('Deaktivieren', 'Deactivate')) ?>
+                                </button>
                             <?php else: ?>
                                 <input type="hidden" name="ziel" value="on">
-                                <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t('Aktivieren', 'Activate')) ?></button>
+                                <button class="ch-btn ch-btn--primary" type="submit">
+                                    <?= e(__t('Aktivieren', 'Activate')) ?>
+                                </button>
                             <?php endif; ?>
                         </form>
                     <?php else: ?>

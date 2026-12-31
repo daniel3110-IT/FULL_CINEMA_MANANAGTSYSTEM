@@ -170,7 +170,9 @@ def provider_summary() -> list[dict[str, Any]]:
                 "category": pdef.category,
                 "requires_key": pdef.requires_key,
                 "enabled": is_provider_enabled(pid),
-                "configured": status in ("Configured in Keyring", "Configured via Environment", "Not required"),
+                "configured": status in (
+                    "Configured in Keyring", "Configured via Environment",
+                    "Configured in local file (fallback)", "Not required"),
                 "key_status": status,
             }
         )

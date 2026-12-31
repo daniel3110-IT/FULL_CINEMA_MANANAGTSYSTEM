@@ -143,3 +143,30 @@ Injected after `navigate()` (async expression):
    (smoke, e2e admin shell, rbac).
 3. Only when both passes are green: empty `output_test/<audit_name>`.
 
+## 8. Phase II addendum — public surface, core paths, asset pipeline
+
+- **Public website surface:** `http://localhost:8081` (customer pages + the
+  public Display API `?seite=api_public_display`). Admin surfaces stay
+  `:8098` (`CINEHAUS_APP_MODE=admin`), POS `:8099`, CinemaControl `:8100`,
+  Display `:8101`.
+- **Repaired/added core paths (Phase II):** `app/core/router/dispatch.php`
+  (404 page), `app/core/ui/page_anatomy.php` + `ch_toast.php` /
+  `ch_skeleton.php` / `ch_table_nav.php` (shared UI components),
+  `app/api/endpoints_a.php` / `endpoints_b.php` (split API dispatcher),
+  `app/includes/{statistics_csv,integration_flags_editor,cms_pair_gate,
+  media_pool}.php`, admin view partials (`admin_system/*`, `admin_films_*`,
+  `_admin_accounting_*`, `_admin_nextcloud_accounting.php`, …).
+- **Asset pipeline (Phase II S4):** AI toolbox (`docs/toolbox/ai_toolbox`,
+  budget-capped) → `app/media/marketing/mascots/runtime/cino_*.png` (7
+  CineOwl mascots) and `app/media/marketing/ads/runtime/*_{banner,poster}.png`
+  (16 ads) → 16 `marketing_ads` rows → rendered by
+  `app/includes/marketing_web_ads.php` (`renderMarketingAds()`) on home /
+  program / specials / gastronomie / bar / galerie, plus the display payload
+  (`ads` + `mascot_offline`, `display_engine.js`).
+- **Route inventory / screenshot helpers:** `scripts/audit_e2e_routes.py`,
+  `scripts/audit_e2e_screenshots.py` (Playwright venv
+  `dev_and_test/.venv_audit`), Chrome at `/opt/google/chrome/chrome`.
+- **Static gate:** `dev_and_test/tests/quality_gate.sh` (php -l sweep,
+  bash -n, py_compile, `dev_and_test/tools_dev/code_audit.py` incl. the
+  350-line cap and long-line rule).
+

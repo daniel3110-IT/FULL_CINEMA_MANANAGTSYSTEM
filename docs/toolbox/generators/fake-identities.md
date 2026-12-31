@@ -77,7 +77,7 @@ Used to create realistic **text-only** test identities for seed data and QA reco
    (https://www.onlinewahn.de/generator/urzeug.htm).
 2. Choose the document type (certificate, form, notice).
 3. Fill in fictional data from §2; generate the PDF.
-4. Store preview PDFs under `dev_and_test/assets/` (not `docs/assets/` — they are
+4. Store preview PDFs under `dev_and_test/assets/` (not under `docs/` — they are
    test artefacts, not documentation images).
 
 ## 5. Use cases in CINEHAUS

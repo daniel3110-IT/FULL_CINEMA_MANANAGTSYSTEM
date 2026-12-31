@@ -1,6 +1,6 @@
 """Provision Nextcloud Teams (Circles) from the OpenLDAP department plan.
 
-Department names follow docs/site_and_facility/ldap/07_ldap_departments.md
+Department names follow docs/reference/site_and_facility/ldap/07_ldap_departments.md
 (the 6 LDAP areas). Members come from the LDAP department memberships
 (ldap_department_members.json, produced by the LDAP member dump).
 """

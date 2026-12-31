@@ -8,16 +8,16 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 if (empty($inAdminShell)) {
-    echo '<h1 class="ch-title">' . e(__t('Anzeigen', 'Ads')) . '</h1>';
+    echo ch_page_header(__t('Anzeigen', 'Ads'));
 }
 $channels = ['web', 'lobby', 'preshow', 'social', 'email', 'whatsapp', 'print'];
 $types = ['poster', 'banner', 'commercial', 'social', 'email_template', 'print_template'];
 ?>
 <div class="ch-container ch-stack">
-    <?php foreach ($erfolg as $m): ?><p class="ch-ok"><?= e($m) ?></p><?php endforeach; ?>
-    <?php foreach ($fehler as $m): ?><p class="ch-err"><?= e($m) ?></p><?php endforeach; ?>
+    <?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neue Anzeige', 'New ad')) ?></h2>

@@ -204,7 +204,7 @@ Indexes: `PRIMARY (room_id)` · `uq_room_number` · `idx_room_type_floor (room_t
 | Run | `php dev_and_test/tes_seed/seed_interactive_map.php` (or the normal `seed_all.php` chain) |
 | Accessors | `app/includes/facility_lib.php`: `facility_list_rooms()`, `facility_count_stats()`, `facility_list_maintenance()`, `facility_list_equipment()`, `facility_list_parking()`, `facility_parking_occupancy()` |
 | Consumers | `admin_facility` (KPIs + room table + employee map), `admin_maintenance`, `admin_equipment`, `admin_parking`, `admin_site_map`, `facility_map` |
-| Admin docs | `docs/site_and_facility/rooms-and-floorplans/05_facility_rooms.md` (column/seed catalogue) |
+| Admin docs | `docs/reference/site_and_facility/rooms-and-floorplans/05_facility_rooms.md` (column/seed catalogue) |
 
 ## 7. Verification (Rev. 109)
 

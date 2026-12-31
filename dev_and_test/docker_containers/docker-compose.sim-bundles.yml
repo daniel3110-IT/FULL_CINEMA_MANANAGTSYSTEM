@@ -196,7 +196,11 @@ services:
 
   # 10) mail (mail mock: HTTP 8084 + SMTP 2525)
   sim-bundle-mail:
-    build: ../simulations/mail
+    # Rev. 116: Dockerfile expects the simulations/ folder as context
+    # (COPY _common/ + COPY mail/ — see mail/Dockerfile header).
+    build:
+      context: ../simulations
+      dockerfile: mail/Dockerfile
     container_name: sim-bundle-mail
     restart: "no"
     profiles: ["sim"]

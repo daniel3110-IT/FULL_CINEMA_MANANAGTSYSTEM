@@ -87,7 +87,7 @@
 
 .ess-tab.is-active,
 .ess-tab[aria-current="page"] {
-    border-color: var(--ch-accent, #ff2a5f);
+    border-color: var(--ch-accent, var(--ch-brand-crimson));
     font-weight: 600;
 }
 

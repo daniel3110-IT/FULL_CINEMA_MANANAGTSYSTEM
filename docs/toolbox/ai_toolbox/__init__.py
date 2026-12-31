@@ -28,4 +28,12 @@ __all__ = [
     "budget",
     "image_opt",
     "gui_app",
+    "validation",
+    "reference_manager",
+    "multi_model_config",
+    "batch_config",
+    "parallel_engine",
+    "config_paths",
+    "model_catalog",
+    "agent_bridge",
 ]

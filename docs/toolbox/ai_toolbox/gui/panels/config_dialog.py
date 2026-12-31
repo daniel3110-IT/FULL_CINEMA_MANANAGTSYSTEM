@@ -1,13 +1,13 @@
-"""Modal Config dialog (File -> Config) — minimal provider, key & model setup.
+"""Modal Config dialog (File -> Config) — provider, key, budget & defaults.
 
 * Provider — dropdown menu of all providers, easily extendable by adding a
-  new entry (name + endpoint) below.
+  new entry (name + endpoint) below; the selected one is the active provider
+  and can be enabled/disabled for generation.
 * API key — manual entry in a masked field, stored only in the OS keyring
   (values never displayed, printed or logged).
-* Tabs: "Providers & Keys" and "Output & Presets".
+* Tabs: "Providers & Keys", "Output", "Defaults & Budget" and "Budget Caps".
 
-The model ID is entered manually in the Generation workspace; the provider
-selected in this dropdown is the active provider used for generation.
+The model ID is entered manually in the Generation workspace.
 """
 
 from __future__ import annotations
@@ -18,19 +18,29 @@ from typing import Any, Callable
 
 from ..icon_manager import apply_window_icon
 from ..theme import SPACING
+from .config_budget_tab import BudgetTab
+from .config_custom_models_tab import CustomModelsTab
 from .config_defaults_tab import DefaultsTab
+from .config_model_slots_tab import ModelSlotsTab
 from .config_output_tab import OutputTab
 from ...config_store import (
     add_custom_provider,
     get_active_provider,
     get_custom_providers,
+    is_provider_enabled,
     remove_custom_provider,
     set_active_provider,
+    set_provider_enabled,
 )
 from ...providers import get_provider_def, list_available_providers
 from ...secrets import (
+    env_var_name,
+    fallback_path,
     key_status,
+    keyring_available,
     keyring_backend_name,
+    keyring_diagnosis,
+    keyring_install_hint,
     migrate_legacy_secrets,
     remove_api_key,
     set_api_key,
@@ -55,6 +65,11 @@ class ProvidersTab(ttk.Frame):
         self.provider_box.pack(fill="x", pady=(2, SPACING["pad"]))
         self.provider_box.bind("<<ComboboxSelected>>",
                                lambda _e: self._on_select())
+        self.enabled_var = tk.BooleanVar(value=True)
+        self.enabled_check = ttk.Checkbutton(
+            self, text="Enabled for generation (auto provider selection)",
+            variable=self.enabled_var, command=self._toggle_enabled)
+        self.enabled_check.pack(anchor="w", pady=(0, SPACING["pad_sm"]))
 
         ttk.Label(self, text="API Key (masked — saved to system keyring)",
                   style="Muted.TLabel").pack(anchor="w")
@@ -70,10 +85,14 @@ class ProvidersTab(ttk.Frame):
                    command=self._remove_key).pack(side="left",
                                                   padx=(SPACING["pad_sm"], 0))
 
-        self.key_status_label = ttk.Label(self, text="", style="Muted.TLabel")
+        self.key_status_label = ttk.Label(self, text="", style="Muted.TLabel",
+                                          wraplength=760, justify="left")
         self.key_status_label.pack(anchor="w")
-        ttk.Label(self, text=f"Keyring backend: {keyring_backend_name()}",
-                  style="Muted.TLabel").pack(anchor="w")
+        self.keyring_var = tk.StringVar(value="")
+        self.keyring_label = ttk.Label(self, textvariable=self.keyring_var,
+                                       style="Muted.TLabel", wraplength=760,
+                                       justify="left")
+        self.keyring_label.pack(anchor="w")
 
         add = ttk.LabelFrame(self,
                              text="Add new provider (extend the dropdown)")
@@ -129,13 +148,36 @@ class ProvidersTab(ttk.Frame):
 
     def _refresh_detail(self) -> None:
         pid = self._selected_id()
+        self._refresh_keyring_info(pid)
         pdef = get_provider_def(pid) if pid else None
         if pdef is None:
             self.key_status_label.configure(text="")
             return
+        self.enabled_var.set(is_provider_enabled(pid))
         self.key_status_label.configure(
             text=f"Key status: {key_status(pid, requires_key=pdef.requires_key)}"
                  f"  ·  {pdef.endpoint}")
+
+    def _toggle_enabled(self) -> None:
+        """Enable/disable the selected provider (used by ``provider=auto``)."""
+        pid = self._selected_id()
+        if pid:
+            set_provider_enabled(pid, bool(self.enabled_var.get()))
+            self._refresh_detail()
+
+    def _refresh_keyring_info(self, pid: str = "") -> None:
+        """Show the keyring backend — or why it is unusable and how to fix it."""
+        if keyring_available():
+            self.keyring_var.set(f"Keyring backend: {keyring_backend_name()}")
+            return
+        env_var = env_var_name(pid) if pid else "<PROVIDER>_API_KEY"
+        self.keyring_var.set(
+            f"⚠ OS keyring unavailable — {keyring_diagnosis()}.\n"
+            f"Fix: {keyring_install_hint()} — then restart the toolbox.\n"
+            f"Fallback active: keys are saved to {fallback_path()} "
+            "(0600, per-user config dir — outside the repo).\n"
+            f"Alternative: start the toolbox with {env_var}=… "
+            "(runtime env var, never written to disk).")
 
     # --- key handling -------------------------------------------------------------
     def _save_key(self) -> None:
@@ -200,6 +242,11 @@ class ConfigDialog(tk.Toplevel):
         notebook.add(OutputTab(notebook, on_requirements=on_requirements),
                      text="Output")
         notebook.add(DefaultsTab(notebook), text="Defaults & Budget")
+        notebook.add(BudgetTab(notebook), text="Budget Caps")
+        self.model_slots_tab = ModelSlotsTab(notebook)
+        notebook.add(self.model_slots_tab, text="Model Slots")
+        self.custom_models_tab = CustomModelsTab(notebook)
+        notebook.add(self.custom_models_tab, text="Custom Models")
 
         footer = ttk.Frame(self)
         footer.pack(fill="x", padx=SPACING["pad"], pady=(0, SPACING["pad"]))

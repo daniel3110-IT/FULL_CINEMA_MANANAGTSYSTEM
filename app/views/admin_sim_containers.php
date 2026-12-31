@@ -8,12 +8,13 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable URLs
 require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion cards
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Simulation & Test-Container', 'Simulation & test containers')) ?></h1>
+<?= ch_page_header(__t('Simulation & Test-Container', 'Simulation & test containers')) ?>
 <?php endif; ?>
 
 <?php if ($simOk !== '') : ?>

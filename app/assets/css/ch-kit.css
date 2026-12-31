@@ -1,0 +1,89 @@
+/* ==========================================================================
+   ch-kit.css — ch-table / ch-form / ch-toast / ch-skeleton / ch-modal
+   Phase II S1-008 (F-053..F-056). Token-only: colours via var(--ch-*) only.
+   ========================================================================== */
+
+.ch-table__wrap { overflow-x: auto; border: 1px solid var(--ch-color-line); border-radius: var(--ch-radius-md); }
+.ch-table { width: 100%; border-collapse: collapse; }
+.ch-table thead th { position: sticky; top: 0; background: var(--ch-color-surface-2);
+  color: var(--ch-color-text); text-align: left; padding: var(--ch-space-2) var(--ch-space-3); z-index: 1; }
+.ch-table tbody tr:nth-child(even) { background: var(--ch-table-row-alt); }
+.ch-table tbody tr:hover { background: var(--ch-table-row-hover); }
+.ch-table td { padding: var(--ch-space-2) var(--ch-space-3); border-top: 1px solid var(--ch-color-line); }
+.ch-table__sort { color: inherit; text-decoration: none; }
+.ch-table__empty td { text-align: center; color: var(--ch-color-muted); padding: var(--ch-space-4); }
+
+.ch-form { display: grid; gap: var(--ch-space-3); }
+.ch-form__field { display: grid; gap: var(--ch-space-1); }
+.ch-form__label { font-weight: 600; color: var(--ch-color-text); }
+.ch-form__req { color: var(--ch-color-error); }
+.ch-form__error { color: var(--ch-color-error); font-size: var(--ch-font-size-sm); margin: 0; }
+
+.ch-toast-stack { position: fixed; right: var(--ch-space-3); bottom: var(--ch-space-3);
+  display: grid; gap: var(--ch-space-2); z-index: var(--ch-z-toast); }
+.ch-toast { display: inline-flex; gap: var(--ch-space-2); align-items: center;
+  padding: var(--ch-space-2) var(--ch-space-3); border-radius: var(--ch-radius-sm);
+  background: var(--ch-color-surface-2); border: 1px solid var(--ch-color-line);
+  box-shadow: var(--ch-shadow-1); }
+.ch-toast--success { border-color: var(--ch-color-success); }
+.ch-toast--error { border-color: var(--ch-color-error); }
+.ch-toast--info { border-color: var(--ch-color-info); }
+
+.ch-skeleton { background: var(--ch-color-surface-2); border-radius: var(--ch-radius-sm);
+  overflow: hidden; margin-bottom: var(--ch-space-2); animation: ch-skeleton-pulse 1.2s ease-in-out infinite; }
+.ch-skeleton--text { min-height: 1em; }
+.ch-skeleton--title { min-height: 1.6em; width: 40%; }
+.ch-skeleton--card { min-height: 8rem; }
+.ch-skeleton--row { min-height: 2.4rem; }
+@keyframes ch-skeleton-pulse { 0% { opacity: 0.55; } 50% { opacity: 1; } 100% { opacity: 0.55; } }
+
+.ch-modal { position: fixed; inset: 0; z-index: var(--ch-z-modal); display: flex;
+  align-items: center; justify-content: center; }
+.ch-modal__backdrop { position: absolute; inset: 0; background: var(--ch-overlay-bg); }
+.ch-modal__panel { position: relative; background: var(--ch-color-surface);
+  border: 1px solid var(--ch-color-line); border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-2); padding: var(--ch-space-4); width: min(36rem, 92vw); }
+.ch-modal__title { margin: 0 0 var(--ch-space-2); }
+.ch-modal__close { position: absolute; top: var(--ch-space-2); right: var(--ch-space-2);
+  background: none; border: 0; color: var(--ch-color-text); font-size: 1.4rem; cursor: pointer; }
+.ch-modal__body { max-height: 70vh; overflow-y: auto; }
+
+@media (max-width: 640px) {
+  .ch-modal { align-items: flex-end; }
+  .ch-modal__panel { width: 100%; border-radius: var(--ch-radius-md) var(--ch-radius-md) 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-skeleton { animation: none; }
+}
+
+/* Phase II S2-005: page anatomy — header block, breadcrumb, toolbar (token-only). */
+.ch-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ch-space-2); margin-bottom: var(--ch-space-3); }
+.ch-page-head__actions { display: flex; gap: var(--ch-space-2); margin-left: auto; }
+.ch-breadcrumb { width: 100%; font-size: var(--ch-font-size-sm); color: var(--ch-color-muted); }
+.ch-page-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ch-space-2); margin-bottom: var(--ch-space-3); }
+.ch-page-toolbar__csv { margin-left: auto; }
+@media (max-width: 640px) {
+  .ch-page-head { flex-direction: column; align-items: flex-start; }
+  .ch-page-head__actions { margin-left: 0; }
+  .ch-page-toolbar { flex-direction: column; align-items: stretch; }
+  .ch-page-toolbar__csv { margin-left: 0; }
+}
+
+/* Phase II S2-003 (F-041/F-039): conflict badge + draggable schedule rows. */
+.ch-badge--konflikt { background: var(--ch-color-error); color: var(--ch-color-on-accent);
+  padding: 0 .4em; border-radius: var(--ch-radius-sm); font-size: var(--ch-font-size-sm); }
+.ch-sched-row[draggable="true"] { cursor: grab; }
+
+/* Phase II S3-003: tables collapse into card rows at <=640px (overflow 0).
+   641-1024px keep the horizontal scroll wrapper (.ch-table-scroll, components.css);
+   sticky headers live on .ch-table thead th above. */
+@media (max-width: 640px) {
+  .ch-table thead { display: none; }
+  .ch-table, .ch-table tbody, .ch-table tr, .ch-table td { display: block; width: 100%; }
+  .ch-table tr { border: 1px solid var(--ch-color-line); border-radius: var(--ch-radius-sm);
+    margin-bottom: var(--ch-space-2); padding: var(--ch-space-2); }
+  .ch-table td { border-top: 0; padding: var(--ch-space-1) 0; }
+  .ch-table td.ch-table__aktionen { display: flex; flex-wrap: wrap; gap: var(--ch-space-1); }
+  .ch-table-scroll { overflow-x: visible; }
+}

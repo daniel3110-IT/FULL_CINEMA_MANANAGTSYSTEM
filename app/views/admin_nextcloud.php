@@ -13,13 +13,14 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/service_urls.php'; // Rev. 90: env-portable URLs
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t(
+    ?><?= ch_page_header(__t(
         'Admin-Interface: Externe Services',
         'Admin Interface: External services'
-    )) ?></h1><?php
+    )) ?><?php
 endif; ?>
 
 <?php $ncQuelle = integration_source('nextcloud'); ?>
@@ -35,12 +36,7 @@ endif; ?>
 </div>
 <?php endif; ?>
 
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <?php if (!function_exists('integration_source')) {
     require_once __DIR__ . '/../includes/integrations.php';
@@ -235,116 +231,67 @@ $acctAktivWert = !empty($acctAktiv);
 </details>
 
 
-<?php // ===== Section 5: Externe Buchhaltung (Rev. 80 — merged from admin_accounting_config) ===== ?>
-<details class="ch-card ch-mb" id="svc-buchhaltung">
+<?php // ===== Section 5: Externe Buchhaltung (partial) ===== ?>
+<?php require __DIR__ . '/_admin_nextcloud_accounting.php'; ?>
+
+<?php // ===== Section 7: Integrations-Flags (F-119, Phase II S2-008) ===== ?>
+<?php
+$flagDatei = integration_flags_datei();
+$flagListe = integration_flags_roh()['flags'];
+$flagSchreibbar = $flagDatei !== '' && is_writable($flagDatei);
+$flagBak = $flagDatei !== '' && is_file($flagDatei . '.bak');
+?>
+<details class="ch-card ch-mb" id="svc-flags">
     <summary class="ch-card__title"><?= e(__t(
-        'Externe Buchhaltung – Export & Sync',
-        'External accounting – export & sync'
-    )) ?></summary>
-    <p class="ch-text-muted"><small><?= e(__t(
-        'Die externe Anbindung ist standardmäßig AUS. Der Kernbetrieb (Kasse, Buchungen, Exporte) '
-        . 'funktioniert unabhängig davon. Zugangsdaten werden verschlüsselt gespeichert.',
-        'The external connection is OFF by default. Core operation (POS, bookings, exports) '
-        . 'works independently. Credentials are stored encrypted.'
-    )) ?></small></p>
+        'Integrations-Flags (integrations.json)',
+        'Integration flags (integrations.json)'
+    )) ?> (<?= count($flagListe) ?>)</summary>
     <p class="ch-text-muted"><small>
-        <?= e(__t('Letzter manueller Sync:', 'Last manual sync:')) ?>
-        <strong><?= e($acctSyncLetzte !== '' ? $acctSyncLetzte : '–') ?></strong>
+        <?= e(__t('Autoritative Datei:', 'Authoritative file:')) ?>
+        <code><?= e($flagDatei !== '' ? $flagDatei : '—') ?></code>
+        <?php if (!$flagSchreibbar) : ?>
+            <br><?= e(__t(
+                'Datei ist schreibgeschützt (Container-Mount) – Steuerung über das Control Center.',
+                'File is read-only (container mount) – control it via the Control Center.'
+            )) ?>
+        <?php endif; ?>
     </small></p>
-
-    <form class="ch-form" method="post" action="<?= e(seite('admin_nextcloud')) ?>">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="aktion" value="externe_buchhaltung_speichern">
-
-        <div class="ch-field">
-            <label>
-                <input type="checkbox" name="accounting_external_enabled" value="1"
-                    <?= $acctAktiv ? 'checked' : '' ?>>
-                <strong><?= e(__t(
-                    'Externe Buchhaltungs-/Rechnungsanbindung aktivieren',
-                    'Enable external accounting/invoicing connection'
-                )) ?></strong>
-            </label>
-            <br><small class="ch-text-muted"><?= e(__t(
-                'Feature-Toggle (Default: AUS).',
-                'Feature toggle (default: OFF).'
-            )) ?></small>
-        </div>
-
-        <div class="ch-form-row">
-            <div class="ch-field">
-                <label class="ch-label" for="acct-api-url"><?= e(__t(
-                    'API-Basis-URL des Buchhaltungssystems',
-                    'Accounting system API base URL'
-                )) ?></label>
-                <input class="ch-input" id="acct-api-url" type="url" name="accounting_external_api_url"
-                       value="<?= e($acctApiUrl) ?>" maxlength="255"
-                       placeholder="https://accounting.example/api/v1">
+    <?php if ($flagSchreibbar) : ?>
+        <form class="ch-form" method="post" action="<?= e(seite('admin_nextcloud')) ?>">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="aktion" value="flags_speichern">
+            <div class="ch-form-row">
+                <?php foreach ($flagListe as $flagName => $flagWert) : ?>
+                    <label class="ch-label" style="display:flex;gap:.4rem;align-items:center;">
+                        <input type="checkbox" name="flags[<?= e($flagName) ?>]" value="1"
+                            <?= $flagWert ? 'checked' : '' ?>>
+                        <code><?= e($flagName) ?></code>
+                        <span class="ch-badge ch-badge--<?= $flagWert ? 'ok' : 'storniert' ?>">
+                            <?= $flagWert ? e(__t('an', 'on')) : e(__t('aus', 'off')) ?></span>
+                    </label>
+                <?php endforeach; ?>
             </div>
-            <div class="ch-field">
-                <label class="ch-label" for="acct-api-key"><?= e(__t(
-                    'API-Key (verschlüsselt gespeichert)',
-                    'API key (stored encrypted)'
-                )) ?></label>
-                <input class="ch-input" id="acct-api-key" type="password" name="accounting_external_api_key"
-                       value="<?= e($acctApiKeyMask) ?>" autocomplete="off" maxlength="300">
-                <small class="ch-text-muted"><?= e(__t(
-                    'Leer/maskiert lassen = bestehenden Key behalten.',
-                    'Leave empty/masked to keep the existing key.'
-                )) ?></small>
-            </div>
-        </div>
-
-        <div class="ch-field">
-            <label class="ch-label" for="acct-invoice-api"><?= e(__t(
-                'Rechnungs-API-Endpunkt (optional)',
-                'Invoice API endpoint (optional)'
-            )) ?></label>
-            <input class="ch-input" id="acct-invoice-api" type="url" name="accounting_invoice_api_endpoint"
-                   value="<?= e($acctInvoiceEndpoint) ?>" maxlength="255"
-                   placeholder="https://accounting.example/api/v1/invoices">
-        </div>
-
-        <fieldset>
-            <legend><strong><?= e(__t('Exportformate', 'Export formats')) ?></strong></legend>
-            <label><input type="checkbox" name="accounting_export_csv" value="1"
-                          <?= $acctExportCsv ? 'checked' : '' ?>>
-                CSV (DATEV-kompatible Spalten, Semikolon, UTF-8 BOM)</label><br>
-            <label><input type="checkbox" name="accounting_export_json" value="1"
-                          <?= $acctExportJson ? 'checked' : '' ?>> JSON</label><br>
-            <label><input type="checkbox" name="accounting_export_datev_xml" value="1"
-                          <?= $acctExportDatev ? 'checked' : '' ?>> DATEV-kompatibles XML</label>
-        </fieldset>
-
-        <div class="ch-field">
-            <label class="ch-label" for="acct-datev-mapping"><?= e(__t(
-                'DATEV-Spaltenmapping (JSON)',
-                'DATEV column mapping (JSON)'
-            )) ?></label>
-            <textarea class="ch-input" id="acct-datev-mapping" name="accounting_datev_mapping"
-                      rows="5" spellcheck="false"><?= e($acctMapping) ?></textarea>
-            <small class="ch-text-muted"><?= e(__t(
-                'Optional: Zuordnung DATEV-Feld → interner Schlüssel, z. B. '
-                . '{"Personalnummer":"pers_nr","Kostenstelle":"kst"}.',
-                'Optional: mapping DATEV field → internal key, e.g. '
-                . '{"Personalnummer":"pers_nr","Kostenstelle":"kst"}.'
-            )) ?></small>
-        </div>
-
-        <button class="ch-btn ch-btn--primary" type="submit"><?= e(__t('Speichern', 'Save')) ?></button>
-    </form>
-
-    <?php // Sync trigger ?>
-    <form method="post" action="<?= e(seite('admin_nextcloud')) ?>" style="margin-top:.75rem;">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="aktion" value="buchhaltung_sync_trigger">
-        <button class="ch-btn" type="submit"><?= icon('gauge') ?> <?= e(__t(
-            'Export/Sync jetzt auslösen',
-            'Trigger export/sync now'
-        )) ?></button>
-    </form>
+            <button class="ch-btn ch-btn--primary" type="submit">
+                <?= icon('check') ?><?= e(__t(
+                    'Flags speichern (Diff im Feedback)',
+                    'Save flags (diff in feedback)'
+                )) ?>
+            </button>
+        </form>
+        <?php if ($flagBak) : ?>
+            <form method="post" action="<?= e(seite('admin_nextcloud')) ?>" style="margin-top:.5rem;">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="aktion" value="flags_wiederherstellen">
+                <button class="ch-btn" type="submit">
+                    <?= e(__t(
+                        'Vorherigen Stand wiederherstellen (.bak)',
+                        'Restore previous state (.bak)'
+                    )) ?>
+                </button>
+            </form>
+        <?php endif; ?>
+    <?php endif; ?>
 </details>
-
 
 <?php // ===== Section 6: Service-Protokolle (partial, Rev. 81) ===== ?>
 <?php require __DIR__ . '/_admin_nextcloud_logs.php'; ?>

@@ -8,17 +8,17 @@
 
 :root {
   /* Deep dark surfaces (Rev. 94) */
-  --ch-surface-0: #0f1117;
-  --ch-surface-1: #13161f;
-  --ch-surface-2: #191d28;
-  --ch-surface-3: #252a37;
+  --ch-surface-0: var(--ch-legacy-0f1117);
+  --ch-surface-1: var(--ch-legacy-13161f);
+  --ch-surface-2: var(--ch-legacy-191d28);
+  --ch-surface-3: var(--ch-legacy-252a37);
   /* High-contrast typography */
-  --ch-text-hi: #e2e8f0;
-  --ch-text-lo: #94a3b8;
+  --ch-text-hi: var(--ch-legacy-e2e8f0);
+  --ch-text-lo: var(--ch-legacy-94a3b8);
   /* Signature CineHouse gradient (white text passes AA+) */
-  --ch-gradient-primary: linear-gradient(90deg, #e11d48, #f97316);
+  --ch-gradient-primary: linear-gradient(90deg, var(--ch-legacy-e11d48), var(--ch-legacy-f97316));
   /* Operational state colours */
-  --ch-color-warning: #fbbf24;
+  --ch-color-warning: var(--ch-legacy-fbbf24);
 }
 
 /* --- Shared button helpers (new alias classes, existing ch-btn--* untouched) */
@@ -30,7 +30,7 @@
   border: 0;
   border-radius: var(--ch-radius-sm);
   background: var(--ch-gradient-primary);
-  color: #fff;
+  color: var(--ch-pos-print-bg);
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -63,11 +63,11 @@
 }
 
 /* --- Shared badge helpers */
-.ch-badge--ok     { background: rgba(52, 211, 153, 0.16); color: #34d399; }
-.ch-badge--warn   { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
-.ch-badge--err    { background: rgba(248, 113, 113, 0.16); color: #f87171; }
-.ch-badge--info   { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
-.ch-badge--accent { background: var(--ch-gradient-primary); color: #fff; }
+.ch-badge--ok     { background: rgba(52, 211, 153, 0.16); color: var(--ch-color-success); }
+.ch-badge--warn   { background: rgba(251, 191, 36, 0.16); color: var(--ch-legacy-fbbf24); }
+.ch-badge--err    { background: rgba(248, 113, 113, 0.16); color: var(--ch-color-error); }
+.ch-badge--info   { background: rgba(96, 165, 250, 0.16); color: var(--ch-color-info); }
+.ch-badge--accent { background: var(--ch-gradient-primary); color: var(--ch-pos-print-bg); }
 
 /* --- Centered 403 permission notice (authenticated, inside the viewport) */
 .ch-forbidden {

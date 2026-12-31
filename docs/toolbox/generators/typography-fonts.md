@@ -35,7 +35,7 @@ most are SIL Open Font License (OFL), Apache 2.0 or public domain.
 4. Store the kit:
 
 ```
-docs/assets/fonts/<family>-<weight>.woff2
+app/assets/fonts/<family>-<weight>.woff2
 examples: cinehaus-display-700.woff2 · cinehaus-body-400.woff2
 ```
 

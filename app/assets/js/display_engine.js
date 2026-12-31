@@ -26,7 +26,7 @@ if (root) {
     const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
     const fmtPrice = (v) => (Number(v) || 0).toFixed(2).replace('.', ',') + ' €';
 
-    let state = { data: null, sync: -1, frameBuilt: false, playlistTimer: null, slide: 0 };
+    let state = { data: null, sync: -1, frameBuilt: false, playlistTimer: null, slide: 0, offline: false };
 
     /* ---- Pairing ---------------------------------------------------------- */
     async function runPairing() {
@@ -70,13 +70,14 @@ if (root) {
             const res = await fetch(API + '&action=payload&screen=' + encodeURIComponent(slug), { cache: 'no-store' });
             const json = await res.json();
             if (json && json.ok) {
+                state.offline = false;
                 try { localStorage.setItem(CACHE, JSON.stringify(json)); } catch (e) { /* ignore */ }
                 return json;
             }
         } catch (e) { /* fall through to cache */ }
         try {
             const cached = localStorage.getItem(CACHE);
-            if (cached) { return JSON.parse(cached); }
+            if (cached) { state.offline = true; return JSON.parse(cached); }
         } catch (e) { /* ignore */ }
         return null;
     }
@@ -201,6 +202,15 @@ if (root) {
         else if (mode === 'AUDITORIUM_DOOR') { html = renderDoor(data); }
         else if (mode === 'CONCESSION_BOARD') { html = renderConcession(data); }
         else { html = renderFoyer(data); }
+        // Phase II S4-009: offline banner with the sleeping CineOwl (M7) while
+        // the display runs on its last known cached payload.
+        if (state.offline) {
+            const offArt = (data && data.mascot_offline) || '';
+            html = '<div class="dsp-offline" role="status">' +
+                (offArt ? '<img class="dsp-offline__art" src="' + esc(offArt) + '" alt="">' : '') +
+                '<span>' + esc(t('Offline – zeige zuletzt bekannte Daten',
+                    'Offline – showing last known data')) + '</span></div>' + html;
+        }
         el.content.innerHTML = html;
         if (el.ticker) { el.ticker.textContent = (data.screen || {}).ticker_text || ''; }
     }
@@ -238,6 +248,13 @@ if (root) {
         if (state.playlistTimer) { clearTimeout(state.playlistTimer); state.playlistTimer = null; }
         if (!el.media) { return; }
         const items = (data.playlist || []).filter((p) => p.media_url);
+        // Phase II S4-009: up to 8 ads (21:9 banners) join the rotation
+        // after Now/Next (appended to the playlist slides).
+        (data.ads || []).slice(0, 8).forEach((ad) => {
+            if (ad && ad.url) {
+                items.push({ title: ad.title || '', media_url: ad.url, duration_sec: 10 });
+            }
+        });
         state.slide = 0;
         if (items.length === 0) {
             el.media.innerHTML = '<div class="dsp-media__cap">CINEHAUS</div>';

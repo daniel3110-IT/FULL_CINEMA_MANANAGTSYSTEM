@@ -13,7 +13,7 @@ version: 1
 metadata:
   name: CINEHAUS LDAP user source
 entries:
-  - model: authentik_core.source_ldap
+  - model: authentik_sources_ldap.ldapsource
     identifiers:
       slug: cinehaus-ldap
     attrs:

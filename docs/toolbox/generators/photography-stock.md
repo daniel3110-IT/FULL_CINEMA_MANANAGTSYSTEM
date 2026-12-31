@@ -36,7 +36,7 @@ The German interface is at https://unsplash.com/de.
 4. Store it:
 
 ```
-docs/assets/photos/photo-<seq>-<description>.jpg
+app/media/gallery/photo-<seq>-<description>.jpg
 examples: photo-001-cinema-hall-red-seats.jpg · photo-002-popcorn-bucket.jpg
 ```
 

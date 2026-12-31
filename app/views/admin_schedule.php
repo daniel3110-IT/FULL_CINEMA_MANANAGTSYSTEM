@@ -9,6 +9,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 $basisGet = [];
 if ($filterSaal !== []) {
@@ -36,15 +37,10 @@ $wocheNach = date('Y-m-d', strtotime('+7 days', $montag));
 $loeschFrage = e(__t('Vorstellung löschen?', 'Delete screening?'));
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Management-Interface: Kinoplan & Zeitplan', 'Management Interface: Cinema schedule & timeline')) ?></h1><?php
+    ?><?= ch_page_header(__t('Management-Interface: Kinoplan & Zeitplan', 'Management Interface: Cinema schedule & timeline')) ?><?php
 endif; ?>
 
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <?php // Rev. 97: 1-year schedule generator — all halls, active + archive films. ?>
 <form class="ch-filterbar" method="post" action="<?= e(seite('admin_schedule')) ?>">
@@ -203,6 +199,7 @@ endforeach; ?>
             </span>
         </div>
     <?php else : ?>
+        <?php $konfliktIds = schedule_conflict_ids($plan); // Phase II S2-003 (F-041) ?>
         <div class="ch-table-scroll">
             <table class="ch-table">
                 <thead><tr>
@@ -212,7 +209,8 @@ endforeach; ?>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($plan as $p) : ?>
-                    <tr>
+                    <tr<?= $editModus ? '' : ' draggable="true" data-sid="' . (int)$p['screening_id']
+                        . '" data-hall="' . (int)($p['hall_id'] ?? 0) . '" class="ch-sched-row"' ?>>
                         <td><?= e($p['date']) ?></td>
                         <?php if ($editModus) : ?>
                             <td colspan="4">
@@ -270,7 +268,10 @@ endforeach; ?>
                                 </form>
                             </td>
                         <?php else : ?>
-                            <td><?= e($p['screening_time']) ?></td>
+                            <td><?= e($p['screening_time']) ?><?php
+                                if (isset($konfliktIds[(int)$p['screening_id']])) : ?>
+                                <span class="ch-badge ch-badge--konflikt"><?= e(__t('Konflikt', 'Conflict')) ?></span>
+                            <?php endif; ?></td>
                             <td><?= e($p['SaalName'] ?? '–') ?></td>
                             <td><?= e($p['title'] ?? '–') ?></td>
                             <td><?= ($p['SpecialName'] ?? '') !== '' ? e($p['SpecialName']) : '–' ?></td>
@@ -334,3 +335,6 @@ endforeach; ?>
     }
 })();
 </script>
+
+<?php require_once __DIR__ . '/../includes/pricing_simulator.php'; pricing_simulator_render(); ?>
+<?php require_once __DIR__ . '/../includes/schedule_dnd_script.php'; // Phase II S2-003 (F-039) ?>

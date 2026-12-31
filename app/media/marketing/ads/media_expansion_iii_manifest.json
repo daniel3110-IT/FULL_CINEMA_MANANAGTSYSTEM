@@ -1,0 +1,509 @@
+{
+  "campaign": "cinehouse_media_expansion_iii_2026_12_31",
+  "generated_at": "2026-12-31",
+  "generator": "docs/toolbox/ai_toolbox (flux.2-pro via OpenRouter)",
+  "model": "black-forest-labs/flux.2-pro",
+  "budget": {
+    "cap_total_usd": 15.0,
+    "est_spend_usd": 0.28
+  },
+  "categories": {
+    "gallery": 15,
+    "mascot_cartoon": 10,
+    "branding_ad": 10,
+    "event": 10,
+    "fake_company_ad": 25
+  },
+  "items": [
+    {
+      "file": "media/gallery/cinehouse_gallery_foyer_box_office_daylight_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 129716
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_hall1_imax_atmos_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 126630
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_hall2_standard_multiplex_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 89546
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_hall5_vip_recliners_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 86404
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_cocktail_bar_lounge_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 111018
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_concessions_popcorn_counter_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 163598
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_restaurant_gastronomy_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 114374
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_vip_lounge_premiere_bar_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 77716
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_laser_projection_booth_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 103774
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_arcade_gaming_zone_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 156042
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_kids_lounge_family_photoreal_16x9.png",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1883999
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_merch_fan_shop_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 234932
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_vip_balcony_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 80042
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_open_air_arena_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 199998
+    },
+    {
+      "file": "media/gallery/cinehouse_gallery_stage_buehne_photoreal_16x9.webp",
+      "category": "gallery",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 58082
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_welcome_ticket_2d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51534
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_popcorn_gastro_2d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 43642
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_vip_card_2d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 47898
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_horror_night_2d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58086
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_celebration_3d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50964
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_snack_tray_3d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 36884
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_red_carpet_3d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 51512
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_lantern_3d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52750
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_3d_glasses_popcorn_2d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53488
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/mascot_cartoon/mascot_brand_kids_family_3d_1x1.webp",
+      "category": "mascot_cartoon",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53658
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_cineclub_members_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 120868
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_date_night_couple_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 164462
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_family_moment_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 146942
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_vip_lounge_guest_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 72076
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_premiere_red_carpet_crowd_photoreal_9x16.webp",
+      "category": "branding_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 149936
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_open_air_audience_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 91210
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_bar_friends_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 165288
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_imax_audience_awe_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 93270
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_gift_card_hands_photoreal_1x1.webp",
+      "category": "branding_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50726
+    },
+    {
+      "file": "media/marketing/inhous_ad_branding/ads_photoreal/branding_ad_kids_birthday_photoreal_16x9.webp",
+      "category": "branding_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 118074
+    },
+    {
+      "file": "media/marketing/events/event_premiere_night_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 109324
+    },
+    {
+      "file": "media/marketing/events/event_horror_night_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 93086
+    },
+    {
+      "file": "media/marketing/events/event_anime_marathon_mascot_9x16.png",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 1728014
+    },
+    {
+      "file": "media/marketing/events/event_retro_classics_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 112786
+    },
+    {
+      "file": "media/marketing/events/event_open_air_mascot_16x9.webp",
+      "category": "event",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 111332
+    },
+    {
+      "file": "media/marketing/events/event_family_sunday_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 81106
+    },
+    {
+      "file": "media/marketing/events/event_filmfestival_qa_talk_mascot_16x9.webp",
+      "category": "event",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 79504
+    },
+    {
+      "file": "media/marketing/events/event_esports_night_mascot_9x16.png",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 2146637
+    },
+    {
+      "file": "media/marketing/events/event_vip_gala_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 99040
+    },
+    {
+      "file": "media/marketing/events/event_dinner_movie_special_mascot_9x16.webp",
+      "category": "event",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 76022
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/kornwerk-backhaus_sauerteig_rustico_1x1.webp",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 122890
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/kornwerk-backhaus_baeckerei_interieur_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2427582
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/kornwerk-backhaus_brezel_kaffee_9x16.webp",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 108424
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/kornwerk-backhaus_steinofen_baecker_9x16.png",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 2373537
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/sprudelkunst_yuzu_limo_flasche_9x16.webp",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 87900
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/sprudelkunst_holunder_splash_16x9.webp",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 114008
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/sprudelkunst_brauerei_abfuellung_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1981804
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/sprudelkunst_sorten_kiste_1x1.webp",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 125256
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordkraft-studio_gym_interieur_16x9.webp",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 98602
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordkraft-studio_coaching_session_9x16.png",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 2063948
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordkraft-studio_sauna_wellness_1x1.webp",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46340
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/ampera-autohaus_city-e_ladestation_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2142870
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/ampera-autohaus_showroom_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1715364
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/ampera-autohaus_tour-e_detail_1x1.png",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1256294
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/ampera-autohaus_laden_mensch_9x16.png",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 2289849
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/augenwerk-optik_brillen_studio_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1804408
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/augenwerk-optik_portrait_brille_9x16.webp",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 85788
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/augenwerk-optik_fassung_detail_1x1.webp",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55752
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/glutwerk-burger_brisket_storm_9x16.webp",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 221938
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/glutwerk-burger_truffle_fries_1x1.webp",
+      "category": "fake_company_ad",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 140504
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/glutwerk-burger_foodtruck_abend_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2297802
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/glutwerk-burger_grill_flammen_16x9.webp",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 167000
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordfaser_glasfaser_glow_16x9.webp",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 60248
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordfaser_familie_streaming_16x9.png",
+      "category": "fake_company_ad",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2504844
+    },
+    {
+      "file": "media/marketing/ads/fake-companies/nordfaser_montage_techniker_9x16.webp",
+      "category": "fake_company_ad",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 59874
+    }
+  ]
+}

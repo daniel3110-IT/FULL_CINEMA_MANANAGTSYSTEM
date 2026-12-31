@@ -22,7 +22,7 @@ Status date: December 2026 · Audience: all developers · Language: English (bin
 ### 1.2 Binding naming standard
 
 - **PHP:** PSR-12, `declare(strict_types=1);`, class names `UpperCamelCase` (new code English), files match class name.
-- **New files/dirs:** English, `snake_case` for PHP includes, `kebab-case` for docs/assets.
+- **New files/dirs:** English, `snake_case` for PHP includes, `kebab-case` for docs and asset folders.
 - **CSS:** BEM (`block__element--modifier`) for new components; utility classes only for spacing.
 - **API (v2):** REST, plural English nouns, `/v1/...` path style, JSON `{error:{message,code}}`, header auth `X-API-Token`.
 - **DB:** existing German identifiers frozen (v1); v2 logical mapping in §4 for a future schema migration.

@@ -9,7 +9,17 @@
 <h1 class="ch-title">Rezensionen</h1>
 
 <?php if ($ergebnisse === []) : ?>
-    <p>Noch keine Rezensionen vorhanden.</p>
+    <div class="ch-empty">
+        <span class="ch-empty__icon" aria-hidden="true"><?= icon('star') ?></span>
+        <span class="ch-empty__titel"><?= e(__t(
+            'Noch keine Rezensionen vorhanden.',
+            'No reviews yet.'
+        )) ?></span>
+        <span class="ch-empty__text"><?= e(__t(
+            'Teile als Erste:r deine Kinoerfahrung.',
+            'Be the first to share your cinema experience.'
+        )) ?></span>
+    </div>
 <?php else : ?>
     <div class="ch-table-scroll">
         <table class="ch-table ch-table--compact">

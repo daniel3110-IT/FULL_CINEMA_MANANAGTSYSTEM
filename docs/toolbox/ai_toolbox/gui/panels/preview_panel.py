@@ -88,6 +88,10 @@ class PreviewPanel(ttk.Frame):
         self.folder_btn.pack(side="left", padx=(SPACING["pad_sm"], 0))
 
     # --- public API ---------------------------------------------------------
+    def files(self) -> list[str]:
+        """Files of the current result (Tools → Publish to Cinema default)."""
+        return list(self._files)
+
     def show_result(self, files: list[str], media_type: str) -> None:
         """Render the generation result (first file of the batch)."""
         self._files = [f for f in files if Path(f).is_file()]

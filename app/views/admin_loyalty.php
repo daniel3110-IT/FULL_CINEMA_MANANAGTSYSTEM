@@ -6,17 +6,13 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)): ?>
-    <h1 class="ch-title"><?= e(__t('Treuepunkte-Programm', 'Loyalty points program')) ?></h1>
+    <?= ch_page_header(__t('Treuepunkte-Programm', 'Loyalty points program')) ?>
 <?php endif; ?>
 
-<?php foreach ($fehler as $f): ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php if ($okMeldung !== ''): ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($okMeldung) ?></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $okMeldung) ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= e(__t('Sammel- und Einlöseraten', 'Earn and redeem rates')) ?></h2>

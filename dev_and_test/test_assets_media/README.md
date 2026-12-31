@@ -28,7 +28,7 @@ python3 dev_and_test/tools_dev/seed_media_assets.py --status   # counters
 
 The tool copies (default) or links (`--link`, host-only) every seed file into its runtime directory under `app/`
 (`app/media/movies/{posters,backdrops,poster}`, `app/media/gallery`,
-`app/assets/img/cinema_assets/{badges,halls}`). Runtime `app/` stays the web
+`app/assets/img/cinema_assets/badges`, `app/media/cinema_assets/halls`). Runtime `app/` stays the web
 root; the demo files are never the source of truth.
 
 ## 3. Regenerating the generated sections (Tier-1, deterministic)

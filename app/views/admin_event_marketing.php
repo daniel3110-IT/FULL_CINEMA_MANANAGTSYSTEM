@@ -9,15 +9,15 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 if (empty($inAdminShell)) {
-    echo '<h1 class="ch-title">' . e(__t('Event-Marketing', 'Event Marketing')) . '</h1>';
+    echo ch_page_header(__t('Event-Marketing', 'Event Marketing'));
 }
 $eventTypes = ['horror_night', 'halloween', 'classic', 'sneak_preview', 'cult_marathon', 'kids_matinee', 'premiere', 'special'];
 ?>
 <div class="ch-container ch-stack">
-    <?php foreach ($erfolg as $m): ?><p class="ch-ok"><?= e($m) ?></p><?php endforeach; ?>
-    <?php foreach ($fehler as $m): ?><p class="ch-err"><?= e($m) ?></p><?php endforeach; ?>
+    <?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
     <p style="font-size:.8rem;opacity:.75">
         <?= e(__t('Nextcloud-Sync', 'Nextcloud sync')) ?>:

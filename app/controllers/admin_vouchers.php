@@ -32,6 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['options' => ['min_range' => 0]]
         );
         $benutzerId = (int)($_POST['id_benutzer'] ?? 0);
+        // Phase II S2-004 (F-061): bulk generator — 1..50 vouchers in one run.
+        $anzahl = max(1, min(50, (int)($_POST['anzahl'] ?? 1)));
 
         if ($wahl === false || !isset($varianten[$wahl])) {
             $fehler[] = __t('Bitte eine gültige Gutschein-Variante wählen.', 'Please select a valid voucher variant.');
@@ -47,22 +49,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         if (!$fehler) {
-            // Generate cryptographically secure code with uniqueness check.
-            $code = '';
-            for ($versuch = 0; $versuch < 10; $versuch++) {
-                $kandidat = gutschein_code_generieren();
-                if (gutschein_finden($kandidat) === null) {
-                    $code = $kandidat;
+            $stmt = pdo()->prepare(
+                'INSERT INTO vouchers (member_id, code, type, value, status)
+                 VALUES (?, ?, ?, ?, ' . "'offen'" . ')'
+            );
+            for ($i = 0; $i < $anzahl; $i++) {
+                // Generate cryptographically secure code with uniqueness check.
+                $code = '';
+                for ($versuch = 0; $versuch < 10; $versuch++) {
+                    $kandidat = gutschein_code_generieren();
+                    if (gutschein_finden($kandidat) === null) {
+                        $code = $kandidat;
+                        break;
+                    }
+                }
+                if ($code === '') {
+                    $fehler[] = __t(
+                        'Gutschein-Code konnte nicht erzeugt werden.',
+                        'Voucher code could not be generated.'
+                    );
                     break;
                 }
-            }
-            if ($code === '') {
-                $fehler[] = __t('Gutschein-Code konnte nicht erzeugt werden.', 'Voucher code could not be generated.');
-            } else {
-                $stmt = pdo()->prepare(
-                    'INSERT INTO vouchers (member_id, code, type, value, status)
-                     VALUES (?, ?, ?, ?, ' . "'offen'" . ')'
-                );
                 $stmt->execute([$zugewiesen, $code, $varianten[$wahl]['typ'], $varianten[$wahl]['wert']]);
                 $neu = ['code' => $code, 'label' => $varianten[$wahl]['label']];
                 audit(
@@ -71,7 +78,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $varianten[$wahl]['label']
                     . ($zugewiesen !== null ? ' für Benutzer #' . $zugewiesen : ' (ohne Kontobezug)')
                 );
-                $erfolg[] = __t('Gutschein generiert.', 'Voucher generated.');
+            }
+            if (!$fehler) {
+                $erfolg[] = $anzahl === 1
+                    ? __t('Gutschein generiert.', 'Voucher generated.')
+                    : sprintf(__t('%d Gutscheine generiert.', '%d vouchers generated.'), $anzahl);
             }
         }
     }

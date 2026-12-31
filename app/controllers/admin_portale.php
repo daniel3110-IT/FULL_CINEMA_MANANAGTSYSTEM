@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 requireRolle('mitarbeiter');
 require_once __DIR__ . '/../includes/externe_portale.php';
+require_once __DIR__ . '/../includes/integrations.php';   // Phase II S2-008: status card data
 
 if (!ist_ldap_benutzer()) {
     http_response_code(403);

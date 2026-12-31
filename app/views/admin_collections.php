@@ -7,12 +7,12 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
-<?php if ($meldung !== null && $meldung !== '') : ?>
-    <div class="ch-alert <?= $status === 'ok' ? 'ch-alert--success' : 'ch-alert--error' ?>"
-         role="<?= $status === 'ok' ? 'status' : 'alert' ?>"><?= e($meldung) ?></div>
-<?php endif; ?>
+<?php $chMeldungOk = ($meldung !== null && $meldung !== '' && $status === 'ok'); ?>
+<?php $chMeldungFehler = ($meldung !== null && $meldung !== '' && $status !== 'ok'); ?>
+<?= ch_page_feedback([], $chMeldungFehler ? (string)$meldung : '', $chMeldungOk ? (string)$meldung : '') ?>
 
 <section class="ch-card ch-mb" aria-labelledby="koll-neu-titel">
     <h2 class="ch-card__title" id="koll-neu-titel">Neue Kollektion</h2>

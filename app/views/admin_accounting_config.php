@@ -9,21 +9,15 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Externe Buchhaltung', 'External accounting')) ?></h1>
+<?= ch_page_header(__t('Externe Buchhaltung', 'External accounting')) ?>
 <?php endif; ?>
 
-<?php if ($gespeichertFlag) : ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e(__t(
-        'Einstellungen gespeichert.',
-        'Settings saved.'
-    )) ?></div>
-<?php endif; ?>
-<?php foreach ($fehler as $f) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
+<?php $chOk = $gespeichertFlag ? __t('Einstellungen gespeichert.', 'Settings saved.') : ''; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $chOk) ?>
 
 <details class="ch-card ch-mb">
     <summary class="ch-card__title"><?= e(__t(

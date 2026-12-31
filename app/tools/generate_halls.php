@@ -5,7 +5,7 @@
  * Rev. 20: korrekte Typ-Labels (IMAX-Saal/Luxus-Lounge) + 2D+3D-Kennzeichnung.
  *
  * Replaces the previous PNG hall plans: generates for EACH HALL a clean
- * generated SVG file to assets/img/cinema_assets/halls/hall_<ID>.svg.
+ * generated SVG file to media/cinema_assets/halls/hall_<ID>.svg.
  *
  * Aufruf (CLI):  php tools/generate_halls.php
  *
@@ -165,7 +165,7 @@ foreach ($saele as $saal) {
 
     $svg[] = '</svg>';
 
-    $zielDir = __DIR__ . '/../assets/img/cinema_assets/halls';
+    $zielDir = __DIR__ . '/../media/cinema_assets/halls';
     if (!is_dir($zielDir) && !mkdir($zielDir, 0755, true) && !is_dir($zielDir)) {
         fwrite(STDERR, "Verzeichnis $zielDir nicht anlegbar.\n");
         exit(1);
@@ -175,4 +175,4 @@ foreach ($saele as $saal) {
     printf("  hall_%d.svg  %-16s %3d Sitze, %d Pärchensitze\n", $idSaal, $saal['name'], count($sitze), $paarAnzahl / 2);
 }
 
-printf("Fertig: %d SVG-Saalpläne in assets/img/cinema_assets/halls/\n", $erzeugt);
+printf("Fertig: %d SVG-Saalpläne in media/cinema_assets/halls/\n", $erzeugt);

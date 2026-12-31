@@ -28,9 +28,14 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/image_bridge_providers.php';   // Phase II S3-005 split
+require_once __DIR__ . '/image_bridge_http.php';        // Phase II S3-005 split
 
 final class ImageBridge
 {
+    use ImageBridgeProvidersTrait;
+    use ImageBridgeIoHttpTrait;
+
     public const PROVIDER_A1111      = 'a1111';
     public const PROVIDER_COMFYUI    = 'comfyui';
     public const PROVIDER_POLLINATIONS = 'pollinations';
@@ -154,81 +159,6 @@ final class ImageBridge
         return $chain;
     }
 
-    /** AUTOMATIC1111 WebUI txt2img API (returns base64 PNG). */
-    private function fromA1111(string $prompt): ?string
-    {
-        // Rev. 35: admin-configured URL first, then host fallbacks.
-        $bases = array_values(array_unique(array_filter([
-            $this->explicitBase,
-            'http://host.docker.internal:7860',
-            'http://127.0.0.1:7860',
-        ])));
-        foreach ($bases as $base) {
-            $body = json_encode([
-                'prompt' => $prompt,
-                'width' => $this->width,
-                'height' => $this->height,
-                'steps' => 20,
-            ], JSON_UNESCAPED_UNICODE);
-            $raw = $this->httpPost($base . '/sdapi/v1/txt2img', $body, $this->authHeaders());
-            if ($raw !== null) {
-                $json = json_decode($raw, true);
-                $b64 = $json['images'][0] ?? null;
-                if (is_string($b64) && $b64 !== '') {
-                    $bin = base64_decode($b64, true);
-                    if ($bin !== false) {
-                        return $bin;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    /** OpenAI-compatible /v1/images/generations (ComfyUI bridges, sd.next). */
-    private function fromOpenAiImages(string $prompt): ?string
-    {
-        // Rev. 35: admin-configured URL first, then host fallbacks.
-        $bases = array_values(array_unique(array_filter([
-            $this->explicitBase,
-            'http://host.docker.internal:8188',
-            'http://127.0.0.1:8188',
-        ])));
-        foreach ($bases as $base) {
-            $body = json_encode([
-                'prompt' => $prompt,
-                'n' => 1,
-                'size' => $this->width . 'x' . $this->height,
-            ], JSON_UNESCAPED_UNICODE);
-            $raw = $this->httpPost($base . '/v1/images/generations', $body, $this->authHeaders());
-            if ($raw !== null) {
-                $json = json_decode($raw, true);
-                $url = $json['data'][0]['url'] ?? null;
-                if (is_string($url)) {
-                    $bin = $this->httpGet($url);
-                    if ($bin !== null) {
-                        return $bin;
-                    }
-                }
-                $b64 = $json['data'][0]['b64_json'] ?? null;
-                if (is_string($b64)) {
-                    $bin = base64_decode($b64, true);
-                    if ($bin !== false) {
-                        return $bin;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Pollinations.ai – free, zero-setup network fallback. */
-    private function fromPollinations(string $prompt): ?string
-    {
-        $url = 'https://image.pollinations.ai/prompt/' . rawurlencode($prompt)
-            . '?width=' . $this->width . '&height=' . $this->height . '&nologo=true';
-        return $this->httpGet($url);
-    }
 
     /** Persist binary + license sidecar; returns the structured result. */
     private function store(
@@ -372,60 +302,4 @@ final class ImageBridge
                 'dauer_ms' => (int)((microtime(true) - $tStart) * 1000)];
     }
 
-    /** HTTP status code of a GET probe (0 = not reachable). */
-    private function probeCode(string $url): int
-    {
-        if (!function_exists('curl_init')) {
-            return 0;
-        }
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => $this->authHeaders(),
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 2,
-        ]);
-        curl_exec($ch);
-        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        // Rev. P2 (Q-3): curl_close() entfernt (PHP 8.5 deprecated, seit 8.0 wirkungslos).
-        return $code;
-    }
-
-    private function httpPost(string $url, string $body, array $headers = ['Content-Type: application/json']): ?string
-    {
-        if (!function_exists('curl_init')) {
-            return null;
-        }
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_POSTFIELDS => $body,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_CONNECTTIMEOUT => 3,
-        ]);
-        $raw = curl_exec($ch);
-        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        // Rev. P2 (Q-3): curl_close() entfernt (PHP 8.5 deprecated, seit 8.0 wirkungslos).
-        return ($raw !== false && $code === 200) ? (string)$raw : null;
-    }
-
-    private function httpGet(string $url): ?string
-    {
-        if (!function_exists('curl_init')) {
-            return null;
-        }
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_FOLLOWLOCATION => true,
-        ]);
-        $raw = curl_exec($ch);
-        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        // Rev. P2 (Q-3): curl_close() entfernt (PHP 8.5 deprecated, seit 8.0 wirkungslos).
-        return ($raw !== false && $code === 200 && strlen((string)$raw) > 512) ? (string)$raw : null;
-    }
 }

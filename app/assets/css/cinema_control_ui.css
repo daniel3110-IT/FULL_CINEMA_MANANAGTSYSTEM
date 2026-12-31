@@ -20,18 +20,18 @@
 .ch-cc-quick__tab.is-active {
   background: var(--ch-gradient-primary);
   border-color: transparent;
-  color: #fff;
+  color: var(--ch-pos-print-bg);
   font-weight: 600;
 }
 
 .ch-cc-readonly { margin: 0; color: var(--ch-color-warning); font-size: 0.85rem; }
 
 /* --- Operational live-state badges --------------------------------------- */
-.ch-cc-badge--playing { background: rgba(52, 211, 153, 0.18); color: #34d399; }
-.ch-cc-badge--standby { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
-.ch-cc-badge--ready   { background: rgba(96, 165, 250, 0.18); color: #60a5fa; }
-.ch-cc-badge--warning { background: rgba(251, 191, 36, 0.25); color: #fbbf24; }
-.ch-cc-badge--fault   { background: rgba(248, 113, 113, 0.25); color: #f87171; }
+.ch-cc-badge--playing { background: rgba(52, 211, 153, 0.18); color: var(--ch-color-success); }
+.ch-cc-badge--standby { background: rgba(251, 191, 36, 0.18); color: var(--ch-legacy-fbbf24); }
+.ch-cc-badge--ready   { background: rgba(96, 165, 250, 0.18); color: var(--ch-color-info); }
+.ch-cc-badge--warning { background: rgba(251, 191, 36, 0.25); color: var(--ch-legacy-fbbf24); }
+.ch-cc-badge--fault   { background: rgba(248, 113, 113, 0.25); color: var(--ch-color-error); }
 
 .ch-cc-tile--playing { border-color: rgba(52, 211, 153, 0.55); }
 
@@ -94,24 +94,24 @@
   padding: 0 0.4rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--ch-pos-print-bg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   border-right: 1px solid rgba(0, 0, 0, 0.35);
 }
 
-.ch-cc-tl__seg--ads     { background: #475569; }
-.ch-cc-tl__seg--trailer { background: #2563eb; }
+.ch-cc-tl__seg--ads     { background: var(--ch-legacy-475569); }
+.ch-cc-tl__seg--trailer { background: var(--ch-legacy-2563eb); }
 .ch-cc-tl__seg--feature { background: var(--ch-gradient-primary); }
-.ch-cc-tl__seg--credits { background: #7c3aed; }
+.ch-cc-tl__seg--credits { background: var(--ch-legacy-7c3aed); }
 
 .ch-cc-tl__cue {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 2px;
-  background: #fbbf24;
+  background: var(--ch-legacy-fbbf24);
   z-index: 2;
 }
 
@@ -120,7 +120,7 @@
   top: 0;
   bottom: 0;
   width: 3px;
-  background: #ffffff;
+  background: var(--ch-pos-print-bg);
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
   z-index: 3;
 }

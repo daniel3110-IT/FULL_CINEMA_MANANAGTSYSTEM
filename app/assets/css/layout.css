@@ -20,17 +20,22 @@
 .ch-grid {
   display: grid;
   gap: var(--ch-space-4);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   margin-block: var(--ch-space-3);
 }
 
+/* Phase II S4-006 (FM-09): grid children may shrink below min-content so
+   wide cards never push the page wider than the viewport (combo/faq). */
+.ch-grid > * { min-width: 0; }
+.ch-grid .ch-card { overflow-wrap: anywhere; }
+
 @media (min-width: 640px) {
-  .ch-grid--filme { grid-template-columns: repeat(2, 1fr); }
+  .ch-grid--filme { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 960px) {
-  .ch-grid--filme { grid-template-columns: repeat(3, 1fr); }
-  .ch-grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .ch-grid--filme { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ch-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Vertikaler Stapel mit einheitlichem Abstand */
@@ -86,4 +91,45 @@
         padding: 0.5rem 0.75rem;
         font-size: var(--ch-font-size-sm);
     }
+}
+
+/* Phase "Media": discreet ad footnote banner (one rotating ad, muted, page bottom). */
+.ch-ad-footnote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 960px;
+    margin: 0.75rem auto 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ch-color-line, rgba(255, 255, 255, 0.12));
+    font-size: 0.68rem;
+    opacity: 0.55;
+}
+
+.ch-ad-footnote__label {
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.ch-ad-footnote__img {
+    display: block;
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+}
+
+/* Public page display scale: specials/deals/vouchers -30 %, other public pages -25 %. */
+body[data-modus="public"],
+body[data-modus="all"] {
+    zoom: 0.75;
+}
+
+body[data-modus="public"][data-seite="specials"],
+body[data-modus="public"][data-seite="deals"],
+body[data-modus="public"][data-seite="vouchers"],
+body[data-modus="all"][data-seite="specials"],
+body[data-modus="all"][data-seite="deals"],
+body[data-modus="all"][data-seite="vouchers"] {
+    zoom: 0.7;
 }

@@ -8,6 +8,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 /** Map a role key to a badge class (super_admin / manager / mitarbeiter / technik). */
 function gr_badge_klasse(string $keyName): string
@@ -26,8 +27,7 @@ function gr_badge_klasse(string $keyName): string
 }
 ?>
 <div class="ch-admin-container ch-gr">
-    <?php foreach ($fehler as $f) : ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php endforeach; ?>
-    <?php foreach ($meldungen as $m) : ?><div class="ch-alert ch-alert--success" role="status"><?= e($m) ?></div><?php endforeach; ?>
+    <?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $meldungen)) ?>
 
     <div class="ch-gr__toolbar">
         <input class="ch-input ch-gr__suche" id="gr-suche" type="search"

@@ -50,7 +50,8 @@
                 "image",
                 "video",
                 "audio",
-                "sound"
+                "sound",
+                "music"
               ]
             }
           }
@@ -103,6 +104,84 @@
         "type": "string"
       },
       "description": "Provider ids switched off (hidden from generation dropdowns)."
+    },
+    "model_slots": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Rev. 116 multi-model slots (1–10) — each slot maps a model id to a provider with an enabled toggle. Edited in Config -> Model Slots.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      }
+    },
+    "custom_models": {
+      "type": "array",
+      "description": "Rev. 116b user-defined models with capabilities (config.json; non-secret).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "image_generation",
+                "image_edit",
+                "image_reference",
+                "video_generation",
+                "video_reference",
+                "voice_generation",
+                "voice_reference",
+                "sound_generation",
+                "sound_reference",
+                "music_generation",
+                "music_reference",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    "ui_mode": {
+      "type": "string",
+      "enum": [
+        "simple",
+        "parallel"
+      ],
+      "description": "Rev. 116 adaptive UI mode — 'simple' (default single-stream) or 'parallel' (multi-reference, multi-model, parallel media/format panels)."
     },
     "active_provider": {
       "type": "string",
@@ -267,6 +346,7 @@
             "video",
             "audio",
             "sound",
+            "music",
             "document"
           ]
         },
@@ -304,7 +384,8 @@
             "image",
             "video",
             "audio",
-            "sound"
+            "sound",
+            "music"
           ]
         },
         "area": {

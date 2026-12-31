@@ -6,21 +6,17 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: Fotogalerie', 'Admin Interface: Photo gallery')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: Fotogalerie', 'Admin Interface: Photo gallery')) ?><?php
 endif; ?>
 
 <?php if ($gespeichertFlag) : ?>
     <div class="ch-alert ch-alert--success" role="status"><?= e(__t('Galerie gespeichert.', 'Gallery saved.')) ?></div>
 <?php endif; ?>
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success" role="status"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <?php if ($bearbeiten !== null) : ?>
     <section class="ch-card ch-mb">
@@ -155,3 +151,42 @@ endforeach; ?>
         <code>php dev_and_test/tes_seed/optimize_images.php --apply</code>
     </small></p>
 </section>
+
+<?php // Phase II S2-009 (F-070): media pool browser — read-only listing of app/media. ?>
+<details class="ch-card ch-mb" id="galerie-medienpool">
+    <summary class="ch-card__title"><?= icon('image') ?> <?= e(__t(
+        'Medienpool (app/media)',
+        'Media pool (app/media)'
+    )) ?> (<?= count($mediaPool ?? []) ?>)</summary>
+    <p class="ch-text-muted"><small>
+        <?= e(__t(
+            'Lese-Ansicht aller Medienordner mit Dateigröße – keine Uploads, keine Löschungen.',
+            'Read-only view of all media folders with file sizes – no uploads, no deletes.'
+        )) ?>
+    </small></p>
+    <div class="ch-table-scroll">
+        <table class="ch-table">
+            <thead><tr>
+                <th><?= e(__t('Ordner', 'Folder')) ?></th>
+                <th><?= e(__t('Dateien', 'Files')) ?></th>
+                <th><?= e(__t('Größe', 'Size')) ?></th>
+                <th><?= e(__t('Neueste Dateien', 'Newest files')) ?></th>
+            </tr></thead>
+            <tbody>
+            <?php foreach (($mediaPool ?? []) as $mp) : ?>
+                <tr>
+                    <td><code>app/media/<?= e($mp['folder']) ?></code></td>
+                    <td><?= (int)$mp['anzahl'] ?></td>
+                    <td><?= e(media_pool_groesse((int)$mp['bytes'])) ?></td>
+                    <td>
+                        <?php foreach ($mp['dateien'] as $mf) : ?>
+                            <small><code><?= e($mf['name']) ?></code>
+                                (<?= e(media_pool_groesse((int)$mf['bytes'])) ?>)</small><br>
+                        <?php endforeach; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</details>

@@ -38,12 +38,14 @@ MEDIA_ENDPOINTS: dict[str, str] = {
     "video": "/video/generations",
     "audio": "/audio/generations",
     "sound": "/audio/generations",
+    "music": "/audio/generations",
 }
 MEDIA_EXTENSIONS: dict[str, str] = {
     "image": ".png",
     "video": ".mp4",
     "audio": ".mp3",
     "sound": ".wav",
+    "music": ".mp3",
 }
 
 # Options forwarded to the provider payload (anything else is ignored).
@@ -152,12 +154,15 @@ def output_dir_healthy() -> bool:
 
 
 def generate_sync(media_type: str, prompt: str, preset: str, *,
-                  provider: str = "openrouter", **kwargs: Any) -> dict[str, Any]:
+                  provider: str = "openrouter",
+                  references: list[str] | None = None,
+                  **kwargs: Any) -> dict[str, Any]:
     """Synchronous generation wrapper for CLI + GUI use.
 
     Returns a structured dict: ``{"ok": bool, "files": [...], "error": str}``.
     Extra keyword arguments: ``model``, ``count``, ``options`` (dict with
-    advanced parameters from the GUI Advanced Options panel).
+    advanced parameters from the GUI Advanced Options panel), ``references``
+    (up to 10 validated reference files — Feature 1, Rev. 116).
     """
     if provider == "auto":
         from .providers import list_enabled_providers
@@ -181,6 +186,14 @@ def generate_sync(media_type: str, prompt: str, preset: str, *,
     if pdef.requires_key and not is_configured(provider):
         return {"ok": False, "files": [], "error": _no_key_error(provider)}
     options = dict(kwargs.get("options") or {})
+    reference_block: dict[str, Any] = {}
+    if references:
+        from .reference_manager import references_for_payload
+
+        reference_block = references_for_payload(list(references), media_type)
+        if reference_block.get("reference_errors"):
+            return {"ok": False, "files": [],
+                    "error": "; ".join(reference_block["reference_errors"])}
     width, height = resolve_preset(preset)
     est = estimate_cost(provider, media_type)
     allowed, reason = BudgetTracker().check_and_record(provider, est)
@@ -193,6 +206,8 @@ def generate_sync(media_type: str, prompt: str, preset: str, *,
         "height": int(options.get("height", height)),
         "n": int(options.get("batch_count", kwargs.get("count", 1))),
     }
+    if reference_block.get("references"):
+        payload["references"] = reference_block["references"]
     for option in _PASSTHROUGH_OPTIONS:
         if option in options and options[option] not in (None, ""):
             payload[option] = options[option]

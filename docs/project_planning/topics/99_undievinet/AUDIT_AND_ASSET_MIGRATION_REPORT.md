@@ -89,7 +89,7 @@ Kept in `app/` (production UI): `cinema_assets/{logo,chat,content}` (10 files) a
 | `app/media/movies/poster` | 86 | 86 | 0 |
 | `app/media/gallery` | 3 | 3 | 0 |
 | `app/assets/img/cinema_assets/badges` | 19 | 19 | 0 |
-| `app/assets/img/cinema_assets/halls` | 9 | 9 | 0 |
+| `app/media/cinema_assets/halls` | 9 | 9 | 0 |
 
 ---
 
@@ -115,7 +115,7 @@ Kept in `app/` (production UI): `cinema_assets/{logo,chat,content}` (10 files) a
 | `app/includes/poster.php` | `require_once media_paths.php` (literal web prefixes kept — asserted by tests) |
 | `app/assets/js/chat.js`, `app/assets/css/chat.css` | `assets/img/cinema_assets/chat/ai-chat.svg` |
 | `app/tools/generate_content_images.php` | output → `assets/img/cinema_assets/content` |
-| `app/tools/generate_halls.php` | output → `assets/img/cinema_assets/halls` (3 refs) |
+| `app/tools/generate_halls.php` | output → `media/cinema_assets/halls` (3 refs) |
 | `app/controllers/seating_chart.php` | doc comment path |
 | `app/tools/generate_ui_icons.py` | `DEFAULT_OUT` → `dev_test_media/cinema_assets/badges`; manifest → `DEV_TEST_MEDIA_ROOT` (custom `--out` unchanged) |
 | `app/tools/generate_movie_posters.py` | `DEFAULT_OUT` → `dev_test_media/movies/posters`; manifest root logic |

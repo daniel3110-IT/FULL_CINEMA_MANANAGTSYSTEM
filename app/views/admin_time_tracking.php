@@ -9,21 +9,17 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 $fmtZeit = static fn(?string $v): string => !empty($v)
     ? date('d.m.Y H:i', (int)strtotime($v)) : '–';
 $fmtPause = static fn(int $sek): string => number_format($sek / 60, 0, ',', '.') . ' min';
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Zeiterfassung', 'Time tracking')) ?></h1>
+<?= ch_page_header(__t('Zeiterfassung', 'Time tracking')) ?>
 <?php endif; ?>
 
-<?php foreach ($fehler as $f) : ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php foreach ($meldungen as $m) : ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($m) ?></div>
-<?php endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $meldungen)) ?>
 
 <!-- Self-service: clock in/out + breaks for the logged-in user -->
 <details class="ch-card ch-mb">

@@ -75,7 +75,8 @@ info "Backup der bisherigen ACL: $BACKUP"
 #  {1} RootDSE lesbar
 #  {2} children: Admins-Gruppe darf Einträge ANLEGEN (Add Operation)
 #  {3} alle Einträge: Admins-Gruppe full write, sonst weiter (break)
-#  {4} Fallback wie osixia-Default: self write, users read, anonymous auth
+#  {4} svc_nextcloud: explicit read-only grant (Phase II S1-013, FM-26, F-108)
+#  {5} Fallback wie osixia-Default: self write, users read, anonymous auth
 docker exec -i "$CONTAINER" ldapmodify -Y EXTERNAL -H ldapi:/// <<LDIF
 dn: $DBDN
 changetype: modify
@@ -86,7 +87,8 @@ olcAccess: {0}to attrs=userPassword,shadowLastChange by self write by group/grou
 olcAccess: {1}to dn.base="" by * read
 olcAccess: {2}to dn.subtree="$BASE_DN" attrs=children by group/groupOfUniqueNames/uniqueMember="$ADMINS_GROUP" write by dn.exact="cn=svc_webapp,ou=services,dc=cinehaus,dc=local" write by * break
 olcAccess: {3}to * by group/groupOfUniqueNames/uniqueMember="$ADMINS_GROUP" write by dn.exact="cn=svc_webapp,ou=services,dc=cinehaus,dc=local" write by * break
-olcAccess: {4}to * by self write by users read by anonymous auth
+olcAccess: {4}to * by dn.exact="cn=svc_nextcloud,ou=services,dc=cinehaus,dc=local" read by * break
+olcAccess: {5}to * by self write by users read by anonymous auth
 LDIF
 
 info "olcAccess gesetzt."

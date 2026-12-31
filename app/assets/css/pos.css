@@ -170,8 +170,8 @@ body.ch-pos-body {
   align-items: center;
   padding: .5rem .75rem;
   cursor: pointer;
-  background: var(--ch-pos-surface-2, #141926);
-  border: 1px solid var(--ch-pos-border, #2a2f42);
+  background: var(--ch-pos-surface-2, var(--ch-legacy-141926));
+  border: 1px solid var(--ch-pos-border, var(--ch-legacy-2a2f42));
   border-radius: var(--ch-radius-sm, 4px);
   font-weight: 600;
   user-select: none;

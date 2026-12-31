@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 requireRolle('mgmt');
 require_once __DIR__ . '/../includes/rag.php';
+require_once __DIR__ . '/../includes/cms_pair_gate.php';   // Phase II S2-009 (F-072/073)
 
 $fehler = [];
 $erfolg = [];
@@ -46,6 +47,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'Der Inhalt ist zu kurz (mindestens 20 Zeichen).',
                 'The content is too short (minimum 20 characters).'
             );
+        }
+        // Phase II S2-009 (F-072/073): DE/EN pair gate — complete or empty,
+        // mandatory when the article is published or claims English content.
+        $chPaarFehler = cms_pair_fehler(
+            ['title_en' => $titelEn, 'content_en' => $inhaltEn],
+            $aktiv === 1 || in_array($sprache, ['en', 'both'], true),
+            'Wiki'
+        );
+        if ($chPaarFehler !== null) {
+            $fehler[] = $chPaarFehler;
         }
         if ($fehler === []) {
             if ($id > 0) {

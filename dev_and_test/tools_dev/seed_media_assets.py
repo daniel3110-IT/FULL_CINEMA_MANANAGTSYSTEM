@@ -12,7 +12,7 @@ catalog (fast provisioning, idempotent):
   dev_test_media/movies/poster        -> app/media/movies/poster
   dev_test_media/gallery              -> app/media/gallery
   dev_test_media/cinema_assets/badges -> app/assets/img/cinema_assets/badges
-  dev_test_media/cinema_assets/halls  -> app/assets/img/cinema_assets/halls
+  dev_test_media/cinema_assets/halls  -> app/media/cinema_assets/halls
 
 Usage (from the repo root):
   python3 dev_and_test/tools_dev/seed_media_assets.py            # copy (default)
@@ -50,7 +50,7 @@ MAPPINGS: list[tuple[str, str]] = [
     ("movies/poster", "app/media/movies/poster"),
     ("gallery", "app/media/gallery"),
     ("cinema_assets/badges", "app/assets/img/cinema_assets/badges"),
-    ("cinema_assets/halls", "app/assets/img/cinema_assets/halls"),
+    ("cinema_assets/halls", "app/media/cinema_assets/halls"),
 ]
 
 

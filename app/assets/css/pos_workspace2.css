@@ -1,0 +1,165 @@
+/* --- Live cart & checkout -------------------------------------------------- */
+.ch-pos-cart { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-pos-cart__titel { font-size: var(--ch-font-size-lg); margin: 0; }
+.ch-pos-cart__lines { display: flex; flex-direction: column; gap: var(--ch-space-1); max-height: 40vh; overflow-y: auto; }
+.ch-pos-cart__item {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--ch-space-2);
+    padding: 0.3rem 0.5rem;
+    background: var(--ch-pos-surface-2);
+    border: 1px solid var(--ch-pos-line);
+    border-radius: var(--ch-radius-sm);
+}
+.ch-pos-cart__item-name { font-size: var(--ch-font-size-sm); }
+.ch-pos-cart__zeile { display: flex; justify-content: space-between; font-size: var(--ch-font-size-sm); }
+.ch-pos-cart__zeile--summe {
+    font-size: var(--ch-font-size-lg); font-weight: 700;
+    padding-top: var(--ch-space-1);
+    border-top: 1px dashed var(--ch-pos-line);
+}
+.ch-pos-cart__summen { display: flex; flex-direction: column; gap: 0.2rem; }
+.ch-pos-input--sm { padding: 0.25rem 0.45rem; font-size: var(--ch-font-size-sm); max-width: 7rem; }
+.ch-pos-paybar { display: flex; flex-direction: column; gap: var(--ch-space-2); }
+.ch-pos-pay { justify-content: center; padding: var(--ch-space-3) var(--ch-space-4); font-size: var(--ch-font-size-lg); font-weight: 700; }
+.ch-pos-pay--bar { background: var(--ch-pos-pay-bar-bg); border-color: var(--ch-pos-pay-bar-bg); color: var(--ch-pos-pay-ink); }
+.ch-pos-pay--karte { background: var(--ch-pos-pay-karte-bg); border-color: var(--ch-pos-pay-karte-bg); color: var(--ch-pos-pay-ink); }
+.ch-pos-pay--leer { color: var(--ch-pos-muted); }
+
+/* --- Modals (Z-Report, Belege) --------------------------------------------- */
+.ch-pos-zreport { width: min(620px, 100%); }
+/* Rev. 70 (Slice 1 fix): the receipts modal holds a 6-column table — the old
+   620px width forced date/amount/payment cells to wrap into vertical stacks
+   (see pos receipts screenshot). Widen it and keep figures on one line. */
+.ch-modal__dialog.ch-pos-belege { width: min(960px, 100%); }
+.ch-pos-belege .ch-pos-table { min-width: 760px; }
+.ch-pos-belege .ch-pos-belege__zeit,
+.ch-pos-belege .ch-pos-belege__betrag,
+.ch-pos-belege .ch-pos-belege__zahlung { white-space: nowrap; }
+.ch-pos-belege .ch-pos-belege__change {
+    display: block;
+    white-space: nowrap;
+    margin-top: 0.15rem;
+}
+.ch-pos-zreport__form { display: flex; flex-direction: column; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+.ch-pos-zreport__actions { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+
+/* Rev. 71 fix (POS modal legibility): the dialog surface/text must always
+   follow the active theme — in the light POS workspace the design-system
+   dialog rule could fall back to the opposite theme's ink, leaving dark text
+   on a dark surface ("dark on dark", only readable when selected).
+   Explicit POS tokens on the dialog with hard fallbacks (a stale cached
+   tokens.css must never turn the dialog transparent); children inherit. */
+.ch-modal__dialog.ch-pos-zreport,
+.ch-modal__dialog.ch-pos-belege,
+.ch-modal__dialog.ch-pos-barmodal {
+    background: var(--ch-pos-surface, var(--ch-color-surface, var(--ch-pos-print-bg)));
+    color: var(--ch-pos-text, var(--ch-color-text, var(--ch-legacy-111827)));
+    border-color: var(--ch-pos-line, rgba(17, 24, 39, 0.14));
+}
+.ch-pos-zreport .ch-card__title,
+.ch-pos-belege .ch-card__title,
+.ch-pos-barmodal .ch-card__title {
+    color: var(--ch-pos-text, var(--ch-color-text, var(--ch-legacy-111827)));
+}
+.ch-pos-zreport .ch-pos-table th,
+.ch-pos-belege .ch-pos-table th {
+    color: var(--ch-pos-muted, var(--ch-color-muted, var(--ch-legacy-4b5563)));
+}
+.ch-pos-zreport .ch-pos-label,
+.ch-pos-belege .ch-pos-label {
+    color: var(--ch-pos-muted, var(--ch-color-muted, var(--ch-legacy-4b5563)));
+}
+/* Fallback for the modal backdrop when the overlay token is missing. */
+.ch-modal { background: var(--ch-overlay-bg, rgba(17, 24, 39, 0.55)); }
+
+/* --- Responsive ------------------------------------------------------------- */
+@media (max-width: 1100px) {
+    .ch-pos-layout { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); }
+    .ch-pos-col--rechts { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+    .ch-pos-layout { grid-template-columns: 1fr; }
+    .ch-pos-col--links, .ch-pos-col--mitte, .ch-pos-col--rechts { position: static; max-height: none; }
+}
+
+/* --- Print ------------------------------------------------------------------ */
+@media print {
+    .ch-pos-header__actions, .ch-pos-paybar, .ch-pos-tabs, .ch-pos-mittel-tabs { display: none !important; }
+}
+
+/* --- Rev. 69 (Slice 1): snack add buttons, cart quantities, bar modal ------- */
+.ch-pos-snack__bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--ch-space-2); margin-top: auto;
+}
+.ch-pos-snack__add { min-width: 2.2rem; padding: 0.15rem 0.5rem; font-weight: 700; }
+.ch-pos-cart__qty { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ch-pos-cart__qty strong { min-width: 1.4rem; text-align: center; }
+.ch-pos-cart__qty .ch-pos-btn--small { padding: 0.1rem 0.45rem; line-height: 1; }
+
+.ch-pos-barmodal { width: min(460px, 100%); }
+.ch-pos-barmodal__row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: var(--ch-space-2); padding: var(--ch-space-1) 0;
+}
+.ch-pos-barmodal__row--summe {
+    font-size: var(--ch-font-size-lg); font-weight: 700;
+    border-bottom: 1px dashed var(--ch-pos-line); margin-bottom: var(--ch-space-2);
+}
+.ch-pos-quickcash { display: flex; flex-wrap: wrap; gap: var(--ch-space-1); margin: var(--ch-space-1) 0 var(--ch-space-2); }
+.ch-pos-barmodal__actions { display: flex; flex-wrap: wrap; gap: var(--ch-space-2); margin-top: var(--ch-space-2); }
+
+.ch-pos-belege__detail td {
+    background: var(--ch-pos-surface-2);
+    font-size: var(--ch-font-size-sm);
+    color: var(--ch-pos-muted);
+}
+.ch-pos-belege__line { margin: 0.15rem 0; }
+
+/* --- Rev. 69 (Slice 2): legibility — clearly separated figures in Z-Report & Belege --- */
+.ch-pos-zreport .ch-pos-table th, .ch-pos-zreport .ch-pos-table td,
+.ch-pos-belege .ch-pos-table th, .ch-pos-belege .ch-pos-table td {
+    padding: 0.45rem 0.6rem;
+    font-size: var(--ch-font-size);
+}
+.ch-pos-zreport .ch-pos-table th,
+.ch-pos-belege .ch-pos-table th { white-space: nowrap; }
+
+/* --- Rev. 71: POS scanability polish (receipts modal, seat map, legend) ---- */
+/* Zebra striping + hover in the receipts/Z-report tables so rows are easy to
+   follow across the wide 6-column layout (screenshot: columns crushed before
+   the Rev. 70 width fix; this completes the legibility pass). */
+.ch-pos-zreport .ch-pos-table tbody tr:nth-child(odd),
+.ch-pos-belege .ch-pos-table tbody tr:nth-child(odd) {
+    background: color-mix(in srgb, var(--ch-pos-surface-2) 60%, transparent);
+}
+.ch-pos-zreport .ch-pos-table tbody tr:hover,
+.ch-pos-belege .ch-pos-table tbody tr:not(.ch-pos-belege__detail):hover {
+    background: color-mix(in srgb, var(--ch-pos-accent-soft) 22%, transparent);
+}
+.ch-pos-belege .ch-pos-table thead th {
+    font-size: var(--ch-font-size-sm);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--ch-pos-line);
+}
+.ch-pos-belege__betrag { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ch-pos-belege__buchung { font-variant-numeric: tabular-nums; }
+
+/* Seat map: clearer available/selected/sold states at a glance. */
+.ch-pos-sitz { transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease; }
+.ch-pos-sitz--frei:hover { transform: translateY(-1px); }
+.ch-pos-sitz--gewaehlt:hover, .ch-pos-sitz.is-selected:hover { transform: translateY(-1px); }
+.ch-pos-sitz--gesperrt { background: color-mix(in srgb, var(--ch-color-accent-gold) 18%, transparent); }
+.ch-pos-sitz--belegt { background: color-mix(in srgb, var(--ch-color-error) 14%, transparent); }
+.ch-pos-sitz--frei { background: var(--ch-pos-surface-2); }
+
+/* Legend swatches mirror the seat colors (gesperrt gold, belegt red). */
+.ch-pos-legende__item { color: var(--ch-pos-muted); }
+.ch-pos-legende__item--gesperrt::before {
+    background: color-mix(in srgb, var(--ch-color-accent-gold) 18%, transparent);
+    border-color: var(--ch-color-accent-gold); border-style: solid;
+}
+.ch-pos-legende__item--belegt::before {
+    background: color-mix(in srgb, var(--ch-color-error) 14%, transparent);
+    border-color: var(--ch-color-error); border-style: solid;
+}

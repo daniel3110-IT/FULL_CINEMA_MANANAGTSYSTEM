@@ -100,7 +100,7 @@ variable names stable since Rev. U1 — all `ch-*` components remain valid):
   color inherits `currentColor`, size via `.ch-icon` (em).
   Available: incl. `popcorn` (snacks), `gift` (vouchers), `ticket` (deals),
   `star` (specials), `heart` (couples), `seat`, `film`, `calendar`, `warning`.
-- **Hall plans:** `tools/generate_halls.php` → `assets/img/cinema_assets/halls/hall_1..9.svg`
+- **Hall plans:** `tools/generate_halls.php` → `media/cinema_assets/halls/hall_1..9.svg`
   (Rev. 11.1/A3: 9 color-name halls incl. IMAX/lounge; generator reads hall/seat
   from the DB — new halls are considered automatically).
 - **Posters:** `tools/generate_poster.php` → `media/movies/poster/film_<ID>.svg`

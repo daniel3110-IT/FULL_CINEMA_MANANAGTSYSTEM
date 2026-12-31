@@ -11,6 +11,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 require_once __DIR__ . '/../includes/ui_accordion.php';
 
@@ -46,7 +47,7 @@ $svcTile = static function (array $entry): void {
 };
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Services & Launcher', 'Services & launcher')) ?></h1>
+<?= ch_page_header(__t('Services & Launcher', 'Services & launcher')) ?>
 <?php endif; ?>
 
 <?php // Rev. 103: Admin Overview ("Admin-Übersicht") as the primary block of

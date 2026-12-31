@@ -2,13 +2,13 @@
  * Rev. 102 (Slice 1): Tier-2 categorized module navigation bar (mega menu)
  * replacing the left sidebar; layered dark-surface workspace hierarchy.
  * Enforces the approved surface palette inside the Management Center:
- *   base #0B0F17 · section #111827 · card #1A2234 · border rgba(255,255,255,0.08).
+ *   base var(--ch-legacy-0b0f17) · section var(--ch-legacy-111827) · card var(--ch-legacy-1a2234) · border rgba(255,255,255,0.08).
  */
 
 :root {
-    --mc-bg: #0B0F17;
-    --mc-section: #111827;
-    --mc-card: #1A2234;
+    --mc-bg: var(--ch-legacy-0b0f17);
+    --mc-section: var(--ch-legacy-111827);
+    --mc-card: var(--ch-legacy-1a2234);
     --mc-border: rgba(255, 255, 255, 0.08);
     --mc-gap-card: 16px;
     --mc-gap-section: 24px;
@@ -82,11 +82,11 @@ body:has(.ch-meganav) {
 
 .ch-meganav__cat.is-active > .ch-meganav__details > .ch-meganav__trigger,
 .ch-meganav__details[open] > .ch-meganav__trigger {
-    border-bottom-color: var(--ch-accent, #ff2a5f);
+    border-bottom-color: var(--ch-accent, var(--ch-brand-crimson));
 }
 
 .ch-meganav__cat.is-active > .ch-meganav__details > .ch-meganav__trigger {
-    color: var(--ch-color-text, #f5f6fa);
+    color: var(--ch-color-text, var(--ch-legacy-f5f6fa));
 }
 
 .ch-meganav__panel {
@@ -124,7 +124,7 @@ body:has(.ch-meganav) {
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--ch-color-muted, #9aa0b4);
+    color: var(--ch-color-muted, var(--ch-legacy-9aa0b4));
 }
 
 /* Rev. 112: each group is one grid column — sublabel + items stay together,
@@ -165,7 +165,7 @@ body:has(.ch-meganav) {
 
 .ch-meganav__link.is-active {
     background: var(--mc-card);
-    color: var(--ch-accent, #ff2a5f);
+    color: var(--ch-accent, var(--ch-brand-crimson));
     font-weight: 600;
 }
 
@@ -217,12 +217,13 @@ body:has(.ch-meganav) {
 }
 
 .ch-subtab.is-active {
-    border-color: var(--ch-accent, #ff2a5f);
+    border-color: var(--ch-accent, var(--ch-brand-crimson));
     font-weight: 600;
 }
 
 /* ---- Mobile drawer below desktop breakpoints ---------------------------- */
-@media (max-width: 900px) {
+/* Phase II S2-007: drawer applies up to 1024px (blueprint §4 breakpoint). */
+@media (max-width: 1024px) {
     .ch-meganav__burger { display: inline-flex; }
 
     .ch-meganav__list { display: none; }

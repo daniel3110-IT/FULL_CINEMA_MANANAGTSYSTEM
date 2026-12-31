@@ -24,6 +24,7 @@ require_once __DIR__ . '/../includes/group_booking.php';  // Rev. 63: permanent 
 require_once __DIR__ . '/../includes/pos_tariff.php';    // Rev. 68 (Slice 1): per-seat tariffs
 require_once __DIR__ . '/../includes/pos_showtimes.php'; // Rev. 68 (Slice 1): showtimes + seat map
 require_once __DIR__ . '/../includes/pos_snacks.php';    // Rev. 69 (Slice 1): POS snack cart helpers
+require_once __DIR__ . '/../includes/pos_tse_sim.php';   // Phase "POS": simulated TSE signing
 
 $benutzerId = (int)(benutzer_id() ?? 0);
 $fehler = [];
@@ -122,6 +123,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Reservierung#' . (int)$ergebnis['reservierung_id'],
                     'snack ' . number_format((float)$ergebnis['summe'], 2, '.', '')
                 );
+                pos_tse_sim_sign(['art' => 'snack', 'receipt_id' => (int)$ergebnis['zahlung_id'],
+                    'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart]);
                 umleitung(seite('admin_pos_bon', ['zahlung' => (int)$ergebnis['zahlung_id']]));
             } else {
                 $fehler[] = (string)($ergebnis['fehler'] ?? 'Zahlung fehlgeschlagen.');
@@ -151,6 +154,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'Reservierung#' . (int)$ergebnis['reservierung_id'],
                         $zahlungsart . ' ' . number_format((float)$ergebnis['summe'], 2, '.', '')
                     );
+                    pos_tse_sim_sign(['art' => 'ticket', 'receipt_id' => (int)$ergebnis['zahlung_id'],
+                        'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart]);
                     umleitung(seite('admin_pos_bon', ['zahlung' => (int)$ergebnis['zahlung_id']]));
                 } else {
                     sitz_entsperren($screeningPost, $sitze);

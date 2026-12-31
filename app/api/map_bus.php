@@ -7,7 +7,8 @@
  * events through this endpoint.
  *
  *   GET  api/map_bus.php?action=state   → {ok, state:{...container snapshot}}
- *   POST api/map_bus.php?action=event   body {"event":"dispatch|doors|depart|reset","line":"bus|shuttle|taxi|sbahn|ubahn"}
+ *   POST api/map_bus.php?action=event   body {"event":"dispatch|doors|depart|reset",
+ *                                             "line":"bus|shuttle|taxi|sbahn|ubahn"}
  *
  * Guard chain (fail closed):
  *   1. container must be registered in the simulator registry

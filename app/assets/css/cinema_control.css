@@ -179,7 +179,7 @@
 }
 
 .ch-cc-dot--green { background: var(--ch-color-success); }
-.ch-cc-dot--amber { background: #e8c14a; }
+.ch-cc-dot--amber { background: var(--ch-legacy-e8c14a); }
 .ch-cc-dot--red   { background: var(--ch-color-error); }
 .ch-cc-dot--none  { background: var(--ch-color-line); }
 

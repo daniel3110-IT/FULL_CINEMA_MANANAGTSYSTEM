@@ -25,6 +25,7 @@ When a planned feature/task is **finished**:
 | `requirement_rev97_fullstack_pos_infra_schedule_ui/` | Rev. 97 full-stack fix & UI overhaul |
 | `requirement_ui_ux_arch_refactor/` | UI/UX architecture refactor |
 | `requirement_webadmin_rbac_and_main_test_account/` | Web-admin RBAC alignment + main test account seed |
+| `requirement_phase_ii_remediation/` | Phase II remediation & redesign (S1–S7, 2026-12-31) |
 
 ### Still active (remain in `docs/project/requirements/`)
 

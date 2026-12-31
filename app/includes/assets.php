@@ -29,6 +29,10 @@ function css_kette(): array
         'base.css',
         'layout.css',
         'components.css',
+        // Phase II S1-009: components.css (1124 L) split into four token-first layers.
+        'components2.css',
+        'components3.css',
+        'components4.css',
         'chat.css',
         'utilities.css',
         'seating_chart.css',
@@ -44,6 +48,8 @@ function css_kette(): array
         'program.css',
         // Rev. 105: programme movie cards + sticky filter bar (date previews, drawers).
         'program_cards.css',
+        // Phase II S1-008: ch-table / ch-form / ch-toast / ch-skeleton / ch-modal kit.
+        'ch-kit.css',
     ];
 }
 
@@ -58,7 +64,11 @@ function css_links(): string
         // Rev. 103: ch-gallery.css for the Galerie subcategories (Vector Map/Craft).
         // Rev. 105: ch-galerie.css for the public Gallery (?seite=galerie) and
         // ch-home.css for the curated home landing page.
-        ['cinehaus.css', 'mgmt_nav.css', 'profile_modal.css', 'sim_containers.css', 'ch-gallery.css', 'ch-galerie.css', 'ch-home.css']
+        // Phase II S2-007: responsive Management Center layer (4/3/2/1-col + drawer + sticky bar).
+        [
+            'cinehaus.css', 'mgmt_nav.css', 'mc_responsive.css', 'profile_modal.css',
+            'sim_containers.css', 'ch-gallery.css', 'ch-galerie.css', 'ch-home.css',
+        ]
     ) as $datei) {
         $version = (int)(@filemtime($verzeichnis . $datei) ?: 1);
         $html .= '    <link rel="stylesheet" href="assets/css/' . e($datei) . '?v=' . $version . '">' . "\n";

@@ -6,7 +6,7 @@
 ## Selection rationale
 
 Evaluated archetypes:
-- **Cinema owl director** (existing in `docs/assets/mascots/`) — wise, memorable,
+- **Cinema owl director** (runtime art in `app/media/marketing/mascots/runtime/`) — wise, memorable,
   strong European appeal, matches the gold/amber CINEHAUS brand.
 - **Popcorn buddy** — friendly but generic; weaker brand differentiation.
 - **Robot usher** — tech-forward but colder; less kid-friendly.

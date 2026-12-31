@@ -6,28 +6,25 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)): ?>
-    <h1 class="ch-title"><?= e(__t('Webhook-Queue', 'Webhook queue')) ?></h1>
+    <?= ch_page_header(__t('Webhook-Queue', 'Webhook queue')) ?>
 <?php endif; ?>
 
 <p class="ch-text-muted">
     <?= e(__t(
         'Fehlgeschlagene Zustellungen werden mit Backoff (5/15/45/120 Min.) '
             . 'erneut versucht – automatisch per dev_and_test/tes_seed/webhook_cron.php.',
-        'Failed deliveries are retried with backoff (5/15/45/120 min) — automatically by dev_and_test/tes_seed/webhook_cron.php.'
+        'Failed deliveries are retried with backoff (5/15/45/120 min) — '
+            . 'automatically by dev_and_test/tes_seed/webhook_cron.php.'
     )) ?>
     <?php if ($letzterLauf !== ''): ?>
         <br><small><?= e(__t('Letzter Cron-Lauf', 'Last cron run')) ?>: <?= e($letzterLauf) ?></small>
     <?php endif; ?>
 </p>
 
-<?php foreach ($fehler as $f): ?>
-    <div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div>
-<?php endforeach; ?>
-<?php if ($okMeldung !== ''): ?>
-    <div class="ch-alert ch-alert--success" role="status"><?= e($okMeldung) ?></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), $okMeldung) ?>
 
 <?php // Rev. 100: actions card is now a collapsible accordion card too. ?>
 <?php mc_accordion_start('webhooks-actions', __t('Aktionen', 'Actions'), '', 'key'); ?>

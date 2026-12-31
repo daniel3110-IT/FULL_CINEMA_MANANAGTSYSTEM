@@ -1,0 +1,105 @@
+/*
+ * Phase II S2-007: responsive Management Center (:8098) — shell CSS layer.
+ * Breakpoints (matching the blueprint §4 grid):
+ *   >= 1601px        4-column card grids
+ *   1025–1600px      3-column card grids
+ *   641–1024px       mega-nav collapses into the drawer (see mgmt_nav.css)
+ *   <= 640px         single-column card rows + sticky action bar
+ * Fluid type scale via clamp(14px … 20px). Token-only colours (no raw hex).
+ * Loaded through css_links() (includes/assets.php) after mgmt_nav.css.
+ */
+
+/* ---- Fluid type scale: 14px (small screens) … 20px (wide screens) ------- */
+.ch-panel-content {
+    font-size: clamp(14px, 0.6rem + 0.6vw, 20px);
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.ch-panel-content .mc-section__titel,
+.ch-panel-content .ch-card__title {
+    font-size: clamp(14px, 0.8rem + 0.5vw, 20px);
+    line-height: 1.25;
+}
+
+/* ---- Card grids: 4 columns from 1601px up ------------------------------- */
+.mc-widgets,
+.svc-launcher,
+.card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---- 1025–1600px: 3 columns --------------------------------------------- */
+@media (max-width: 1600px) {
+    .mc-widgets,
+    .svc-launcher,
+    .card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* ---- <= 1024px: drawer active (mgmt_nav.css) + 2-column grids ----------- */
+@media (max-width: 1024px) {
+    .mc-widgets,
+    .svc-launcher,
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The drawer list must never overflow the viewport. */
+    .ch-meganav.is-open .ch-meganav__list {
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+}
+
+/* ---- <= 640px: card rows (1 column) + sticky action bar ----------------- */
+@media (max-width: 640px) {
+    .mc-widgets,
+    .svc-launcher,
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Cards become full-width rows with tighter rhythm. */
+    .mc-widget,
+    .svc-card {
+        width: 100%;
+    }
+
+    .mc-acc__summary {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .mc-acc__preview {
+        max-width: 100%;
+    }
+
+    /* Sticky action bar: the page toolbar pins to the bottom edge. */
+    .ch-panel-content .ch-page-toolbar {
+        position: sticky;
+        bottom: 0;
+        z-index: var(--ch-z-toast, 40);
+        margin: 0 calc(-1 * var(--ch-space-2));
+        padding: var(--ch-space-2);
+        background: var(--mc-section);
+        border-top: 1px solid var(--mc-border);
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    /* Wide tables scroll inside their wrapper instead of the page. */
+    .ch-panel-content .ch-table-scroll,
+    .ch-panel-content .ch-table__wrap {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* ---- Guarantee: no horizontal page overflow in the workspace ------------ */
+.ch-panel-content img,
+.ch-panel-content svg,
+.ch-panel-content table {
+    max-width: 100%;
+}

@@ -165,10 +165,22 @@ declare(strict_types=1);
 
 <h2 class="ch-subtitle"><?= $special === null ? 'Im Kino' : 'Vorstellungen' ?></h2>
 <?php if ($programm === []) : ?>
-    <p>Aktuell sind keine Filme im Programm<?= $special !== null ? ' für dieses Special' : '' ?>.</p>
+    <div class="ch-empty">
+        <span class="ch-empty__titel"><?= e(__t(
+            'Aktuell sind keine Filme im Programm.',
+            'No films in the programme right now.'
+        )) ?><?= $special !== null ? ' ' . e(__t('(für dieses Special)', '(for this special)')) : '' ?></span>
+        <span class="ch-empty__text"><?= e(__t(
+            'Schau bald wieder vorbei – das Programm wird laufend aktualisiert.',
+            'Check back soon – the programme is updated regularly.'
+        )) ?></span>
+    </div>
 <?php else : ?>
     <div class="pf-empty" data-pf-empty hidden>
-        <p><?= e(__t('Keine Filme für diese Filterkombination gefunden.', 'No films match this filter combination.')) ?></p>
+        <p><?= e(__t(
+            'Keine Filme für diese Filterkombination gefunden.',
+            'No films match this filter combination.'
+        )) ?></p>
         <button type="button" class="ch-btn ch-btn--primary" data-pf-reset>
             <?= e(__t('Filter zurücksetzen', 'Reset filters')) ?>
         </button>

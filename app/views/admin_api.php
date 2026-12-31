@@ -6,10 +6,11 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Admin-Interface: API & Sync', 'Admin Interface: API & Sync')) ?></h1><?php
+    ?><?= ch_page_header(__t('Admin-Interface: API & Sync', 'Admin Interface: API & Sync')) ?><?php
 endif; ?>
 <p class="ch-text-muted">
     <?= e(__t(
@@ -22,12 +23,7 @@ endif; ?>
 <?php if ($webhookHinweis) : ?>
     <div class="ch-alert ch-alert--success" role="status"><?= e(__t('Webhook-Liste aktualisiert.', 'Webhook list updated.')) ?></div>
 <?php endif; ?>
-<?php foreach ($erfolg as $f) :
-    ?><div class="ch-alert ch-alert--success" role="status"><?= e($f) ?></div><?php
-endforeach; ?>
-<?php foreach ($fehler as $f) :
-    ?><div class="ch-alert ch-alert--error" role="alert"><?= e($f) ?></div><?php
-endforeach; ?>
+<?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
 <section class="ch-card ch-mb">
     <h2 class="ch-card__title"><?= e(__t('REST-API v1 (Status)', 'REST API v1 (status)')) ?></h2>

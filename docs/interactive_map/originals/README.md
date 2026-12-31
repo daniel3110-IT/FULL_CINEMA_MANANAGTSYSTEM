@@ -33,7 +33,7 @@
 ## Notes
 
 - These files close the earlier "Transfer note" warnings in
-  `docs/site_and_facility/master-plan/02_visitor_map_vanilla_php.md` and
+  `docs/reference/site_and_facility/master-plan/02_visitor_map_vanilla_php.md` and
   `03_employee_map_vanilla_php.md` (original visitor/employee PHP is in
   `07_visitor_and_employee_map_php.md`).
 - Empty placeholder `code_map.txt` from the attachment set was not copied (0 bytes).

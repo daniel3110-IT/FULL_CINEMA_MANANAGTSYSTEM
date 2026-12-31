@@ -11,6 +11,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 /** Human label for a device type (from the extensible device-type registry). */
 $devTypeLabel = static function (string $t): string {
@@ -148,17 +149,10 @@ $devRenderRegistered = static function (array $list) use ($devTypeLabel, $devLau
 };
 ?>
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Geräte-Registrierung', 'Device Registration')) ?></h1>
+<?= ch_page_header(__t('Geräte-Registrierung', 'Device Registration')) ?>
 <?php endif; ?>
 
-<?php if (!empty($devRegErrors)) : ?>
-<div class="ch-alert ch-alert--error">
-    <?php foreach ($devRegErrors as $f) : ?><p><?= e($f) ?></p><?php endforeach; ?>
-</div>
-<?php endif; ?>
-<?php if ($devRegOk !== '') : ?>
-<div class="ch-alert ch-alert--ok"><p><?= e($devRegOk) ?></p></div>
-<?php endif; ?>
+<?= ch_page_feedback([], implode(' · ', $devRegErrors), $devRegOk) ?>
 
 <?php
 // Rev. 114: tabs + deep-links (?tab=<TYPE>) derived from the device-type registry.

@@ -5,5 +5,5 @@ WORKDIR /app
 COPY server.py /app/server.py
 ENV PYTHONDONTWRITEBYTECODE=1
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- "http://localhost:${SIM_HEALTH_PORT:-9001}/health" >/dev/null || exit 1
+    CMD wget -qO- "http://127.0.0.1:${SIM_HEALTH_PORT:-9001}/health" >/dev/null || exit 1
 CMD ["python3", "/app/server.py"]

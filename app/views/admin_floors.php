@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 
 // OpsZone kind → Schicht zone / reservation area mapping (read-only display).
 $floorsZoneSchicht = ['halls' => 'kino', 'lounges' => 'lounge', 'club' => 'club',
@@ -15,7 +16,7 @@ $floorsZoneRes = ['lounges' => 'lounge', 'club' => 'lounge', 'kitchen' => 'resta
 ?>
 
 <?php if (empty($inAdminShell)) : ?>
-<h1 class="ch-title"><?= e(__t('Etagen & Zonen', 'Floors & zones')) ?></h1>
+<?= ch_page_header(__t('Etagen & Zonen', 'Floors & zones')) ?>
 <?php endif; ?>
 
 <?php if ($floorsFehler !== '') : ?>

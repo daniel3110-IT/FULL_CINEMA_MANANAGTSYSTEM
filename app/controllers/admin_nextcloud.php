@@ -24,12 +24,22 @@ declare(strict_types=1);
 requireRolle('mgmt');
 require_once __DIR__ . '/../includes/secrets.php';   // Rev. 80: encrypted accounting credential
 require_once __DIR__ . '/../includes/ldap_config.php';   // Rev. 81: auto (env) or manual LDAP config
+require_once __DIR__ . '/../includes/integration_flags_editor.php';   // Phase II S2-008 (F-119)
 
 $erfolg = [];
 $fehler = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify($_POST['csrf_token'] ?? null);
+
+    // Phase II S2-008 (F-119): safe integrations.json flag editor (diff + restore).
+    $chFlagPost = integration_flags_editor_post();
+    foreach ($chFlagPost['erfolg'] as $chMeldung) {
+        $erfolg[] = $chMeldung;
+    }
+    foreach ($chFlagPost['fehler'] as $chMeldung) {
+        $fehler[] = $chMeldung;
+    }
 
     // Rev. 81: manual LDAP configuration (Admin-Interface → Externe Services → LDAP).
     // Container/env defaults stay active unless `ldap_manuell_aktiv` is ticked.

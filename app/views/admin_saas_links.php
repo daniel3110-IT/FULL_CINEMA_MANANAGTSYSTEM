@@ -6,12 +6,31 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/../core/ui/page_anatomy.php';   // Phase II S2-005 anatomy kit
 ?>
 <?php if (empty($inAdminShell)) :
-    ?><h1 class="ch-title"><?= e(__t('Externe Systeme', 'External systems')) ?></h1><?php
+    ?><?= ch_page_header(__t('Externe Systeme', 'External systems')) ?><?php
 endif; ?>
 <p class="ch-text-muted ch-mb">
     <?= e(__t('Zentrale Links zu externen Systemen (Nextcloud, Buchungssysteme …) – Sichtbarkeit nach Rolle/Gruppe.', 'Central links to external systems (Nextcloud, booking systems …) – visibility by role/group.')) ?>
+</p>
+
+<?php // Phase II S2-008 (F-119): data-backed summary status card. ?>
+<?php
+$saasAufloesbar = 0;
+foreach ($links as $chLink) {
+    if (($chLink['AufgeloesteUrl'] ?? null) !== null) {
+        $saasAufloesbar++;
+    }
+}
+$saasFlag = integration_source('nextcloud');
+?>
+<p class="ch-stack-inline ch-mb" role="status">
+    <span class="ch-badge"><?= e(__t('Systeme', 'Systems')) ?>: <?= count($links) ?></span>
+    <span class="ch-badge ch-badge--<?= $saasAufloesbar > 0 ? 'ok' : 'storniert' ?>">
+        <?= e(__t('aufgelöst', 'resolved')) ?>: <?= $saasAufloesbar ?>/<?= count($links) ?></span>
+    <span class="ch-badge ch-badge--<?= $saasFlag['enabled'] ? 'ok' : 'storniert' ?>">
+        Nextcloud-Flag: <?= $saasFlag['enabled'] ? 'on' : 'off' ?> (<?= e($saasFlag['source']) ?>)</span>
 </p>
 
 <?php // Rev. 81: quick access — configure the URLs (mgmt) / open the portal registry (LDAP accounts). ?>

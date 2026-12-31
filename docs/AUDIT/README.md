@@ -16,9 +16,11 @@
 
 | Surface | URL | Notes |
 |---|---|---|
+| Public website | http://localhost:8081 | customer pages + public display API (`api_public_display`) |
 | Management Center | http://localhost:8098 | `CINEHAUS_APP_MODE=admin`; login `super_admin` (LDAP) |
 | CinemaControl Center | http://localhost:8100 | standalone dark shell |
 | POS / Kassensystem | http://localhost:8099 | kiosk routes only |
+| Kino-Display | http://localhost:8101 | pairs via 6-char code; ads rotation + offline M7 |
 
 ## Usage
 

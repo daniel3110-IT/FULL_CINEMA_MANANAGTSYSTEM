@@ -10,6 +10,7 @@ declare(strict_types=1);
 requireRolle('mitarbeiter');
 require_once __DIR__ . '/../includes/external_links.php';
 require_once __DIR__ . '/../includes/externe_portale.php';   // Rev. 81: ist_ldap_benutzer()
+require_once __DIR__ . '/../includes/integrations.php';   // Phase II S2-008: status card data
 
 $links = externe_links_fuer_mich();
 

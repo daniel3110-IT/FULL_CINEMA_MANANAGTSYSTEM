@@ -31,7 +31,7 @@ Git commands; production stays AI-free; FinOps 85/12/3 routing applies.
 
 ### [02_Architecture_and_SystemDesign](02_Architecture_and_SystemDesign) — system design & blueprints
 - [01_high_level_architecture.md](02_Architecture_and_SystemDesign/01_high_level_architecture.md) — C4-style overview, request lifecycle
-- [site_and_facility/](../../site_and_facility/README.md) — site & facility (master plan, rooms, LDAP, plans; interactive map, visitor/employee view)
+- [site_and_facility/](../../reference/site_and_facility/README.md) — site & facility (master plan, rooms, LDAP, plans; interactive map, visitor/employee view)
 - *Multi-tenancy removed in Rev. 57* (single-tenant since then; `Mandant` is gone). B2B customers use `Organization` (Rev. 85). The former `02_saas_multi_tenancy.md` no longer exists.
 - [03_tech_stack_and_adr.md](02_Architecture_and_SystemDesign/03_tech_stack_and_adr.md) — stack matrix, ADR-001…008
 - [04_integration_architecture.md](02_Architecture_and_SystemDesign/04_integration_architecture.md) — flags, links, simulator, webhooks
