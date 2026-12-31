@@ -156,7 +156,10 @@ function mgmt_meganav_build(array $categories, string $active): array
     }
     $rechtMap = seiten_recht_map();
     $istMgmt = hat_rolle('mgmt');
-    $staffFrei = ['my_account', 'admin_launcher', 'employee_profile', 'facility_map', 'gallery_vector_map'];
+    // Rev. 116: gallery_vector_map is NOT staff-free anymore — the Inhalte &
+    // Marketing entry belongs to the content area (gallery.manage). Plain staff
+    // use Start & Live → Lageplan & Grundrisse (facility_map).
+    $staffFrei = ['my_account', 'admin_launcher', 'employee_profile', 'facility_map'];
     $personal = function_exists('ist_personal') && ist_personal();
 
     // Rev. 115: shared group builder (RBAC visibility + active detection) —

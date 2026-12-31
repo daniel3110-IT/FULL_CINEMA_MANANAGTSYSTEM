@@ -42,6 +42,35 @@
 | F-033 | Seat-hold stress gate | Concurrency test: two buyers, one seat — exactly one wins | QA | – | P1 | S |
 | F-034 | POS metrics export | Daily POS metrics CSV/API for accounting + dashboard | POS | pos.use | P2 | S |
 
+## Umbrella Feature F-035 — Gastronomie Management Control Center (integrated extension)
+
+> Added 2026-12-31 · implemented in Rev. 120 inside `app/modules/restaurant/` (module version 1.1.0, routes 3 → 7)
+
+| Aspect | Implementation |
+|---|---|
+| Module | `app/modules/restaurant/` — integrated sub-application (no separate `gastronomy_management` module) |
+| Routes | `admin_gastro_control` (HTML), `gastro_kds_api`, `gastro_inventory_api`, `gastro_pos_handoff_api` (JSON) |
+| Permissions | `gastro.manage` (ops page + KDS), `gastro.admin` (inventory/costing), `pos.use` (POS handover) |
+| Tables | `gastro_orders`, `gastro_recipes`, `gastro_stock` + guarded ALTERs (`table_reservations.table_state`, `bar_preorders.pickup_code`, `menu_items.cost_price/margin_pct`) |
+| Roll-up | F-001 (KDS snack ingestion), F-007 (TSE stays in POS), F-013/F-018 (stock alerts), F-019 (KDS-lite), F-020 (bar pickup), F-021 (table → POS bill, split/merge), F-022 (tips stay in POS), F-023 (recipe costing) |
+| Entry point | Management Center → Gastronomie & Shop → "Gastronomie Steuerung" (mega-nav, `requires: gastro.manage`) + route `?seite=admin_gastro_control`; the launcher tile inside Services & Launcher → Interne Dienste & Apps was removed per client order (2026-12-31) |
+| Guard | `module_enabled('restaurant')` / `module_enabled('bar')` — fail-safe when `bar` is off; POS unaffected when `restaurant` is off |
+| Docs | `docs/features/rev120-gastronomy-management/README.md` |
+
+## Feature F-036 — Gastronomie Management Refinements (additive, Rev. 121)
+
+> Added 2026-12-31 · additive refinement of F-035 inside `app/modules/restaurant/`
+
+| Aspect | Implementation |
+|---|---|
+| Floor ergonomics | area/state quick-filters, elapsed time + guest badges, table notes, split/merge preparation (`split_count`), open-order count |
+| KDS / BarPreorder | elapsed-time + aging indicators, rush flagging (`kds_rush`, priority 99), instant counter-order ingestion (unchanged) |
+| Inventory / POS | recipe line count, margin warnings (< 30 %), stock severity (critical/low), `stock_warnings` in POS handover |
+| Telemetry | CinemaControlSystem-style header counters: table states, KDS open/ready, pending bar pickups, low-stock |
+| Schema | `table_reservations.split_count` + 2 indexes (guarded root DDL) |
+| Dev/Test sim | `dev_and_test/simulations/gastro_sim_runner.php` (+ scenarios): table life cycle, KDS/bar orders, inventory depletion — env-guarded, no container |
+| Docs | `docs/features/rev121-gastro-refinements/README.md` |
+
 ## Delivery guardrails
 - Each item runs the full vertical-slice loop (`workflows/05-vertical-slice-protocol.md`): analyze → specify → plan → implement → unit → integration → layout → regression.
 - No new runtime dependencies (no framework/Composer/npm/CDN); payments stay behind the adapter abstraction; DB code via `pdo()->prepare()`.

@@ -63,4 +63,23 @@ $simAktiv = integration_enabled('sim_cinema_control')
 // Rev. 112: event budget — max simulation events (functions) per cycle.
 $simMaxEvents = sim_controller_max_events();
 
+// Rev. 122: Container-Status (formerly the separate admin_containers page) is
+// integrated here — read-only host Docker proxy snapshot, fail-safe when the
+// proxy is not configured or unreachable.
+require_once __DIR__ . '/../includes/docker_client.php';
+$containerClient = new DockerProxyClient();
+$containerProxyConfigured = $containerClient->isConfigured();
+$containerReport = $containerProxyConfigured
+    ? $containerClient->containers()
+    : ['ok' => false, 'data' => [], 'error' => ''];
+$containerProxyOk = (bool)($containerReport['ok'] ?? false);
+$containerProxyError = (string)($containerReport['error'] ?? '');
+$containerZiele = is_array($containerReport['data']['targets'] ?? null)
+    ? $containerReport['data']['targets']
+    : [];
+$containerStatusLabel = [
+    'running' => 'Running', 'stopped' => 'Stopped', 'unhealthy' => 'Unhealthy',
+    'partial' => 'Partial', 'not_found' => 'Not found', 'unknown' => 'Unknown',
+];
+
 $renderView = true;

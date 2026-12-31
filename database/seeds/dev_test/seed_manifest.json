@@ -26,8 +26,12 @@
       "database/seeds/dev_test/sql/01_seed_accounts.sql",
       "database/seeds/dev_test/sql/02_seed_bulk.sql",
       "database/seeds/dev_test/sql/08_seed_media_and_test.sql",
-      "database/seeds/dev_test/sql/10_seed_film_expansion.sql"
+      "database/seeds/dev_test/sql/10_seed_film_expansion.sql",
+      "database/seeds/dev_test/sql/30_seed_halls.sql"
     ],
+    "id_bands": {
+      "database/seeds/dev_test/sql/30_seed_halls.sql": "halls hall_id 1-9 (Rev. F069 demo halls + seats + screenings)"
+    },
     "prerequisite": [
       "app/sql/00_setup_db_and_users.sql",
       "app/sql/cinehausdb.sql"

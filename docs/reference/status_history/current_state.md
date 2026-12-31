@@ -1,5 +1,12 @@
 # current_state.md — CINEHAUS project status (Rev. 112, 2026-12-28)
 
+> **Rev. F069 delta (2026-12-31):** Dynamic hall & venue management — `halls` table expanded
+> (code, venue_type, seating_mode, total_capacity, capabilities JSON, default_cleaning_buffer_minutes,
+> status, sort_order); zero hardcoded halls in the production schema (demo seeds moved to
+> `database/seeds/dev_test/sql/30_seed_halls.sql`); new route `admin_halls` (perm `halls.manage`)
+> with CRUD console; F-039 schedule lanes + buffer-aware overlap checks + F-036 capacity denominator
+> now read the live `halls` table. Report: `../completed/requirements/requirement_rev123_hall_venue_management/`.
+>
 > **Rev. 112 delta (2026-12-28):** AI Media Toolbox (`docs/toolbox/ai_toolbox/`), Admin Suite → Management
 > relabel, POS & Display 1:n registries (`admin_pos_registry`, `admin_display_registry`), poster lifecycle
 > (`app/media/movies/placeholderposter/` + `backfill_posters.php`), simulation state engine

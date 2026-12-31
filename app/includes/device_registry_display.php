@@ -210,3 +210,20 @@ function master_config_assigned_displays(int $masterId): array
         $stmt->fetchAll(PDO::FETCH_ASSOC)
     );
 }
+
+/**
+ * Rev. 122: delete a single pending pairing request by registration key.
+ * Only rows with status = 'pending' are touched (registered devices keep
+ * their delete action in the registered-devices list).
+ */
+function device_delete_pending_by_key(string $key): bool
+{
+    $key = trim($key);
+    if ($key === '') {
+        return false;
+    }
+    $stmt = pdo()->prepare("DELETE FROM devices WHERE registration_key = ? AND status = 'pending'");
+    $stmt->execute([$key]);
+    return $stmt->rowCount() > 0;
+}
+

@@ -72,8 +72,11 @@ function seiten_recht_map(): array
         // Rev. 48 (M1): photo gallery CRUD (mgmt) – new permission key, fail-closed
         'admin_gallery'      => 'gallery.manage',
         // Rev. 103: Galerie subcategories (Vector Map, VectorCraft, PhotoCraft).
-        // Rev. 108+: gallery_vector_map is the unified staff map (every employee,
-        // controller guard requireRolle('mitarbeiter')) — no gallery.manage mapping.
+        // Rev. 108+: gallery_vector_map was the unified staff map (no mapping).
+        // Rev. 116: it is the "Marketing → Inhalte → Galerie: Lageplan" route
+        // again (gallery.manage); the every-employee map is Start & Live →
+        // facility_map (unmapped here, controller guard requireRolle('mitarbeiter')).
+        'gallery_vector_map'   => 'gallery.manage',
         'gallery_vectorcraft'  => 'gallery.manage',
         'gallery_photocraft'   => 'gallery.manage',
         'admin_films_archive' => 'films.manage',
@@ -91,6 +94,11 @@ function seiten_recht_map(): array
         'admin_restaurant'    => 'restaurant.manage',  // Rev. 84 (S2c): gastronomy & restaurant mgmt
         'admin_bar'           => 'bar.manage',         // Rev. 84 (S3c): bar & lounge management
         'admin_floors'        => 'floors.view',        // Rev. 84 (S5d): operations board
+        // Rev. 120 (F-035): Gastronomie Management Control Center extension.
+        'admin_gastro_control'   => 'gastro.manage',   // floor / KDS / pickup control center
+        'gastro_kds_api'         => 'gastro.manage',   // KDS-lite JSON queue
+        'gastro_inventory_api'   => 'gastro.admin',    // recipes, stock & costing master data
+        'gastro_pos_handoff_api' => 'pos.use',         // table -> POS quick-basket handover
         'admin_talk'          => 'talk.use',           // Rev. 84 (S6b): Nextcloud Talk rooms
         'admin_ai_chat'       => 'ai.manage',          // Rev. 84 (S6d): management AI (mgmt only)
         'admin_setup'         => 'system.manage',   // Rev. 83 (S21): operator setup wizard
@@ -144,6 +152,8 @@ function seiten_recht_map(): array
         // Rev. 114: Device Registration + Display Configurator (fail-closed).
         'admin_device_registration' => 'devices.manage',
         'admin_display_config'      => 'displays.configure',
+        // Rev. F069: dynamic hall & venue management (fail-closed, halls.manage).
+        'admin_halls'               => 'halls.manage',
     ];
 }
 

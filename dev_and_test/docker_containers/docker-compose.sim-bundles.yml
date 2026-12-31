@@ -209,3 +209,24 @@ services:
     ports:
       - "127.0.0.1:8184:8084"
       - "127.0.0.1:2525:2525"
+
+  # 11) gastro (3 functions — Gastronomie Management simulator, Rev. 122)
+  #    Uses the shared sim_bundle image + its CMD healthcheck on SIM_HEALTH_PORT
+  #    (wget http://127.0.0.1:9035/health) — the cmd socket/health probe.
+  sim-bundle-gastro:
+    <<: *bundle-base
+    container_name: sim-bundle-gastro
+    environment:
+      SIM_BUNDLE: sim-bundle-gastro
+      SIM_GROUP: gastro
+      SIM_BUNDLE_FUNCTIONS: sim-gastro-floor,sim-gastro-kds,sim-gastro-stock
+      SIM_BUNDLE_PORTS: "9035,9036,9037"
+      SIM_HEALTH_PORT: "9035"
+    networks:
+      ch_integration:
+        aliases: [sim-gastro-floor, sim-gastro-kds, sim-gastro-stock]
+    ports:
+      - "127.0.0.1:9035:9035"
+      - "127.0.0.1:9036:9036"
+      - "127.0.0.1:9037:9037"
+

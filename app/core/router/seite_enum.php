@@ -2,7 +2,7 @@
 
 /**
  * Route enum Seite — Phase II router split (S1-005, extracted from index.php).
- * Backed enum: every routable page (136 cases). HTML titles live in route_metadata.php.
+ * Backed enum: every routable page (140 cases). HTML titles live in route_metadata.php.
  */
 
 declare(strict_types=1);
@@ -145,6 +145,11 @@ enum Seite: string
     case AdminRestaurant      = 'admin_restaurant';
     case AdminBar             = 'admin_bar';
     case AdminFloors          = 'admin_floors';
+    // Rev. 120 (F-035): Gastronomie Management Control Center extension.
+    case AdminGastroControl   = 'admin_gastro_control';
+    case GastroKdsApi         = 'gastro_kds_api';
+    case GastroInventoryApi   = 'gastro_inventory_api';
+    case GastroPosHandoffApi  = 'gastro_pos_handoff_api';
     // Rev. 84 (S6): Nextcloud Talk page + management AI chat (internal mgmt).
     case AdminTalk            = 'admin_talk';
     case AdminAiChat          = 'admin_ai_chat';
@@ -209,6 +214,8 @@ enum Seite: string
     // Rev. 114: Device Registration (System & Infrastruktur) + Display Configurator.
     case AdminDeviceRegistration = 'admin_device_registration';
     case AdminDisplayConfig      = 'admin_display_config';
+    // Rev. F069: dynamic hall & venue management (CRUD, status, sort_order lanes).
+    case AdminHalls              = 'admin_halls';
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).

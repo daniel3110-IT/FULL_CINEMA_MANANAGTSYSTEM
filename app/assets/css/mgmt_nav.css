@@ -36,6 +36,15 @@ body:has(.ch-meganav) {
     padding: 0 1rem;
 }
 
+/* Rev. 116: inside the viewport-height panel shell (.ch-container--panel is a
+   flex column with height:100dvh-header + overflow:hidden; the workspace
+   scrolls inside .ch-panel-content) the mega-nav is a fixed flex child above
+   the workspace. The sticky top:54px offset is relative to that scrollport and
+   pushed the bar down OVER the page content (sub-nav buttons appeared covered). */
+.ch-container--panel .ch-meganav {
+    position: static;
+}
+
 .ch-meganav__burger {
     display: none;
     align-items: center;
@@ -156,6 +165,15 @@ body:has(.ch-meganav) {
     text-decoration: none;
     color: inherit;
     white-space: nowrap;
+}
+
+/* Rev. 120: long labels (e.g. "Kassensystem (POS-Terminal) Registrierung")
+   must not squeeze the icon to zero width — the icon keeps its size
+   (flex-shrink:0 via .ch-icon) and the label truncates with an ellipsis. */
+.ch-meganav__link > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ch-meganav__link:hover,

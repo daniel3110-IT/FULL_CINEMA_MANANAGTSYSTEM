@@ -787,6 +787,28 @@
       "functions": [
         "cinehaus-sim-mail"
       ]
+    },
+    {
+      "id": "sim-bundle-gastro",
+      "label": "Sim bundle · gastro",
+      "description": "3 functions: sim-gastro-floor, sim-gastro-kds, sim-gastro-stock",
+      "group": "simulation",
+      "subgroup": "sim_bundle",
+      "stack": "sim",
+      "project": "cinemagsys-dev",
+      "compose_file": "docker-compose.sim-bundles.yml",
+      "container_name": "sim-bundle-gastro",
+      "profile": "sim",
+      "tier": "tool",
+      "default_on": false,
+      "ram_mb": 64,
+      "endpoint": "localhost:9035",
+      "image": "build ../services/sim_bundle",
+      "functions": [
+        "sim-gastro-floor",
+        "sim-gastro-kds",
+        "sim-gastro-stock"
+      ]
     }
   ]
 }

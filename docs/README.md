@@ -85,6 +85,9 @@ updated architecture → [`architecture/high-level-architecture.md`](architectur
 | Cinema asset generation pipeline: ComfyUI / PhotoCraft / VectorCraft / PDFCraft (Rev. 99) | [`toolbox/pipelines/comfyui-asset-spec.md`](toolbox/pipelines/comfyui-asset-spec.md) |
 | Asset generation routes, fallbacks & ComfyUI recovery (Rev. 99) | [`toolbox/pipelines/README.md`](toolbox/pipelines/README.md) |
 | 2D vector floor plan & interactive seat-map blueprint spec (Rev. 104) | [`archive/architecture_v2/09_vector_floorplan_spec/README.md`](archive/architecture_v2/09_vector_floorplan_spec/README.md) |
+| Gastronomie Management Control Center (Rev. 120, F-035 — module `restaurant`, KDS/inventory/POS handoff) | [`features/rev120-gastronomy-management/README.md`](features/rev120-gastronomy-management/README.md) |
+| Gastronomie Management refinements + Dev/Test simulation (Rev. 121, F-036) | [`features/rev121-gastro-refinements/README.md`](features/rev121-gastro-refinements/README.md) |
+| Dynamic Hall & Venue Management (Rev. F069, P1) + F-039/F-036 wiring | [`completed/requirements/requirement_rev123_hall_venue_management/completion_report.md`](completed/requirements/requirement_rev123_hall_venue_management/completion_report.md) |
 
 ---
 

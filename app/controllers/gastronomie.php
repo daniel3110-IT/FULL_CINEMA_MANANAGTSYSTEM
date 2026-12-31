@@ -89,7 +89,12 @@ $gastroKatalog = gastro_catalog_load('restaurant');
 $gastroKatalog = gastro_catalog_merge_beverages($gastroKatalog);
 // Rev. 100: the complete "Snacks & Getränke" catalog (snacks scope) is merged
 // into the restaurant menu too — all snacks & drinks are orderable here.
-$gastroKatalog = gastro_catalog_merge_snacks($gastroKatalog);
+// Rev. 116: popcorn/nachos, sweets & ice cream and value menus stay on the
+// snacks page — the restaurant page only inherits the drinks.
+$gastroKatalog = gastro_catalog_merge_snacks(
+    $gastroKatalog,
+    ['popcorn_nachos', 'suesswaren_eis', 'kino_sparmenues']
+);
 $gastroPills   = gastro_scope_pills('restaurant');
 
 // Rev. 98: In-Seat Dining (Halls 11–15) — in-seat dishes + shared bar drinks.

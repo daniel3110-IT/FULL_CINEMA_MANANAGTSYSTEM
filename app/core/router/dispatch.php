@@ -213,6 +213,15 @@ if ($gueltig && $roh === 'admin_craft') {
     exit;
 }
 
+// Rev. 120 (F-035): Gastronomie Management JSON APIs (KDS / inventory / POS
+// handoff) — dispatched before the layout so the responses are pure JSON.
+// The RBAC checks (gastro.manage / gastro.admin / pos.use) run inside the
+// module controllers.
+if ($gueltig && in_array($roh, ['gastro_kds_api', 'gastro_inventory_api', 'gastro_pos_handoff_api'], true)) {
+    include $appRoot . '/pages/' . $roh . '.php';
+    exit;
+}
+
 // Navigation im Header anzeigen; reine Teilseiten brauchen kein eigenes Layout.
 $navigation = true;
 
@@ -266,6 +275,7 @@ $adminShellRoutes = [
     'admin_restaurant',   // Rev. 84 (S2c): gastronomy & restaurant management
     'admin_bar',   // Rev. 84 (S3c): bar & lounge management
     'admin_floors',   // Rev. 84 (S5d): multi-floor & zone operations board
+    'admin_gastro_control',   // Rev. 120 (F-035): Gastronomie Management Control Center
     'admin_talk',   // Rev. 84 (S6b): Nextcloud Talk rooms (optional integration)
     'admin_ai_chat',   // Rev. 84 (S6d): embedded management AI chat (mgmt-only)
     // Rev. 89: Management Center modules in the unified panel shell.
@@ -289,6 +299,8 @@ $adminShellRoutes = [
     'admin_module_config',
     // Rev. 114: Device Registration + Display Configurator in the panel shell.
     'admin_device_registration', 'admin_display_config',
+    // Rev. F069: dynamic hall & venue management (halls.manage).
+    'admin_halls',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

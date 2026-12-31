@@ -7,13 +7,15 @@
  * Data: room registry (includes/gallery_rooms.php), live staff counts per
  * role (best-effort) and the static SVG floor plans (EG/OG) under
  * assets/img/vector/. Output: views/gallery_vector_map.php.
- * Access: every employee (role mitarbeiter) — unified map used by Gallery →
- * Lageplan (Vector Map) and Start & Übersicht (Rev. 108+).
+ * Access: Rev. 116 — content/gallery permission (gallery.manage), like its
+ * siblings gallery_vectorcraft / gallery_photocraft; the every-employee map is
+ * Start & Live → facility_map ("Lageplan & Grundrisse").
  */
 
 declare(strict_types=1);
 
 requireRolle('mitarbeiter');
+requireRecht('gallery.manage');
 
 require_once __DIR__ . '/../includes/gallery_rooms.php';
 

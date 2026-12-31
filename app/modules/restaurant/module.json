@@ -1,10 +1,19 @@
 {
   "key": "restaurant",
-  "display_name": "Restaurant & Menu",
-  "description": "Table reservations, menu plans and kitchen workflows.",
-  "version": "1.0.0",
+  "display_name": "Gastronomie Management",
+  "description": "Table reservations, menu plans, KDS-lite operations, inventory costing, bar pickup and POS handoff.",
+  "version": "1.1.0",
   "default_active": true,
   "requires": [],
-  "routes": ["gastronomie", "admin_restaurant", "admin_floors"],
+  "routes": [
+    "gastronomie",
+    "admin_restaurant",
+    "admin_floors",
+    "admin_gastro_control",
+    "gastro_kds_api",
+    "gastro_inventory_api",
+    "gastro_pos_handoff_api"
+  ],
+  "permissions": ["gastro.manage", "gastro.admin", "pos.use"],
   "author": "CINEHAUS"
 }

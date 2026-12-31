@@ -38,6 +38,7 @@
   height: 1.2em;
   vertical-align: -0.2em;
   fill: none;
+  flex-shrink: 0;   /* Rev. 120: icons never collapse in flex rows (e.g. mega-nav) */
 }
 
 /* --- Titel-Hierarchie -------------------------------------------------- */

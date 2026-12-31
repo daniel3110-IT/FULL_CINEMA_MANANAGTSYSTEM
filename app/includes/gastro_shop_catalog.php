@@ -48,17 +48,20 @@ function gastro_category_icon(string $scope, string $key): string
         ],
         'bar' => [
             'signature' => 'cocktail', 'klassische_cocktails' => 'cocktail',
-            'weine_champagner' => 'gem', 'alkoholfreie_drinks' => 'drink', 'bar_snacks' => 'popcorn',
+            'weine_champagner' => 'wine', 'alkoholfreie_drinks' => 'drink', 'bar_snacks' => 'popcorn',
         ],
         'snacks' => [
-            'popcorn_nachos' => 'popcorn', 'suesswaren_eis' => 'gem',
-            'softdrinks_wasser' => 'drink', 'bier_cider' => 'drink', 'kino_sparmenues' => 'ticket',
+            'popcorn_nachos' => 'popcorn', 'suesswaren_eis' => 'icecream',
+            'softdrinks_wasser' => 'bottle', 'bier_cider' => 'beer', 'kino_sparmenues' => 'ticket',
         ],
         'shop' => gastro_shop_category_icons(),
     ];
     // Rev. 99: merged shared Bar groups resolve via the bar map on every scope
     // (restaurant/snacks show cocktail/gem/drink — no placeholder 'info').
-    return $map[$scope][$key] ?? $map['bar'][$key] ?? 'info';
+    // Rev. 116: merged snack groups resolve via the snacks map too (bottle/beer
+    // on the restaurant page — no placeholder 'info'); champagne & ice cream get
+    // their own luxury icons (wine/icecream).
+    return $map[$scope][$key] ?? $map['bar'][$key] ?? $map['snacks'][$key] ?? 'info';
 }
 
 /**
@@ -227,13 +230,16 @@ function gastro_shop_enrich_catalog(array $katalog): array
  * non-beverage bar snacks) to another catalog — the restaurant page merges
  * them so food AND shared bar beverages are browsable there, while the bar
  * page itself stays drinks-only (no restaurant food ordering controls).
+ * Rev. 116: optional $exclude skips category keys (the snacks page keeps only
+ * the alcohol-free bar drinks — cocktails & champagne stay on the bar page).
  */
-function gastro_catalog_merge_beverages(array $katalog): array
+function gastro_catalog_merge_beverages(array $katalog, array $exclude = []): array
 {
     $bar = gastro_catalog_load('bar');
     $extra = [];
     foreach ((array)($bar['categories'] ?? []) as $gruppe) {
-        if ((string)($gruppe['key'] ?? '') === 'bar_snacks') {
+        $key = (string)($gruppe['key'] ?? '');
+        if ($key === 'bar_snacks' || in_array($key, $exclude, true)) {
             continue;
         }
         $gruppe['shared'] = true;
@@ -250,12 +256,18 @@ function gastro_catalog_merge_beverages(array $katalog): array
  * into another catalog. The restaurant and bar pages call this so every snack
  * and drink item is orderable from the "Restaurant Bar & Lounge" menus, and
  * the POS uses the same snacks table as its single source of truth.
+ * Rev. 116: optional $exclude skips category keys (the restaurant page keeps
+ * only the drinks — popcorn, sweets and value menus stay on the snacks page).
  */
-function gastro_catalog_merge_snacks(array $katalog): array
+function gastro_catalog_merge_snacks(array $katalog, array $exclude = []): array
 {
     $snacks = gastro_catalog_load('snacks');
     $extra = [];
     foreach ((array)($snacks['categories'] ?? []) as $gruppe) {
+        $key = (string)($gruppe['key'] ?? '');
+        if ($key !== '' && in_array($key, $exclude, true)) {
+            continue;
+        }
         $gruppe['shared'] = true;
         $extra[] = $gruppe;
     }

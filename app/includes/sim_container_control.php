@@ -134,6 +134,56 @@ function sim_container_states(): array
 }
 
 /**
+ * Rev. 123: direct HTTP /health probe for one allowlisted simulator container.
+ * Fallback when neither the Docker CLI nor the host Docker proxy is reachable
+ * from the web container (e.g. admin-suite inside the dev stack). The shared
+ * Docker network (cinemagsys_integration) resolves the container names, so
+ * `http://<container>:<port>/health` answers the sim_bundle JSON snapshot.
+ * Never throws; short timeouts (1 s connect / 2 s total per candidate).
+ *
+ * @return array{ok:bool,probed_url:string,events:int,last_event:string,error:string}
+ */
+function sim_container_http_probe(string $key): array
+{
+    $meta = sim_container_resolve($key);
+    $port = $meta !== null ? (string)($meta['port'] ?? '') : '';
+    if ($port === '' || preg_match('/^\d+$/', $port) !== 1 || !function_exists('curl_init')) {
+        return ['ok' => false, 'probed_url' => '', 'events' => 0, 'last_event' => '', 'error' => 'no probe'];
+    }
+    $candidates = [
+        'http://' . $key . ':' . $port . '/health',
+        'http://127.0.0.1:' . $port . '/health',
+    ];
+    foreach ($candidates as $url) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 1,
+            CURLOPT_TIMEOUT        => 2,
+        ]);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($raw !== false && $code >= 200 && $code < 300) {
+            $json = json_decode((string)$raw, true);
+            return [
+                'ok'         => true,
+                'probed_url' => $url,
+                'events'     => is_array($json) ? (int)($json['events'] ?? 0) : 0,
+                'last_event' => is_array($json) ? (string)($json['last_event'] ?? '') : '',
+                'error'      => '',
+            ];
+        }
+    }
+    return [
+        'ok'         => false,
+        'probed_url' => $candidates[0],
+        'events'     => 0,
+        'last_event' => '',
+        'error'      => 'unreachable',
+    ];
+}
+
+/**
  * Status of one allowlisted container (badge: running|stopped|starting|error).
  *
  * @return array<string,mixed>
@@ -155,14 +205,25 @@ function sim_container_status(string $key): array
     } elseif ($state === 'dead') {
         $badge = 'error';
     }
+    // Rev. 123: Docker CLI unavailable (web container without docker socket) —
+    // fall back to the direct HTTP /health probe over the shared Docker network.
+    $httpProbe = null;
+    if (!$states['ok'] && $state === 'unknown') {
+        $httpProbe = sim_container_http_probe($key);
+        if ($httpProbe['ok']) {
+            $state = 'running (HTTP)';
+            $badge = 'running';
+        }
+    }
     return [
-        'ok'        => true,
-        'meta'      => $meta,
-        'state'     => $state,
-        'badge'     => $badge,
-        'uptime'    => (string)($info['running_for'] ?? ''),
-        'ports'     => (string)($info['ports'] ?? ''),
-        'docker_ok' => $states['ok'],
+        'ok'         => true,
+        'meta'       => $meta,
+        'state'      => $state,
+        'badge'      => $badge,
+        'uptime'     => (string)($info['running_for'] ?? ''),
+        'ports'      => (string)($info['ports'] ?? ''),
+        'docker_ok'  => $states['ok'],
+        'http_probe' => $httpProbe,
     ];
 }
 

@@ -42,6 +42,13 @@ endif; ?>
 
 <?= ch_page_feedback([], implode(' · ', $fehler), implode(' · ', $erfolg)) ?>
 
+<?php if ($saete === []) : // Rev. F069: empty state — zero halls (two-mode-init). ?>
+<section class="ch-empty-state ch-card">
+    <p><?= e(__t('Keine Säle konfiguriert – der Spielplan benötigt mindestens einen Saal.', 'No halls configured – the schedule requires at least one hall.')) ?>
+    <?php if (hat_recht('halls.manage') || hat_rolle('mgmt')) : ?><a class="ch-btn ch-btn--primary" href="<?= e(seite('admin_halls')) ?>"><?= e(__t('Säle verwalten', 'Manage halls')) ?></a><?php endif; ?></p>
+</section>
+<?php endif; ?>
+
 <?php // Rev. 97: 1-year schedule generator — all halls, active + archive films. ?>
 <form class="ch-filterbar" method="post" action="<?= e(seite('admin_schedule')) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -166,7 +173,8 @@ endif; ?>
                          } ?>)</option>
                 <?php endforeach; ?>
             </select></div>
-        <div class="ch-field"><label class="ch-label"><?= e(__t('Special/Deal (optional)', 'Special/deal (optional)')) ?></label>
+        <div class="ch-field"><label class="ch-label">
+            <?= e(__t('Special/Deal (optional)', 'Special/deal (optional)')) ?></label>
             <select class="ch-input" name="id_special">
                 <option value="0"><?= e(__t('– ohne –', '– none –')) ?></option>
                 <?php foreach ($specials as $sp) : ?>
@@ -181,7 +189,8 @@ endif; ?>
             <input class="ch-input" type="date" name="datum" required></div>
         <div class="ch-field"><label class="ch-label"><?= e(__t('Uhrzeit', 'Time')) ?></label>
             <input class="ch-input" type="time" name="uhrzeit" required></div>
-        <button class="ch-btn ch-btn--primary" type="submit"><?= icon('plus') ?><?= e(__t('Im Kinoplan anlegen', 'Create in cinema schedule')) ?></button>
+        <button class="ch-btn ch-btn--primary" type="submit"><?= icon('plus') ?>
+            <?= e(__t('Im Kinoplan anlegen', 'Create in cinema schedule')) ?></button>
     </form>
 </section>
 

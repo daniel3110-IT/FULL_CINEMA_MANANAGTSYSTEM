@@ -25,6 +25,11 @@ return [
         'gastronomie',
         'admin_restaurant',
         'admin_floors',
+        // Rev. 120 (F-035): Gastronomie Management Control Center extension.
+        'admin_gastro_control',
+        'gastro_kds_api',
+        'gastro_inventory_api',
+        'gastro_pos_handoff_api',
     ],
     'bar' => [
         'bar',

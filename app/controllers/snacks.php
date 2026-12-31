@@ -15,7 +15,12 @@ require_once __DIR__ . '/../includes/gastro_catalog.php';
 $gastroKatalog   = gastro_catalog_load('snacks');
 // Rev. 99: shared Bar & Lounge beverage groups are merged into the snacks page
 // (single source of truth — same pattern as the restaurant page, Rev. 98).
-$gastroKatalog   = gastro_catalog_merge_beverages($gastroKatalog);
+// Rev. 116: cocktails & champagne stay on the bar page — the snacks page only
+// inherits the alcohol-free bar drinks.
+$gastroKatalog   = gastro_catalog_merge_beverages(
+    $gastroKatalog,
+    ['signature', 'klassische_cocktails', 'weine_champagner']
+);
 $gastroPills     = gastro_scope_pills('snacks');
 $snackThekeOffen = konfiguration('gastro_snacks_counter_open', '1') === '1';
 

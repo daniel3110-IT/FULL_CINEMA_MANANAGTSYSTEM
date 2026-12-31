@@ -295,3 +295,7 @@ $mainKlasse = 'ch-container'
     // Rev. 91: login page — flex-centres the login card in the viewport area below the nav.
     . ($aktivRoute === 'login' ? ' ch-login-page' : '');
 ?>
+<?php // Rev. 116: the <main> opener was missing — without it the page container
+      // (.ch-container), the skip-link target (#inhalt) and the login centring
+      // (.ch-login-page) never applied; footer.php already closes </main>. ?>
+<main class="<?= e($mainKlasse) ?>" id="inhalt">

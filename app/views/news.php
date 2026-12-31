@@ -43,44 +43,55 @@ declare(strict_types=1);
 
     <?php
     // Rev. 108: search & filter (keyword, category, date range).
+    // Rev. 116: collapsible via native details/summary (no JS) — stays open while
+    // filters are active so the applied filter values remain visible.
     $newsFilterActive = $newsSearchParam !== '' || $newsCategoryParam !== ''
         || $newsDateFrom !== '' || $newsDateTo !== '';
     ?>
-    <form class="ch-card ch-mb" method="get" action="index.php" role="search">
-        <input type="hidden" name="seite" value="news">
-        <div class="ch-form-grid">
-            <label class="ch-field">
-                <span><?= __t('Suche', 'Search') ?></span>
-                <input class="ch-input" type="search" name="search" maxlength="120"
-                       value="<?= e($newsSearchParam) ?>"
-                       placeholder="<?= e(__t('Stichwort, z. B. Premiere', 'Keyword, e.g. premiere')) ?>">
-            </label>
-            <label class="ch-field">
-                <span><?= __t('Kategorie', 'Category') ?></span>
-                <select class="ch-input" name="category">
-                    <option value=""><?= __t('Alle Kategorien', 'All categories') ?></option>
-                    <?php foreach ($validNewsCategories as $cat) : ?>
-                        <option value="<?= e($cat) ?>"
-                            <?= $newsCategoryParam === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label class="ch-field">
-                <span><?= __t('Von (Datum)', 'From (date)') ?></span>
-                <input class="ch-input" type="date" name="date_from" value="<?= e($newsDateFrom) ?>">
-            </label>
-            <label class="ch-field">
-                <span><?= __t('Bis (Datum)', 'To (date)') ?></span>
-                <input class="ch-input" type="date" name="date_to" value="<?= e($newsDateTo) ?>">
-            </label>
-        </div>
-        <p class="ch-mb">
-            <button class="ch-btn ch-btn--primary" type="submit"><?= __t('Suchen', 'Search') ?></button>
+    <details class="ch-card ch-mb"<?= $newsFilterActive ? ' open' : '' ?>>
+        <summary class="ch-card__title">
+            <?= icon('search') ?> <?= __t('Suche & Filter', 'Search & filters') ?>
             <?php if ($newsFilterActive) : ?>
-                <a class="ch-btn" href="<?= e(seite('news')) ?>"><?= __t('Filter zurücksetzen', 'Reset filters') ?></a>
+                <span class="ch-badge"><?= e(__t('Filter aktiv', 'Filters active')) ?></span>
             <?php endif; ?>
-        </p>
-    </form>
+        </summary>
+        <form method="get" action="index.php" role="search">
+            <input type="hidden" name="seite" value="news">
+            <div class="ch-form-grid">
+                <label class="ch-field">
+                    <span><?= __t('Suche', 'Search') ?></span>
+                    <input class="ch-input" type="search" name="search" maxlength="120"
+                           value="<?= e($newsSearchParam) ?>"
+                           placeholder="<?= e(__t('Stichwort, z. B. Premiere', 'Keyword, e.g. premiere')) ?>">
+                </label>
+                <label class="ch-field">
+                    <span><?= __t('Kategorie', 'Category') ?></span>
+                    <select class="ch-input" name="category">
+                        <option value=""><?= __t('Alle Kategorien', 'All categories') ?></option>
+                        <?php foreach ($validNewsCategories as $cat) : ?>
+                            <option value="<?= e($cat) ?>"
+                                <?= $newsCategoryParam === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="ch-field">
+                    <span><?= __t('Von (Datum)', 'From (date)') ?></span>
+                    <input class="ch-input" type="date" name="date_from" value="<?= e($newsDateFrom) ?>">
+                </label>
+                <label class="ch-field">
+                    <span><?= __t('Bis (Datum)', 'To (date)') ?></span>
+                    <input class="ch-input" type="date" name="date_to" value="<?= e($newsDateTo) ?>">
+                </label>
+            </div>
+            <p class="ch-mb">
+                <button class="ch-btn ch-btn--primary" type="submit"><?= __t('Suchen', 'Search') ?></button>
+                <?php if ($newsFilterActive) : ?>
+                    <a class="ch-btn" href="<?= e(seite('news')) ?>">
+                        <?= __t('Filter zurücksetzen', 'Reset filters') ?></a>
+                <?php endif; ?>
+            </p>
+        </form>
+    </details>
     <?php foreach ($newsErrors as $newsError) : ?>
         <div class="ch-alert ch-alert--error" role="alert"><?= e($newsError) ?></div>
     <?php endforeach; ?>

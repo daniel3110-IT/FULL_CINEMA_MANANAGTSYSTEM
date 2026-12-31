@@ -1,4 +1,4 @@
-# Future Roadmap 02 — Management, Admin & Analytics (F-035 … F-068)
+# Future Roadmap 02 — Management, Admin & Analytics (F-035 … F-069)
 
 > Part of the Phase I future roadmap (6 files, 200 specs) · 2026-12-30 · English only
 > Scope: Management Center :8098 — navigation, KPIs, operations consoles, admin UX framework
@@ -40,10 +40,17 @@
 | F-066 | Global admin search | Search films, members, reservations, invoices from topbar | Mgmt | mgmt | P2 | L |
 | F-067 | DE/EN coverage dashboard | Missing `__t()` keys + untranslated content pairs | Mgmt i18n | mgmt | P2 | S |
 | F-068 | Responsive admin drawer | Sidebar collapses to drawer < 1024px; tables become card rows < 640px | Admin UI | mgmt | P1 | M |
+| F-069 | Hall & venue manager | Dynamic CRUD for halls/lounges/venues, capacities, tech capabilities (2D/3D/IMAX/Atmos), cleaning buffers, active/maintenance/archived states; zero hardcoded dev halls | Mgmt schedule | halls.manage | P1 | M |
 
 ## Delivery guardrails
 - F-038 (shift console) is a Rev. 57 re-build: it ships as a new slice on the current English schema (`shifts` table naming TBD by schema review, F-146/F-147).
 - KPI widgets must compute live SQL (proof in `output_test/tefeanalys/REAL_VS_FAKE_DATA_AUDIT.md`); no hardcoded numbers.
 - Navigation follows `blueprints/frontend/admin-shell-panel.md`: router owns shell state, single `<h1>`, ≤7 items per group, permission-filtered server-side.
 - All admin UI redesigns strictly preserve the existing brand palette (`--ch-*` tokens, see `BLUEPRINT_MANAGEMENT_AND_ADMIN.md` §1).
+
+## F-069 dependency role (binding)
+- **F-039 (schedule drag&drop grid)** consumes the DB `halls` lanes: `WHERE status IN ('active','maintenance') ORDER BY sort_order` — zero fixed lane counts; `default_cleaning_buffer_minutes` is appended to every runtime/overlap calculation; maintenance blocks new bookings.
+- **F-041 (conflict detector)** consumes `capabilities` (format compatibility), `status` (maintenance/archived warnings) and `default_cleaning_buffer_minutes`; structured conflicts are exposed by `hall_check_conflicts()` (`app/includes/hall_manager.php`).
+- **F-036 (live KPI board)** consumes `SUM(total_capacity) WHERE status='active'` as the occupancy denominator via `hall_total_active_capacity()` — live SQL, zero hardcoded numbers.
+- **Two-mode init:** production clean install creates the `halls` table with ZERO rows; demo halls live only in `database/seeds/dev_test/sql/30_seed_halls.sql` (never imported in production).
 

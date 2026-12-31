@@ -47,3 +47,7 @@
 - Credentials remain fictional dev fixtures under `dev_and_test/credentials/`; real secrets live only in `.env`.
 - LDAP remains the single staff identity source (Rev. 87) — no local staff seeds return.
 
+
+
+
+es könne nsche tal anstsh nexcloun, Dolibarr , Invoice Ninja eingeste sein oder kar kein (ahcn ich dei finkt n in pro ungenun gbeötigt) , (den btacht man oin prod unbenun shcn ich unbeging ldp, oder es it nut das ldap dor deisdaetn sen , ade dun ich in pdat shcreiben kannst (sichehet) (es ist alaktuell al in dev und ets modeusn

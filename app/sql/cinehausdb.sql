@@ -167,16 +167,29 @@ INSERT IGNORE INTO `films`
  'Der dritte Teil der Pandora-Saga: neue Clans, neue Welten und ein Kampf um die Zukunft von Pandora. Premiere am 17.12.2026 – Vorab-Vorstellungen ab 12.12.', '3D', 'OV', '2026-12-17');
 
 -- ---------------------------------------------------------------------------
--- Hall (end state Rev. 20 – Frankfurt new-build: 9 halls named after colours;
---        3 large [Rot = 2D+3D, Blau, Violett = IMAX 2D+3D],
---        4 small [Grün/Gelb/Orange/Türkis], 2 luxury lounges [Gold/Platin])
+-- Hall (end state Rev. F069 – DYNAMIC venue management):
+--   Zero hardcoded halls: production clean install creates the table only.
+--   Demo halls (colour names Rev. 20) live in the Dev/Test seed bundle:
+--   database/seeds/dev_test/sql/30_seed_halls.sql (two-mode-init Mode B).
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `halls` (
   `hall_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name`    varchar(25) DEFAULT NULL,
+  `name`    varchar(64) DEFAULT NULL,
+  `code`    varchar(32) DEFAULT NULL,                    -- Rev. F069: unique slug
   `type`     enum('gross','klein','imax','lounge','club') NOT NULL DEFAULT 'klein',
+  `venue_type` enum('auditorium','lounge','open_air','studio','custom') NOT NULL DEFAULT 'auditorium',
+  `seating_mode` enum('assigned_seats','general_admission') NOT NULL DEFAULT 'assigned_seats',
+  `total_capacity` int(11) UNSIGNED NOT NULL DEFAULT 0,   -- Rev. F069: explicit capacity (KPI/F-041)
   `formats` enum('2D','2D+3D') NOT NULL DEFAULT '2D',   -- Rev. 20: 3D-Fähigkeit je halls (Rot + IMAX)
-  PRIMARY KEY (`hall_id`)
+  `capabilities` json DEFAULT NULL,                      -- Rev. F069: 2D/3D/IMAX/Atmos/35mm/OV/A11y
+  `default_cleaning_buffer_minutes` int(11) UNSIGNED NOT NULL DEFAULT 15,
+  `status` enum('active','maintenance','archived') NOT NULL DEFAULT 'active',
+  `sort_order` int(11) NOT NULL DEFAULT 0,               -- Rev. F069: F-039 lane order
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `notes` text DEFAULT NULL,
+  PRIMARY KEY (`hall_id`),
+  UNIQUE KEY `uq_halls_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add hall-type column / extend enum for legacy databases (idempotent):
@@ -196,36 +209,123 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- 9 halls (colour names, Rev. 20): IDs 1 (Rot), 2 (Blau), 7 (Violett = IMAX) large
--- (80 seats; Rot AND IMAX run 2D+3D), IDs 3–6 small (30 seats),
--- IDs 8–9 luxury lounges Gold/Platin (25 seats, events only).
-INSERT IGNORE INTO `halls` (`hall_id`, `name`, `type`) VALUES
-  (1, 'Rot', 'gross'),
-  (2, 'Blau', 'gross'),
-  (3, 'Grün', 'klein'),
-  (4, 'Gelb', 'klein'),
-  (5, 'Orange', 'klein'),
-  (6, 'Türkis', 'klein'),
-  (7, 'Violett', 'imax'),
-  (8, 'Gold', 'lounge'),
-  (9, 'Platin', 'lounge');
+-- Rev. F069: dynamic hall & venue columns for legacy databases (guarded,
+-- idempotent). Fresh installs already have every column via CREATE TABLE.
+-- F069-ALT-1
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'code') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `code` varchar(32) NULL AFTER `name`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Legacy databases: migrate existing halls 1–6 to colour names + correct types.
-UPDATE `halls` SET `name` = 'Rot',    `type` = 'gross' WHERE `hall_id` = 1;
-UPDATE `halls` SET `name` = 'Blau',   `type` = 'gross' WHERE `hall_id` = 2;
-UPDATE `halls` SET `name` = 'Grün',   `type` = 'klein' WHERE `hall_id` = 3;
-UPDATE `halls` SET `name` = 'Gelb',   `type` = 'klein' WHERE `hall_id` = 4;
-UPDATE `halls` SET `name` = 'Orange', `type` = 'klein' WHERE `hall_id` = 5;
-UPDATE `halls` SET `name` = 'Türkis', `type` = 'klein' WHERE `hall_id` = 6;
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'venue_type') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `venue_type` enum(''auditorium'',''lounge'',''open_air'',''studio'',''custom'') NOT NULL DEFAULT ''auditorium'' AFTER `type`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Rev. 20: type backfill for the special halls + 2D/3D capability (idempotent).
---   Hall 1 Rot:            large hall, additionally 3D-capable (2D + 3D)
---   Hall 7 Violett:        IMAX hall (large, 2D + 3D)
---   Halls 8/9 Gold/Platin: luxury lounges (25 recliner seats, events only)
-UPDATE `halls` SET `type` = 'imax'   WHERE `hall_id` = 7;
-UPDATE `halls` SET `type` = 'lounge' WHERE `hall_id` IN (8, 9);
-UPDATE `halls` SET `formats` = '2D+3D' WHERE `hall_id` IN (1, 7);
-UPDATE `halls` SET `formats` = '2D'    WHERE `hall_id` NOT IN (1, 7);
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'seating_mode') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `seating_mode` enum(''assigned_seats'',''general_admission'') NOT NULL DEFAULT ''assigned_seats'' AFTER `venue_type`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'total_capacity') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `total_capacity` int(11) UNSIGNED NOT NULL DEFAULT 0 AFTER `seating_mode`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'capabilities') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `capabilities` json DEFAULT NULL AFTER `formats`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'default_cleaning_buffer_minutes') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `default_cleaning_buffer_minutes` int(11) UNSIGNED NOT NULL DEFAULT 15 AFTER `capabilities`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'status') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `status` enum(''active'',''maintenance'',''archived'') NOT NULL DEFAULT ''active'' AFTER `default_cleaning_buffer_minutes`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'sort_order') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `sort_order` int(11) NOT NULL DEFAULT 0 AFTER `status`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'created_at') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `sort_order`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'updated_at') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'notes') = 0,
+  'ALTER TABLE `halls` ADD COLUMN `notes` text DEFAULT NULL AFTER `updated_at`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Widen name for dynamic venue names (e.g. "Hall 1 - Main").
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND COLUMN_NAME = 'name'
+     AND CHARACTER_MAXIMUM_LENGTH < 64) > 0,
+  'ALTER TABLE `halls` MODIFY `name` varchar(64) DEFAULT NULL',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Unique slug index for legacy databases.
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'halls' AND INDEX_NAME = 'uq_halls_code') = 0,
+  'ALTER TABLE `halls` ADD UNIQUE KEY `uq_halls_code` (`code`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Rev. F069: backfill new columns for LEGACY rows only (idempotent — touches
+-- zero/default values only). Fresh installs have zero rows: all UPDATEs no-op.
+UPDATE `halls` SET `total_capacity` = 80 WHERE `type` IN ('gross','imax') AND `total_capacity` = 0;
+UPDATE `halls` SET `total_capacity` = 30 WHERE `type` = 'klein'  AND `total_capacity` = 0;
+UPDATE `halls` SET `total_capacity` = 25 WHERE `type` = 'lounge' AND `total_capacity` = 0;
+UPDATE `halls` SET `total_capacity` = 40 WHERE `type` = 'club'   AND `total_capacity` = 0;
+UPDATE `halls` SET `venue_type` = 'lounge', `seating_mode` = 'general_admission'
+ WHERE `type` = 'lounge' AND `venue_type` = 'auditorium' AND `seating_mode` = 'assigned_seats';
+UPDATE `halls` SET `venue_type` = 'studio' WHERE `type` = 'club' AND `venue_type` = 'auditorium';
+UPDATE `halls` SET `capabilities` = JSON_ARRAY('2D','3D') WHERE `formats` = '2D+3D' AND `capabilities` IS NULL;
+UPDATE `halls` SET `capabilities` = JSON_ARRAY('2D') WHERE `formats` = '2D' AND `capabilities` IS NULL;
+UPDATE `halls` SET `capabilities` = JSON_ARRAY('2D','3D','IMAX') WHERE `type` = 'imax'
+ AND (`capabilities` IS NULL OR JSON_LENGTH(`capabilities`) < 3);
+UPDATE `halls` SET `sort_order` = `hall_id` * 10 WHERE `sort_order` = 0;
+UPDATE `halls` SET `code` = CONCAT('hall-', `hall_id`) WHERE `code` IS NULL;
+
+-- Rev. F069: the 9 demo halls (colour names, Rev. 20) are NOT seeded here
+-- anymore — production clean install stays EMPTY (zero hardcoded halls).
+-- Dev/Test demo rows: database/seeds/dev_test/sql/30_seed_halls.sql
+-- (two-mode-init Mode B — never imported in production).
 
 -- ---------------------------------------------------------------------------
 -- Seat class: seat categories cheap → expensive (Rev. 2)
@@ -638,54 +738,10 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Seed: legacy screenings (Rev. 1). The 2017 demo dates are moved once to
--- the coming week so the program stays lively.
-INSERT IGNORE INTO `screenings` (`screening_id`, `date`, `screening_time`, `hall_id`, `film_id`) VALUES
-(1, '2017-04-18', '11:15:00', 1, 1),
-(2, '2017-04-18', '11:15:00', 2, 6),
-(3, '2017-04-18', '14:00:00', 1, 2),
-(4, '2017-04-18', '23:00:00', 2, 4),
-(5, '2017-04-18', '23:00:00', 1, 5);
-
-UPDATE `screenings`
-   SET `date` = DATE_ADD(CURDATE(), INTERVAL ((`screening_id` - 1) % 7) DAY)
- WHERE `date` = '2017-04-18';
-
--- Seed: screenings of the new films (Rev. 8) – dates relative to import day
-INSERT IGNORE INTO `screenings` (`screening_id`, `date`, `screening_time`, `hall_id`, `film_id`, `special_id`) VALUES
-(6,  DATE_ADD(CURDATE(), INTERVAL 1 DAY),  '18:30:00', 1, 7,  NULL),
-(7,  DATE_ADD(CURDATE(), INTERVAL 2 DAY),  '20:15:00', 2, 7,  NULL),
-(8,  DATE_ADD(CURDATE(), INTERVAL 4 DAY),  '16:45:00', 1, 7,  NULL),
-(9,  DATE_ADD(CURDATE(), INTERVAL 1 DAY),  '19:00:00', 2, 8,  NULL),
-(10, DATE_ADD(CURDATE(), INTERVAL 3 DAY),  '21:30:00', 1, 8,  NULL),
-(11, DATE_ADD(CURDATE(), INTERVAL 5 DAY),  '17:15:00', 3, 8,  NULL),
-(12, DATE_ADD(CURDATE(), INTERVAL 2 DAY),  '11:00:00', 3, 9,  NULL),
-(13, DATE_ADD(CURDATE(), INTERVAL 4 DAY),  '15:30:00', 4, 9,  NULL),
-(14, DATE_ADD(CURDATE(), INTERVAL 6 DAY),  '19:45:00', 3, 9,  NULL);
-
--- Seed: premiere „Avatar: Fire and Ash“ (film 10, start 17 Dec 2026) with
--- preview screenings BEFORE the start – via special „Preview-Vorpremieren“ (1).
-INSERT IGNORE INTO `screenings` (`screening_id`, `date`, `screening_time`, `hall_id`, `film_id`, `special_id`) VALUES
-(15, '2026-12-12', '19:00:00', 1, 10, 1),
-(16, '2026-12-14', '20:00:00', 2, 10, 1),
-(17, '2026-12-16', '18:00:00', 1, 10, 1);
-
--- Seed: special/deal screenings (preview, kids cinema, senior cinema, deals)
-INSERT IGNORE INTO `screenings` (`screening_id`, `date`, `screening_time`, `hall_id`, `film_id`, `special_id`) VALUES
-(18, DATE_ADD(CURDATE(), INTERVAL 1 DAY),  '10:30:00', 4, 9, 2),   -- Kinderkino
-(19, DATE_ADD(CURDATE(), INTERVAL 8 DAY),  '10:30:00', 4, 9, 2),   -- Kinderkino
-(20, DATE_ADD(CURDATE(), INTERVAL 3 DAY),  '14:00:00', 5, 2, 3),   -- Seniorenkino
-(21, DATE_ADD(CURDATE(), INTERVAL 10 DAY), '14:00:00', 5, 2, 3),   -- Seniorenkino
-(22, DATE_ADD(CURDATE(), INTERVAL 3 DAY),  '18:00:00', 6, 4, 4),   -- Mittwochs-Überraschung
-(23, DATE_ADD(CURDATE(), INTERVAL 10 DAY), '18:00:00', 6, 5, 4),   -- Mittwochs-Überraschung
-(24, DATE_ADD(CURDATE(), INTERVAL 6 DAY),  '22:00:00', 2, 8, 5);   -- Studenten & Azubis
-
--- Seed: Rev. 21 (R1) – event screenings in different hall sizes (incl. lounge).
--- (Moved here in Rev. 30: the table now exists at this point.)
-INSERT IGNORE INTO `screenings` (`screening_id`, `date`, `screening_time`, `hall_id`, `film_id`, `special_id`) VALUES
-  (25, DATE_ADD(CURDATE(), INTERVAL 5 DAY),  '18:00:00', 3, 9,  7),   -- community screening (small hall)
-  (26, '2026-12-17',                         '19:30:00', 7, 10, 8),   -- premiere event (IMAX, premiere night)
-  (27, DATE_ADD(CURDATE(), INTERVAL 9 DAY),  '20:00:00', 8, 10, 9);   -- lounge gala (Gold)
+-- Rev. F069: demo screenings (Rev. 1/8/21 seeds) referenced hardcoded demo
+-- hall IDs 1–9 (fk_screening_hall) and are therefore NOT seeded here anymore
+-- — a production clean install has zero halls and zero screenings.
+-- Dev/Test demo rows: database/seeds/dev_test/sql/30_seed_halls.sql
 
 -- ---------------------------------------------------------------------------
 -- seats (seats; end state incl. Rev. 6 seat_type/pair_group)
@@ -717,60 +773,10 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Rebuild seats (deterministic, Rev. 11/A3 – expectation:
---   80/80/80 (large incl. IMAX), 30/30/30/30 (small), 25/25 (lounge)):
---   Large halls (1, 2, 7=IMAX): 8 rows × 10 seats = 80
---     rows 1–3 standard, 4–6 comfort, 7–8 balcony
---     couple seats per hall: 2× balcony (row 8, columns 1-2 and 9-10)
---                          + 2× comfort (row 5, columns 1-2 and 9-10)
---   Small halls (3–6): 5 rows × 6 seats = 30 – EXACTLY ONE couple seat:
---     last row (5), center (columns 3-4)
---   Lounge halls (8, 9): 5 rows × 5 seats = 25 – seat class 4 „Lounge“
--- note: reservation_seats has no FK on seats; old seat assignments remain as
--- booking history, the seating chart itself is rebuilt here.
-DELETE FROM `seats`;
-
--- Large halls (incl. IMAX hall 7): 8 × 10 = 80
-INSERT IGNORE INTO `seats` (`seat_row`, `seat_column`, `hall_id`, `seat_class_id`, `seat_type`, `pair_group`)
-SELECT r.seat_row, sp.seat_column, s.hall_id,
-       CASE WHEN r.seat_row <= 3 THEN 1 WHEN r.seat_row <= 6 THEN 2 ELSE 3 END,
-       'normal', NULL
-FROM (SELECT 1 AS hall_id UNION ALL SELECT 2 UNION ALL SELECT 7) s
-CROSS JOIN (SELECT 1 AS seat_row UNION ALL SELECT 2 UNION ALL SELECT 3
-             UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
-             UNION ALL SELECT 7 UNION ALL SELECT 8) r
-CROSS JOIN (SELECT 1 AS seat_column UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-             UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8
-             UNION ALL SELECT 9 UNION ALL SELECT 10) sp;
-
--- Small halls: 5 × 6 = 30
-INSERT IGNORE INTO `seats` (`seat_row`, `seat_column`, `hall_id`, `seat_class_id`, `seat_type`, `pair_group`)
-SELECT r.seat_row, sp.seat_column, s.hall_id,
-       CASE WHEN r.seat_row <= 2 THEN 1 WHEN r.seat_row <= 4 THEN 2 ELSE 3 END,
-       'normal', NULL
-FROM (SELECT 3 AS hall_id UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) s
-CROSS JOIN (SELECT 1 AS seat_row UNION ALL SELECT 2 UNION ALL SELECT 3
-             UNION ALL SELECT 4 UNION ALL SELECT 5) r
-CROSS JOIN (SELECT 1 AS seat_column UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-             UNION ALL SELECT 5 UNION ALL SELECT 6) sp;
-
--- Luxury lounge halls: 5 × 5 = 25, seat class 4 („Lounge“, recliner)
-INSERT IGNORE INTO `seats` (`seat_row`, `seat_column`, `hall_id`, `seat_class_id`, `seat_type`, `pair_group`)
-SELECT r.seat_row, sp.seat_column, s.hall_id, 4, 'normal', NULL
-FROM (SELECT 8 AS hall_id UNION ALL SELECT 9) s
-CROSS JOIN (SELECT 1 AS seat_row UNION ALL SELECT 2 UNION ALL SELECT 3
-             UNION ALL SELECT 4 UNION ALL SELECT 5) r
-CROSS JOIN (SELECT 1 AS seat_column UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-             UNION ALL SELECT 5) sp;
-
--- Couple seats large halls (A3): 2× balcony (back row 8) + 2× comfort (row 5)
-UPDATE `seats` SET `seat_type` = 'paar', `pair_group` = 1 WHERE `hall_id` IN (1,2,7) AND `seat_row` = 8 AND `seat_column` IN (1,2);
-UPDATE `seats` SET `seat_type` = 'paar', `pair_group` = 2 WHERE `hall_id` IN (1,2,7) AND `seat_row` = 8 AND `seat_column` IN (9,10);
-UPDATE `seats` SET `seat_type` = 'paar', `pair_group` = 3 WHERE `hall_id` IN (1,2,7) AND `seat_row` = 5 AND `seat_column` IN (1,2);
-UPDATE `seats` SET `seat_type` = 'paar', `pair_group` = 4 WHERE `hall_id` IN (1,2,7) AND `seat_row` = 5 AND `seat_column` IN (9,10);
-
--- Couple seat small halls (A3): EXACTLY ONE per hall – last row, center
-UPDATE `seats` SET `seat_type` = 'paar', `pair_group` = 1 WHERE `hall_id` IN (3,4,5,6) AND `seat_row` = 5 AND `seat_column` IN (3,4);
+-- Rev. F069: the deterministic seat-map demo rebuild (Rev. 11/A3, hardcoded
+-- demo hall IDs 1–9) is NOT part of the production schema anymore. A clean
+-- install has zero halls and zero seats. Dev/Test demo rows (hall selects +
+-- seats rebuild): database/seeds/dev_test/sql/30_seed_halls.sql
 
 
 -- ---------------------------------------------------------------------------
@@ -4120,3 +4126,311 @@ INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
   (15,'devices.view');
 
 SELECT 'cinehausdb.sql Rev. 114 device registration + display config OK' AS status;
+
+-- ===========================================================================
+-- Rev. 120 (F-035): Gastronomie Management Control Center extension.
+-- Module: restaurant (app/modules/restaurant/) — integrated sub-application.
+--   * gastro_orders   – KDS-lite order queue (new -> preparing -> ready -> bumped/recalled)
+--   * gastro_recipes  – recipe & portion costing lines per menu item (F-023)
+--   * gastro_stock    – stock levels with low-stock / critical thresholds (F-018/F-013)
+--   * guarded ALTERs  – table_reservations.table_state (F-021), bar_preorders.pickup_code (F-020),
+--                       menu_items.cost_price / margin_pct
+--   * RBAC seeds      – gastro.manage (ops) + gastro.admin (master data / costing)
+-- Root import only (cinehaus_app is DML-only).
+-- ===========================================================================
+
+CREATE TABLE IF NOT EXISTS `gastro_orders` (
+  `order_id`       bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `table_id`       bigint(20) UNSIGNED NULL DEFAULT NULL,
+  `reservation_id` bigint(20) UNSIGNED NULL DEFAULT NULL,
+  `order_type`     enum('dine_in','takeaway','seat_service') NOT NULL DEFAULT 'dine_in',
+  `status`         enum('new','preparing','ready','bumped','recalled') NOT NULL DEFAULT 'new',
+  `priority`       tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `items_json`     json NOT NULL,
+  `total_netto`    decimal(8,2) NOT NULL DEFAULT 0.00,
+  `created_at`     datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`     datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `bumped_at`      datetime NULL DEFAULT NULL,
+  `created_by`     bigint(20) UNSIGNED NULL DEFAULT NULL,
+  PRIMARY KEY (`order_id`),
+  KEY `idx_gastro_orders_status` (`status`),
+  KEY `idx_gastro_orders_table` (`table_id`),
+  KEY `idx_gastro_orders_reservation` (`reservation_id`),
+  KEY `idx_gastro_orders_created` (`created_at`),
+  CONSTRAINT `fk_gastro_order_table` FOREIGN KEY (`table_id`)
+    REFERENCES `dining_tables` (`dining_table_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_gastro_order_reservation` FOREIGN KEY (`reservation_id`)
+    REFERENCES `table_reservations` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `gastro_recipes` (
+  `recipe_id`       bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `menu_item_id`    bigint(20) UNSIGNED NOT NULL,
+  `ingredient_name` varchar(120) NOT NULL,
+  `quantity`        decimal(10,3) NOT NULL,
+  `unit`            varchar(20) NOT NULL DEFAULT 'g',
+  `cost_per_unit`   decimal(8,4) NOT NULL DEFAULT 0.0000,
+  `portion_yield`   decimal(5,2) NOT NULL DEFAULT 1.00,
+  PRIMARY KEY (`recipe_id`),
+  KEY `idx_gastro_recipe_item` (`menu_item_id`),
+  CONSTRAINT `fk_gastro_recipe_item` FOREIGN KEY (`menu_item_id`)
+    REFERENCES `menu_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `gastro_stock` (
+  `stock_id`            bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ingredient_name`     varchar(120) NOT NULL,
+  `current_qty`         decimal(10,3) NOT NULL DEFAULT 0.000,
+  `unit`                varchar(20) NOT NULL DEFAULT 'g',
+  `threshold_low`       decimal(10,3) NOT NULL DEFAULT 0.000,
+  `threshold_critical`  decimal(10,3) NOT NULL DEFAULT 0.000,
+  `last_restock_at`     datetime NULL DEFAULT NULL,
+  `last_restock_qty`    decimal(10,3) NULL DEFAULT NULL,
+  `updated_at`          datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`stock_id`),
+  UNIQUE KEY `uq_gastro_stock_ingredient` (`ingredient_name`),
+  KEY `idx_gastro_stock_threshold` (`threshold_low`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Rev. 120: guarded ALTERs (legacy databases; fresh installs already have the columns).
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'menu_items' AND COLUMN_NAME = 'cost_price') = 0,
+  'ALTER TABLE `menu_items` ADD COLUMN `cost_price` decimal(8,2) NULL DEFAULT NULL AFTER `price`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'menu_items' AND COLUMN_NAME = 'margin_pct') = 0,
+  'ALTER TABLE `menu_items` ADD COLUMN `margin_pct` decimal(5,2) NULL DEFAULT NULL AFTER `cost_price`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'table_reservations' AND COLUMN_NAME = 'table_state') = 0,
+  'ALTER TABLE `table_reservations` ADD COLUMN `table_state` enum(''free'',''reserved'',''occupied'',''billing'') NOT NULL DEFAULT ''free'' AFTER `status`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'bar_preorders' AND COLUMN_NAME = 'pickup_code') = 0,
+  'ALTER TABLE `bar_preorders` ADD COLUMN `pickup_code` varchar(8) NULL DEFAULT NULL AFTER `status`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Rev. 120: RBAC permission seeds (idempotent). gastro.manage mirrors the
+-- restaurant.manage role set (1, 4, 9, 11, 12, 16); gastro.admin is seeded to
+-- the management/lead roles 1 + 4 (master data & costing).
+INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
+  (1,'gastro.manage'),(1,'gastro.admin'),
+  (4,'gastro.manage'),(4,'gastro.admin'),
+  (9,'gastro.manage'),(11,'gastro.manage'),(12,'gastro.manage'),(16,'gastro.manage');
+
+SELECT 'cinehausdb.sql Rev. 120 gastronomy management control center OK' AS status;
+
+-- ===========================================================================
+-- Rev. 121 (F-036): Gastronomie Management refinements (additive, guarded).
+--   * table_reservations.split_count — split/merge bill preparation (POS handover)
+--   * KDS queue + floor overview query indexes
+-- Root import only (cinehaus_app is DML-only).
+-- ===========================================================================
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'table_reservations' AND COLUMN_NAME = 'split_count') = 0,
+  'ALTER TABLE `table_reservations` ADD COLUMN `split_count` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 AFTER `table_state`',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'gastro_orders'
+     AND INDEX_NAME = 'idx_gastro_orders_status_priority') = 0,
+  'ALTER TABLE `gastro_orders` ADD INDEX `idx_gastro_orders_status_priority` (`status`, `priority`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS
+   WHERE TABLE_SCHEMA = 'cinemagsys' AND TABLE_NAME = 'table_reservations'
+     AND INDEX_NAME = 'idx_table_res_slot_status') = 0,
+  'ALTER TABLE `table_reservations` ADD INDEX `idx_table_res_slot_status` (`slot_start`, `status`)',
+  'SELECT 1'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SELECT 'cinehausdb.sql Rev. 121 gastronomy management refinements OK' AS status;
+
+-- ===========================================================================
+-- Rev. 124 (Marketing-Unified, client order 2026-12-31): Marketing Module
+-- Consolidation + F-103...F-114 — 11 new tables (T-1...T-11) + seeds.
+-- Guarded / idempotent (CREATE TABLE IF NOT EXISTS, INSERT IGNORE).
+-- Root import only (cinehaus_app is DML-only). Blueprint: PLAN.md §3.2.
+-- ===========================================================================
+
+-- T-1 ad_slots (F-077)
+CREATE TABLE IF NOT EXISTS `ad_slots` (
+  `slot_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code` varchar(32) NOT NULL, `name` varchar(80) NOT NULL, `name_en` varchar(80) DEFAULT NULL,
+  `surface` enum('foyer','kiosk','web','ticket','print') NOT NULL,
+  `aspect_ratio` enum('21:9','16:9','9:16','2:3') NOT NULL,
+  `max_file_size_kb` int NOT NULL DEFAULT 2048,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1, `sort_order` int NOT NULL DEFAULT 0,
+  PRIMARY KEY (`slot_id`), UNIQUE KEY `uq_slot_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-2 dayparting_schedules (F-099)
+CREATE TABLE IF NOT EXISTS `dayparting_schedules` (
+  `schedule_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ad_id` bigint UNSIGNED NOT NULL, `campaign_id` bigint UNSIGNED DEFAULT NULL,
+  `day_of_week` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '0=all,1=Mon..7=Sun',
+  `time_from` time NOT NULL, `time_to` time NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`schedule_id`), KEY `idx_dp_ad` (`ad_id`), KEY `idx_dp_campaign` (`campaign_id`),
+  CONSTRAINT `fk_dp_ad` FOREIGN KEY (`ad_id`) REFERENCES `marketing_ads` (`ad_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_dp_campaign` FOREIGN KEY (`campaign_id`) REFERENCES `marketing_campaigns` (`campaign_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-3 newsletter_subscribers (F-104)
+CREATE TABLE IF NOT EXISTS `newsletter_subscribers` (
+  `subscriber_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `member_id` bigint UNSIGNED DEFAULT NULL, `email` varchar(254) NOT NULL,
+  `status` enum('pending_doi','confirmed','unsubscribed','bounced') NOT NULL DEFAULT 'pending_doi',
+  `doi_token` varchar(64) DEFAULT NULL, `doi_confirmed_at` datetime DEFAULT NULL,
+  `unsubscribed_at` datetime DEFAULT NULL, `interest_tags` json DEFAULT NULL,
+  `source` varchar(40) DEFAULT NULL, `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`subscriber_id`), UNIQUE KEY `uq_nl_email` (`email`),
+  KEY `idx_nl_status` (`status`), KEY `idx_nl_member` (`member_id`),
+  CONSTRAINT `fk_nl_member` FOREIGN KEY (`member_id`) REFERENCES `members` (`member_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-4 mascot_assets (F-082)
+CREATE TABLE IF NOT EXISTS `mascot_assets` (
+  `asset_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `pose_key` varchar(40) NOT NULL, `name` varchar(80) NOT NULL,
+  `alt_text` varchar(200) NOT NULL, `alt_text_en` varchar(200) DEFAULT NULL,
+  `media_ref` varchar(255) NOT NULL COMMENT 'media pool ref',
+  `surface_variants` json DEFAULT NULL,
+  `aspect_preset` enum('movie_poster','display_landscape','display_portrait','marketing_banner') NOT NULL,
+  `do_preview_ref` varchar(255) DEFAULT NULL, `dont_preview_ref` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`asset_id`), UNIQUE KEY `uq_mascot_pose_preset` (`pose_key`,`aspect_preset`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-5 fake_brand_ads (F-078)
+CREATE TABLE IF NOT EXISTS `fake_brand_ads` (
+  `fake_ad_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `brand_name` varchar(80) NOT NULL, `tagline` varchar(200) DEFAULT NULL, `tagline_en` varchar(200) DEFAULT NULL,
+  `category` varchar(40) NOT NULL, `media_ref` varchar(255) NOT NULL,
+  `aspect_preset` enum('movie_poster','display_landscape','display_portrait','marketing_banner') NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`fake_ad_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-6 utm_links (F-107)
+CREATE TABLE IF NOT EXISTS `utm_links` (
+  `utm_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `campaign_id` bigint UNSIGNED DEFAULT NULL, `base_url` varchar(255) NOT NULL,
+  `utm_source` varchar(60) NOT NULL, `utm_medium` varchar(60) NOT NULL, `utm_campaign` varchar(80) NOT NULL,
+  `utm_content` varchar(80) DEFAULT NULL, `utm_term` varchar(80) DEFAULT NULL,
+  `qr_svg_ref` varchar(255) DEFAULT NULL, `qr_png_ref` varchar(255) DEFAULT NULL,
+  `label` varchar(120) DEFAULT NULL, `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`utm_id`), KEY `idx_utm_campaign` (`campaign_id`),
+  CONSTRAINT `fk_utm_campaign` FOREIGN KEY (`campaign_id`) REFERENCES `marketing_campaigns` (`campaign_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-7 ab_tests (F-108)
+CREATE TABLE IF NOT EXISTS `ab_tests` (
+  `ab_test_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL, `test_type` enum('creative','email_subject') NOT NULL,
+  `variant_a` varchar(200) NOT NULL, `variant_b` varchar(200) NOT NULL,
+  `slot_id` bigint UNSIGNED DEFAULT NULL, `ad_id_a` bigint UNSIGNED DEFAULT NULL,
+  `ad_id_b` bigint UNSIGNED DEFAULT NULL, `email_id` bigint UNSIGNED DEFAULT NULL,
+  `split_ratio` decimal(3,2) NOT NULL DEFAULT 0.50,
+  `status` enum('draft','running','concluded') NOT NULL DEFAULT 'draft',
+  `winner` enum('A','B','tie','inconclusive') DEFAULT NULL,
+  `impressions_a` int NOT NULL DEFAULT 0, `impressions_b` int NOT NULL DEFAULT 0,
+  `clicks_a` int NOT NULL DEFAULT 0, `clicks_b` int NOT NULL DEFAULT 0,
+  `started_at` datetime DEFAULT NULL, `ended_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ab_test_id`), KEY `idx_ab_status` (`status`),
+  CONSTRAINT `fk_ab_slot` FOREIGN KEY (`slot_id`) REFERENCES `ad_slots` (`slot_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_ab_ad_a` FOREIGN KEY (`ad_id_a`) REFERENCES `marketing_ads` (`ad_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_ab_ad_b` FOREIGN KEY (`ad_id_b`) REFERENCES `marketing_ads` (`ad_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_ab_email` FOREIGN KEY (`email_id`) REFERENCES `email_campaigns` (`email_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-8 trigger_rules (F-109)
+CREATE TABLE IF NOT EXISTS `trigger_rules` (
+  `rule_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trigger_event` enum('birthday','abandoned_cart','post_visit_feedback','signup_welcome') NOT NULL,
+  `name` varchar(120) NOT NULL, `delay_minutes` int NOT NULL DEFAULT 0,
+  `action_type` enum('email','promo_code','push') NOT NULL,
+  `action_config` json NOT NULL, `opt_out_respect` tinyint(1) NOT NULL DEFAULT 1,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1, `executions_count` int NOT NULL DEFAULT 0,
+  `last_executed_at` datetime DEFAULT NULL, `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`rule_id`), KEY `idx_trigger_event` (`trigger_event`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-9 press_kits (F-110)
+CREATE TABLE IF NOT EXISTS `press_kits` (
+  `kit_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` varchar(160) NOT NULL, `title_en` varchar(160) DEFAULT NULL,
+  `body_html` mediumtext DEFAULT NULL, `body_html_en` mediumtext DEFAULT NULL,
+  `release_date` date DEFAULT NULL, `is_public` tinyint(1) NOT NULL DEFAULT 0,
+  `access_token` varchar(64) DEFAULT NULL, `logo_svg_ref` varchar(255) DEFAULT NULL,
+  `media_bundle` json DEFAULT NULL, `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`kit_id`), KEY `idx_press_public` (`is_public`,`release_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-10 sponsor_contracts (F-111)
+CREATE TABLE IF NOT EXISTS `sponsor_contracts` (
+  `contract_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `sponsor_name` varchar(120) NOT NULL, `contact_email` varchar(254) DEFAULT NULL,
+  `start_date` date NOT NULL, `end_date` date NOT NULL,
+  `ad_slot_id` bigint UNSIGNED DEFAULT NULL, `ad_id` bigint UNSIGNED DEFAULT NULL,
+  `total_budget` decimal(10,2) DEFAULT NULL, `spent_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `proof_of_play_count` int NOT NULL DEFAULT 0,
+  `status` enum('active','expired','cancelled') NOT NULL DEFAULT 'active',
+  `notes` text DEFAULT NULL, `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`contract_id`), KEY `idx_sponsor_dates` (`start_date`,`end_date`),
+  KEY `idx_sponsor_status` (`status`),
+  CONSTRAINT `fk_sponsor_slot` FOREIGN KEY (`ad_slot_id`) REFERENCES `ad_slots` (`slot_id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_sponsor_ad` FOREIGN KEY (`ad_id`) REFERENCES `marketing_ads` (`ad_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- T-11 in_app_banners (F-113)
+CREATE TABLE IF NOT EXISTS `in_app_banners` (
+  `banner_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `placement` enum('top_bar','modal','kiosk_overlay','schedule_alert') NOT NULL,
+  `message` varchar(500) NOT NULL, `message_en` varchar(500) DEFAULT NULL,
+  `link_url` varchar(255) DEFAULT NULL, `priority` int NOT NULL DEFAULT 0,
+  `severity` enum('info','warning','urgent') NOT NULL DEFAULT 'info',
+  `start_at` datetime NOT NULL, `end_at` datetime NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1, `dismissable` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`banner_id`),
+  KEY `idx_banner_active_dates` (`is_active`,`start_at`,`end_at`), KEY `idx_banner_placement` (`placement`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Seeds: 5 canonical slots (idempotent)
+INSERT IGNORE INTO `ad_slots` (`slot_id`,`code`,`name`,`name_en`,`surface`,`aspect_ratio`,`sort_order`) VALUES
+  (1,'foyer_ultrawide','Foyer LED-Wand','Foyer LED Wall','foyer','21:9',1),
+  (2,'kiosk_interstitial','Kiosk Vollbild','Kiosk Interstitial','kiosk','9:16',2),
+  (3,'web_hero','Website Hero Banner','Website Hero Banner','web','16:9',3),
+  (4,'ticket_footer','Ticket-Fußzeile','Ticket Footer','ticket','16:9',4),
+  (5,'print_a4','Druck A4 Poster','Print A4 Poster','print','2:3',5);
+INSERT IGNORE INTO `configurations` (`key_name`,`value`,`description`) VALUES
+  ('marketing_doi_token_ttl_days','7','Rev. Marketing-Unified: DOI token validity (days)'),
+  ('marketing_social_channels','{}','Rev. Marketing-Unified: connector health JSON (secret_env_var names only)'),
+  ('marketing_ai_budget_cap_usd','15','Rev. Marketing-Unified: AI toolbox budget cap per session'),
+  ('marketing_trigger_last_run','','Rev. Marketing-Unified: last trigger cron run (datetime)');
+INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
+  (1,'marketing.manage'),(5,'marketing.manage'),(6,'marketing.manage'),(14,'marketing.manage');
+SELECT 'cinehausdb.sql OK (Rev. Marketing-Unified F-103..F-114)' AS status;
+
+
+

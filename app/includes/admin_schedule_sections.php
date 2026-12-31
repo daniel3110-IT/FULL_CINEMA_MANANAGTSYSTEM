@@ -70,7 +70,9 @@ try {
 }
 foreach ($vorfuehrungen as $v) {
     $startUhr = (int)substr((string)$v['screening_time'], 0, 2) * 60 + (int)substr((string)$v['screening_time'], 3, 2);
-    $dauer = $laufzeitMinuten((string)$v['duration']) + 15;
+    // Rev. F069: dynamic cleaning buffer per hall (was hardcoded 15 min).
+    $pufferMin = (int)($hallBufferById[(int)$v['hall_id']] ?? 15);
+    $dauer = $laufzeitMinuten((string)$v['duration']) + $pufferMin;
     $raster[(int)$v['hall_id']][(string)$v['date']][] = [
         'id' => (int)$v['screening_id'], 'titel' => (string)$v['title'],
         'start' => $startUhr, 'ende' => $startUhr + $dauer, 'uhr' => (string)$v['screening_time'],

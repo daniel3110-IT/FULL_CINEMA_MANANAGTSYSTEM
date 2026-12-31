@@ -125,6 +125,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 pos_tse_sim_sign(['art' => 'snack', 'receipt_id' => (int)$ergebnis['zahlung_id'],
                     'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart]);
+                // Rev. 120 (F-035): counter snack orders feed the KDS queue when
+                // the restaurant module is active (guarded helper — POS unaffected otherwise).
+                require_once __DIR__ . '/../modules/restaurant/includes/gastro_kds.php';
+                gastro_kds_ingest_pos_cart($snacks);
                 umleitung(seite('admin_pos_bon', ['zahlung' => (int)$ergebnis['zahlung_id']]));
             } else {
                 $fehler[] = (string)($ergebnis['fehler'] ?? 'Zahlung fehlgeschlagen.');
@@ -156,6 +160,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     pos_tse_sim_sign(['art' => 'ticket', 'receipt_id' => (int)$ergebnis['zahlung_id'],
                         'summe' => (float)$ergebnis['summe'], 'zahlungsart' => $zahlungsart]);
+                    // Rev. 120 (F-035): snack lines of a ticket sale feed the KDS queue.
+                    if ($snacks !== []) {
+                        require_once __DIR__ . '/../modules/restaurant/includes/gastro_kds.php';
+                        gastro_kds_ingest_pos_cart($snacks);
+                    }
                     umleitung(seite('admin_pos_bon', ['zahlung' => (int)$ergebnis['zahlung_id']]));
                 } else {
                     sitz_entsperren($screeningPost, $sitze);

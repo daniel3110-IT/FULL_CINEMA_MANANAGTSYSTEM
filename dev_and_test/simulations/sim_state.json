@@ -10,8 +10,8 @@
     "protocol": "dev_and_test/simulations/SIMULATION_CONTROLLER_PROTOCOL.md"
   },
   "container_bundles": {
-    "max_containers": 10,
-    "functions_total": 39,
+    "max_containers": 11,
+    "functions_total": 42,
     "bundles": [
       {
         "id": "sim-bundle-hardware",
@@ -100,6 +100,14 @@
         "id": "sim-bundle-mail",
         "functions": [
           "cinehaus-sim-mail"
+        ]
+      },
+      {
+        "id": "sim-bundle-gastro",
+        "functions": [
+          "sim-gastro-floor",
+          "sim-gastro-kds",
+          "sim-gastro-stock"
         ]
       }
     ]

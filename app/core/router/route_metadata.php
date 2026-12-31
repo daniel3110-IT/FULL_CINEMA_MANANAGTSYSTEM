@@ -97,6 +97,11 @@ function seite_titel(Seite $seite): string
             Seite::AdminRestaurant     => 'Management-Interface: Restaurant & Menüs – CINEHAUS',
             Seite::AdminBar            => 'Management-Interface: Bar & Lounge – CINEHAUS',
             Seite::AdminFloors         => 'Management-Interface: Etagen-Board – CINEHAUS',
+            // Rev. 120 (F-035): Gastronomie Management Control Center.
+            Seite::AdminGastroControl  => 'Management Center: Gastronomie Steuerung – CINEHAUS',
+            Seite::GastroKdsApi        => 'CINEHAUS – Gastro KDS API',
+            Seite::GastroInventoryApi  => 'CINEHAUS – Gastro Inventory API',
+            Seite::GastroPosHandoffApi => 'CINEHAUS – Gastro POS Handoff API',
             Seite::AdminTalk           => 'Management-Interface: Nextcloud Talk – CINEHAUS',
             Seite::AdminAiChat         => 'Management-Interface: Management-KI – CINEHAUS',
             Seite::ChatMgmtSend        => 'CINEHAUS – Management-KI',
@@ -157,5 +162,7 @@ function seite_titel(Seite $seite): string
             Seite::ApiDevicePublic       => 'Geräte-API – CINEHAUS',
             Seite::AdminDeviceRegistration => 'Management Center: Geräte-Registrierung – CINEHAUS',
             Seite::AdminDisplayConfig      => 'Management Center: Display-Konfigurator – CINEHAUS',
+            // Rev. F069: dynamic hall & venue management.
+            Seite::AdminHalls              => 'Management Center: Säle & Locations – CINEHAUS',
     };
 }

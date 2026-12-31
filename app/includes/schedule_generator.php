@@ -42,8 +42,11 @@ function schedule_1year_generieren(array $opts = []): array
     $trocken = !empty($opts['trocken']);
     $maxProSaal = max(1, min(8, (int)($opts['max_pro_saal'] ?? 4)));
 
-    $hallen = pdo()->query('SELECT hall_id, name, type, formats FROM halls ORDER BY hall_id')
-        ->fetchAll(PDO::FETCH_ASSOC);
+    // Rev. F069: only ACTIVE halls are schedulable; lane order = sort_order.
+    $hallen = pdo()->query(
+        "SELECT hall_id, name, type, formats, default_cleaning_buffer_minutes
+           FROM halls WHERE status = 'active' ORDER BY sort_order ASC, hall_id ASC"
+    )->fetchAll(PDO::FETCH_ASSOC);
     $filme = pdo()->query('SELECT film_id, title, format, duration, is_active FROM films ORDER BY film_id')
         ->fetchAll(PDO::FETCH_ASSOC);
     $specialIds = [];
@@ -125,7 +128,9 @@ function schedule_1year_generieren(array $opts = []): array
                     $insStmt->execute([$datum, $uhrzeit, $hallId, (int)$pick['film_id'], $specialId]);
                 }
                 $stats['angelegt']++;
-                $uhrMin += $dauer + 20;   // 20-minute cleaning buffer, no overlaps
+                // Rev. F069: dynamic hall cleaning buffer (was fixed 20 min).
+                $pufferMin = (int)($halle['default_cleaning_buffer_minutes'] ?? 15);
+                $uhrMin += $dauer + $pufferMin;   // no overlaps
                 $slot++;
             }
         }

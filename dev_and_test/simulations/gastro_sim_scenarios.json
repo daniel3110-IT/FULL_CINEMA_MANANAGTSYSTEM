@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "description": "Rev. 121 (F-036) Gastronomy Dev/Test simulation scenarios — runs as PHP CLI inside the existing dev_and_test/simulations framework (no container, no background service).",
+  "env_guard": {
+    "allowed": ["", "dev", "development", "test", "testing", "local", "docker-dev", "quickdev"],
+    "blocked": ["prod", "production", "staging"]
+  },
+  "marker_email": "sim-gastro@cinehaus.local",
+  "scenarios": {
+    "table_lifecycle": {
+      "count": 6,
+      "slot_window_minutes": 90,
+      "states": ["reserved", "occupied", "billing"],
+      "kinds": ["walkin", "pre", "post"]
+    },
+    "kds_orders": {
+      "count": 8,
+      "statuses": ["new", "preparing", "ready", "bumped"],
+      "rush_probability": 0.2,
+      "with_bar_preorders": true
+    },
+    "inventory_depletion": {
+      "count": 6,
+      "ingredients": ["Rindfleisch", "Mehl", "Butter", "Tomate", "Kaffeebohnen"],
+      "baseline_grams": 3000,
+      "threshold_low": 800,
+      "threshold_critical": 250
+    }
+  }
+}

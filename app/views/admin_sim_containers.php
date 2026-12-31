@@ -191,3 +191,142 @@ require_once __DIR__ . '/../includes/ui_accordion.php'; // Rev. 102: accordion c
         </div>
     <?php endif; ?>
 </section>
+
+<?php // Rev. 122: Container-Status integrated here (formerly the separate admin_containers page). ?>
+<section class="ch-card ch-mb" aria-labelledby="container-status-title">
+    <h2 class="ch-card__title" id="container-status-title">
+        <?= icon('info') ?> <?= e(__t('Container-Status', 'Container status')) ?>
+    </h2>
+    <p class="ch-text-muted">
+        <?= e(__t(
+            'Read-only Statusübersicht der Dev-/Simulations-Container über den Host-Docker-Proxy. '
+            . 'Die Web-App berührt nie den Docker-Socket; Start/Stop läuft über die Karten oben, '
+            . 'die CLI oder das Cinema ContainerControl.',
+            'Read-only status of the dev/simulation containers via the host Docker proxy. '
+            . 'The web app never touches the Docker socket; start/stop runs via the cards above, '
+            . 'the CLI or the Cinema ContainerControl.'
+        )) ?>
+    </p>
+
+    <?php if (empty($containerProxyConfigured)) : ?>
+        <div class="ch-alert ch-alert--info" role="status">
+            <strong><?= e(__t('Docker-Proxy nicht konfiguriert:', 'Docker proxy not configured:')) ?></strong>
+            <code>DOCKER_PROXY_TOKEN</code> <?= e(__t('fehlt.', 'is missing.')) ?>
+            <?= e(__t('Lese-Proxy auf dem Host starten mit', 'Start the read-only proxy on the host with')) ?>
+            <code>python3 dev_and_test/tools_dev/docker_proxy.py</code>
+        </div>
+    <?php elseif (empty($containerProxyOk)) : ?>
+        <div class="ch-alert ch-alert--error" role="alert">
+            <strong><?= e(__t('Control-Proxy nicht erreichbar.', 'Control proxy not reachable.')) ?></strong>
+            <?= e($containerProxyError !== '' ? $containerProxyError : __t('unbekannter Fehler', 'unknown error')) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (empty($containerProxyConfigured) || empty($containerProxyOk)) : ?>
+        <?php // Rev. 123: HTTP-Fallback — direkte /health-Probe der Sim-Container über
+              // das gemeinsame Docker-Netz (funktioniert auch ohne Docker-CLI im Web-Container). ?>
+        <h3 class="ch-card__title">
+            <?= e(__t('Simulations-Container — Live-Status (HTTP)', 'Simulation containers — live status (HTTP)')) ?>
+        </h3>
+        <div class="ch-table-scroll">
+            <table class="ch-table">
+                <thead><tr>
+                    <th><?= e(__t('Container', 'Container')) ?></th>
+                    <th><?= e(__t('Funktionen', 'Functions')) ?></th>
+                    <th>Status</th>
+                    <th><?= e(__t('Health-Probe', 'Health probe')) ?></th>
+                </tr></thead>
+                <tbody>
+                <?php foreach ($simAllowlist as $hpKey => $hpMeta) : ?>
+                    <?php
+                    $hpSt = $simStatuses[$hpKey] ?? [];
+                    $hpBadge = (string)($hpSt['badge'] ?? 'stopped');
+                    $hpHttp = is_array($hpSt['http_probe'] ?? null) ? $hpSt['http_probe'] : null;
+                    $hpRunning = $hpBadge === 'running';
+                    ?>
+                    <tr>
+                        <td><code><?= e((string)$hpKey) ?></code></td>
+                        <td>
+                            <?php $hpFns = is_array($hpMeta['functions'] ?? null) ? $hpMeta['functions'] : []; ?>
+                            <?php foreach ($hpFns as $hpFn) : ?>
+                                <code><?= e((string)$hpFn) ?></code>
+                            <?php endforeach; ?>
+                        </td>
+                        <td>
+                            <span class="sim-badge sim-badge--<?= e($hpBadge) ?>">
+                                <?= e($hpRunning ? __t('Online', 'Online') : __t('Offline', 'Offline')) ?>
+                            </span>
+                            <small class="ch-text-muted"><?= e((string)($hpSt['state'] ?? '')) ?></small>
+                        </td>
+                        <td>
+                            <?php if ($hpHttp !== null && !empty($hpHttp['ok'])) : ?>
+                                <small>
+                                    <?= e((string)$hpHttp['probed_url']) ?> ·
+                                    events: <?= (int)$hpHttp['events'] ?>
+                                    <?php if ((string)$hpHttp['last_event'] !== '') : ?>
+                                        · last: <?= e((string)$hpHttp['last_event']) ?>
+                                    <?php endif; ?>
+                                </small>
+                            <?php else : ?>
+                                <small class="ch-text-muted"><?= e((string)($hpMeta['url'] ?? '')) ?></small>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <p class="ch-text-muted"><small>
+            <?= e(__t(
+                'Die HTTP-Probe nutzt das gemeinsame Docker-Netz (Container-Name:Port/health) und '
+                . 'funktioniert auch ohne Docker-CLI im Web-Container. Start/Stop bleibt im Cinema ContainerControl.',
+                'The HTTP probe uses the shared Docker network (container name:port/health) and works '
+                . 'without a Docker CLI inside the web container. Start/stop stays in the Cinema ContainerControl.'
+            )) ?>
+        </small></p>
+    <?php else : ?>
+        <div class="ch-table-scroll">
+            <table class="ch-table">
+                <thead>
+                <tr>
+                    <th><?= e(__t('Dienst', 'Service')) ?></th>
+                    <th>Status</th>
+                    <th><?= e(__t('Container / Detail', 'Container / Detail')) ?></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($containerZiele as $ziel) : ?>
+                    <?php
+                    $cStatus = (string)($ziel['status'] ?? 'unknown');
+                    $cBadge = $cStatus === 'running' ? 'ok' : 'storniert';
+                    ?>
+                    <tr>
+                        <td><strong><?= e((string)($ziel['label'] ?? $ziel['id'] ?? '?')) ?></strong></td>
+                        <td><span class="ch-badge ch-badge--<?= $cBadge ?>">
+                                <?= e($containerStatusLabel[$cStatus] ?? $cStatus) ?></span></td>
+                        <td>
+                            <?php if (!empty($ziel['detail'])) : ?>
+                                <div class="ch-text-muted"><small><?= e((string)$ziel['detail']) ?></small></div>
+                            <?php endif; ?>
+                            <?php foreach (($ziel['items'] ?? []) as $cItem) : ?>
+                                <small><code><?= e((string)($cItem['name'] ?? '?')) ?></code> ·
+                                    <?= e((string)($cItem['state'] ?? 'unknown')) ?><?php
+                                    if (!empty($cItem['health'])) {
+                                        echo ' (' . e((string)$cItem['health']) . ')';
+                                    } ?></small><br>
+                            <?php endforeach; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if ($containerZiele === []) : ?>
+                    <tr><td colspan="3" class="ch-text-muted"><?= e(__t(
+                        'Keine Statusdaten – Proxy prüfen.',
+                        'No status data – check the proxy.'
+                    )) ?></td></tr>
+                <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+

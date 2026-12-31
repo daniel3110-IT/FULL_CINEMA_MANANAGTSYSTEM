@@ -22,8 +22,19 @@ $fehler = [];
 $erfolg = [];
 
 $filme = pdo()->query('SELECT film_id, title, format FROM films WHERE is_active = 1 ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
-// Rev. 20 (A3): type + formats for the 3D/lounge validation (Saal.Formate new).
-$saete = pdo()->query('SELECT hall_id, name, type, formats FROM halls ORDER BY hall_id')->fetchAll(PDO::FETCH_ASSOC);
+// Rev. F069: F-039 dynamic hall lanes — ONLY active + maintenance halls, in
+// DB sort_order (zero fixed lane counts). Archived halls never enter the grid.
+$saete = pdo()->query(
+    "SELECT hall_id, name, type, formats, status, sort_order,
+            default_cleaning_buffer_minutes, capabilities
+       FROM halls WHERE status IN ('active','maintenance')
+      ORDER BY sort_order ASC, hall_id ASC"
+)->fetchAll(PDO::FETCH_ASSOC);
+// Rev. F069: cleaning-buffer + status lookup for overlap/timeline math.
+$hallBufferById = [];
+foreach ($saete as $sRow) {
+    $hallBufferById[(int)$sRow['hall_id']] = (int)($sRow['default_cleaning_buffer_minutes'] ?? 15);
+}
 // Rev. 8 (Phase 4): specials/deals assignable to a screening (Auffuehrung.special_id)
 $specials = pdo()->query(
     'SELECT id, name, category FROM specials WHERE is_active = 1 ORDER BY category, name'
@@ -111,6 +122,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             if ($saalZeile !== null) {
+                // Rev. F069: maintenance halls block NEW bookings (F-039/F-041).
+                if ((string)($saalZeile['status'] ?? 'active') === 'maintenance') {
+                    $fehler[] = __t('Dieser Saal ist in Wartung – keine neuen Vorstellungen möglich.', 'This hall is under maintenance – no new screenings allowed.');
+                }
                 // Rev. 66 (Slice 5): IMAX film variants run only in the IMAX hall
                 // (Saal.Typ = 'imax', i.e. Violett); 3D variants require 3D capability.
                 $brauchtImax = in_array($filmFormat, ['IMAX', '2D+IMAX', '3D+IMAX'], true);
@@ -127,13 +142,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         // Konflikt: gleicher Saal, gleiche Datum+Uhrzeit?
+        // Rev. F069: buffer-aware overlap (F-039/F-041) — the new screening
+        // occupies [start, start + runtime + hall cleaning buffer] and conflicts
+        // with any existing screening whose buffered interval overlaps.
         if (!$fehler) {
+            $bufferMin = (int)($hallBufferById[$idSaal] ?? 15);
+            $newStart = ((int)substr($uhrzeit, 0, 2)) * 60 + (int)substr($uhrzeit, 3, 2);
+            $durStmt = pdo()->prepare('SELECT duration FROM films WHERE film_id = ?');
+            $durStmt->execute([$idFilm]);
+            $rawDur = (string)($durStmt->fetchColumn() ?: '');
+            $newRuntime = preg_match('/(\d{1,3})\s*min/i', $rawDur, $mDur) ? (int)$mDur[1] : 100;
+            $newEnd = $newStart + $newRuntime + $bufferMin;
             $stmt = pdo()->prepare(
-                'SELECT COUNT(*) AS n FROM screenings WHERE hall_id = ? AND date = ? AND screening_time = ?'
+                'SELECT s.screening_id, s.screening_time, f.duration
+                   FROM screenings s JOIN films f ON f.film_id = s.film_id
+                  WHERE s.hall_id = ? AND s.date = ?'
             );
-            $stmt->execute([$idSaal, $datum, $uhrzeit]);
-            if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
-                $fehler[] = __t('Konflikt: Dieser Saal hat zur gewählten Zeit bereits eine Vorstellung.', 'Conflict: this auditorium already has a screening at the selected time.');
+            $stmt->execute([$idSaal, $datum]);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $exRow) {
+                $exStart = ((int)substr((string)$exRow['screening_time'], 0, 2)) * 60
+                    + (int)substr((string)$exRow['screening_time'], 3, 2);
+                $exDur = preg_match('/(\d{1,3})\s*min/i', (string)$exRow['duration'], $mEx) ? (int)$mEx[1] : 100;
+                $exEnd = $exStart + $exDur + $bufferMin;
+                if ($newStart < $exEnd && $newEnd > $exStart) {
+                    $fehler[] = __t('Konflikt: Dieser Saal hat zur gewählten Zeit bereits eine Vorstellung (inkl. Reinigungspuffer).', 'Conflict: this auditorium already has a screening at the selected time (incl. cleaning buffer).');
+                    break;
+                }
             }
         }
         if (!$fehler) {
@@ -184,7 +218,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = pdo()->prepare('SELECT COUNT(*) AS n FROM reservations WHERE screening_id = ?');
         $stmt->execute([$id]);
         if ((int)($stmt->fetch(PDO::FETCH_ASSOC) ?: null)['n'] > 0) {
-            $fehler[] = __t('Diese Vorstellung hat Reservierungen und kann nicht gelöscht werden.', 'This screening has reservations and cannot be deleted.');
+            $fehler[] = __t(
+                'Diese Vorstellung hat Reservierungen und kann nicht gelöscht werden.',
+                'This screening has reservations and cannot be deleted.'
+            );
         } else {
             $stmt = pdo()->prepare('DELETE FROM screenings WHERE screening_id = ?');
             $stmt->execute([$id]);

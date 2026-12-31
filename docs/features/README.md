@@ -12,6 +12,8 @@
 
 - Active requirement folders (in progress): `docs/project/requirements/`
   (e.g. `requirement_mgmt_center_redesign/`, `requirement_rev101_mgmt_center_ux_sso/`)
+- Rev. 120 feature spec: [`rev120-gastronomy-management/README.md`](rev120-gastronomy-management/README.md)
+- Rev. 121 refinements: [`rev121-gastro-refinements/README.md`](rev121-gastro-refinements/README.md)
 - Completed requirements archive: [`../completed/requirements/`](../completed/README.md)
 
 ## Lifecycle rule

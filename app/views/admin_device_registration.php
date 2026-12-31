@@ -75,6 +75,20 @@ $devRenderPending = static function (array $list) use ($devTypeLabel): void {
                     <?= e(__t('Genehmigen & registrieren', 'Approve & register')) ?>
                 </button>
             </form>
+            <?php // Rev. 122: delete a single pending request (stale/mismatched key). ?>
+            <form method="post" class="ch-inline-form"
+                  onsubmit="return confirm('<?= e(__t(
+                      'Kopplungsanfrage wirklich löschen?',
+                      'Really delete this pairing request?'
+                  )) ?>');">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="aktion" value="delete_pending">
+                <input type="hidden" name="registration_key"
+                       value="<?= e((string)$d['registration_key']) ?>">
+                <button class="ch-btn ch-btn--small ch-btn--danger" type="submit">
+                    <?= e(__t('Löschen', 'Delete')) ?>
+                </button>
+            </form>
         </article>
         <?php
     }

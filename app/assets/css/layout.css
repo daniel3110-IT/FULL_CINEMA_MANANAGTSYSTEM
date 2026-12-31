@@ -119,17 +119,21 @@
     border-radius: 6px;
 }
 
-/* Public page display scale: specials/deals/vouchers -30 %, other public pages -25 %. */
+/* Public page display scale: specials -35 %, deals/vouchers -30 %, other public pages -25 %. */
 body[data-modus="public"],
 body[data-modus="all"] {
     zoom: 0.75;
 }
 
-body[data-modus="public"][data-seite="specials"],
 body[data-modus="public"][data-seite="deals"],
 body[data-modus="public"][data-seite="vouchers"],
-body[data-modus="all"][data-seite="specials"],
 body[data-modus="all"][data-seite="deals"],
 body[data-modus="all"][data-seite="vouchers"] {
     zoom: 0.7;
+}
+
+/* Rev. 116: specials perceived as too large — 35 % smaller (zoom 0.65). */
+body[data-modus="public"][data-seite="specials"],
+body[data-modus="all"][data-seite="specials"] {
+    zoom: 0.65;
 }

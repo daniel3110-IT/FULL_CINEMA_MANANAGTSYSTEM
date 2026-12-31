@@ -80,6 +80,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Rev. 122: per-request delete for pending pairing requests (stale or
+    // mismatched keys, e.g. displays that can no longer be paired).
+    if ($aktion === 'delete_pending') {
+        $key = trim((string)($_POST['registration_key'] ?? ''));
+        if ($key !== '' && device_delete_pending_by_key($key)) {
+            audit('device_pending_delete', 'device', 'pending key ' . $key);
+            $devRegOk = __t('Kopplungsanfrage gelöscht.', 'Pairing request deleted.');
+        } else {
+            $devRegErrors[] = __t(
+                'Kopplungsanfrage konnte nicht gelöscht werden.',
+                'Pairing request could not be deleted.'
+            );
+        }
+    }
+
     // Rev. 115 (audit H1/H4): bulk approve all pending pairing requests.
     if ($aktion === 'bulk_approve') {
         $approved = 0;

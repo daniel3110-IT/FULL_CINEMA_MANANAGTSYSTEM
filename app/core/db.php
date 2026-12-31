@@ -177,10 +177,18 @@ function saal_farbchip(string $name): string
  * Inline icon from the generated sprite (Phase U4, assets/img/icons/sprite.svg).
  * Decorative -> aria-hidden; colour inherits via currentColor, size via .ch-icon (em).
  * Usage: <?= icon('film') ?> Programme
+ * Rev. 116: the sprite URL carries ?v=filemtime — app/.htaccess serves SVGs with a
+ * 7-day Cache-Control, so the unversioned sprite kept stale icons in the browser
+ * (menu, submenu and category icons stayed empty after the sprite was extended).
  */
 function icon(string $name): string
 {
+    static $spriteVersion = null;
+    if ($spriteVersion === null) {
+        $spriteVersion = (int)(@filemtime(__DIR__ . '/../assets/img/icons/sprite.svg') ?: 1);
+    }
     return '<svg class="ch-icon" aria-hidden="true" focusable="false">'
-         . '<use href="assets/img/icons/sprite.svg#icon-' . htmlspecialchars($name, ENT_QUOTES) . '"></use>'
+         . '<use href="assets/img/icons/sprite.svg?v=' . $spriteVersion . '#icon-'
+         . htmlspecialchars($name, ENT_QUOTES) . '"></use>'
          . '</svg>';
 }

@@ -90,3 +90,20 @@ file **`test_credentials.md`** ("Payment simulators" section plus snapshots
 added by the CLI seeder) — since everything there is fictional, the file
 may live in the repo. The values exist for local simulation only and are
 never valid for real transactions.
+
+## Gastro simulation bundle (Rev. 122)
+
+`sim-bundle-gastro` (`docker-compose.sim-bundles.yml`, profile `sim`) serves the
+Gastronomie Management simulator functions on ports 9035–9037:
+
+| Function | Port | Scenario |
+|---|---|---|
+| `sim-gastro-floor` | 9035 (health) | Table & reservation life cycle (F-036 S1) |
+| `sim-gastro-kds` | 9036 | KDS & counter order flow + BarPreorder pickups (F-036 S2) |
+| `sim-gastro-stock` | 9037 | Inventory & stock depletion (F-036 S3) |
+
+Container health: inherited `HEALTHCHECK` of the `sim_bundle` image (`wget` on
+`http://127.0.0.1:${SIM_HEALTH_PORT}/health`). Registered in the ContainerControl
+registry (`dev_and_test/cinema_containercontrol_py/container_registry.json` +
+`app/cache/container_registry.json`) and in `sim_state.json` (bundle 11/11).
+CLI: `python3 dev_and_test/cinema_containercontrol_py/cli.py healthcheck sim-bundle-gastro`.
