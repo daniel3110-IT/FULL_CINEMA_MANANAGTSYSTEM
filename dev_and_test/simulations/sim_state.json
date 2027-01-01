@@ -3,11 +3,25 @@
   "version": 1,
   "rev": "112",
   "controller": {
+    "mode": "test",
     "max_events_per_cycle": 10,
     "container_hosts_multiple_functions": true,
     "group_first": true,
     "sequential_activation": true,
     "protocol": "dev_and_test/simulations/SIMULATION_CONTROLLER_PROTOCOL.md"
+  },
+  "continuous_sim": {
+    "_comment": "F-201 Continuous Guest & Event Sim — always-on mode, NOT bound by the 10-event Test/Chaos guard",
+    "enabled": false,
+    "interval_seconds": 30,
+    "scenarios": [
+      "ticket_purchase",
+      "concession_pos",
+      "gate_scan_qr_nfc",
+      "hall_occupancy",
+      "foyer_signage_playlist",
+      "transit_seat_map"
+    ]
   },
   "container_bundles": {
     "max_containers": 11,

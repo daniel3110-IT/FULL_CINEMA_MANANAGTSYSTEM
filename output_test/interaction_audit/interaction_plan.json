@@ -1,0 +1,304 @@
+[
+ {
+  "system": "01_public_web",
+  "account": "anon",
+  "route": "program",
+  "steps": [
+   {
+    "desc": "Click filter chip 'Heute'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Heute\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Click filter chip 'Abend'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Abend (17\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Click 'Alle ausklappen'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Alle ausklappen\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Click 'Filter zur\u00fccksetzen'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Filter zur\\u00fccksetzen\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "anon",
+  "route": "home",
+  "steps": [
+   {
+    "desc": "Expand first film details accordion",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "anon",
+  "route": "faq",
+  "steps": [
+   {
+    "desc": "Expand first FAQ details",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "anon",
+  "route": "galerie",
+  "steps": [
+   {
+    "desc": "Visitor map: switch floor 'EG \u00b7 Hallen 1\u20136'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"EG \\u00b7 Hallen 1\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map: switch floor '1. OG \u00b7 Hallen 7\u201312'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"1. OG\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map: filter 'S\u00e4le'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"S\\u00e4le\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map: zoom in (+)",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"+\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map: filter 'Alle'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Alle\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map: 'Display-Ansicht'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Display-Ansicht\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "Test",
+  "route": "account",
+  "steps": [
+   {
+    "desc": "Account tab: Buchungen & Reservierungen",
+    "js": "(function(){var els=[...document.querySelectorAll(\"[role=tab], .ch-tab, .tab, button\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Buchungen & Reservierungen\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Account tab: Gruppenkino",
+    "js": "(function(){var els=[...document.querySelectorAll(\"[role=tab], .ch-tab, .tab, button\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Gruppenkino\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Account tab: CINEHAUS-Mitgliederprogramm",
+    "js": "(function(){var els=[...document.querySelectorAll(\"[role=tab], .ch-tab, .tab, button\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"CINEHAUS-Mitgliederprogramm\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Account tab: Profil",
+    "js": "(function(){var els=[...document.querySelectorAll(\"[role=tab], .ch-tab, .tab, button\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Profil\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "Test",
+  "route": "member",
+  "steps": [
+   {
+    "desc": "Member center: tab 'CinePass'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"CinePass\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Member center: tab 'watchlist'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"watchlist\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Member center: tab 'Journal'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Journal\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Member center: tab 'Profil'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Profil\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Member center: tab 'Belege'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Belege\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "01_public_web",
+  "account": "Test",
+  "route": "galerie",
+  "steps": [
+   {
+    "desc": "Visitor map (member): floor '2. OG \u00b7 Hallen 13\u201316'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"2. OG\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map (member): filter 'Gastro'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Gastro\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Visitor map (member): 'Labels' toggle",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Labels\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "02_management",
+  "account": "super_admin",
+  "route": "admin_site_map",
+  "steps": [
+   {
+    "desc": "Employee map: switch floor 'UG -3 \u00b7 Technik'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"UG -3\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Employee map: switch floor 'UG -1 \u00b7 Logistik'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"UG -1\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Employee map: switch floor '5. OG \u00b7 Sky Lounge'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"5. OG\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Employee map: toggle security layer 'Sammelpunkte'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Sammelpunkte\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "Employee map: toggle security layer 'Fluchtwege'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Fluchtwege\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "02_management",
+  "account": "super_admin",
+  "route": "admin_shifts",
+  "steps": [
+   {
+    "desc": "Expand details 'Neue Schicht anlegen'",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "Expand details 'Geplante Schichten'",
+    "js": "(function(){var d=document.querySelectorAll('details')[1];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "Expand details 'Abdeckung'",
+    "js": "(function(){var d=document.querySelectorAll('details')[2];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "02_management",
+  "account": "super_admin",
+  "route": "admin_device_registration",
+  "steps": [
+   {
+    "desc": "Expand details 'Ausstehende Kopplungsanfragen'",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "Expand details 'Registrierte Ger\u00e4te'",
+    "js": "(function(){var d=document.querySelectorAll('details')[1];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "02_management",
+  "account": "super_admin",
+  "route": "admin_employees",
+  "steps": [
+   {
+    "desc": "Expand details 'Neuen Mitarbeiter anlegen'",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "Expand details 'Mitarbeiter-Verzeichnis'",
+    "js": "(function(){var d=document.querySelectorAll('details')[1];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "02_management",
+  "account": "super_admin",
+  "route": "admin_maintenance",
+  "steps": [
+   {
+    "desc": "Expand first details block",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   }
+  ]
+ },
+ {
+  "system": "03_pos_kiosk",
+  "account": "super_admin",
+  "route": "admin_pos",
+  "steps": [
+   {
+    "desc": "POS: expand details 'Filme & Vorstellungen'",
+    "js": "(function(){var d=document.querySelectorAll('details')[0];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "POS: click 'Belege & Transaktionen'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Belege & Transaktionen\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: click 'Ticketschalter'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Ticketschalter\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: click 'Gastronomie-Katalog'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Gastronomie-Katalog\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: click 'Restaurant'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Restaurant\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: click 'Bar'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Bar\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: click 'Shop & Event-Kasse'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Shop & Event-Kasse\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "POS: expand details 'Tischplan'",
+    "js": "(function(){var d=document.querySelectorAll('details')[3];if(!d)return 'no_details';var s=d.querySelector('summary');if(s){s.click();return 'toggled:'+d.open;}d.open=true;return 'opened';})()"
+   },
+   {
+    "desc": "POS: click 'Alle aufklappen'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Alle aufklappen\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ },
+ {
+  "system": "04_cinemacontrol_web",
+  "account": "super_admin",
+  "route": "cinema_control",
+  "steps": [
+   {
+    "desc": "CinemaControl: module chip 'Rot'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Rot\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "CinemaControl: tab 'Cue-Timeline'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Cue-Timeline\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "CinemaControl: tab 'DCP & KDM'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"DCP & KDM\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "CinemaControl: tab 'Simulation & Dev-Lab'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Simulation & Dev-Lab\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   },
+   {
+    "desc": "CinemaControl: module chip 'Alle'",
+    "js": "(function(){var els=[...document.querySelectorAll(\"button, a, [role=button]\")];var x=els.find(function(e){return ((e.innerText||'').trim()).indexOf(\"Alle\")>=0;});if(x){x.click();return 'clicked';}return 'not_found';})()"
+   }
+  ]
+ }
+]

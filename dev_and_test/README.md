@@ -120,9 +120,11 @@ bash dev_and_test/simulations/simctl.sh status | logs <svc> | stop --alle | clea
 
 # Simulator fleet (33 stdlib sims, profile sim; ports 127.0.0.1:9001–9033)
 docker compose -f dev_and_test/docker_containers/docker-compose.sim.yml --profile sim up -d
-# Standalone ContainerControl GUI (63 targets, registry v2; Rev. 86 native Rust GUI)
-cd dev_and_test/cinema_containercontrol && cargo run --release
-# legacy Python GUI removed (Rev. 87) — Rust binary via tools_dev/cinehaus_control_gui.py
+# Standalone ContainerControl GUI (registry v2) — Python/CustomTkinter edition (Rev. 86-py)
+# easiest start: launcher auto-selects system Python → user-site → .venv (see its README)
+bash dev_and_test/cinema_containercontrol_py/run.sh
+# legacy CLI shim (same contract, forwards to the Python package):
+python3 dev_and_test/tools_dev/cinehaus_control_gui.py --self-check
 ```
 
 **Resolved (2026-12-25, Deepdrift report 04, B-01):** the `pos-simulator` service in

@@ -34,7 +34,7 @@ require_once __DIR__ . '/../includes/seating_legend.php';
 <?php if (!hat_rolle('kunde')) : ?>
     <div class="ch-alert ch-alert--info" role="status">
         <?= e(__t('Sie buchen als Gast – Name und E-Mail genügen.', 'You are booking as a guest – name and e-mail suffice.')) ?>
-        <a href="<?= e(seite('login', ['redirect' => 'seats'])) ?>"><?= e(__t('Anmelden', 'Log in')) ?></a>
+        <a href="<?= e(seite('login', ['redirect' => 'seats&screening=' . (int)$auffuehrungId])) ?>"><?= e(__t('Anmelden', 'Log in')) ?></a>
         <?= e(__t('als Mitglied für Rabatte und Treuepunkte.', 'as a member for discounts and loyalty points.')) ?>
     </div>
 <?php endif; ?>

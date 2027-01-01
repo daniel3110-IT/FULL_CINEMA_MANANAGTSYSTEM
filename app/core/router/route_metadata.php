@@ -164,5 +164,21 @@ function seite_titel(Seite $seite): string
             Seite::AdminDisplayConfig      => 'Management Center: Display-Konfigurator – CINEHAUS',
             // Rev. F069: dynamic hall & venue management.
             Seite::AdminHalls              => 'Management Center: Säle & Locations – CINEHAUS',
+            // Rev. 122 (Roadmap 04): Integration / IAM / ERP / Mail administration.
+            Seite::AdminIntegrations       => 'Management Center: Integration Flags – CINEHAUS',
+            Seite::AdminDolibarrSync       => 'Management Center: Dolibarr Sync – CINEHAUS',
+            Seite::AdminInvoiceninjaSync   => 'Management Center: Invoice Ninja Sync – CINEHAUS',
+            Seite::AdminMailTemplates      => 'Management Center: Mail Templates – CINEHAUS',
+            Seite::AdminMailOutbox         => 'Management Center: Mail Outbox – CINEHAUS',
+            Seite::AdminIamRoles           => 'Management Center: LDAP Rollen-Sync – CINEHAUS',
+            Seite::AdminSsoTelemetry       => 'Management Center: SSO Telemetrie – CINEHAUS',
+            Seite::AdminNcStatus           => 'Management Center: Nextcloud Provisioning – CINEHAUS',
+            Seite::AdminFanshopMirror      => 'Management Center: Fanshop Order Mirror – CINEHAUS',
+            Seite::AdminInvoiceTrigger     => 'Management Center: Rechnung aus Buchung – CINEHAUS',
+            Seite::AdminMailboxLifecycle   => 'Management Center: Mailbox Lifecycle – CINEHAUS',
+            Seite::AdminErpCache           => 'Management Center: ERP Cache Health – CINEHAUS',
+            Seite::AdminDeviceTokens       => 'Management Center: Device API Tokens – CINEHAUS',
+            // Phase II F-158: public health probe route title.
+            Seite::Health                  => 'Health – CINEHAUS',
     };
 }

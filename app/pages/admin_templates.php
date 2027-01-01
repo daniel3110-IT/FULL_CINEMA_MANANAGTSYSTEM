@@ -1,15 +1,18 @@
 <?php
 /** Rev. 85 admin_templates: DocumentTemplate list + simple edit (locale variants). */
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/auth.php';
+requireRecht('templates.manage');   // defense in depth: direct file access is denied
 require_once __DIR__ . '/../includes/i18n.php';
 $msg = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_verify($_POST['csrf'] ?? '')) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify($_POST['csrf_token'] ?? null);
     $id = (int)($_POST['id'] ?? 0);
     $body = (string)($_POST['body'] ?? '');
     $subj = (string)($_POST['subject'] ?? '');
     if ($id > 0) {
         pdo()->prepare('UPDATE document_templates SET body_html = ?, subject = ? WHERE id = ?')->execute([$body, $subj, $id]);
-        $msg = __('Vorlage gespeichert.', 'Template saved.');
+        $msg = __t('Vorlage gespeichert.', 'Template saved.');
     }
 }
 $editId = (int)($_GET['edit'] ?? 0);
@@ -30,7 +33,7 @@ $rows = pdo()->query('SELECT id, template_key, kind, locale, name, is_active FRO
 </tbody></table>
 <?php if (is_array($edit)): ?>
 <h2><?= e((string)$edit['name']) ?></h2>
-<form method="post"><?= csrf_token() ?><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>">
+<form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>">
 <label>Subject <input name="subject" value="<?= e((string)$edit['subject']) ?>"></label>
 <textarea name="body" rows="8" style="width:100%"><?= e((string)$edit['body_html']) ?></textarea>
 <button class="ch-btn ch-btn--primary" type="submit"><?= __t('Speichern', 'Save') ?></button></form>

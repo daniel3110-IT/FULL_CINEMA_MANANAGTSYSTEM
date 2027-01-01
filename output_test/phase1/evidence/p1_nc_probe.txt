@@ -1,0 +1,5 @@
+apps status 200
+enabled apps: 1
+['apps']
+capabilities keys: ['activity', 'app_api', 'bruteforce', 'calendar', 'circles', 'client_integration', 'core', 'dav', 'deck', 'downloadlimit', 'files', 'files_sharing', 'groupfolders', 'notifications', 'password_policy', 'provisioning_api', 'recommendations', 'richdocuments', 'spreed', 'systemtags', 'theming', 'user_status', 'weather_status']
+DONE

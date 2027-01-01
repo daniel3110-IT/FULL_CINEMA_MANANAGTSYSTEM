@@ -19,7 +19,7 @@
 - Precondition-gated tests verified under their precondition and restored (`integrations.json` flags, `comfyui_provider=auto`)
 
 **Remaining backlog (fresh ACT thread):**
-1. Translate the remaining ≈25 flagged German docs — mainly `docs/project/topics/01_Vision_and_Concept/05_topic_intake_queue.md`, `06_active_tasks_and_checklist.md`, `02_Architecture_and_SystemDesign/slice_blueprints/01_*` + `02_*`, `docs/archive/flach/TESTING_AND_QA.md` + `REQUIREMENTS_AND_ARCHITECTURE.md`, `docs/archive/architecture_v2/05_api_documentation.md`, `docs/guides/setup/troubleshooting.md`. **Skip German-by-design**: `effort_estimate` chapter 9 (client order Rev. 37), `finops/ledger.md` budget header, quoted admin UI labels. List: `grep -rlP '[äöüÄÖß]' docs --include='*.md' | grep -v /archive/`.
+1. Translate the remaining ≈25 flagged German docs — mainly `docs/project/topics/01_Vision_and_Concept/05_topic_intake_queue.md`, `06_active_tasks_and_checklist.md`, `02_Architecture_and_SystemDesign/slice_blueprints/01_*` + `02_*`, `docs/archive/flach/SUMMARY.md` + `REQUIREMENTS_AND_ARCHITECTURE.md`, `docs/archive/architecture_v2/SUMMARY.md`, `docs/guides/setup/troubleshooting.md`. **Skip German-by-design**: `effort_estimate` chapter 9 (client order Rev. 37), `finops/ledger.md` budget header, quoted admin UI labels. List: `grep -rlP '[äöüÄÖß]' docs --include='*.md' | grep -v /archive/`.
 2. (Optional) run the `verify_rev59_61.sh` / `verify_rev63.sh` / `verify_rev64.sh` wrappers on the host if a deeper re-verification is wanted.
 
 ---

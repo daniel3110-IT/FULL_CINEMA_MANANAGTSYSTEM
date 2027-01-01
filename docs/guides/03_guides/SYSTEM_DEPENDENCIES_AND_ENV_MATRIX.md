@@ -48,7 +48,7 @@ it; earlier revisions committed a fictional-only version).
 
 | Service | PROD relevance | Evidence |
 |---|---|---|
-| OpenAI-compatible LLM endpoint (cloud or host runtime) | optional — configured in admin panel (DB-first, env fallback); **no AI containers** in the stack | `includes/llm_bridge.php`, `docs/archive/flach/AI_INTEGRATION_GUIDE.md` |
+| OpenAI-compatible LLM endpoint (cloud or host runtime) | optional — configured in admin panel (DB-first, env fallback); **no AI containers** in the stack | `includes/llm_bridge.php`, `docs/archive/flach/SUMMARY.md` |
 | Image generation endpoint (A1111/ComfyUI/Pollinations) | optional — SVG placeholder fallback | `includes/image_bridge.php` |
 | OpenLDAP | optional (`CINEHAUS_INTEGRATION_LDAP`) | `includes/integrations.php`, `ldap_client.php` |
 | SMTP server | optional (`php` / `smtp` / `simulation` mail modes) | `includes/mail.php` |

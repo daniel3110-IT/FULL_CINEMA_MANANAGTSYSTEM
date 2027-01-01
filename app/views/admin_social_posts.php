@@ -22,7 +22,7 @@ $ratios = ['9:16', '1:1', '4:5', '16:9'];
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neuer Post', 'New post')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Plattform', 'Platform')) ?>
                 <select class="ch-input" name="platform">
                     <?php foreach ($platforms as $p): ?><option value="<?= e($p) ?>"><?= e($p) ?></option><?php endforeach; ?>

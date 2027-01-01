@@ -13,6 +13,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/auth.php';
 requireRecht('craft.generate');
 require_once __DIR__ . '/../includes/craft_engine.php';
 

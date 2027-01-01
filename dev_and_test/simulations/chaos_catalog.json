@@ -1,0 +1,66 @@
+{
+  "_comment": "Rev. 123 (F-170): named chaos scenarios with auto-stop timers and blast-radius notes. Test/Chaos mode only (F-180 guard applies).",
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "chaos-webhook-race",
+      "label": "Payment webhook race",
+      "group": "chaos",
+      "function": "sim-webhook-race",
+      "event": "webhook_race",
+      "target": "http://127.0.0.1:9012/event",
+      "auto_stop_s": 300,
+      "blast_radius": "webhook delivery queue — may cause duplicate deliveries"
+    },
+    {
+      "id": "chaos-overflow-trigger",
+      "label": "Seat reservation overflow",
+      "group": "chaos",
+      "function": "sim-overflow-trigger",
+      "event": "ticket_rush",
+      "target": "http://127.0.0.1:9027/event",
+      "auto_stop_s": 600,
+      "blast_radius": "booking flow — reservation overflow may lock seats"
+    },
+    {
+      "id": "chaos-split-brain",
+      "label": "Split-brain conflict",
+      "group": "chaos",
+      "function": "sim-split-brain",
+      "event": "split_brain",
+      "target": "http://127.0.0.1:9028/event",
+      "auto_stop_s": 300,
+      "blast_radius": "multi-instance sync — conflicting states on both instances"
+    },
+    {
+      "id": "chaos-projector-crash",
+      "label": "Projector crash (halls 1-4)",
+      "group": "chaos",
+      "function": "sim-chaos-engine",
+      "event": "projector_crash",
+      "target": "http://127.0.0.1:9025/event",
+      "auto_stop_s": 180,
+      "blast_radius": "hardware telemetry only — no booking impact"
+    },
+    {
+      "id": "chaos-pos-printer-paper-out",
+      "label": "POS printer paper-out",
+      "group": "pos",
+      "function": "sim-tse-printer",
+      "event": "paper_out",
+      "target": "http://127.0.0.1:9006/event",
+      "auto_stop_s": 120,
+      "blast_radius": "POS receipts — TSE serial chain pauses"
+    },
+    {
+      "id": "chaos-dispenser-drain",
+      "label": "Dispenser drain",
+      "group": "foyer",
+      "function": "sim-dispenser",
+      "event": "drain",
+      "target": "http://127.0.0.1:9031/event",
+      "auto_stop_s": 240,
+      "blast_radius": "foyer concessions IoT — no booking impact"
+    }
+  ]
+}

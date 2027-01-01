@@ -9,6 +9,9 @@
 #   bash dev_and_test/simulations/simctl.sh start <paypal|stripe|credit_card|mail|--alle>
 #   bash dev_and_test/simulations/simctl.sh stop  <dienst|--alle>
 #   bash dev_and_test/simulations/simctl.sh status|logs|clean
+#   bash dev_and_test/simulations/simctl.sh fleet <up|down|status> <group|all>
+#   bash dev_and_test/simulations/simctl.sh mode <test|continuous>   # Rev. 123 F-201
+#   bash dev_and_test/simulations/simctl.sh mode-status|guest-status # guard + scenarios
 #
 # Ports (defaults, per ENV ueberschreibbar): paypal 8181, stripe 8182,
 # credit_card 8183, mail HTTP 8184 / SMTP 2525.
@@ -90,7 +93,88 @@ declare -A FLEET_GROUPS=(
     [transit]="sim-bundle-transit"
     [payment]="sim-bundle-payment"
     [mail]="sim-bundle-mail"
+    [gastro]="sim-bundle-gastro"
 )
+
+# Rev. 123 (F-201/F-168): dual-mode orchestration — mode lives in
+# sim_state.json -> controller.mode. test = Test/Chaos (<=10 events guard),
+# continuous = always-on Guest & Event Sim (F-201, not bound by the guard).
+sim_mode_action() {
+    local mode="$1"
+    python3 - "$SIM_DIR/sim_state.json" "$mode" <<'PY'
+import json
+import sys
+
+path, mode = sys.argv[1], sys.argv[2]
+if mode not in ("test", "continuous"):
+    print(f"invalid mode {mode!r} (allowed: test|continuous)")
+    sys.exit(2)
+with open(path, encoding="utf-8") as fh:
+    raw = json.load(fh)
+raw.setdefault("controller", {})["mode"] = mode
+cont = raw.setdefault("continuous_sim", {})
+cont["enabled"] = mode == "continuous"
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(raw, fh, indent=2, ensure_ascii=False)
+    fh.write("\n")
+print(f"simulation mode -> {mode}")
+PY
+}
+
+sim_mode_status() {
+    python3 - "$SIM_DIR/sim_state.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as fh:
+    raw = json.load(fh)
+ctrl = raw.get("controller", {})
+cont = raw.get("continuous_sim", {})
+mode = ctrl.get("mode", "test")
+print(f"mode: {mode}")
+print(f"max_events_per_cycle: {ctrl.get('max_events_per_cycle', 10)}")
+print(f"continuous_enabled: {bool(cont.get('enabled', False))}")
+print(f"guest_scenarios: {', '.join(cont.get('scenarios', []))}")
+if mode == "continuous":
+    print("event_guard: inactive (continuous guest & event mode, F-201)")
+else:
+    print("event_guard: active (Test/Chaos, <=10 events per cycle)")
+PY
+}
+
+# Rev. 123 (F-168/F-170): fire one named chaos group event from chaos_catalog.json.
+# Unknown ids list the catalog; a known id POSTs {"event": ...} to its target.
+sim_group_event() {
+    python3 - "$SIM_DIR/chaos_catalog.json" "$1" <<'PY'
+import json
+import sys
+import urllib.request
+
+path, wanted = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as fh:
+        catalog = json.load(fh).get("scenarios", [])
+except (OSError, ValueError):
+    print("chaos catalog not readable")
+    sys.exit(2)
+entry = next((s for s in catalog if s.get("id") == wanted), None)
+if entry is None:
+    print("unknown chaos id. available: " + ", ".join(str(s.get("id")) for s in catalog))
+    sys.exit(2)
+data = json.dumps({"event": entry.get("event", "")}).encode("utf-8")
+req = urllib.request.Request(
+    entry.get("target", ""), data=data,
+    headers={"Content-Type": "application/json"}, method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=3) as resp:
+        print(f"{wanted} -> HTTP {resp.status}")
+except OSError as exc:
+    print(f"{wanted} -> target unreachable ({exc})")
+    sys.exit(1)
+print(f"auto_stop_s={entry.get('auto_stop_s')} blast_radius={entry.get('blast_radius', '')}")
+PY
+}
 
 fleet_action() {
     local op="$1" group="$2" services=""
@@ -118,6 +202,14 @@ fleet_action() {
 case "$aktion" in
     fleet)
         fleet_action "$ziel" "${3:-all}" ;;
+    mode)
+        [ -n "$ziel" ] || { echo "Verwendung: simctl.sh mode <test|continuous>" >&2; exit 2; }
+        sim_mode_action "$ziel" ;;
+    mode-status|guest-status)
+        sim_mode_status ;;
+    group-event)
+        [ -n "$ziel" ] || { echo "Verwendung: simctl.sh group-event <chaos-id>" >&2; exit 2; }
+        sim_group_event "$ziel" ;;
     start)
         case "$ziel" in
             paypal|stripe|credit_card|mail) start_dienst "$ziel" ;;

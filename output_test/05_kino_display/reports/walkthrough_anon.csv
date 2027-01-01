@@ -1,0 +1,3 @@
+step,account,action,url,status,screenshot,notes,ts
+1,anon,Open login screen,http://localhost:8101/?seite=login,404,0001_login_screen.png,title='Seite nicht gefunden – CINEHAUS' pw_field=False,2027-01-01T16:09:47Z
+2,anon,Navigate route: display,http://localhost:8101/?seite=display,404,0002_display.png,title='Kino-Display – CINEHAUS' links=0 forms=0 details=0 overflow=0px console_errors=1,2027-01-01T16:09:48Z

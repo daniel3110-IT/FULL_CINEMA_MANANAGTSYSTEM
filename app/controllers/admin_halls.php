@@ -145,6 +145,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hallSuccess[] = __t('Saal archiviert (Daten bleiben erhalten).', 'Hall archived (data preserved).');
         }
         $hallAction = 'list';
+    } elseif ($hallAction === 'delete') {
+        // Rev. 124: hard-delete an UNUSED hall (client order 2026-12-31) —
+        // halls referenced by screenings stay protected (archive instead).
+        $id = (int)($_POST['hall_id'] ?? 0);
+        $hall = hall_get_by_id($id);
+        if ($hall === null) {
+            $hallErrors[] = __t('Saal nicht gefunden.', 'Hall not found.');
+        } else {
+            $res = hall_delete($id);
+            if ($res['ok']) {
+                audit('delete', 'hall:' . $id, 'hard_delete: ' . $hall['name']);
+                $hallSuccess[] = __t('Saal wurde gelöscht.', 'Hall deleted.');
+            } else {
+                $hallErrors[] = $res['error'];
+            }
+        }
+        $hallAction = 'list';
     } elseif ($hallAction === 'reorder') {
         $order = (array)($_POST['hall_order'] ?? []);
         $applied = [];
@@ -188,6 +205,12 @@ if ($hallAction === 'edit' && $hallEdit === null) {
 }
 
 $halls = hall_get_all();
+// Rev. 124: per-hall usage for the delete guard (view hides the button while
+// screenings reference the hall; the server-side guard stays authoritative).
+$hallUsage = [];
+foreach ($halls as $h) {
+    $hallUsage[(int)$h['hall_id']] = hall_usage((int)$h['hall_id']);
+}
 $hallsTotal = count($halls);
 $hallsActive = count(array_filter($halls, static fn(array $h): bool => $h['status'] === 'active'));
 $hallsMaintenance = count(array_filter($halls, static fn(array $h): bool => $h['status'] === 'maintenance'));

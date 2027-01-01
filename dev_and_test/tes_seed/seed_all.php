@@ -102,7 +102,8 @@ $scripte = [
 
 $fehler = 0;
 foreach ($scripte as $skript) {
-    if (in_array($skript, $ueberspringen, true)) {
+    $kurzName = (string)preg_replace('/^seed_|\.php$/', '', $skript);
+    if (in_array($skript, $ueberspringen, true) || in_array($kurzName, $ueberspringen, true)) {
         echo "Übersprungen: {$skript} (--ohne)\n";
         continue;
     }

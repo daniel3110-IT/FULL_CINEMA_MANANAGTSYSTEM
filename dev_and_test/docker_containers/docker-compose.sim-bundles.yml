@@ -17,6 +17,14 @@ x-bundle-base: &bundle-base
   restart: "no"
   profiles: ["sim"]
   logging: *dev-logging
+  # Rev. 123 (F-167): standardized /health probe — every bundle serves
+  # GET /health (200 JSON) on its SIM_HEALTH_PORT; fixes the 8 unhealthy.
+  healthcheck:
+    test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$$SIM_HEALTH_PORT/health || exit 1"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 10s
 
 networks:
   ch_integration:
@@ -178,6 +186,13 @@ services:
       SIM_NAME: sim-map-transit
       SIM_PORT: "9034"
       SIM_GROUP: transit
+    # Rev. 123 (F-167): standardized /health probe on SIM_PORT.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$$SIM_PORT/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   # 9) payment (pos payment simulator)
   sim-bundle-payment:
@@ -193,6 +208,13 @@ services:
       SIM_PRESET: ${POS_SIM_PRESET:-auto}
       SIM_DELAY_MIN_MS: "200"
       SIM_DELAY_MAX_MS: "1500"
+    # Rev. 123 (F-167): standardized /health probe (server.py GET /health).
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   # 10) mail (mail mock: HTTP 8084 + SMTP 2525)
   sim-bundle-mail:
@@ -209,6 +231,13 @@ services:
     ports:
       - "127.0.0.1:8184:8084"
       - "127.0.0.1:2525:2525"
+    # Rev. 123 (F-167): /health alias added to the mail server (was /api/health).
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8084/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   # 11) gastro (3 functions — Gastronomie Management simulator, Rev. 122)
   #    Uses the shared sim_bundle image + its CMD healthcheck on SIM_HEALTH_PORT

@@ -226,7 +226,7 @@ This guide is the detailed troubleshooting
 reference; the consolidated setup for the test environment is in
 [GUIDE_Test_Environment.md](GUIDE_Test_Environment.md), production operation in
 [GUIDE_Production.md](GUIDE_Production.md). Architecture docs:
-[01_system_overview.md](../../archive/architecture_v2/01_system_overview.md) ff. Historic
+[01_system_overview.md](../../archive/architecture_v2/SUMMARY.md) ff. Historic
 docs (PLAN, LOADSHEET, UI_MODERNIZATION) are under
 [docs/archive/](../../archive).*
 ## Rev. 84 — Guest & staff quick guide

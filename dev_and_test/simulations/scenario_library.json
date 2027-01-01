@@ -1,0 +1,66 @@
+{
+  "_comment": "Rev. 123 (F-169): recorded group events (<=10 functions per scenario) replayable from UI/CLI. Budget: SIMULATION_CONTROLLER_PROTOCOL.md.",
+  "version": 1,
+  "max_functions_per_scenario": 10,
+  "scenarios": [
+    {
+      "id": "weekend_rush",
+      "label": "Weekend Rush",
+      "description": "Peak weekend traffic — POS, gate and foyer simulators active",
+      "functions": [
+        "sim-pos-hardware",
+        "sim-customer-display",
+        "sim-nfc-tap",
+        "sim-gate-turnstile",
+        "sim-foyer-signage"
+      ],
+      "auto_stop_min": 60
+    },
+    {
+      "id": "pos_stress_test",
+      "label": "POS Stress Test",
+      "description": "High-load POS payment and chaos simulation",
+      "functions": [
+        "sim-tse-printer",
+        "sim-pos-hardware",
+        "sim-webhook-race",
+        "sim-chaos-engine"
+      ],
+      "auto_stop_min": 30
+    },
+    {
+      "id": "guest_day",
+      "label": "Guest Day (F-201 continuous)",
+      "description": "Continuous guest journey — ticket purchase, POS, gate scan, hall occupancy, signage, transit map",
+      "functions": [
+        "sim-ticket-bot",
+        "sim-pos-hardware",
+        "sim-nfc-tap",
+        "sim-foyer-signage",
+        "sim-map-transit"
+      ],
+      "auto_stop_min": 0
+    },
+    {
+      "id": "smoke_test",
+      "label": "Smoke Test",
+      "description": "Minimal deterministic smoke — mail + data validator",
+      "functions": [
+        "cinehaus-sim-mail",
+        "sim-datev-validator"
+      ],
+      "auto_stop_min": 15
+    },
+    {
+      "id": "data_validation",
+      "label": "Data Validation",
+      "description": "SEPA / DATEV / DSFinV-K validator run",
+      "functions": [
+        "sim-sepa-bank",
+        "sim-datev-validator",
+        "sim-dsfinvk-validator"
+      ],
+      "auto_stop_min": 20
+    }
+  ]
+}

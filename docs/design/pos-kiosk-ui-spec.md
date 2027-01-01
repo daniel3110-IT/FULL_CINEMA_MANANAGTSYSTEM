@@ -73,4 +73,4 @@ any station. It shows:
 | `app/assets/css/pos_workspace.css` | Unified dark-mode tokens |
 | `app/assets/js/pos_workspace.js` | Station context scoping (`hidden` toggle) |
 
-Every touched file ≤ 350 lines; new panels extracted into partials.
+Markdown files stay under 350 lines; new panels are extracted into partials when they gain their own responsibility. Code files have no line limit (`docs/project/roadmap/01-conventions.md`).

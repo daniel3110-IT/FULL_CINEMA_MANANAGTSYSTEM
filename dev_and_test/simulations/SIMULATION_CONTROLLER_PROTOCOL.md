@@ -1,4 +1,4 @@
-# Simulation & Plugin Controller Protocol (Rev. 112)
+# Simulation & Plugin Controller Protocol (Rev. 123)
 
 Binding operating rules for anyone (human or AI agent) running simulations in
 this repository. Applies to the simulator fleet, `simctl.sh`, the Management
@@ -8,12 +8,13 @@ Center page `admin_sim_containers` and the ContainerControl GUI.
 
 | # | Rule |
 |---|---|
-| 1 | **Strict event limit** — never more than **10 simulation events (functions)** per cycle/scenario. The limit applies to **functions**, NOT containers. |
+| 1 | **Strict event limit — Test/Chaos mode only** — never more than **10 simulation events (functions)** per cycle/scenario in Test/Chaos mode (mode `test`). The limit applies to **functions**, NOT containers. F-201 Continuous Guest & Event mode is explicitly exempt (see §7). |
 | 2 | **One container, many functions** — a single simulation container may simulate several functions of the group event simultaneously (`controller.container_hosts_multiple_functions = true`). |
 | 3 | **Group-first** — bundle multiple interconnected functions into **one group event** instead of firing many single, isolated events. |
 | 4 | Group events count against the 10-event (function) budget; a group event may cover several functions. |
 | 5 | **Configurable in the Management Center** — the event budget is displayed/configurable in the website (System & Infrastruktur → Simulation & Test-Container); stored in `sim_state.json` → `controller.max_events_per_cycle`. |
 | 6 | **Individual + parallel selection** — each function can be selected individually and may run in parallel with the others inside the same or different containers. |
+| 7 | **Dual-mode orchestration (F-201)** — the controller runs in exactly one of two modes: `test` (Test/Chaos, short-lived, deterministic, bound by the 10-event guard + auto-stop timers) or `continuous` (Continuous Guest & Event Sim, always-on for live demos and realistic cinema operations). Mode is stored in `sim_state.json` → `controller.mode`. |
 
 ## 2. Plugin & function management workflow
 
@@ -40,14 +41,15 @@ Plugin Status:
 Simulation Output: <result of the combined group event>
 ```
 
-## 5. Container count & bundle plan (Rev. 112)
+## 5. Container count & bundle plan (Rev. 123)
 
-**Inventory:** 39 simulation containers (34 `sim-*` services in
-`docker-compose.sim.yml` + `cinemagsys-pos-simulator` + 4 host mocks
-paypal/stripe/credit_card/mail).
+**Hard budget:** at most **15 simulation containers total**. Current fleet:
+**11 bundles** (`sim-bundle-*`) covering **42 functions**. System containers
+total 34 (non-simulation stack).
 
-**Target:** at most **10** simulation containers — functions are bundled:
-one container can run **several to all functions of its bundle in parallel**.
+**Target:** functions are bundled — one container can run **several to all
+functions of its bundle in parallel**. A 16th simulation container is never
+allowed; new simulation capabilities merge into an existing bundle.
 
 | # | Bundle | Group | Functions |
 |---|---|---|---|
@@ -61,19 +63,26 @@ one container can run **several to all functions of its bundle in parallel**.
 | 8 | `sim-bundle-transit` | transit | 1 |
 | 9 | `sim-bundle-payment` | payment | 4 |
 | 10 | `sim-bundle-mail` | mail | 1 |
+| 11 | `sim-bundle-gastro` | gastro | 3 |
 
 Authoritative mapping: `dev_and_test/simulations/sim_state.json` →
-`container_bundles.bundles` (10 bundles · 39 functions total).
+`container_bundles.bundles` (11 bundles · 42 functions total,
+`container_bundles.max_containers = 11`).
 
 **Bundle containers:** `dev_and_test/docker_containers/docker-compose.sim-bundles.yml`
-— 10 bundle services (`sim-bundle-*`), built from the `sim_bundle` multiplexer
+— 11 bundle services (`sim-bundle-*`), built from the `sim_bundle` multiplexer
 (`dev_and_test/services/sim_bundle/server.py`, one container serves several
-functions in parallel). Old per-function DNS names stay resolvable (network aliases).
+functions in parallel). Old per-function DNS names stay resolvable (network
+aliases). Every bundle exposes `GET /health` (HTTP 200 JSON) on its
+`SIM_HEALTH_PORT` and declares a compose `healthcheck` against it (F-167).
 
 ```bash
 docker compose -f docker-compose.sim-bundles.yml --profile "*" up -d
 python3 main.py --start-bundle sim-bundle-pos
 python3 main.py --start-all-bundles
+bash dev_and_test/simulations/simctl.sh fleet up all
+bash dev_and_test/simulations/simctl.sh mode continuous   # F-201
+bash dev_and_test/simulations/simctl.sh mode test         # back to Test/Chaos
 ```
 
 ## 6. Mapping to the existing simulator infrastructure
@@ -89,3 +98,37 @@ python3 main.py --start-all-bundles
 **Configuration rule (unchanged):** simulation configuration (profiles, load,
 mock datasets, auto-stop) is edited only via the Management Center website —
 the runtime (website + `simctl.sh` + ContainerControl) consumes the saved state.
+
+## 7. Dual-mode orchestration (F-201)
+
+The controller supports exactly two explicit operating modes, both stored in
+`sim_state.json` → `controller.mode` and switched via
+`simctl.sh mode <test|continuous>`, the ContainerControl GUI, or the
+Management Center sim page (permission `sim.manage`).
+
+### 7a. Test / Chaos mode (`mode: "test"` — F-169, F-170, F-180)
+
+- Short-lived, deterministic QA / stress testing.
+- Bound strictly by the ≤10 events/cycle guard
+  (`controller.max_events_per_cycle`); the 10-event guard UI blocks event
+  bursts at the limit.
+- Auto-stop timers (`profiles.*.auto_stop_min`, `per_sim_auto_stop`) stop the
+  fleet when the timer elapses.
+- Chaos catalog runs carry explicit blast-radius notes (F-170).
+
+### 7b. Continuous Guest & Event mode (`mode: "continuous"` — F-201)
+
+- Long-running ("Always-On") background simulation for live demos and
+  realistic cinema operations.
+- Continuous guest journey: ticket purchase, concessions/POS, gate QR/NFC
+  scans, hall occupancy, foyer signage playlists (F-175), interactive
+  transit/seat maps (F-178).
+- **NOT bound** by the short-cycle 10-event test lock — the event guard and
+  its UI counter are scoped strictly to Test/Chaos mode.
+- Runs inside the existing ≤15 sim-container budget (no extra container); the
+  continuous loop reuses the bundle fleet and its `/health` endpoints.
+
+| Mode | Event guard | Auto-stop | Typical use |
+|---|---|---|---|
+| `test` | ≤10 functions/cycle enforced | yes (minutes) | QA, chaos, stress tests |
+| `continuous` | not applied | manual stop only | live demos, always-on guest sim |

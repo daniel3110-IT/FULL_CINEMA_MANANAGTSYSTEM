@@ -222,6 +222,12 @@ if ($gueltig && in_array($roh, ['gastro_kds_api', 'gastro_inventory_api', 'gastr
     exit;
 }
 
+// Phase II F-158: public health probe — pure JSON, no layout, no auth.
+if ($gueltig && $roh === 'health') {
+    include $appRoot . '/pages/health.php';
+    exit;
+}
+
 // Navigation im Header anzeigen; reine Teilseiten brauchen kein eigenes Layout.
 $navigation = true;
 
@@ -301,6 +307,12 @@ $adminShellRoutes = [
     'admin_device_registration', 'admin_display_config',
     // Rev. F069: dynamic hall & venue management (halls.manage).
     'admin_halls',
+    // Rev. 122 (Roadmap 04, F-103..F-136): Integration / IAM / ERP / Mail admin.
+    'admin_integrations', 'admin_dolibarr_sync', 'admin_invoiceninja_sync',
+    'admin_mail_templates', 'admin_mail_outbox', 'admin_iam_roles',
+    'admin_sso_telemetry', 'admin_nc_status', 'admin_fanshop_mirror',
+    'admin_invoice_trigger', 'admin_mailbox_lifecycle', 'admin_erp_cache',
+    'admin_device_tokens',
 ];
 $inAdminShell = $gueltig && in_array($roh, $adminShellRoutes, true);
 

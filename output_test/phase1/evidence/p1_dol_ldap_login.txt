@@ -1,0 +1,5 @@
+submit: submitted
+url: http://localhost:8092/index.php?mainmenu=home
+title: Start - Dolibarr 24.0.4
+body: Start Mitglieder Geschäftspartner Produkte | Leistungen Produktion Projekte Einkauf | Vertrieb Rechnung | Zahlung Banken | Kasse Buchhaltung Personal Dokumente Agenda Tickets Tools Collab FTP Websites
+DONE

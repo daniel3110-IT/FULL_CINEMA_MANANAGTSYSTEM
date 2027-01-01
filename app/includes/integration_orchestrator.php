@@ -29,10 +29,10 @@ function orchestrator_instances(?string $serviceType = null, bool $activeOnly = 
         $sql = 'SELECT * FROM service_instances WHERE 1=1';
         $args = [];
         if ($activeOnly) {
-            $sql .= ' AND IsActive = 1';
+            $sql .= ' AND is_active = 1';
         }
         if ($serviceType !== null && $serviceType !== '') {
-            $sql .= ' AND ServiceType = ?';
+            $sql .= ' AND service_type = ?';
             $args[] = $serviceType;
         }
         $sql .= ' ORDER BY instance_id';
@@ -115,10 +115,15 @@ function orchestrator_sync(string $serviceType, string $direction = 'push'): arr
 function integration_orchestrator_run(string $direction = 'push'): array
 {
     $summary = [];
+    $allOk = true;
     foreach (['nextcloud', 'dolibarr', 'invoiceninja', 'mail', 'teamchat'] as $type) {
-        $summary[$type] = orchestrator_sync($type, $direction);
+        $res = orchestrator_sync($type, $direction);
+        $summary[$type] = $res;
+        if (($res['ok'] ?? false) !== true) {
+            $allOk = false;
+        }
     }
-    return orchestrator_result(true, $summary, '');
+    return orchestrator_result($allOk, $summary, $allOk ? '' : 'one or more syncs failed');
 }
 
 require_once __DIR__ . '/sync/sync_common.php';

@@ -51,7 +51,7 @@
 
 ### Dependencies & constraints
 
-- «Does this touch the FE↔BE contract (`docs/archive/architecture_v2/10_frontend_backend_contract.md`)?»
+- «Does this touch the FE↔BE contract (`docs/archive/architecture_v2/SUMMARY.md`)?»
 - «Project rules that constrain the design (no framework, no CDN, `__t()`, `e()`, CSRF, audit()).»
 
 ### Risks

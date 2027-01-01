@@ -1,7 +1,7 @@
 # CODE_GUIDELINES.md – Structure, standards, patterns & workflow
 
 > **Status:** code analysis Rev. 39 (December 2026). The binding basis remains
-> `docs/archive/architecture_v2/07_code_style_guide.md` (single source of truth for style);
+> `docs/architecture/code-style-guide.md` (single source of truth for style);
 > the compact agent summary is [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md);
 > behaviour rules live in [`../../AGENT.md`](../../../AGENT.md) §6/§8. This document (long form)
 > summarises the **actually lived** state, explains *where* new code belongs,
@@ -56,7 +56,7 @@ flowchart TB
 | add a **UI component** | `app/assets/css/components.css` (tokens only) | `DESIGN_SYSTEM.md` |
 | add **JS behaviour** | `app/assets/js/<module>.js` as ES module `export function xInit(root = document)` | import in `cinehaus.js` |
 | add an **icon** | definition in `app/tools/icon_generator.php`, then run it | commit `icons.json`/`sprite.svg` |
-| add a **new requirement** | `docs/00_future_project/requirement_<topic>.md` | after implementation → `project/requirements/requirement_revN_<topic>.md` + `docs/README.md` |
+| add a **new requirement** | `docs/project/requirements/requirement_<topic>.md` | after implementation → `docs/completed/requirements/` + `docs/README.md` |
 
 ---
 

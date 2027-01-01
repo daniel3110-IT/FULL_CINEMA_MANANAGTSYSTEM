@@ -10,6 +10,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/auth.php';
+requireRecht('ai.manage');   // defense in depth: direct file access is denied
 require_once __DIR__ . '/../includes/ai.php';
 
 $mgmtChatAktiv = integration_enabled('llm') && ki_aktiv();

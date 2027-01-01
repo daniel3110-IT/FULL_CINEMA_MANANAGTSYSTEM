@@ -5,10 +5,12 @@ POSTs a JSON event to a simulator from the fleet (ports 9000-9033).
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from dataclasses import dataclass
 
+from core import paths
 from core.http_client import post_json
 from core.registry import Registry
 
@@ -142,3 +144,45 @@ def open_url(url: str) -> bool:
         return True
     except OSError:
         return False
+
+
+# Rev. 123 (F-169/F-170): scenario library + chaos catalog JSON fixtures.
+def _fixture_file(name: str):
+    return paths.dev_and_test() / "simulations" / name
+
+
+def scenario_library() -> list[dict]:
+    """Recorded group events (F-169) — each entry <= 10 functions."""
+    try:
+        raw = json.loads(_fixture_file("scenario_library.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(raw, dict):
+        return []
+    try:
+        limit = int(raw.get("max_functions_per_scenario", 10))
+    except (TypeError, ValueError):
+        limit = 10
+    items = raw.get("scenarios", [])
+    out: list[dict] = []
+    for entry in items if isinstance(items, list) else []:
+        if not isinstance(entry, dict) or not entry.get("id"):
+            continue
+        funcs = entry.get("functions", [])
+        if not isinstance(funcs, list) or len(funcs) > limit:
+            continue
+        out.append(entry)
+    return out
+
+
+def chaos_catalog() -> list[dict]:
+    """Named chaos scenarios with auto-stop timers + blast-radius notes (F-170)."""
+    try:
+        raw = json.loads(_fixture_file("chaos_catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    items = raw.get("scenarios", []) if isinstance(raw, dict) else []
+    return [
+        entry for entry in (items if isinstance(items, list) else [])
+        if isinstance(entry, dict) and entry.get("id")
+    ]

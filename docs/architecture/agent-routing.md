@@ -12,7 +12,7 @@
 | Rank | Source | Binding for |
 |:-:|---|---|
 | 1 | [`../../AGENT.md`](../../AGENT.md) | Agent behaviour, output contract, DoD |
-| 2 | `archive/architecture_v2/07_code_style_guide.md` | Code style (gate-enforced, archived copy) |
+| 2 | `code-style-guide.md` | Code style (gate-enforced) |
 | 3 | [`coding-guidelines.md`](coding-guidelines.md) | Condensed hard rules — subset of #2, never a contradiction |
 | 4 | [`high-level-architecture.md`](high-level-architecture.md) | Stack, entry points, flows (as-built) |
 | 5 | [`../project/topics/`](../project/topics) | What a revision must deliver (active hub) |
@@ -40,7 +40,7 @@ Conflict → the higher rank wins. If #2 and #3 disagree, fix #3 in the same cha
 | Legacy behaviour ("why is it like this?") | `../reference/status_history/change_system.md` | `../legacy/` |
 | Assets / generators / mascots | [`../toolbox/generators/README.md`](../toolbox/generators/README.md) | — |
 | Asset storage & naming | `app/assets/` (runtime CSS/JS/img) · `app/media/` (posters, ads) | — |
-| Audit & screenshot playbook (Rev. 115) | [`../AUDIT/README.md`](../AUDIT/README.md) | — |
+| Audit & screenshot playbook (Rev. 115) | [`../reference/audit/README.md`](../reference/audit/README.md) | — |
 
 ## 3. Context budgets (enforce them)
 

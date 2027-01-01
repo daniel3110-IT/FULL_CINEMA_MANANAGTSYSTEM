@@ -26,6 +26,30 @@ def pos_outcomes(kind: str) -> list[str]:
     return _POS_OUTCOMES.get(kind, [])
 
 
+# Rev. 123 (F-171): payment sim presets surfaced as ok/reject/timeout toggles.
+_PAYMENT_PRESETS = {
+    "ok": {"bar": "ok", "karte": "ok"},
+    "reject": {"bar": "reject", "karte": "reject"},
+    "timeout": {"bar": "ok", "karte": "timeout"},
+}
+
+
+def payment_presets() -> list[str]:
+    """Available payment sim presets (ok/reject/timeout)."""
+    return list(_PAYMENT_PRESETS)
+
+
+def payment_preset_apply(preset: str) -> bool:
+    """Apply one preset to the POS simulation state (bar + karte)."""
+    outcomes = _PAYMENT_PRESETS.get(preset)
+    if outcomes is None:
+        return False
+    ok = True
+    for kind, outcome in outcomes.items():
+        ok = pos_write(outcome, kind) and ok
+    return ok
+
+
 def pos_state() -> dict[str, str]:
     state = {"karte": "ok", "bar": "ok"}
     try:

@@ -1,7 +1,7 @@
 # SECURITY_AUDIT.md — Security baseline and hardening checklist (Rev. 54)
 
 > **Status:** implemented · **Source of truth for:** security controls and findings register · 20.12.2026
-> Related: [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md) §6 · [`SYSTEM_INFRASTRUCTURE.md`](SYSTEM_INFRASTRUCTURE.md) §5 · [`../flach/SECURITY_AUDIT.md`](../../archive/flach/SECURITY_AUDIT.md) (Rev. 32 reference)
+> Related: [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md) §6 · [`SYSTEM_INFRASTRUCTURE.md`](SYSTEM_INFRASTRUCTURE.md) §5 · [`../flach/SECURITY_AUDIT.md`](../../archive/flach/SUMMARY.md) (Rev. 32 reference)
 
 ## 1. Authentication and session controls
 

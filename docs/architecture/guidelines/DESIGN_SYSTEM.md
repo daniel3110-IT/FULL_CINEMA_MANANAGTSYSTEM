@@ -4,7 +4,7 @@
 > management page, read states) · **Source of truth:** `app/assets/css/*`,
 > `app/assets/js/*`, `app/includes/header.php`, `app/includes/footer.php`, `app/pages/*`.
 > This document describes the **as-built** state of the code. Recommendations are explicitly
-> marked **"recommendation"**. Complements (does not replace) `docs/archive/architecture_v2/04_design_system.md`.
+> marked **"recommendation"**. Complements (does not replace) `docs/archive/architecture_v2/SUMMARY.md`.
 > **Translation:** English version completed Rev. 65 (21.12.2026).
 
 ---

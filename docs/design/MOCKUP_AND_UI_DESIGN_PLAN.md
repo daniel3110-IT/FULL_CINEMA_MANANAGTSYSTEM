@@ -3,7 +3,7 @@
 > **Status:** active · **Date:** 2026-12-29 · **Language:** English
 > **Scope:** `mockups/` scaffold + UI design workflow + the mandatory
 > **≤ 15 simulation container budget** for UI test/simulation needs.
-> **Related:** [`../../mockups/README.md`](../../mockups/README.md) ·
+> **Related:** [`mockups/README.md`](mockups/README.md) ·
 > [`corporate-design-system.md`](corporate-design-system.md) ·
 > [`pos-kiosk-ui-spec.md`](pos-kiosk-ui-spec.md) ·
 > [`cinemacontrol-tms-ui-spec.md`](cinemacontrol-tms-ui-spec.md) ·
@@ -41,7 +41,7 @@ mockups/
 
 **Naming:** `<area>_<screen>_<state|viewport>.png` · `cmp_<component>_<variant>.png`
 (`area` ∈ public · admin · pos · control · signage · shared).
-Full conventions + screen inventory: [`../../mockups/README.md`](../../mockups/README.md).
+Full conventions + screen inventory: [`mockups/README.md`](mockups/README.md).
 
 **Design-to-code mapping:**
 1. Approved screen mockup → implement with `ch-*` classes + CSS tokens only

@@ -1,13 +1,8 @@
 {
   "custom_providers": {},
   "budget": {
-    "daily": {
-      "openrouter": 15.0
-    },
-    "monthly": {
-      "openrouter": 15.0
-    },
-    "total": 15.0
+    "daily": {},
+    "monthly": {}
   },
   "providers_disabled": [],
   "active_provider": "openrouter",

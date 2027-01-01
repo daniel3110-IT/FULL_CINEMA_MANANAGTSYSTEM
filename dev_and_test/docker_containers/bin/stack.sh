@@ -39,6 +39,10 @@ Commands:
            --profile nextcloud --profile erp up -d --build, print docker
            compose ps and HTTP checks (:8081 :8098 :8099 :8100 :9000
            :8080 :8092 Dolibarr :8093 Invoice Ninja).
+  core     Rev. 123: Core Only — start ONLY the profile-free core services
+           (db, core-api, public-web, admin-suite, pos-kiosk, cinema-control,
+           kiosk-display) without sso/nextcloud/erp/mail/sim. COMPOSE_PROFILES
+           is cleared for this invocation + explicit service names.
   stop     docker compose --profile "*" down --remove-orphans
            (containers + networks removed; volumes KEPT).
   clean    docker compose --profile "*" down --remove-orphans -v
@@ -48,6 +52,7 @@ Commands:
 
 Examples:
   bash dev_and_test/docker_containers/bin/stack.sh start
+  bash dev_and_test/docker_containers/bin/stack.sh core
   bash dev_and_test/docker_containers/bin/stack.sh stop
   bash dev_and_test/docker_containers/bin/stack.sh clean
   bash dev_and_test/docker_containers/bin/stack.sh status
@@ -153,6 +158,29 @@ cmd_stop() {
     docker compose --profile "*" down --remove-orphans
 }
 
+# --- core-only (Rev. 123): start ONLY the profile-free core services ----------
+# Core independence: the 7 core services carry NO profiles and depend ONLY on
+# db (service_healthy). An empty COMPOSE_PROFILES overrides the .env default
+# (sso,nextcloud,erp,mail) for this invocation, and the explicit service list
+# guarantees no other container starts.
+cmd_core() {
+    require_docker
+    cd "$DEV_DIR"
+
+    info "Running preflight (env checks + integration network) ..."
+    if ! bash "$SCRIPT_DIR/preflight.sh"; then
+        warn "preflight.sh failed — fix the reported issues and re-run 'core'."
+        exit 1
+    fi
+
+    info "docker compose up -d --build (Core Only — no sso/nextcloud/erp/mail/sim)"
+    COMPOSE_PROFILES= docker compose up -d --build \
+        db core-api public-web admin-suite pos-kiosk cinema-control kiosk-display
+
+    docker compose ps
+    info "Core Only is up: :8081 :8097 :8098 :8099 :8100 :8101 (db internal)."
+}
+
 cmd_clean() {
     require_docker
     cd "$DEV_DIR"
@@ -169,6 +197,7 @@ cmd_status() {
 # --- dispatch -----------------------------------------------------------------
 case "${1:-help}" in
     start)          cmd_start ;;
+    core)           cmd_core ;;
     stop)           cmd_stop ;;
     clean)          cmd_clean ;;
     status)         cmd_status ;;

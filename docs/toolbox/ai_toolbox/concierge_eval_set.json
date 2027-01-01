@@ -1,0 +1,17 @@
+{
+  "_comment": "Rev. 123 (F-197): golden Q/A eval set for the chat concierge — pass rate >= threshold. Dev/Test only, no PII.",
+  "version": 1,
+  "threshold": 0.85,
+  "questions": [
+    {"id": "q01", "lang": "en", "q": "What movies are playing tonight?", "expected_topics": ["program", "showtimes"], "expected_keywords": ["program", "screening"]},
+    {"id": "q02", "lang": "de", "q": "Wie komme ich zu Saal 3?", "expected_topics": ["halls", "navigation"], "expected_keywords": ["saal", "hall"]},
+    {"id": "q03", "lang": "de", "q": "Gibt es Popcorn-Kombis?", "expected_topics": ["concessions", "snacks"], "expected_keywords": ["combo", "popcorn"]},
+    {"id": "q04", "lang": "en", "q": "How do I redeem a voucher?", "expected_topics": ["vouchers"], "expected_keywords": ["voucher", "redeem"]},
+    {"id": "q05", "lang": "de", "q": "Wann öffnet das Kino?", "expected_topics": ["opening_hours"], "expected_keywords": ["opening", "open"]},
+    {"id": "q06", "lang": "en", "q": "Can I book seats with a wheelchair?", "expected_topics": ["accessibility", "booking"], "expected_keywords": ["accessible", "wheelchair"]},
+    {"id": "q07", "lang": "de", "q": "Wo parke ich am besten?", "expected_topics": ["parking", "arrival"], "expected_keywords": ["parking", "parken"]},
+    {"id": "q08", "lang": "en", "q": "Do you offer membership discounts?", "expected_topics": ["membership", "loyalty"], "expected_keywords": ["member", "points"]},
+    {"id": "q09", "lang": "de", "q": "Kann ich Tickets stornieren?", "expected_topics": ["refunds", "booking"], "expected_keywords": ["cancel", "storno"]},
+    {"id": "q10", "lang": "en", "q": "Which hall is the IMAX screen?", "expected_topics": ["halls", "facility"], "expected_keywords": ["imax", "hall"]}
+  ]
+}

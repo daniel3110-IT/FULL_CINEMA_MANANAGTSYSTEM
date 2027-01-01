@@ -22,7 +22,7 @@ $types = ['poster', 'banner', 'commercial', 'social', 'email_template', 'print_t
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neue Anzeige', 'New ad')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?>
+            <?= csrf_field() ?>
             <input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Titel', 'Title')) ?> <input class="ch-input" type="text" name="title" required maxlength="120"></label>
             <label><?= e(__t('Typ', 'Type')) ?>

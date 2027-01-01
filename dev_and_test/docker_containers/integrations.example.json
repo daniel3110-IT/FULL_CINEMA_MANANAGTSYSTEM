@@ -10,6 +10,12 @@
     "pos_sim": true,
     "llm": false,
     "office": true,
-    "talk": true
+    "talk": true,
+    "collabora": false,
+    "stalwart": false,
+    "mqtt_bus": false,
+    "hw_telemetry": false,
+    "erp_dolibarr": false,
+    "erp_invoiceninja": false
   }
 }

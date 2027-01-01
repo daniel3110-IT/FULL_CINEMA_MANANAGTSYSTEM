@@ -10,7 +10,7 @@
 > canonical [`dev_and_test/credentials/00_README.md`](../../../dev_and_test/credentials/00_README.md)
 > (Rev. 60C: `01_ldap_accounts` · `02_app_accounts` · `03_rbac_matrix` · `04_seed_data` ·
 > `05_pos_simulation` + machine-readable `credentials.json`); root
-> [`test_credentials.md`](../../test_credentials.md) is a pointer (committed deliberately);
+> [`02_app_accounts.md`](../../../dev_and_test/credentials/02_app_accounts.md) holds the app accounts (fictional, committed deliberately); the former root `test_credentials.md` pointer is gone;
 > real local secrets exclusively in `.env`.
 > Rev. history: 10 — AI chat widget (modern slide-over UI with prompt chips,
 > status, stop/regenerate, source chips), knowledge base (4b/4c) and REST API/webhooks

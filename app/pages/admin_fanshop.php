@@ -1,6 +1,8 @@
 <?php
 /** Rev. 85 admin_fanshop: bilingual fan-shop item list. */
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/auth.php';
+requireRecht('fanshop.manage');   // defense in depth: direct file access is denied
 require_once __DIR__ . '/../includes/i18n.php';
 $items = pdo()->query('SELECT item_id, sku, category, name_de, name_en, price, stock, is_active FROM fanshop_items ORDER BY item_id')->fetchAll(PDO::FETCH_ASSOC);
 ?>

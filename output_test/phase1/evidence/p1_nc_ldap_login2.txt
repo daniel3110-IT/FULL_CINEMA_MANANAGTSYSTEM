@@ -1,0 +1,4 @@
+super_admin -> 200 http://localhost:8080/login?direct=1&user=super_admin ok= False
+super_admin@cinehaus.local -> 200 http://localhost:8080/login?direct=1&user=super_admin@cinehaus.local ok= False
+qa01 -> 200 http://localhost:8080/login?direct=1&user=qa01 ok= False
+DONE

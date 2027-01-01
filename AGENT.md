@@ -1,7 +1,8 @@
 # AGENT.md — Operating rules for AI agents (CINEHAUS)
 
-> Read this first. Deep detail lives in `docs/` — read only the file you need
-> (`docs/architecture/guidelines/GUIDELINES.md` §2 routing table). Hard code rules: `docs/architecture/guidelines/CODING_GUIDELINES.md`.
+> Read this first. Deep detail lives in `docs/` — start at `docs/README.md` (central index)
+> and read only the file you need (`docs/architecture/agent-routing.md` §2 routing table; frozen copy: `docs/architecture/guidelines/GUIDELINES.md` §2).
+> Hard code rules: `docs/architecture/guidelines/CODING_GUIDELINES.md` + code style `docs/architecture/code-style-guide.md`.
 > Stack/flows: `docs/architecture/guidelines/ARCHITECTURE.md`. Task cards: `docs/architecture/guidelines/PROMPT_TEMPLATES.md`.
 > Project language: **English** (code, comments, commits, docs). Rev. 112 · Dec 2026.
 
@@ -40,12 +41,12 @@
 | `app/tools/` | Generators: posters/trailers, icons, content/AI images, SQL seed files. |
 | `app/sql/cinehausdb.sql` | THE schema (33 tables, idempotent) + static test data. Root import only. |
 | `app/assets/` | `css/` (`ch-*` design system, tokens), `js/`, `fonts/`, `img/` (posters, icons, seat plans). |
-| `dev_and_test/` (Rev. 46) | **Centralized dev/test assets** — `tools_dev/` (legacy Control Center shim, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh`), `cinema_containercontrol/` (Rev. 86 native Rust ContainerControl GUI — eframe/egui + tokio, `src/` + `Cargo.toml` + shared registry v2; legacy Python GUI removed in Rev. 87), `docker_containers/` (dev stack, 9 services + profiles, `bin/preflight.sh`, `bin/ldap-render.sh`, `bin/db-sync-credentials.sh`, `bin/db-ensure-schema.sh`, LDIF templates), `dev_and_test/tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`), `dev_and_test/simulations/` (4 mock servers + `simctl.sh`), `dev_and_test/e2e/` (pytest suite: `test_all_services_auth.py`, `conftest.py`, `ldap_proxy.php`), `bin/demo.sh` (demo-data lifecycle). **No compat symlinks:** the legacy root paths (`tools`, `tests`, `simulations`, `docker/dev`) were removed in Rev. 46 — only the canonical `dev_and_test/...` paths are valid. |
+| `dev_and_test/` (Rev. 46) | **Centralized dev/test assets** — `tools_dev/` (legacy Control Center shim, Docker proxy, stack model/executor, `code_audit.py`, `seed_infra.sh`), `cinema_containercontrol_py/` (Python GUI, `customtkinter`; no Rust source in the current tree — see roadmap N-11), `docker_containers/` (dev stack, 9 services + profiles, `bin/preflight.sh`, `bin/ldap-render.sh`, `bin/db-sync-credentials.sh`, `bin/db-ensure-schema.sh`, LDIF templates), `dev_and_test/tests/` (`smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`), `dev_and_test/simulations/` (4 mock servers + `simctl.sh`), `dev_and_test/e2e/` (pytest suite: `test_all_services_auth.py`, `conftest.py`, `ldap_proxy.php`), `bin/demo.sh` (demo-data lifecycle). **No compat symlinks:** the legacy root paths (`tools`, `tests`, `simulations`, `docker/dev`) were removed in Rev. 46 — only the canonical `dev_and_test/...` paths are valid. |
 | `dev_and_test/tes_seed/` seeders | `seed_all.php` etc. stay app code; run via `bash dev_and_test/bin/demo.sh seed` (or `docker exec cinehaus-web php cli/seed_all.php`). |
 | `database/seeds/dev_test/` | **Dev/Test seed bundle** (Mode B, never production): `sql/` seed files, `seed_manifest.json`, `run_dev_test_seeds.sh`, `README.md`. Clean install (Mode A) = `dev_and_test/tes_seed/install_clean.php`. |
 | `scripts/` | One-command Dev/Test helpers: `test_setup.sh [--clean\|--with-demo]`, `test_reset.sh`, `seed_dev.sh`. |
 | `docker-compose.dev.yml` | Quick Dev/Test stack (web :8081 + MariaDB 11.4, project `cinehaus-quickdev`; separate from the full `dev_and_test/docker_containers/` stack). |
-| `docs/` | Themed English docs — index: `docs/README.md`; setup guides: `docs/guides/setup/quick_start.md` (clean) + `docs/guides/setup/seed_dev_test.md` (seeded). |
+| `docs/` | Themed English docs — **central index: `docs/README.md`**. Single active hub: `docs/project/` — `topics/` (9-domain hub + wave registers) · `features/` (active feature waves) · `requirements/` · `roadmap/`; completed + full-detail milestones (Rev. 114/120/121): `docs/completed/milestones/`; architecture: `docs/architecture/` (incl. `code-style-guide.md`, `adr/`, `knowledge/`); mockups: `docs/design/mockups/`; setup guides: `docs/guides/setup/quick_start.md` (clean) + `docs/guides/setup/seed_dev_test.md` (seeded); reference: `docs/reference/` (incl. `audit/`); interactive map: `docs/interactive_map/`; toolbox (frozen): `docs/toolbox/`; archive summaries: `docs/archive/*/SUMMARY.md`. |
 
 ## 4. Fast facts
 
@@ -56,10 +57,10 @@
 - Rev. 83: **78 enum route cases** (measured 2026-12-24; audit + slice register in `docs/project/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/`); Boutique Cinema tokens, 5-container apps compose (`dev_and_test/docker_containers/docker-compose.apps.yml`), internal service API (`app/api/internal.php`, contract `docs/reference/openapi/cinehaus-internal-api-v1.yaml`), new routes `faq`, `admin_erp_sync`, `admin_shifts`, `admin_setup`, guarded schema blocks `Schicht` + `Snack.NameEn`.
 - Rev. 84: **87 enum route cases** (measured 2026-12-24; wave register in `docs/project/topics/00_OPEN_TOPICS/Rev84_CineHouse_Expansion/`); public brand CineHouse (obsidian canvas `#090A0F`/`#12141D`, crimson→amber brand gradient, `.ch-scope-lux` champagne scopes, `cinehouse.css`); routes `gastronomie`/`restaurant`, `bar`/`lounge-bar`, `admin_restaurant`, `admin_bar`, `admin_floors`, `admin_talk`, `admin_ai_chat` + JSON `chat_mgmt_send`/`chat_mgmt_status`; **77 tables** (+`MenuItem`, `MenuPlan`, `DiningTable`, `TableReservation`, `BarDrink`, `BarPreorder`, `Holiday`, `TipPool`, `OpsZone`); `Benutzer.AccountMode` + `RecordMode` (D6), halls 10–15 (`club`), `payroll_rules.php`, Talk flag (`talk`), RBAC-RAG (`WikiArtikel.Visibility`); dev/sim accounts `cli/seed_mode_accounts.php` (#88001/#88002); ADRs in `docs/architecture/adr/`, knowledge in `docs/architecture/knowledge/`.
 - Rev. 85: **96 enum routes**, **89 tables** (measured 2026-12-24; wave register `docs/project/topics/00_OPEN_TOPICS/Rev85_CineHaus_IAM_i18n_Integration/`); permission union (`Department`/`DepartmentRecht` in `auth.php`), `seed_rev85.php` (+7 modules), multi-instance hub (`integration_orchestrator.php`, `includes/sync/`, 6 local instances), standalone GUI `dev_and_test/cinema_containercontrol/` (registry v2, 63 targets). **38 simulation services** (33 fleet + pos-simulator + 4 host mocks; `docker-compose.sim.yml`). System docs in repo root: `SYSTEM_OVERVIEW_AND_SITEMAP.md`, `DOCKER_AND_INFRASTRUCTURE.md`, `SYSTEM_OPERATIONS_DEV_TEST_PROD_AND_DATA_GUIDE.md`, `INTERFACES_AND_DEPRECATED_AUDIT.md`; audit reports `docs/reference/deepdrift_reports/01…06`.
-- Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules, files < 350 lines); legacy Python package removed in Rev. 87; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/project/topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/architecture/adr/ADR-Rev86-01-*`.
+- Rev. 86: `dev_and_test/cinema_containercontrol/` rewritten as a **native Rust desktop GUI** (eframe/egui + tokio; `Cargo.toml` + `src/` ~28 modules); legacy Python package removed in Rev. 87; **current tree (2027-01-01) holds only `dev_and_test/cinema_containercontrol_py/` (Python) — no Rust source, see `docs/project/roadmap/bugfixes/01-audit-reconciliation.md` N-11**; shared `container_registry.json` v2 (63 services) unchanged; gates `cargo check` · `cargo clippy` · `cargo test`; wave register `docs/project/topics/00_OPEN_TOPICS/Rev86_ContainerControl_Rust/`; ADR `docs/architecture/adr/ADR-Rev86-01-*`.
 - Rev. 87: remediation wave (`docs/project/topics/00_OPEN_TOPICS/Rev87_Remediation/`) — `.env`/compose `KINO_DB_ROOT_PASS` fix, Authentik server/worker non-empty secret fallbacks, LDAP-only staff seed cleanup (`seed_personal.php`/`seed_bulk.php` + `02_app_accounts.md`), login page SSO button removed (single credential form, mode-aware post-login landing), split-stack root landing `modus_start_route()` (:8081/:8098/:8099/:8100), ContainerControl 59-service registry (monolith `web` + quick-dev removed), Rust UI scale overhaul, Python GUI entry removed (forwarder only), **apps split merged into `docker-compose.yml`** (`docker-compose.apps.yml` deleted; monolith `web` behind profile `legacy-web`, `ldap` un-gated → `docker compose --profile sso up -d --build` starts db + ldap + 5 apps + authentik×4), LDAP group lookup across `ou=roles`/`ou=departments`.
 - Rev. 112: **AI Media Toolbox** (`docs/toolbox/ai_toolbox/`) — Python CLI with manual API-key Config Settings Popup (`config-ui`), 5 built-in providers (OpenRouter, fal.ai, Replicate, OpenAI, Stability AI), cinema presets (movie_poster 2:3, display_landscape 16:9, display_portrait 9:16, marketing_banner 21:9), budget guardrails and fast `status` dashboard. **Admin Suite container relabeled Management** in the container registry (Docker name `cinemagsys-admin-suite` preserved). **POS & Display Integrations** (1:n registries `admin_pos_registry`, `admin_display_registry`; kiosk lock, offline fallback); menu group `pos_display`. **Movie poster lifecycle** — originals in `app/media/movies/poster/`, titled placeholders in `app/media/movies/placeholderposter/`; backfill `dev_and_test/tes_seed/backfill_posters.php`; simulation state engine `dev_and_test/simulations/sim_state.json`.
-- Rev. 114: **Multi-instance device registration, live monitoring & Display Configurator** — 4 tables (`device_counters`, `devices`, `master_configs`, `display_configs`), `includes/device_registry.php`, public device API `?seite=api_device_public` (register/status/heartbeat/config), routes `pos` + `admin_device_registration` (devices.manage) + `admin_display_config` (displays.configure), unified pairing lock on `/pos` + `/display`, 15 s heartbeat (offline > 30 s), launcher Sections 1 (new instance) + 2 (registered devices); docs `docs/features/rev114-device-registration-display-config/`.
+- Rev. 114: **Multi-instance device registration, live monitoring & Display Configurator** — 4 tables (`device_counters`, `devices`, `master_configs`, `display_configs`), `includes/device_registry.php`, public device API `?seite=api_device_public` (register/status/heartbeat/config), routes `pos` + `admin_device_registration` (devices.manage) + `admin_display_config` (displays.configure), unified pairing lock on `/pos` + `/display`, 15 s heartbeat (offline > 30 s), launcher Sections 1 (new instance) + 2 (registered devices); docs `docs/completed/milestones/rev114-device-registration-display-config/`.
 - Rev. 57: **single-tenant cleanup** — removed the multi-tenant (`Mandant`, `includes/tenant.php`, `admin_tenant`, `tenant.manage`), staff-shift (`Schicht`, `includes/shifts.php`, `admin_shifts`, `shifts.manage`), analytics (`TagesKPI`, `includes/analytics.php`, `admin_analytics`, `analytics.view`, `cli/aggregate_kpi.php`) and AI-forecast (`Prognose`, `includes/forecasting.php`, `admin_forecasting`, `forecasting.view`) extensions. No multi-tenant code remains.
 - DB `cinemagsys`; app user `cinehaus_app` is **DML-only** → schema changes only via root import.
 - Auth: roles `kunde` ⊂ `mitarbeiter` ⊂ `mgmt` plus RBAC (`hat_recht()`, `requireRecht()`, `seiten_recht_map()`).
@@ -135,7 +136,7 @@ php dev_and_test/tes_seed/backfill_posters.php                 # execute placeho
 3. State changes call `audit('aktion', 'objekt', 'detail')`.
 4. External clients return `['ok'=>bool,'data'=>mixed,'error'=>string]` and **never throw**; guard with `integration_guard('<name>')`.
 5. UI strings: `__t('Deutsch','English')`; German stays the default locale.
-6. No new dependencies (PHP stdlib/extensions, Python stdlib + `customtkinter`; Dev/Test GUI: Rust `eframe`/`egui` + `tokio` per ADR-Rev86-01), no new SQL file, no new top-level folder. **Exception (client order Rev. 46):** `dev_and_test/` is the designated home for all non-production assets (tests, simulations, dev Docker stack, dev tooling, demo lifecycle) — new dev/test assets go there, never into `app/`.
+6. No new dependencies (PHP stdlib/extensions, Python stdlib + `customtkinter`; Dev/Test GUI: Python `customtkinter` — the Rev. 86 Rust package is not in the current tree), no new SQL file, no new top-level folder. **Exception (client order Rev. 46):** `dev_and_test/` is the designated home for all non-production assets (tests, simulations, dev Docker stack, dev tooling, demo lifecycle) — new dev/test assets go there, never into `app/`.
 7. `declare(strict_types=1);`, 4 spaces, ≤120 cols, UTF-8/LF, final newline.
 8. Revision markers in comments: `// Rev. N: <why>` — numbering must match the docs.
 9. `$panelAktiv` must be set by the router (`index.php`) before any admin shell include. Sub-pages render their `<h1 class="ch-title">` only when `$inAdminShell` is empty/false.
@@ -191,26 +192,28 @@ Data-destructive DDL/DML · client-visible pricing/legal texts · new external s
 changes to the integration-flag contract · anything requiring a Docker host you
 cannot reach.
 
-## 11. Requirement lifecycle — two-folder architecture (mandatory)
+## 11. Requirement lifecycle — project/ → completed/ (mandatory)
 
-Two documentation hubs with a strict boundary:
+Two documentation hubs with a strict boundary (restructured 2027-01-01):
 
 | Folder | Role |
 |---|---|
-| `docs/00_future_project/` | Backlog, raw topic intake (`_New_Topics.md`), drafting of `requirement_<name>.md` (templates in `_project-templates/`, global `docs/templates/`) |
-| `docs/project/requirements/` | Active execution: `requirement_<name>/` sub-folder, planning, implementation, completion report, `/docs` sync |
+| `docs/project/` | **Single active hub** — `topics/` (9-domain hub; intake `topics/_New_Topics.md` + `topics/Open_New_Topics.md` + `topics/01_Vision_and_Concept/05_topic_intake_queue.md`; wave registers `topics/00_OPEN_TOPICS/`; wave templates `topics/_project-templates/`) · `features/` (active feature waves, e.g. `refactor_media_data_separation/`) · `requirements/` (active execution: `requirement_<name>/`, planning, implementation, completion report + `/docs` sync) · `roadmap/` |
+| `docs/completed/` | **Completed lifecycle** — `requirements/` (folders with `completion_report.md`) · `milestones/` (full-detail docs of the last 2 milestones: Rev. 114/120/121) · `plans/` + handoff archive |
+
+Templates: `docs/templates/` (global requirement lifecycle — `01_template_requirement.md`,
+`03_template_analysis.md`, `04_template_completion_report.md`).
 
 ### 11a. `_New_Topics.md` → `requirement_<name>.md` (automated intake)
 
-When the user adds items (`1…n`) to `docs/00_future_project/_New_Topics.md` and
+When the user adds items (`1…n`) to `docs/project/topics/_New_Topics.md` and
 triggers processing, the agent must:
 
-1. Consult `docs/00_future_project/README.md`, this `AGENT.md`,
-   `docs/00_future_project/_project-templates/` and `docs/templates/` first.
+1. Consult `docs/project/topics/README.md`, this `AGENT.md`,
+   `docs/project/topics/_project-templates/` and `docs/templates/` first.
 2. For each `[NEW]` item generate a standardized `requirement_<name>.md`
-   (`template_requirement.md`) — inside the named target project folder under
-   `docs/00_future_project/` (e.g. `Redesign_UI_UX/`) or standalone in
-   `docs/00_future_project/`.
+   (`docs/templates/01_template_requirement.md`) and file it per the intake
+   queue conventions (`docs/project/topics/01_Vision_and_Concept/05_topic_intake_queue.md`).
 3. Mark the intake line `[PROCESSED]` and link the generated file.
 
 ### 11b. Implementing a selected requirement (`project/requirements/`)
@@ -224,6 +227,8 @@ When a requirement is selected for implementation:
 3. **ACT MODE** — implement, then write `completion_report.md`
    (`template_completion_report.md`), output its summary in chat, sync affected
    `/docs`, and update both READMEs and the requirement status.
+4. On completion **move** `requirement_<name>/` to `docs/completed/requirements/`
+   and update `docs/README.md` + `docs/completed/README.md`.
 
 ### 11c. ⚠️ No Git Actions (security rule, always)
 
@@ -232,7 +237,7 @@ Never run any Git/GitHub write or history command (`git add`, `commit`, `push`,
 and GitHub operations are performed manually by the user. Read-only `git status`
 is the sole permitted exception. This rule overrides any conflicting instruction.
 
-Full workflow: `docs/project/requirements/README.md` · `docs/00_future_project/README.md`.
+Full workflow: `docs/project/README.md` · `docs/completed/README.md` · `docs/templates/00_README.md`.
 
 ---
 
@@ -309,11 +314,12 @@ Archived legacy scaffold (template library): `archive/legacy-v1/` — never rout
 | # | Rule |
 |---|---|
 | 1 | **≤ 2 `.md` files in any root:** `docs/` root, `Project_Reference/` root and `Reference <PROJECT>/` roots hold at most 2 `.md` files (`LICENSE` stays plain text). Detailed docs live in subfolders. |
-| 2 | **Completed lifecycle:** when a planned feature/task is finished, move its `.md` documentation (e.g. requirement folder with `completion_report.md`) to `docs/completed/` immediately and mark it completed in the index (`docs/completed/README.md`). Active folders (`docs/planning/`, `docs/features/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
-| 3 | **Mockups before UI:** inspect `mockups/` and `docs/design/` (incl. `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`) BEFORE implementing any UI/frontend feature. Naming, screen inventory, breakpoints, design-to-code mapping: `mockups/README.md`. |
+| 2 | **Completed lifecycle:** when a planned feature/task is finished, move its `.md` documentation (e.g. requirement folder with `completion_report.md`) to `docs/completed/` immediately and mark it completed in the index (`docs/completed/README.md`). Active folders (`docs/project/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
+| 3 | **Mockups before UI:** inspect `docs/design/mockups/` and `docs/design/` (incl. `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`) BEFORE implementing any UI/frontend feature. Naming, screen inventory, breakpoints, design-to-code mapping: `docs/design/mockups/README.md`. |
 | 4 | **Max 15 simulation containers:** strictly enforce the ≤ 15 simulation-container budget (dev/test). New simulation capability MUST be merged into an existing container or the fleet reorganized by functional cohesion — never add a 16th container. Blueprint: `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md` §4. |
-| 5 | **File cap:** every created/modified file stays under 350 lines; English only; zero secrets in docs/mockups. |
+| 5 | **File cap:** Markdown files stay under 350 lines or start with a table of contents; code files have no line limit; English only; zero secrets in docs/mockups. |
+| 6 | **Retention & consolidation (2027-01-01):** the last 2 milestones keep their full documentation in `docs/completed/milestones/` (Rev. 120/121 gastronomy · Rev. 114 device registration); everything older is condensed into `SUMMARY.md` files (`docs/archive/*/SUMMARY.md`, `docs/project/topics/09_Testing_QA_and_Operations/archive/SUMMARY.md`, `docs/project/topics/99_undievinet/SUMMARY.md`). `docs/toolbox/` is frozen — never part of a docs reorg. |
 
-Lifecycle folders: `docs/planning/` · `docs/features/` · `docs/processes/` · `docs/design/` · `docs/completed/`.
+Lifecycle folders: `docs/project/` · `docs/processes/` · `docs/design/` · `docs/completed/` — navigation index: `docs/README.md` (`docs/project/` is the single active hub: `topics/` · `features/` · `requirements/` · `roadmap/`).
 Docs root: `docs/README.md` (index) + `docs/PROJECT_CHARTER.md` only.
 

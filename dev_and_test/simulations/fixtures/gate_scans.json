@@ -1,0 +1,17 @@
+{
+  "_comment": "Rev. 123 (F-176): QR/NFC gate scan fixtures with expected admission outcomes (sim-bundle-gate).",
+  "version": 1,
+  "qr": [
+    {"id": "qr-valid-01", "payload": "CINEHAUS|res=88001|hall=1|seat=12-A", "expected": "admit"},
+    {"id": "qr-valid-02", "payload": "CINEHAUS|res=88002|hall=3|seat=4-C", "expected": "admit"},
+    {"id": "qr-expired-01", "payload": "CINEHAUS|res=77001|expired=1", "expected": "reject_expired"},
+    {"id": "qr-revoked-01", "payload": "CINEHAUS|res=77002|revoked=1", "expected": "reject_revoked"},
+    {"id": "qr-malformed-01", "payload": "NOT-A-TICKET", "expected": "reject_format"}
+  ],
+  "nfc": [
+    {"id": "nfc-valid-01", "uid": "04:A2:B3:C4:D5:E6:F7", "expected": "admit"},
+    {"id": "nfc-valid-02", "uid": "04:11:22:33:44:55:66", "expected": "admit"},
+    {"id": "nfc-unknown-01", "uid": "04:FF:FF:FF:FF:FF:FF", "expected": "reject_unknown"},
+    {"id": "nfc-cloned-01", "uid": "04:DE:AD:BE:EF:00:01", "expected": "reject_cloned"}
+  ]
+}

@@ -70,4 +70,4 @@ in `localStorage`. Keeps the control room navigable with 10+ auditoriums.
 
 Reuse `docs/design/corporate-design-system.md`: pink-orange accent gradient for the active tab
 underline and primary actions; operational state colours (`success/warning/error/info`).
-Target file stays ≤ 350 lines — split new tabs into separate partials.
+Split new tabs into separate partials when they gain their own responsibility; code files have no line limit, Markdown files stay under 350 lines.

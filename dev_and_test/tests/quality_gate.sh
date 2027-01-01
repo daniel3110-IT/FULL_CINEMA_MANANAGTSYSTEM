@@ -61,6 +61,22 @@ echo "[quality-gate] py_compile ok."
 echo "[quality-gate] code_audit.py …"
 python3 dev_and_test/tools_dev/code_audit.py || fail "code_audit.py"
 
+# --- 4a) Phase II F-166 + F-153 gates (single-tenant guard, secret scan) ------
+echo "[quality-gate] F-166 single-tenant guard …"
+python3 dev_and_test/tools_dev/guard_single_tenant.py || fail "single_tenant_guard"
+echo "[quality-gate] F-153 secret scan …"
+python3 dev_and_test/tools_dev/secret_scan.py || fail "secret_scan"
+
+# --- 4b) Rev. 122 CI gates (F-135 credential drift + F-120 contract static) ----
+echo "[quality-gate] F-135 credential drift check …"
+python3 dev_and_test/tools_dev/check_credential_drift.py || fail "credential_drift"
+echo "[quality-gate] F-120 integration contract static test …"
+python3 -m unittest dev_and_test.tests.test_integration_contract_static || fail "contract_static"
+
+# --- 4c) Rev. 123 CI gates (F-185 demo manifest integrity) --------------------
+echo "[quality-gate] F-185 demo manifest integrity (manifest <-> SQL <-> credentials) …"
+python3 dev_and_test/tests/manifest_integrity_check.py || fail "manifest_integrity"
+
 # --- 5) PHPStan level 5 --------------------------------------------------------
 if [ "${SKIP_PHPSTAN:-0}" = "1" ]; then
     echo "[quality-gate] PHPStan uebersprungen (SKIP_PHPSTAN=1)."
@@ -81,5 +97,7 @@ if [ "$FAIL" -gt 0 ]; then
     echo "[quality-gate] $FAIL Gate-Fehler." >&2
     exit 1
 fi
+# Rev. 123 (F-190): consolidated summary across all gates.
+echo "[quality-gate] summary: php-lint + bash-n + py_compile + code_audit + credential_drift + contract_static + manifest_integrity -> all gates passed."
 echo "[quality-gate] GRÜN."
 exit 0

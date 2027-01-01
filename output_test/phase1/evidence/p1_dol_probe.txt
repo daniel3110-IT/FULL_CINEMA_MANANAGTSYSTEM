@@ -1,0 +1,27 @@
+== status 200 {
+    "success": {
+        "code": 200,
+        "access_locked": "0",
+        "dolibarr_version": "24.0.4"
+    }
+}
+== setup 404 {
+    "error": {
+        "code": 404,
+        "message": "Not Found"
+    },
+    "debug": {
+        "source": "Routes.php:457 at route stage",
+        "stages": {
+            "success": [
+                "get"
+            ],
+            "failure": [
+                "route",
+                "negotiate",
+                "message"
+            ]
+        }
+    }
+}
+DONE

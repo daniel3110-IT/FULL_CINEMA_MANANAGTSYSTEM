@@ -1,0 +1,7 @@
+{
+  "_comment": "Rev. 123 (F-188): visual regression baseline manifest — refresh after review",
+  "version": 1,
+  "viewport": {"width": 1440, "height": 900},
+  "surfaces": ["public", "mgmt", "pos", "control", "display"],
+  "captured_at": ""
+}

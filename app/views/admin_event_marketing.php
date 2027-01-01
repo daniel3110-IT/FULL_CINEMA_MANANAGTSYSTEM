@@ -27,7 +27,7 @@ $eventTypes = ['horror_night', 'halloween', 'classic', 'sneak_preview', 'cult_ma
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Event verknüpfen', 'Link event')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Event-Name', 'Event name')) ?> <input class="ch-input" type="text" name="event_name" required maxlength="120"></label>
             <label><?= e(__t('Event-Typ', 'Event type')) ?>
                 <select class="ch-input" name="event_type">

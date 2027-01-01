@@ -21,7 +21,7 @@ $channels = ['web', 'lobby', 'preshow', 'social', 'email', 'whatsapp', 'print'];
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neue Kampagne', 'New campaign')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?>
+            <?= csrf_field() ?>
             <input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Name', 'Name')) ?>
                 <input class="ch-input" type="text" name="name" required maxlength="120"></label>

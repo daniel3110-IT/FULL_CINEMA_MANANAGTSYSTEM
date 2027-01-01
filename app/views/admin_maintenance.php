@@ -21,7 +21,7 @@ $cats = ['cleaning', 'hvac', 'electrical', 'plumbing', 'projector', 'it_network'
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neue Aufgabe', 'New task')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Titel', 'Title')) ?> <input class="ch-input" type="text" name="title" required maxlength="120"></label>
             <label><?= e(__t('Kategorie', 'Category')) ?>
                 <select class="ch-input" name="category">

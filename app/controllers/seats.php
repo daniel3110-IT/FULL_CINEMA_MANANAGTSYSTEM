@@ -124,11 +124,19 @@ $anzeigeStmt = pdo()->prepare(
 );
 $anzeigeStmt->execute([$idSaal]);
 $resGrid = $anzeigeStmt;
+$wochentagAnzeige = (int)date('N', strtotime((string)$vorstellung['date']));
 while ($zeile = $resGrid->fetch(PDO::FETCH_ASSOC)) {
     $preis = (float)$zeile['price'];
     if ((string)$zeile['seat_type'] === 'paar') {
         $preis += $paarZuschlagAnzeige;   // Pärchenzuschlag (konsistent zur Buchung)
     }
+    // Dynamic pricing rules apply at checkout — show the same computed seat price.
+    $preis = dynamischen_preis_berechnen(
+        $preis,
+        (int)$auffuehrungId,
+        $wochentagAnzeige,
+        (string)$vorstellung['screening_time']
+    );
     $grid[(int)$zeile['seat_row']][(int)$zeile['seat_column']] = [
         'farbe' => $zeile['color_hex'],
         'preis' => $preis,

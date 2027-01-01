@@ -1,0 +1,15 @@
+{
+  "_comment": "Rev. 123 (F-178): deterministic transit/seat-map state feed for interactive map tests (sim-bundle-transit).",
+  "version": 1,
+  "states": [
+    {"id": "empty", "label": "Empty hall", "occupancy_pct": 0, "seats_taken": []},
+    {"id": "filling", "label": "Filling", "occupancy_pct": 35,
+     "seats_taken": ["1-A", "1-B", "2-C", "3-A", "4-D", "5-B"]},
+    {"id": "half", "label": "Half full", "occupancy_pct": 50,
+     "seats_taken": ["1-A", "1-B", "2-C", "3-A", "4-D", "5-B", "6-A", "6-B", "7-C", "8-A"]},
+    {"id": "full", "label": "Full house", "occupancy_pct": 100, "seats_taken": "ALL"},
+    {"id": "clearing", "label": "Clearing after show", "occupancy_pct": 10,
+     "seats_taken": ["1-A", "1-B"]}
+  ],
+  "transitions": ["empty", "filling", "half", "full", "clearing", "empty"]
+}

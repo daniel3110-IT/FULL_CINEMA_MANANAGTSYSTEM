@@ -1,0 +1,31 @@
+{
+  "_comment": "Rev. 123 (F-175): foyer signage playlist fixture states for sim-bundle-foyer tests.",
+  "version": 1,
+  "playlists": {
+    "lobby_day": {
+      "label": "Lobby Day Loop",
+      "items": [
+        {"kind": "ad", "slot": "display_landscape", "file": "ads/runtime/cinehaus_banner.webp", "duration_s": 10},
+        {"kind": "trailer", "slot": "display_landscape", "file": "trailers/current.webp", "duration_s": 30},
+        {"kind": "announcement", "text": "Hall 1 starts in 10 minutes", "duration_s": 8}
+      ],
+      "loop": true
+    },
+    "preshow_evening": {
+      "label": "Preshow Evening Loop",
+      "items": [
+        {"kind": "trailer", "slot": "display_landscape", "file": "trailers/upcoming.webp", "duration_s": 45},
+        {"kind": "ad", "slot": "display_portrait", "file": "ads/runtime/promo_poster.webp", "duration_s": 12},
+        {"kind": "concessions", "text": "Combo: popcorn + drink 9.90", "duration_s": 10}
+      ],
+      "loop": true
+    },
+    "maintenance": {
+      "label": "Maintenance / Off-Air",
+      "items": [
+        {"kind": "announcement", "text": "Display temporarily offline", "duration_s": 60}
+      ],
+      "loop": true
+    }
+  }
+}

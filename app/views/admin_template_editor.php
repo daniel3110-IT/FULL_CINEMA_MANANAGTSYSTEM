@@ -44,7 +44,7 @@ $sample = '[{"id":"title","x":60,"y":360,"width":720,"font_family":"arial","font
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e($selected) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?>
+            <?= csrf_field() ?>
             <input type="hidden" name="template" value="<?= e($selected) ?>">
             <label><?= e(__t('Textfelder (JSON)', 'Text fields (JSON)')) ?>
                 <textarea class="ch-input" name="fields_json" rows="6" spellcheck="false"><?= e($fieldsJson !== '' ? $fieldsJson : $sample) ?></textarea></label>

@@ -78,7 +78,7 @@ function sitz_entsperren(int $auffuehrungId, array $sitze): void
     $params = [$auffuehrungId];
     foreach ($sitze as $schluessel) {
         if (preg_match('/^(\d{1,3})-(\d{1,3})$/', (string)$schluessel, $m)) {
-            $conditions[] = '(Reihe = ? AND Spalte = ?)';
+            $conditions[] = '(seat_row = ? AND seat_column = ?)';
             $params[] = (int)$m[1];
             $params[] = (int)$m[2];
         }

@@ -25,7 +25,7 @@ if (empty($inAdminShell)) {
             <code>{{voucher_code}}</code> <code>{{event_date}}</code>
         </p>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Name', 'Name')) ?> <input class="ch-input" type="text" name="name" required maxlength="120"></label>
             <label><?= e(__t('Betreff', 'Subject')) ?> <input class="ch-input" type="text" name="subject_line" maxlength="200"></label>
             <label><?= e(__t('HTML-Body', 'HTML body')) ?>

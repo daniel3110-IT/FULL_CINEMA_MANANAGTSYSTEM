@@ -216,7 +216,23 @@ enum Seite: string
     case AdminDisplayConfig      = 'admin_display_config';
     // Rev. F069: dynamic hall & venue management (CRUD, status, sort_order lanes).
     case AdminHalls              = 'admin_halls';
+    // Rev. 122 (Roadmap 04, F-103..F-136): Integration / IAM / ERP / Mail admin.
+    case AdminIntegrations       = 'admin_integrations';        // F-119
+    case AdminDolibarrSync       = 'admin_dolibarr_sync';       // F-110
+    case AdminInvoiceninjaSync   = 'admin_invoiceninja_sync';   // F-112
+    case AdminMailTemplates      = 'admin_mail_templates';      // F-115
+    case AdminMailOutbox         = 'admin_mail_outbox';         // F-116
+    case AdminIamRoles           = 'admin_iam_roles';           // F-103
+    case AdminSsoTelemetry       = 'admin_sso_telemetry';       // F-106
+    case AdminNcStatus           = 'admin_nc_status';           // F-107
+    case AdminFanshopMirror      = 'admin_fanshop_mirror';      // F-111
+    case AdminInvoiceTrigger     = 'admin_invoice_trigger';     // F-113
+    case AdminMailboxLifecycle   = 'admin_mailbox_lifecycle';   // F-114
+    case AdminErpCache           = 'admin_erp_cache';           // F-118
+    case AdminDeviceTokens       = 'admin_device_tokens';       // F-131
     // Rev. 65 (OT-003): the public "Kollektionen"/"Klassiker" routes were removed —
     // Classics & Film Collections live exclusively in the Management-Interface
     // Filmarchiv (admin_films_archive).
+    // Phase II F-158: public health probe (JSON, no layout, no auth).
+    case Health               = 'health';
 }

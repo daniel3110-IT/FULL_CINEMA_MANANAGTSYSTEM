@@ -36,7 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (function_exists('audit')) {
                     audit('messenger_broadcast_create', 'messenger_broadcasts', 'len=' . strlen($text));
                 }
-                umleitung(seite('admin_messenger') . '&created=1');
+                // Rev. 124: return to the hub tab when embedded, else the standalone page.
+                umleitung(!empty($GLOBALS['mkt_hub_tab'])
+                    ? seite('admin_marketing', ['tab' => (string)$GLOBALS['mkt_hub_tab'], 'created' => 1])
+                    : seite('admin_messenger') . '&created=1');
             } catch (Throwable $e) {
                 $fehler[] = $e->getMessage();
             }

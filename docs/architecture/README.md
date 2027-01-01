@@ -10,6 +10,7 @@
 
 | File | Content | Source |
 |---|---|---|
+| [`code-style-guide.md`](code-style-guide.md) | Code style single source of truth — gate-enforced (promoted from archive 2027-01-01) | `archive/architecture_v2/07_code_style_guide.md` |
 | [`high-level-architecture.md`](high-level-architecture.md) | CINEHAUS as built — stack, entry points, flows, ports (updated to Rev. 97+) | updated from `guidelines/ARCHITECTURE.md` |
 | [`coding-guidelines.md`](coding-guidelines.md) | Hard rules for AI-written code | `guidelines/CODING_GUIDELINES.md` |
 | [`agent-routing.md`](agent-routing.md) | Doc router — which doc for which task (archived paths removed) | `guidelines/GUIDELINES.md` |
@@ -30,7 +31,7 @@
 ## 3. Precedence (highest first)
 
 1. [`../../AGENT.md`](../../AGENT.md) — agent behaviour, output contract, DoD
-2. `archive/architecture_v2/07_code_style_guide.md` — code style (gate-enforced)
+2. [`code-style-guide.md`](code-style-guide.md) — code style (gate-enforced)
 3. [`coding-guidelines.md`](coding-guidelines.md) — condensed hard rules (subset of #2)
 4. [`high-level-architecture.md`](high-level-architecture.md) — stack, entry points, flows
 5. [`../project/topics/`](../project/topics) — active requirements hub

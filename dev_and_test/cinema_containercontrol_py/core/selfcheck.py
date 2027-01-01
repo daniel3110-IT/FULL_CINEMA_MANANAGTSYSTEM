@@ -162,9 +162,63 @@ def run_cli(args: list[str]) -> int | None:
         idx = args.index("--stop-bundle")
         value = args[idx + 1] if idx + 1 < len(args) else ""
         return _bundle_compose("stop", value)
-    """Return an exit code for CLI flags, or None when the GUI should start."""
-    if "--self-check" in args:
-        return self_check()
+    # Rev. 123 (F-201/F-168): dual-mode simulation orchestration.
+    if "--sim-mode" in args:
+        idx = args.index("--sim-mode")
+        value = args[idx + 1] if idx + 1 < len(args) else ""
+        from core import sim_mode as sim_mode_mod
+
+        ok, detail = sim_mode_mod.set_mode(value)
+        print(detail)
+        return 0 if ok else 2
+    if "--sim-status" in args:
+        from core import sim_mode as sim_mode_mod
+
+        import json as _json
+
+        print(_json.dumps(sim_mode_mod.status(), indent=2, ensure_ascii=False))
+        return 0
+    # Rev. 123 (F-171): payment sim presets ok/reject/timeout.
+    if "--set-payment-preset" in args:
+        idx = args.index("--set-payment-preset")
+        value = args[idx + 1] if idx + 1 < len(args) else ""
+        ok = tools.payment_preset_apply(value)
+        print("ok" if ok else f"invalid preset: {value!r} (ok|reject|timeout)")
+        return 0 if ok else 2
+    # Rev. 123 (F-180): 10-event guard (Test/Chaos mode only — F-201 exempt).
+    if "--sim-guard" in args:
+        idx = args.index("--sim-guard")
+        raw = args[idx + 1] if idx + 1 < len(args) else ""
+        try:
+            count = int(raw)
+        except ValueError:
+            print(f"invalid event count: {raw!r}")
+            return 2
+        from core import sim_mode as sim_mode_mod
+
+        allowed, detail = sim_mode_mod.event_guard(count)
+        print(detail)
+        return 0 if allowed else 3
+    # Rev. 123 (F-169/F-170): scenario library + chaos catalog overview.
+    if "--list-scenarios" in args:
+        from core import scenarios as scenario_mod
+
+        for entry in scenario_mod.scenario_library():
+            funcs = entry.get("functions", [])
+            print(
+                f"{entry.get('id', ''):<18} {len(funcs)} function(s)"
+                f"  auto_stop={entry.get('auto_stop_min', 0)} min"
+            )
+        return 0
+    if "--list-chaos" in args:
+        from core import scenarios as scenario_mod
+
+        for entry in scenario_mod.chaos_catalog():
+            print(
+                f"{entry.get('id', ''):<28} auto_stop_s={entry.get('auto_stop_s')}"
+                f"  blast_radius={entry.get('blast_radius', '')}"
+            )
+        return 0
     # Rev. 112: print the 10-bundle simulation container plan (sim_state.json).
     if "--list-bundles" in args:
         from core import bundles as bundle_mod

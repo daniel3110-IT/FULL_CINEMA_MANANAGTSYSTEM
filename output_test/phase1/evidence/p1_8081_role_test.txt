@@ -1,0 +1,5 @@
+http://localhost:8081 rolle='mitarbeiter' -> True logged_in
+http://localhost:8081 rolle='kunde' -> False login_form_still_present
+http://localhost:8081 rolle='' -> False login_form_still_present
+http://localhost:8081 qa01 mitarbeiter -> True logged_in
+DONE

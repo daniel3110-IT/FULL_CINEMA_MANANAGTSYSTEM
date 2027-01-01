@@ -1,0 +1,43 @@
+# E2E Walkthrough — Public Web (Cinema Main Page, Memberclub, Customer Account, Visitor Interactive Map) — Account `Test`
+
+> Generated: 2027-01-01T16:03:24Z · Base URL: `http://localhost:8081` · Browser: Chrome 159 headless (CDP) · Viewport 1920x1080
+> Every step below has exactly one paired screenshot (1:1 protocol).
+
+| Step | Action | URL | HTTP | Screenshot | Notes |
+|---:|---|---|---:|---|---|
+| 1 | Open login screen | `http://localhost:8081/?seite=login` | 200 | [0001_login_screen.png](../screenshots/Test/0001_login_screen.png) | title='Anmelden – CINEHAUS' pw_field=True |
+| 2 | Fill credentials (username=Test, password=***) | `http://localhost:8081/?seite=login` | True | [0002_login_filled.png](../screenshots/Test/0002_login_filled.png) | fill_result={'ok': True} |
+| 3 | Submit login form | `http://localhost:8081/?seite=member` | 200 | [0003_after_login.png](../screenshots/Test/0003_after_login.png) | clicked=clicked logged_in=True title='Mein CineClub – CINEHAUS' |
+| 4 | Navigate route: home | `http://localhost:8081/?seite=home` | 200 | [0004_home.png](../screenshots/Test/0004_home.png) | title='Home – CINEHAUS' links=452 forms=3 details=65 overflow=0px console_errors=0 |
+| 5 | Navigate route: program | `http://localhost:8081/?seite=program` | 200 | [0005_program.png](../screenshots/Test/0005_program.png) | title='Filmprogramm – CINEHAUS' links=1831 forms=3 details=124 overflow=0px console_errors=0 |
+| 6 | Navigate route: archive | `http://localhost:8081/?seite=archive` | 200 | [0006_archive.png](../screenshots/Test/0006_archive.png) | title='Filmarchiv – CINEHAUS' links=46 forms=4 details=4 overflow=0px console_errors=0 |
+| 7 | Navigate route: film | `http://localhost:8081/?seite=film` | 400 | [0007_film.png](../screenshots/Test/0007_film.png) | title='Filmdetails – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=1 |
+| 8 | Navigate route: screening | `http://localhost:8081/?seite=screening` | 400 | [0008_screening.png](../screenshots/Test/0008_screening.png) | title='Vorstellungen – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=1 |
+| 9 | Navigate route: seats | `http://localhost:8081/?seite=seats` | 400 | [0009_seats.png](../screenshots/Test/0009_seats.png) | title='Sitzplätze wählen – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=1 |
+| 10 | Navigate route: seating_chart | `http://localhost:8081/?seite=seating_chart` | 200 | [0010_seating_chart.png](../screenshots/Test/0010_seating_chart.png) | title='SeatingChart – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=0 |
+| 11 | Navigate route: reservation | `http://localhost:8081/?seite=reservation` | 200 | [0011_reservation.png](../screenshots/Test/0011_reservation.png) | title='Reservation – CINEHAUS' links=96 forms=3 details=4 overflow=0px console_errors=0 |
+| 12 | Navigate route: reservation_ticket | `http://localhost:8081/?seite=reservation_ticket` | 200 | [0012_reservation_ticket.png](../screenshots/Test/0012_reservation_ticket.png) | title='Ticket reservieren – CINEHAUS' links=38 forms=4 details=4 overflow=0px console_errors=0 |
+| 13 | Navigate route: reviews | `http://localhost:8081/?seite=reviews` | 200 | [0013_reviews.png](../screenshots/Test/0013_reviews.png) | title='Rezensionen lesen – CINEHAUS' links=38 forms=3 details=4 overflow=0px console_errors=0 |
+| 14 | Navigate route: write_review | `http://localhost:8081/?seite=write_review` | 200 | [0014_write_review.png](../screenshots/Test/0014_write_review.png) | title='Rezension schreiben – CINEHAUS' links=37 forms=4 details=4 overflow=0px console_errors=0 |
+| 15 | Navigate route: news | `http://localhost:8081/?seite=news` | 200 | [0015_news.png](../screenshots/Test/0015_news.png) | title='News – CINEHAUS' links=61 forms=4 details=5 overflow=0px console_errors=0 |
+| 16 | Navigate route: faq | `http://localhost:8081/?seite=faq` | 200 | [0016_faq.png](../screenshots/Test/0016_faq.png) | title='FAQ / Wissensbasis – CINEHAUS' links=36 forms=4 details=54 overflow=0px console_errors=0 |
+| 17 | Navigate route: specials | `http://localhost:8081/?seite=specials` | 200 | [0017_specials.png](../screenshots/Test/0017_specials.png) | title='Specials – CINEHAUS' links=48 forms=3 details=4 overflow=0px console_errors=0 |
+| 18 | Navigate route: deals | `http://localhost:8081/?seite=deals` | 200 | [0018_deals.png](../screenshots/Test/0018_deals.png) | title='Deals – CINEHAUS' links=39 forms=3 details=4 overflow=0px console_errors=0 |
+| 19 | Navigate route: vouchers | `http://localhost:8081/?seite=vouchers` | 200 | [0019_vouchers.png](../screenshots/Test/0019_vouchers.png) | title='Vouchers – CINEHAUS' links=36 forms=4 details=4 overflow=0px console_errors=0 |
+| 20 | Navigate route: snacks | `http://localhost:8081/?seite=snacks` | 200 | [0020_snacks.png](../screenshots/Test/0020_snacks.png) | title='Snacks & Getränke – CINEHAUS' links=54 forms=3 details=4 overflow=0px console_errors=0 |
+| 21 | Navigate route: shop | `http://localhost:8081/?seite=shop` | 200 | [0021_shop.png](../screenshots/Test/0021_shop.png) | title='Shop – CINEHAUS' links=44 forms=4 details=4 overflow=0px console_errors=0 |
+| 22 | Navigate route: combo | `http://localhost:8081/?seite=combo` | 200 | [0022_combo.png](../screenshots/Test/0022_combo.png) | title='Combo-Builder – CINEHAUS' links=16250 forms=3 details=4 overflow=0px console_errors=0 |
+| 23 | Navigate route: gastronomie | `http://localhost:8081/?seite=gastronomie` | 200 | [0023_gastronomie.png](../screenshots/Test/0023_gastronomie.png) | title='Gastronomie & Restaurant – CINEHAUS' links=73 forms=4 details=4 overflow=0px console_errors=0 |
+| 24 | Navigate route: bar | `http://localhost:8081/?seite=bar` | 200 | [0024_bar.png](../screenshots/Test/0024_bar.png) | title='Bar & Lounge – CINEHAUS' links=63 forms=5 details=4 overflow=0px console_errors=0 |
+| 25 | Navigate route: galerie | `http://localhost:8081/?seite=galerie` | 200 | [0025_galerie.png](../screenshots/Test/0025_galerie.png) | title='Galerie – CINEHAUS' links=60 forms=3 details=4 overflow=0px console_errors=0 |
+| 26 | Navigate route: gallery | `http://localhost:8081/?seite=gallery` | 200 | [0026_gallery.png](../screenshots/Test/0026_gallery.png) | title='Fotogalerie – CINEHAUS' links=48 forms=3 details=4 overflow=0px console_errors=0 |
+| 27 | Navigate route: gruppenkino | `http://localhost:8081/?seite=gruppenkino` | 200 | [0027_gruppenkino.png](../screenshots/Test/0027_gruppenkino.png) | title='Mein Account – CINEHAUS' links=40 forms=5 details=7 overflow=0px console_errors=0 |
+| 28 | Navigate route: accessibility | `http://localhost:8081/?seite=accessibility` | 200 | [0028_accessibility.png](../screenshots/Test/0028_accessibility.png) | title='Accessibility – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=0 |
+| 29 | Navigate route: fanshop | `http://localhost:8081/?seite=fanshop` | 200 | [0029_fanshop.png](../screenshots/Test/0029_fanshop.png) | title='Fan-Shop – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=0 |
+| 30 | Navigate route: member | `http://localhost:8081/?seite=member` | 200 | [0030_member.png](../screenshots/Test/0030_member.png) | title='Mein CineClub – CINEHAUS' links=42 forms=8 details=4 overflow=0px console_errors=0 |
+| 31 | Navigate route: account | `http://localhost:8081/?seite=account` | 200 | [0031_account.png](../screenshots/Test/0031_account.png) | title='Mein Account – CINEHAUS' links=40 forms=6 details=4 overflow=0px console_errors=0 |
+| 32 | Navigate route: my_account | `http://localhost:8081/?seite=my_account` | 404 | [0032_my_account.png](../screenshots/Test/0032_my_account.png) | title='Seite nicht gefunden – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=1 |
+| 33 | Navigate route: employee_profile | `http://localhost:8081/?seite=employee_profile` | 404 | [0033_employee_profile.png](../screenshots/Test/0033_employee_profile.png) | title='Seite nicht gefunden – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=1 |
+| 34 | Navigate route: imprint | `http://localhost:8081/?seite=imprint` | 200 | [0034_imprint.png](../screenshots/Test/0034_imprint.png) | title='Imprint – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=0 |
+| 35 | Navigate route: privacy | `http://localhost:8081/?seite=privacy` | 200 | [0035_privacy.png](../screenshots/Test/0035_privacy.png) | title='Privacy – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=0 |
+| 36 | Logout (GET ?seite=logout) | `http://localhost:8081/?seite=logout` | 200 | [0036_logout.png](../screenshots/Test/0036_logout.png) | url_after=http://localhost:8081/index.php?seite=home has_pw=False |

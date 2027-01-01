@@ -6,7 +6,7 @@
 # CODING_GUIDELINES.md — Hard rules for AI-written code
 
 > Condensed, gate-checked subset of
-> [`archive/architecture_v2/07_code_style_guide.md`](../../archive/architecture_v2/07_code_style_guide.md)
+> [`code-style-guide.md`](../code-style-guide.md)
 > (canonical) and the machine configs (`.editorconfig`, `phpcs.xml.dist`, `ruff.toml`).
 > If this file and the style guide disagree → style guide wins, fix this file.
 > Long-form rationale (German): [`CODE_GUIDELINES.md`](CODE_GUIDELINES.md).

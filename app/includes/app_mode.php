@@ -61,15 +61,19 @@ function modus_routen(string $modus): array
         // Rev. 114: POS pairing entry + public device API (register/status/
         // heartbeat/config) — the /pos and /display pairing screens poll these.
         'pos', 'api_device_public',
+        // Phase II F-158: standardized health probe.
+        'health',
     ];
     $pos = ['admin_pos', 'admin_pos_bon', 'admin_scan', 'kiosk', 'login', 'logout', 'sso', 'sso_callback',
         // Rev. 114: POS device pairing screen + public device API (pairing/heartbeat).
-        'pos', 'api_device_public'];
+        // Phase II F-158: health probe allowed in the POS container too.
+        'pos', 'api_device_public', 'health'];
     // Rev. 107: public zero-auth Digital Signage container (kiosk display).
     $kioskDisplay = ['display', 'api_public_display', 'news_rss',
         // Rev. 114: pairing lock + heartbeat/config for registered displays.
-        'api_device_public'];
-    $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback'];
+        // Phase II F-158: health probe allowed in the kiosk display container.
+        'api_device_public', 'health'];
+    $control = ['cinema_control', 'login', 'logout', 'sso', 'sso_callback', 'health'];
     return match ($modus) {
         'public'  => $public,
         'api'     => [],
@@ -97,7 +101,9 @@ function modus_routen(string $modus): array
              'facility_map', 'gallery_vector_map',
              // Rev. 114: launcher Section 1 links + device API + device pairing
              // shells must open from the Management Center too.
-             'pos', 'display', 'api_device_public', 'api_public_display']
+             'pos', 'display', 'api_device_public', 'api_public_display',
+             // Phase II F-158: health probe in the admin container.
+             'health']
         ))),
         default   => [],
     };

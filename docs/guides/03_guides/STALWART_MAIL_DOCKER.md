@@ -51,7 +51,7 @@ v0.11.3 and used `/opt/stalwart-mail`; the 1.x image stores data under
 | **stalwart-mail — SMTP/IMAP** | 25, 465, 587, 993 | root compose / GUI; dev loopback `127.0.0.1:…` |
 
 Full dev/prod port plan:
-`docs/archive/architecture_v2/06_integration_decoupling_rev39.md` §5.
+`docs/archive/architecture_v2/SUMMARY.md` §5.
 
 ## 3. Paths & persistence
 

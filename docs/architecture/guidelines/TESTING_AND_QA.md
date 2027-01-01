@@ -1,7 +1,7 @@
 # TESTING_AND_QA.md — Test strategy and quality gates (Rev. 54)
 
 > **Status:** implemented · **Source of truth for:** test suites, gates, baselines · 20.12.2026
-> Reference: [`../flach/TESTING_AND_QA.md`](../../archive/flach/TESTING_AND_QA.md) · [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md) §9
+> Reference: [`../flach/TESTING_AND_QA.md`](../../archive/flach/SUMMARY.md) · [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md) §9
 
 ## 1. Test suites
 

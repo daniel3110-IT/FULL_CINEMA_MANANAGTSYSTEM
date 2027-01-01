@@ -300,3 +300,43 @@ function sim_container_action(string $key, string $action): array
         'error'  => $res['rc'] === 0 ? '' : mb_substr($res['out'], 0, 400),
     ];
 }
+
+/**
+ * Rev. 123 (F-201/F-168): current dual-mode simulation controller mode.
+ * test = Test/Chaos (<=10 events/cycle guard) | continuous = Guest & Event Sim.
+ */
+function sim_controller_mode(): string
+{
+    $state = sim_state_load();
+    $mode = (string)($state['controller']['mode'] ?? 'test');
+    return in_array($mode, ['test', 'continuous'], true) ? $mode : 'test';
+}
+
+/**
+ * Rev. 123 (F-201/F-168): persist controller.mode (+ continuous_sim.enabled).
+ * The calling page/API enforces requireRecht('sim.manage'). Atomic write.
+ */
+function sim_controller_set_mode(string $mode): bool
+{
+    if (!in_array($mode, ['test', 'continuous'], true)) {
+        return false;
+    }
+    $file = sim_state_file();
+    $state = sim_state_load();
+    if ($state === []) {
+        return false;
+    }
+    if (!isset($state['controller']) || !is_array($state['controller'])) {
+        $state['controller'] = [];
+    }
+    $state['controller']['mode'] = $mode;
+    if (!isset($state['continuous_sim']) || !is_array($state['continuous_sim'])) {
+        $state['continuous_sim'] = ['scenarios' => [], 'interval_seconds' => 30];
+    }
+    $state['continuous_sim']['enabled'] = $mode === 'continuous';
+    $json = json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json === false) {
+        return false;
+    }
+    return @file_put_contents($file, $json . "\n", LOCK_EX) !== false;
+}

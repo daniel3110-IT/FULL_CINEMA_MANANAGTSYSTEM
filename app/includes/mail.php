@@ -21,7 +21,11 @@ function mail_einstellungen(): array
 {
     $passEnv = trim(konfiguration('mail_smtp_pass_env', ''));
     return [
-        'modus'          => konfiguration('mail_modus', 'simulation'),
+        // Rev. 122 (F-115): runtime toggle — the mail_sim flag forces the local
+        // Mail Simulator; otherwise the configured mode (smtp/php/simulation) wins.
+        'modus'          => integration_enabled('mail_sim')
+            ? 'simulation'
+            : konfiguration('mail_modus', 'simulation'),
         // Rev. 52 (B-07): Docker dev reaches the simulator only via the
         // Service-Namen im Integrationsnetz (localhost = Web-Container selbst).
         'sim_url'        => simulator_basis_url(

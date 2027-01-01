@@ -77,8 +77,8 @@ function admin_overview_services(): array
 {
     $defs = [
         ['nextcloud', 'Nextcloud 35', service_url('nextcloud'), 'key', 'nextcloud'],
-        ['dolibarr', 'Dolibarr ERP/CRM', service_url('dolibarr'), 'info', 'erp'],
-        ['invoice_ninja', 'Invoice Ninja', service_url('invoice_ninja'), 'ticket', 'erp'],
+        ['dolibarr', 'Dolibarr ERP/CRM', service_url('dolibarr'), 'info', 'erp_dolibarr'],
+        ['invoice_ninja', 'Invoice Ninja', service_url('invoice_ninja'), 'ticket', 'erp_invoiceninja'],
         ['management_center', 'Management Center', service_url('management_center'), 'menu', null],
         ['pos_kiosk', 'POS Kiosk', service_url('pos_kiosk'), 'ticket', null],
         ['control_center', 'CinemaControlSystem Center', service_url('control_center'), 'key', null],

@@ -3,8 +3,8 @@
 > Archived 2026-12-31 before the root handoff artifacts (`PLAN.md`, `TASKS.md`,
 > `HANDOFF_CHECKLIST.md`) were re-issued for the Marketing Module Consolidation
 > milestone (`F-103 … F-114`). Content below is verbatim from the gastronomy
-> handoff files; durable feature docs: `docs/features/rev120-gastronomy-management/`
-> and `docs/features/rev121-gastro-refinements/`.
+> handoff files; durable feature docs: `docs/completed/milestones/rev120-gastronomy-management/`
+> and `docs/completed/milestones/rev121-gastro-refinements/`.
 
 ---
 
@@ -46,7 +46,7 @@ Guardrails: AGENTS.md §1–§6 · AGENT.md §1–§11c · `workflows/05-vertica
 | `app/pages/gastro_inventory_api.php` | page delegator (JSON route) |
 | `app/pages/gastro_pos_handoff_api.php` | page delegator (JSON route) |
 | `database/migrations/rev120_gastro_control.sql` | root DDL + guarded ALTERs + RBAC seeds |
-| `docs/features/rev120-gastronomy-management/README.md` | feature specification |
+| `docs/completed/milestones/rev120-gastronomy-management/README.md` | feature specification |
 | `PLAN.md` / `TASKS.md` / `HANDOFF_CHECKLIST.md` | handoff artifacts |
 
 ### Modified
@@ -99,7 +99,7 @@ Guardrails: AGENTS.md §1–§6 · AGENT.md §1–§11c · `workflows/05-vertica
 | `dev_and_test/simulations/gastro_sim_scenarios.php` | scenarios 1 (table life cycle) + 2 (KDS/bar orders) |
 | `dev_and_test/simulations/gastro_sim_lib.php` | DML helpers + scenario 3 (inventory depletion) |
 | `dev_and_test/simulations/gastro_sim_scenarios.json` | scenario config |
-| `docs/features/rev121-gastro-refinements/README.md` | feature spec |
+| `docs/completed/milestones/rev121-gastro-refinements/README.md` | feature spec |
 
 ### Modified
 | Path | Change |
@@ -160,7 +160,7 @@ Status legend: [x] done · [ ] open (see HANDOFF_CHECKLIST.md)
 
 ## F. Documentation
 
-- [x] `docs/features/rev120-gastronomy-management/README.md`
+- [x] `docs/completed/milestones/rev120-gastronomy-management/README.md`
 - [x] `docs/project_planning/future_roadmap/01_TICKETING_POS_AND_GASTRO_ROADMAP.md` umbrella F-035
 - [x] `PLAN.md`, `TASKS.md`, `HANDOFF_CHECKLIST.md`
 
@@ -185,7 +185,7 @@ Status legend: [x] done · [ ] open (see HANDOFF_CHECKLIST.md)
 - [x] telemetry strip in the floor header
 - [x] `rev121_gastro_refinements.sql` + cinehausdb.sql block
 - [x] Sim: `gastro_sim_runner.php` (+ lib/scenarios/json) — table life cycle, KDS orders, inventory depletion, env-guarded CLI
-- [x] Docs: `docs/features/rev121-gastro-refinements/README.md` + roadmap F-036
+- [x] Docs: `docs/completed/milestones/rev121-gastro-refinements/README.md` + roadmap F-036
 
 ### Rev. 121 verification (open)
 - [ ] `php -l` on all new/changed PHP files (dev container)

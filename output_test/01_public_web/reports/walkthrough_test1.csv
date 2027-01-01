@@ -1,0 +1,39 @@
+step,account,action,url,status,screenshot,notes,ts
+1,test1,Open login screen,http://localhost:8081/?seite=login,200,0001_login_screen.png,title='Anmelden – CINEHAUS' pw_field=True,2027-01-01T16:27:31Z
+2,test1,"Fill credentials (username=test1, password=***)",http://localhost:8081/?seite=login,True,0002_login_filled.png,fill_result={'ok': True},2027-01-01T16:27:31Z
+3,test1,Submit login form,http://localhost:8081/index.php?seite=login,200,0003_after_login.png,clicked=clicked logged_in=False title='Anmelden – CINEHAUS',2027-01-01T16:27:33Z
+4,test1,Retry: fill credentials with email=test1@example.org,http://localhost:8081/?seite=login,True,0004_login_filled_email.png,fill_result={'ok': True},2027-01-01T16:27:34Z
+5,test1,Submit login form (email retry),http://localhost:8081/index.php?seite=home,200,0005_after_login_email.png,logged_in=True title='Home – CINEHAUS',2027-01-01T16:27:36Z
+6,test1,Navigate route: home,http://localhost:8081/?seite=home,200,0006_home.png,title='Home – CINEHAUS' links=451 forms=3 details=65 overflow=0px console_errors=0,2027-01-01T16:27:37Z
+7,test1,Navigate route: program,http://localhost:8081/?seite=program,200,0007_program.png,title='Filmprogramm – CINEHAUS' links=1830 forms=3 details=124 overflow=0px console_errors=0,2027-01-01T16:27:38Z
+8,test1,Navigate route: archive,http://localhost:8081/?seite=archive,200,0008_archive.png,title='Filmarchiv – CINEHAUS' links=45 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:39Z
+9,test1,Navigate route: film,http://localhost:8081/?seite=film,400,0009_film.png,title='Filmdetails – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=1,2027-01-01T16:27:39Z
+10,test1,Navigate route: screening,http://localhost:8081/?seite=screening,400,0010_screening.png,title='Vorstellungen – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=1,2027-01-01T16:27:40Z
+11,test1,Navigate route: seats,http://localhost:8081/?seite=seats,400,0011_seats.png,title='Sitzplätze wählen – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=1,2027-01-01T16:27:41Z
+12,test1,Navigate route: seating_chart,http://localhost:8081/?seite=seating_chart,200,0012_seating_chart.png,title='SeatingChart – CINEHAUS' links=35 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:42Z
+13,test1,Navigate route: reservation,http://localhost:8081/?seite=reservation,200,0013_reservation.png,title='Reservation – CINEHAUS' links=95 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:43Z
+14,test1,Navigate route: reservation_ticket,http://localhost:8081/?seite=reservation_ticket,200,0014_reservation_ticket.png,title='Ticket reservieren – CINEHAUS' links=37 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:44Z
+15,test1,Navigate route: reviews,http://localhost:8081/?seite=reviews,200,0015_reviews.png,title='Rezensionen lesen – CINEHAUS' links=37 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:45Z
+16,test1,Navigate route: write_review,http://localhost:8081/?seite=write_review,200,0016_write_review.png,title='Rezension schreiben – CINEHAUS' links=36 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:46Z
+17,test1,Navigate route: news,http://localhost:8081/?seite=news,200,0017_news.png,title='News – CINEHAUS' links=60 forms=4 details=5 overflow=0px console_errors=0,2027-01-01T16:27:46Z
+18,test1,Navigate route: faq,http://localhost:8081/?seite=faq,200,0018_faq.png,title='FAQ / Wissensbasis – CINEHAUS' links=35 forms=4 details=54 overflow=0px console_errors=0,2027-01-01T16:27:47Z
+19,test1,Navigate route: specials,http://localhost:8081/?seite=specials,200,0019_specials.png,title='Specials – CINEHAUS' links=47 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:48Z
+20,test1,Navigate route: deals,http://localhost:8081/?seite=deals,200,0020_deals.png,title='Deals – CINEHAUS' links=39 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:49Z
+21,test1,Navigate route: vouchers,http://localhost:8081/?seite=vouchers,200,0021_vouchers.png,title='Vouchers – CINEHAUS' links=35 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:50Z
+22,test1,Navigate route: snacks,http://localhost:8081/?seite=snacks,200,0022_snacks.png,title='Snacks & Getränke – CINEHAUS' links=53 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:51Z
+23,test1,Navigate route: shop,http://localhost:8081/?seite=shop,200,0023_shop.png,title='Shop – CINEHAUS' links=43 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:52Z
+24,test1,Navigate route: combo,http://localhost:8081/?seite=combo,200,0024_combo.png,title='Combo-Builder – CINEHAUS' links=16249 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:54Z
+25,test1,Navigate route: gastronomie,http://localhost:8081/?seite=gastronomie,200,0025_gastronomie.png,title='Gastronomie & Restaurant – CINEHAUS' links=72 forms=4 details=4 overflow=0px console_errors=0,2027-01-01T16:27:55Z
+26,test1,Navigate route: bar,http://localhost:8081/?seite=bar,200,0026_bar.png,title='Bar & Lounge – CINEHAUS' links=63 forms=5 details=4 overflow=0px console_errors=0,2027-01-01T16:27:56Z
+27,test1,Navigate route: galerie,http://localhost:8081/?seite=galerie,200,0027_galerie.png,title='Galerie – CINEHAUS' links=59 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:57Z
+28,test1,Navigate route: gallery,http://localhost:8081/?seite=gallery,200,0028_gallery.png,title='Fotogalerie – CINEHAUS' links=47 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:58Z
+29,test1,Navigate route: gruppenkino,http://localhost:8081/?seite=gruppenkino,200,0029_gruppenkino.png,title='Mein Account – CINEHAUS' links=39 forms=5 details=7 overflow=0px console_errors=0,2027-01-01T16:27:58Z
+30,test1,Navigate route: accessibility,http://localhost:8081/?seite=accessibility,200,0030_accessibility.png,title='Accessibility – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:27:59Z
+31,test1,Navigate route: fanshop,http://localhost:8081/?seite=fanshop,200,0031_fanshop.png,title='Fan-Shop – CINEHAUS' links=35 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:28:00Z
+32,test1,Navigate route: member,http://localhost:8081/?seite=member,403,0032_member.png,title='Mein CineClub – CINEHAUS' links=20 forms=1 details=4 overflow=0px console_errors=1,2027-01-01T16:28:01Z
+33,test1,Navigate route: account,http://localhost:8081/?seite=account,200,0033_account.png,title='Mein Account – CINEHAUS' links=39 forms=6 details=4 overflow=0px console_errors=0,2027-01-01T16:28:02Z
+34,test1,Navigate route: my_account,http://localhost:8081/?seite=my_account,404,0034_my_account.png,title='Seite nicht gefunden – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=1,2027-01-01T16:28:02Z
+35,test1,Navigate route: employee_profile,http://localhost:8081/?seite=employee_profile,404,0035_employee_profile.png,title='Seite nicht gefunden – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=1,2027-01-01T16:28:03Z
+36,test1,Navigate route: imprint,http://localhost:8081/?seite=imprint,200,0036_imprint.png,title='Imprint – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:28:04Z
+37,test1,Navigate route: privacy,http://localhost:8081/?seite=privacy,200,0037_privacy.png,title='Privacy – CINEHAUS' links=36 forms=3 details=4 overflow=0px console_errors=0,2027-01-01T16:28:05Z
+38,test1,Logout (GET ?seite=logout),http://localhost:8081/?seite=logout,200,0038_logout.png,url_after=http://localhost:8081/index.php?seite=home has_pw=False,2027-01-01T16:28:06Z

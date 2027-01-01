@@ -9,6 +9,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/auth.php';
 requireRecht('signage.manage');
 
 function sig_json(array $data, int $code = 200): never

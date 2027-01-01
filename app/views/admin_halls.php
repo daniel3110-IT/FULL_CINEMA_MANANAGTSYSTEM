@@ -4,13 +4,15 @@
  * View: admin_halls (Rev. F069 — Dynamic Hall & Venue Management).
  * Vars from app/controllers/admin_halls.php: $halls, $hallsTotal, $hallsActive,
  * $hallsMaintenance, $hallsCanManage, $hallAction, $hallEdit, $hallErrors,
- * $hallSuccess, $hallCapabilityTokens. Tokens only; single <h1> rule.
+ * $hallSuccess, $hallCapabilityTokens, $hallUsage (Rev. 124 delete guard).
+ * Tokens only; single <h1> rule.
  */
 
 declare(strict_types=1);
 require_once __DIR__ . '/../core/ui/page_anatomy.php';
 
 $hallIsEdit = is_array($hallEdit);
+$hallUsage = is_array($hallUsage ?? null) ? $hallUsage : [];
 $hallShowForm = $hallAction === 'new' || $hallAction === 'edit';
 $hallFormAction = $hallIsEdit ? 'update' : 'create';
 $hallForm = [
@@ -285,6 +287,26 @@ $hallStatusLabels = [
                         </button>
                     </form>
                     <?php endif; ?>
+                    <?php // Rev. 124: hard-delete button on every row; used halls are guarded server-side. ?>
+                    <?php $hallDelUsed = (int)($hallUsage[(int)$hall['hall_id']]['screenings'] ?? 0); ?>
+                    <form method="post" action="<?= e(seite('admin_halls')) ?>" style="display:inline">
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                        <input type="hidden" name="hall_action" value="delete">
+                        <input type="hidden" name="hall_id" value="<?= $hall['hall_id'] ?>">
+                        <?php $hallDeleteMsg = __t(
+                            'Saal endgültig löschen? Dies kann nicht rückgängig gemacht werden.',
+                            'Delete hall permanently? This cannot be undone.'
+                        ); ?>
+                        <?php $hallDelTitle = $hallDelUsed > 0
+                            ? __t('Wird von Vorstellungen verwendet – bitte archivieren.',
+                                'Used by screenings – archive instead.')
+                            : ''; ?>
+                        <button class="ch-btn ch-btn--danger ch-btn--small" type="submit"
+                                <?php if ($hallDelTitle !== '') : ?>title="<?= e($hallDelTitle) ?>"<?php endif; ?>
+                                onclick="return confirm('<?= e($hallDeleteMsg) ?>')">
+                            <?= e(__t('Löschen', 'Delete')) ?>
+                        </button>
+                    </form>
                     <form method="post" action="<?= e(seite('admin_halls')) ?>" style="display:inline">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="hall_action" value="clone">

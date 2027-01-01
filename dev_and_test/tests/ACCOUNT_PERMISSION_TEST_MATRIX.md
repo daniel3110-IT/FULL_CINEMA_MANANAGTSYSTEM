@@ -1,0 +1,116 @@
+# ACCOUNT_PERMISSION_TEST_MATRIX (Rev. 123 — F-189, auto-generated)
+
+> Source: `app/core/auth/rbac_map.php` → `seiten_recht_map()` (single source of truth).
+> Regenerate: `python3 dev_and_test/tests/rbac_matrix_gen.py`.
+> Execute against the live stack: `bash dev_and_test/tests/e2e_rbac.sh`.
+
+| Page | Permission | mgmt | kunde | staff (with permission) |
+|---|---|---:|---:|---:|
+| `admin_panel` | `dashboard.view` | allow | deny | allow |
+| `admin_pos` | `pos.use` | allow | deny | allow |
+| `admin_pos_bon` | `pos.use` | allow | deny | allow |
+| `kiosk` | `pos.use` | allow | deny | allow |
+| `admin_pos_config` | `pos.manage` | allow | deny | allow |
+| `admin_external_links` | `links.manage` | allow | deny | allow |
+| `admin_saas_links` | `links.use` | allow | deny | allow |
+| `admin_portale` | `links.use` | allow | deny | allow |
+| `admin_accounting` | `accounting.view` | allow | deny | allow |
+| `admin_time_tracking` | `timetracking.view` | allow | deny | allow |
+| `admin_accounting_config` | `accounting.manage` | allow | deny | allow |
+| `management` | `management.view` | allow | deny | allow |
+| `admin_statistics` | `stats.view` | allow | deny | allow |
+| `admin_employees` | `employees.manage` | allow | deny | allow |
+| `admin_users` | `employees.view` | allow | deny | allow |
+| `admin_guestbook` | `guestbook.moderate` | allow | deny | allow |
+| `admin_films` | `films.manage` | allow | deny | allow |
+| `admin_schedule` | `screenings.manage` | allow | deny | allow |
+| `admin_timeline` | `planner.gantt` | allow | deny | allow |
+| `admin_reservations` | `bookings.view` | allow | deny | allow |
+| `admin_news` | `news.manage` | allow | deny | allow |
+| `admin_specials` | `specials.manage` | allow | deny | allow |
+| `admin_snacks` | `snacks.manage` | allow | deny | allow |
+| `admin_vouchers` | `vouchers.redeem` | allow | deny | allow |
+| `admin_receipts` | `receipts.preview` | allow | deny | allow |
+| `admin_system` | `system.manage` | allow | deny | allow |
+| `admin_ai` | `ai.manage` | allow | deny | allow |
+| `admin_knowledge` | `knowledge.manage` | allow | deny | allow |
+| `admin_api` | `api.manage` | allow | deny | allow |
+| `admin_api_view` | `api.manage` | allow | deny | allow |
+| `admin_nextcloud` | `nextcloud.manage` | allow | deny | allow |
+| `admin_containers` | `containers.view` | allow | deny | allow |
+| `admin_gallery` | `gallery.manage` | allow | deny | allow |
+| `gallery_vector_map` | `gallery.manage` | allow | deny | allow |
+| `gallery_vectorcraft` | `gallery.manage` | allow | deny | allow |
+| `gallery_photocraft` | `gallery.manage` | allow | deny | allow |
+| `admin_films_archive` | `films.manage` | allow | deny | allow |
+| `admin_pricing_rules` | `pricing.manage` | allow | deny | allow |
+| `admin_loyalty` | `loyalty.manage` | allow | deny | allow |
+| `admin_loyalty_tiers` | `loyalty.manage` | allow | deny | allow |
+| `admin_collections` | `films.manage` | allow | deny | allow |
+| `admin_webhooks` | `webhooks.manage` | allow | deny | allow |
+| `admin_scan` | `tickets.scan` | allow | deny | allow |
+| `admin_sso` | `sso.manage` | allow | deny | allow |
+| `admin_erp_sync` | `erp.manage` | allow | deny | allow |
+| `admin_shifts` | `employees.manage` | allow | deny | allow |
+| `admin_restaurant` | `restaurant.manage` | allow | deny | allow |
+| `admin_bar` | `bar.manage` | allow | deny | allow |
+| `admin_floors` | `floors.view` | allow | deny | allow |
+| `admin_gastro_control` | `gastro.manage` | allow | deny | allow |
+| `gastro_kds_api` | `gastro.manage` | allow | deny | allow |
+| `gastro_inventory_api` | `gastro.admin` | allow | deny | allow |
+| `gastro_pos_handoff_api` | `pos.use` | allow | deny | allow |
+| `admin_talk` | `talk.use` | allow | deny | allow |
+| `admin_ai_chat` | `ai.manage` | allow | deny | allow |
+| `admin_setup` | `system.manage` | allow | deny | allow |
+| `admin_module_config` | `system.manage` | allow | deny | allow |
+| `cinema_control` | `cinema_control` | allow | deny | allow |
+| `admin_iam` | `iam.manage` | allow | deny | allow |
+| `admin_services` | `services.manage` | allow | deny | allow |
+| `admin_fanshop` | `fanshop.manage` | allow | deny | allow |
+| `admin_templates` | `templates.manage` | allow | deny | allow |
+| `admin_halltech` | `halltech.manage` | allow | deny | allow |
+| `admin_imdb` | `imdb.manage` | allow | deny | allow |
+| `admin_organizations` | `organization.manage` | allow | deny | allow |
+| `my_account` | `account.self` | allow | deny | allow |
+| `employee_profile` | `account.self` | allow | deny | allow |
+| `admin_launcher` | `launcher.use` | allow | deny | allow |
+| `admin_sim_containers` | `containers.manage` | allow | deny | allow |
+| `admin_groups_roles` | `iam.manage` | allow | deny | allow |
+| `admin_signage` | `signage.manage` | allow | deny | allow |
+| `admin_craft` | `craft.generate` | allow | deny | allow |
+| `admin_marketing` | `marketing.manage` | allow | deny | allow |
+| `admin_campaigns` | `marketing.manage` | allow | deny | allow |
+| `admin_ads` | `marketing.manage` | allow | deny | allow |
+| `admin_social_posts` | `marketing.manage` | allow | deny | allow |
+| `admin_email_campaigns` | `marketing.manage` | allow | deny | allow |
+| `admin_messenger` | `marketing.manage` | allow | deny | allow |
+| `admin_promo_codes` | `marketing.manage` | allow | deny | allow |
+| `admin_template_editor` | `marketing.manage` | allow | deny | allow |
+| `admin_sim_marketing` | `marketing.manage` | allow | deny | allow |
+| `admin_event_marketing` | `marketing.manage` | allow | deny | allow |
+| `admin_facility` | `facility.manage` | allow | deny | allow |
+| `admin_maintenance` | `maintenance.manage` | allow | deny | allow |
+| `admin_equipment` | `equipment.manage` | allow | deny | allow |
+| `admin_parking` | `parking.manage` | allow | deny | allow |
+| `admin_site_map` | `maps.view` | allow | deny | allow |
+| `admin_floor_plans` | `maps.view` | allow | deny | allow |
+| `admin_pos_registry` | `containers.manage` | allow | deny | allow |
+| `admin_display_registry` | `containers.manage` | allow | deny | allow |
+| `admin_device_registration` | `devices.manage` | allow | deny | allow |
+| `admin_display_config` | `displays.configure` | allow | deny | allow |
+| `admin_halls` | `halls.manage` | allow | deny | allow |
+| `admin_integrations` | `system.manage` | allow | deny | allow |
+| `admin_dolibarr_sync` | `erp.manage` | allow | deny | allow |
+| `admin_invoiceninja_sync` | `erp.manage` | allow | deny | allow |
+| `admin_mail_templates` | `mail.manage` | allow | deny | allow |
+| `admin_mail_outbox` | `mail.manage` | allow | deny | allow |
+| `admin_iam_roles` | `iam.manage` | allow | deny | allow |
+| `admin_sso_telemetry` | `sso.manage` | allow | deny | allow |
+| `admin_nc_status` | `nextcloud.manage` | allow | deny | allow |
+| `admin_fanshop_mirror` | `erp.manage` | allow | deny | allow |
+| `admin_invoice_trigger` | `erp.manage` | allow | deny | allow |
+| `admin_mailbox_lifecycle` | `mail.manage` | allow | deny | allow |
+| `admin_erp_cache` | `erp.manage` | allow | deny | allow |
+| `admin_device_tokens` | `api.manage` | allow | deny | allow |
+
+_Rows: 106 · fail-closed: admin_* routes without a map entry are denied._

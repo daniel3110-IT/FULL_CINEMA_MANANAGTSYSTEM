@@ -27,8 +27,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $endSession = is_array($disc['data'] ?? null)
             ? (string)($disc['data']['end_session_endpoint'] ?? '') : '';
         if ($disc['ok'] && $endSession !== '') {
+            // Browser-facing IdP origin (never the docker-internal hostname).
+            $endSession = function_exists('sso_browser_endpoint')
+                ? sso_browser_endpoint($endSession, (string)(authentik_konfig()['public_issuer'] ?? ''))
+                : $endSession;
+            $startRoute = function_exists('modus_start_route') ? modus_start_route() : 'home';
+            $scheme = (function_exists('request_is_https') && request_is_https()) ? 'https' : 'http';
+            $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+            $postLogout = preg_match('/^[A-Za-z0-9.-]+(:\d+)?$/', $host) === 1
+                ? $scheme . '://' . $host . '/' . seite($startRoute)
+                : seite($startRoute);
             $ziel = $endSession . '?' . http_build_query([
-                'post_logout_redirect_uri' => seite('home'),
+                'post_logout_redirect_uri' => $postLogout,
             ]);
             umleitung($ziel);
         }
@@ -39,4 +49,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         umleitung(sso_logout_url());
     }
 }
-umleitung(seite('home'));
+// Container modes do not serve 'home' — land on the mode's own entry route.
+umleitung(seite(function_exists('modus_start_route') ? modus_start_route() : 'home'));

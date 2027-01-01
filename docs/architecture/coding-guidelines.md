@@ -1,7 +1,7 @@
 # Coding Guidelines — Hard Rules for AI-Written Code
 
 > Condensed, gate-checked subset of
-> [`archive/architecture_v2/07_code_style_guide.md`](../archive/architecture_v2/07_code_style_guide.md)
+> [`code-style-guide.md`](code-style-guide.md)
 > (canonical) and the machine configs (`.editorconfig`, `phpcs.xml.dist`, `ruff.toml`).
 > If this file and the style guide disagree → style guide wins, fix this file.
 > Long-form rationale: [`../guidelines/CODE_GUIDELINES.md`](guidelines/CODE_GUIDELINES.md).
@@ -119,5 +119,5 @@ Full DoD: [`../../AGENT.md`](../../AGENT.md) §8.
 
 ## 12. Rev. 57 — single-tenant cleanup (removed)
 
-The Rev. 55/56 analytics, AI-forecasting, multi-tenant and staff-shift helpers were removed in Rev. 57. Do not reference `includes/analytics.php`, `includes/forecasting.php`, `includes/tenant.php`, `includes/shifts.php`, `admin_analytics`, `admin_forecasting`, `admin_tenant`, `admin_shifts`, `analytics.view`, `forecasting.view`, `tenant.manage` or `shifts.manage` — they no longer exist.
+The Rev. 55/56 analytics, AI-forecasting, multi-tenant and staff-shift helpers were removed in Rev. 57. Do not reference `includes/analytics.php`, `includes/forecasting.php`, `includes/tenant.php`, `includes/shifts.php`, `admin_analytics`, `admin_forecasting`, `admin_tenant`, `analytics.view`, `forecasting.view` or `tenant.manage` — they no longer exist. The shift schedule page `admin_shifts` exists again since Rev. 83 and requires `employees.manage`.
 

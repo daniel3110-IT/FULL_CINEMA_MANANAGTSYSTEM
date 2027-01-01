@@ -12,7 +12,7 @@
 | Project | FULL_CINEMA_MANANAGTSYSTEM — cinema SaaS · PHP 8.5 · MariaDB 11.4 · Apache 2.4 (no framework/bundler/CDN) |
 | Tier | **T3** (multi-service: PHP monolith + Docker dev stack + POS payment simulator) |
 | Domain | `01_software_engineering` |
-| Existing project rules | `AGENT.md` (repo root) · `docs/architecture/guidelines/GUIDELINES.md` · `docs/architecture/guidelines/CODING_GUIDELINES.md` |
+| Existing project rules | `AGENT.md` (repo root) · docs index `docs/README.md` · canonical doc router `docs/architecture/agent-routing.md` · `docs/architecture/code-style-guide.md` · `docs/architecture/guidelines/GUIDELINES.md` · `docs/architecture/guidelines/CODING_GUIDELINES.md` |
 | Expert routing | **Route every task via `roles/_routing_matrix.md` §1 (task → persona) before acting**; load only the 1–3 listed persona files under `roles/`. Roster: `roles/EXPERT_ROLES.md`; tier set: §2 of the matrix. |
 | Slice protocol | `workflows/05-vertical-slice-protocol.md` — the full slice runs for every task; no new slice while a gate is red |
 | FinOps ledger | `docs/reference/finops/ledger.md` (budget header + model policy snapshot) |
@@ -104,14 +104,14 @@ blind retry loops.
 
 | # | Rule | Enforcement |
 |---|---|---|
-| 1 | **Max-File-Size Guardrail (350-line cap)** — keep code modules, scripts and Markdown docs under ~350 lines; split into clean, single-responsibility modules *before* adding features | check `wc -l`; split before edit |
+| 1 | **Max-File-Size Guardrail (Markdown 350-line cap)** — Markdown files stay under 350 lines or start with a table of contents; code files have no line limit; split Markdown into single-responsibility files *before* extending it | check `wc -l` on Markdown; split before edit |
 | 2 | **Diff-Only / Targeted Edits** — never reprint entire unchanged files; output or apply only targeted diffs/patches | unified diff or replaced block (§4) |
 | 3 | **Stop-After-3-Failures Circuit Breaker** — a test, build command or shell operation fails 3 consecutive times → **STOP**; no 4th blind fix | log root cause via `workflows/04-debugging-postmortem.md`; present options + cost/risk; wait for explicit human approval |
 | 4 | **No Mode-Hopping (Stay-in-ACT)** — once an execution plan is approved and ACT MODE starts, **never** switch back to PLAN MODE; diagnose and fix bugs, lint warnings and minor plan adjustments directly inside ACT MODE with the low-cost execution model | no PLAN re-entry mid-execution; deviations recorded in the plan/bug-fix log; fix in the active ACT session |
 | 5 | **New-Chat Discipline (Context Reset)** — after completing a task/vertical slice or reaching **15–20 turns**, open a **fresh chat thread** and resume via `workflows/00-handoff-snapshot.md` | turn count / slice completion → new thread with the handoff snapshot; no thread beyond the budget |
 
 Rules:
-1. **350-line cap** — a file above ~350 lines invites context-window bloat and partial-read bugs. Split it into single-responsibility modules before extending it (the repo's own scripts obey this cap).
+1. **Markdown line cap** — Markdown files stay under 350 lines or start with a table of contents. Code files have no line limit; split a file when its responsibility grows, never because of a line count.
 2. **Diff-only** — reprinting an unchanged file wastes output tokens and risks accidental regressions; prefer a unified diff or the replaced block.
 3. **Circuit breaker** — after 3 consecutive failures: stop, capture the failing line + evidence, log the root cause per `workflows/04-debugging-postmortem.md`, present options with cost/risk impact, and wait for the human (§2c).
 4. **Stay-in-ACT** — a mode switch back to PLAN re-sends the whole thread to the expensive reasoning model; every backward switch is a FinOps leak. Small plan deviations are handled inside the cheap ACT session and recorded, not escalated back to PLAN.
@@ -199,12 +199,13 @@ Binding artefacts: `docs/architecture/knowledge/README.md` · `workflows/06-open
 | # | Rule |
 |---|---|
 | 1 | **≤ 2 `.md` files per root** — `docs/` root, `Project_Reference/` root and every reference root hold at most 2 `.md` files; detailed docs live in subfolders. |
-| 2 | **Completed lifecycle** — move finished feature `.md` docs (requirement folders with `completion_report.md`) to `docs/completed/` immediately upon completion and mark them completed in the index; active folders (`docs/planning/`, `docs/features/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
-| 3 | **Mockups before UI** — inspect `mockups/` and `docs/design/` before implementing any UI/frontend feature (`mockups/README.md`, `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`). |
+| 2 | **Completed lifecycle** — move finished feature `.md` docs (requirement folders with `completion_report.md`) to `docs/completed/` immediately upon completion and mark them completed in the index; active folders (`docs/project/`, `docs/processes/`, `docs/design/`) hold ongoing work only. |
+| 3 | **Mockups before UI** — inspect `docs/design/mockups/` and `docs/design/` before implementing any UI/frontend feature (`docs/design/mockups/README.md`, `docs/design/MOCKUP_AND_UI_DESIGN_PLAN.md`). |
 | 4 | **≤ 15 simulation containers (total)** — merge new simulation functions into existing containers or reorganize containers by functional cohesion; never add a 16th simulation container. Shared support services count against the budget. |
-| 5 | **File cap & language** — every created/modified file < 350 lines; English only; zero secrets in docs or mockups. |
+| 5 | **File cap & language** — Markdown files < 350 lines or with a table of contents (code files have no line limit); English only; zero secrets in docs or mockups. |
+| 6 | **Retention & consolidation (2027-01-01)** — the last 2 milestones keep their full documentation in `docs/completed/milestones/` (Rev. 120/121 gastronomy · Rev. 114 device registration); everything older is condensed into `SUMMARY.md` files (`docs/archive/*/SUMMARY.md`, `docs/project/topics/09_Testing_QA_and_Operations/archive/SUMMARY.md`, `docs/project/topics/99_undievinet/SUMMARY.md`). `docs/toolbox/` is frozen — never part of a docs reorg. |
 
-Lifecycle folders: `docs/planning/` · `docs/features/` · `docs/processes/` · `docs/design/` · `docs/completed/`.
+Lifecycle folders: `docs/project/` · `docs/processes/` · `docs/design/` · `docs/completed/` — navigation index: `docs/README.md` (`docs/project/` is the single active hub: `topics/` · `features/` · `requirements/` · `roadmap/`).
 
 ---
 
@@ -245,7 +246,7 @@ Lifecycle folders: `docs/planning/` · `docs/features/` · `docs/processes/` · 
 - [ ] Dev/Test-only boundary respected (§2e): nothing reaches Production except a checksummed handover package executed by a human operator.
 - [ ] Human-in-the-Loop Decision Gate respected where triggered (§2c): options + cost + recommendation presented; the human chose.
 - [ ] Capability binding respected (§2f): `PROJECT_PROFILE.yaml` read; only declared capabilities active; `security_mode: local-only` held; custom tools integrated via the universal contract.
-- [ ] Anti-drift respected (§2d): touched files ≤ ~350 lines, diff-only edits, circuit breaker honoured.
+- [ ] Anti-drift respected (§2d): Markdown files ≤ ~350 lines or with a table of contents (code files have no line limit), diff-only edits, circuit breaker honoured.
 - [ ] No secret outside the secret store; no real credentials committed.
 - [ ] Diff limited to task scope (`git --no-pager diff --stat`).
 - [ ] Docs touched only where behaviour/files/schema changed.

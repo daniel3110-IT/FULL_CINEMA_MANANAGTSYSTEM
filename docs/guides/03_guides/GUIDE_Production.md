@@ -130,7 +130,7 @@ they remain harmlessly deactivated (`ki_aktiv=0`, API without env token = 503).
    or an external server) or cloud. **Since Rev. 35 there are no AI containers
    in the CINEHAUS stacks**: endpoints are configured at runtime in the admin
    panel (Verwaltung → KI), DB-first with `.env` fallback; host runtimes are
-   reachable via `host.docker.internal` (`docs/archive/flach/AI_INTEGRATION_GUIDE.md`).
+   reachable via `host.docker.internal` (`docs/archive/flach/SUMMARY.md`).
 2. **Administration → AI:** **nothing is preset (Rev. 48)** — enter endpoint and
    model yourself (the provider preset is an optional helper that only fills the
    endpoint field), API key only as env name (`ki_api_key_env`, e.g.

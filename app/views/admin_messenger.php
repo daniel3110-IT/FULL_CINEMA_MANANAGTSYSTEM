@@ -20,7 +20,7 @@ if (empty($inAdminShell)) {
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neuer Broadcast', 'New broadcast')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Nachricht (max. 1000)', 'Message (max 1000)')) ?>
                 <textarea class="ch-input" name="message_text" rows="3" required maxlength="1000"></textarea></label>
             <label><?= e(__t('Medienpfad', 'Media path')) ?> <input class="ch-input" type="text" name="media_path"></label>

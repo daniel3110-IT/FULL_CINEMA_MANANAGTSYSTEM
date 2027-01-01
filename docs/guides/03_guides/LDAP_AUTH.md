@@ -118,7 +118,7 @@ docker compose exec -T -u 33 nextcloud php occ ldap:test-config s01
 ## 8. References
 
 - `LDAP_AUTH_FIX.md` (ROOT, Rev. 44 — full root-cause and ACL details)
-- `docs/archive/architecture_v2/06_integration_decoupling_rev39.md`
+- `docs/archive/architecture_v2/SUMMARY.md`
 - `dev_and_test/docker_containers/phpldapadmin/config.php`, `dev_and_test/docker_containers/bin/apply-ldap-acl.sh`,
   `dev_and_test/docker_containers/bin/nc-provision.sh`, `dev_and_test/docker_containers/bin/ldap-reset.sh`
 - `app/includes/auth_ldap.php`, `app/includes/ldap_client.php`, `app/pages/login.php`

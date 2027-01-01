@@ -82,10 +82,9 @@ function mgmt_nav_categories(): array
                     ]],
                 ]],
                 ['id' => 'marketing', 'label' => ['Marketing & Event', 'Marketing & Events'], 'groups' => [
-                    ['label' => ['Kampagnen & Kanäle', 'Campaigns & channels'], 'items' => [
-                        'admin_marketing', 'admin_campaigns', 'admin_ads', 'admin_social_posts',
-                        'admin_email_campaigns', 'admin_messenger',
-                    ]],
+                    // Rev. 124: the hub (admin_marketing) holds Kampagnen / Anzeigen / Social /
+                    // E-Mail / Messenger as tabs — one menu entry instead of five.
+                    ['label' => ['Zentrale', 'Hub'], 'items' => ['admin_marketing']],
                     ['label' => ['Aktionen & Events', 'Promos & events'], 'items' => [
                         'admin_promo_codes', 'admin_event_marketing', 'admin_sim_marketing',
                     ]],

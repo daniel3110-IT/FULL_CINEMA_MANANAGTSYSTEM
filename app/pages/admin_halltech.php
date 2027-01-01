@@ -1,6 +1,8 @@
 <?php
 /** Rev. 85 admin_halltech: hall tech features + bilingual descriptions. */
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/auth.php';
+requireRecht('halltech.manage');   // defense in depth: direct file access is denied
 require_once __DIR__ . '/../includes/i18n.php';
 $halls = pdo()->query('SELECT hall_id, name, type, tech_features, description_de, description_en FROM halls ORDER BY hall_id')->fetchAll(PDO::FETCH_ASSOC);
 ?>

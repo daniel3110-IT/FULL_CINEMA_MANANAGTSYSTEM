@@ -16,7 +16,7 @@
 | Database | MariaDB 11.4, `cinemagsys`, user `cinehaus_app` = DML-only | schema changes only via root import |
 | Frontend | server-rendered PHP + vanilla JS/CSS (`ch-*` design system, `tokens.css`, `cinehouse.css`) | no CDN, assets local |
 | AI | OpenAI-compatible HTTP, DB-first config, env fallback | **no AI container** |
-| Tooling | Python 3.11+ stdlib + `customtkinter`; ContainerControl GUI in Rust (eframe/egui + tokio, Rev. 86) | no pip dependencies |
+| Tooling | Python 3.11+ stdlib + `customtkinter`; ContainerControl GUI `dev_and_test/cinema_containercontrol_py/` (Python; no Rust source in the current tree — roadmap N-11) | no pip dependencies |
 | Orchestration | Docker Compose dev stack (8 services) + split apps stack + prod compose (Rev. 83/87/94) | compose only — strict lifecycle |
 | Internationalisation | `__t('Deutsch','English')` — DE default locale, EN secondary; admin UI bilingual (Rev. 83) | see governance doc |
 
@@ -30,7 +30,7 @@
 | API spec | `app/api/openapi.yaml`, `docs/reference/openapi/cinehaus-api-v2.yaml` | v1 current, v2 target · internal contract `docs/reference/openapi/cinehaus-internal-api-v1.yaml` |
 | CLI | `dev_and_test/tes_seed/*.php` | seeds (`seed_all.php`), backups, `webhook_cron`, `gdpr_delete`, `iam_sync`, `seed_mode_accounts` |
 | Generators | `app/tools/*` | posters/trailers, icons, content/AI images, gallery art, extra posters |
-| ContainerControl | `dev_and_test/cinema_containercontrol/` — native Rust GUI (eframe/egui + tokio, Rev. 86) | compose lifecycle, shared registry v2 |
+| ContainerControl | `dev_and_test/cinema_containercontrol_py/` — Python GUI (`customtkinter`) | compose lifecycle, shared registry v2 |
 | Tests | `dev_and_test/tests/*` | `smoke.sh`, `api_smoke.php`, `e2e_*`, `rbac_matrix.csv`, `quality_gate.sh` |
 | Admin shell | `app/includes/admin_panel_shell.php` + `mgmt_meganav.php` | two-tier mega-menu (8 categories); System & Infrastruktur = 4 tabs (Rev. 115); RBAC gates from `seiten_recht_map()` |
 
@@ -113,14 +113,14 @@ Source of truth: `app/sql/cinehausdb.sql` (idempotent, guarded `ALTER`s via `inf
 | 83 | Unified luxury UI, 5-container apps compose, internal service API, guarded `Schicht` + `Snack.NameEn` |
 | 84 | Public brand CineHouse, gastronomy/bar/lounge, 77 tables, ADRs, PROJECT_KNOWLEDGE |
 | 85 | 96 routes, 89 tables, permission union, multi-instance hub, 38 simulation services |
-| 86–87 | Rust ContainerControl GUI; remediation wave — compose profile merge (`--profile sso`), unified login |
+| 86–87 | ContainerControl GUI (documented as Rust; current tree holds only the Python package); remediation wave — compose profile merge (`--profile sso`), unified login |
 | 88 | Dolibarr gastronomy integration, unified gastro catalog UI |
 | 91–93 | `cinemagsys` DB rename, English schema mapping, LDAP role consolidation, main test account seed |
 | 94 | Stack `.env` COMPOSE_PROFILES=sso,nextcloud,erp — complete stack by default |
 | 97 | Full-stack fix & UI overhaul: SSO, POS cash, 1-year schedule, accordion nav |
 | 99 | ComfyUI/PhotoCraft/VectorCraft asset pipeline ([`../toolbox/pipelines/README.md`](../toolbox/pipelines/README.md)) |
 | 104 | 2D vector floor plan & interactive seat-map blueprint |
-| 115 | Management Center audit fixes: System & Infrastruktur → 4 tabs; admin_sso + simulator-health session caches; chat widget suppressed in admin container; device-registration bulk approve/purge; status chips; audit suite in [`../AUDIT/README.md`](../AUDIT/README.md) |
+| 115 | Management Center audit fixes: System & Infrastruktur → 4 tabs; admin_sso + simulator-health session caches; chat widget suppressed in admin container; device-registration bulk approve/purge; status chips; audit suite in [`../reference/audit/README.md`](../reference/audit/README.md) |
 
 ## 9. Deeper references
 

@@ -34,13 +34,23 @@ if ($rohTab === '' && !isset($_GET['webadmin'])
     $loginTab = 'mitarbeiter';
 }
 $redirect = (string)($_GET['redirect'] ?? $_POST['redirect'] ?? '');
-// Allow redirects only to internal, known pages (no open redirects)
+// Allow redirects only to internal, known pages (no open redirects).
+// An optional "&screening=<id>" suffix (seat page login link) survives the round-trip.
+$redirectRoute = '';
 $redirectZiel = '';
+$redirectParts = explode('&', $redirect, 2);
 if (
-    $redirect !== '' && Seite::tryFrom($redirect) !== null
-    && !in_array($redirect, ['login', 'register', 'logout'], true)
+    $redirect !== '' && Seite::tryFrom($redirectParts[0]) !== null
+    && !in_array($redirectParts[0], ['login', 'register', 'logout'], true)
 ) {
-    $redirectZiel = seite($redirect);
+    $redirectRoute = $redirectParts[0];
+    $redirectExtra = [];
+    if (isset($redirectParts[1])) {
+        parse_str($redirectParts[1], $redirectExtra);
+    }
+    $redirectParams = isset($redirectExtra['screening']) && (int)$redirectExtra['screening'] > 0
+        ? ['screening' => (int)$redirectExtra['screening']] : [];
+    $redirectZiel = seite($redirectRoute, $redirectParams);
 }
 
 // Rev. 101: Authentik OIDC — optional auto-redirect (sso_auto_redirect) plus a
@@ -55,9 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET'
     && !empty(authentik_konfig()['auto_redirect'])
 ) {
     $ssoParameter = ['aktion' => 'oidc_start'];
-    if ($redirect !== '' && Seite::tryFrom($redirect) !== null
-        && !in_array($redirect, ['login', 'register', 'logout', 'sso', 'sso_callback'], true)) {
-        $ssoParameter['redirect'] = $redirect;
+    if ($redirectRoute !== ''
+        && !in_array($redirectRoute, ['login', 'register', 'logout', 'sso', 'sso_callback'], true)) {
+        $ssoParameter['redirect'] = $redirectRoute;
     }
     umleitung(seite('sso', $ssoParameter));
 }

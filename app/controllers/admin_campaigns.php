@@ -34,7 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ],
         ]);
         if ($res['ok']) {
-            umleitung(seite('admin_campaigns') . '&created=1');
+            // Rev. 124: return to the hub tab when embedded, else the standalone page.
+            umleitung(!empty($GLOBALS['mkt_hub_tab'])
+                ? seite('admin_marketing', ['tab' => (string)$GLOBALS['mkt_hub_tab'], 'created' => 1])
+                : seite('admin_campaigns') . '&created=1');
         }
         $fehler[] = (string)$res['error'];
     }
@@ -47,7 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'end_date' => (string)($_POST['end_date'] ?? ''),
         ]);
         if ($res['ok']) {
-            umleitung(seite('admin_campaigns') . '&updated=1');
+            // Rev. 124: return to the hub tab when embedded, else the standalone page.
+            umleitung(!empty($GLOBALS['mkt_hub_tab'])
+                ? seite('admin_marketing', ['tab' => (string)$GLOBALS['mkt_hub_tab'], 'updated' => 1])
+                : seite('admin_campaigns') . '&updated=1');
         }
         $fehler[] = (string)$res['error'];
     }

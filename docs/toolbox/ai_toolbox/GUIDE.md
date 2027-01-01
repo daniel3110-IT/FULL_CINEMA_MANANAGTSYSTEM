@@ -255,7 +255,7 @@ paid call (empty = unlimited).
 | `Cannot save: OS keyring is not available` (Rev. 116j) | No OS keyring reachable | Saving still works: the key lands in the per-user fallback file `keys.json` (0600, outside the repo); status shows `Configured in local file (fallback)`. Fix the keyring for the stronger store |
 | `{"error":"no_api_key"}` | No key configured for the provider | Run `config-ui` and enter the key |
 | `Cannot save: OS keyring is not available` | The Python that launches the toolbox cannot reach an OS keyring — `keyring` package missing for *that* interpreter (e.g. GUI started outside its venv/sandbox) or no secret service (gnome-keyring / KWallet / Keychain) | `python3 -m pip install --user keyring secretstorage` (Ubuntu/Debian with PEP 668: add `--break-system-packages`, or `sudo apt install python3-keyring gnome-keyring`), then restart the toolbox. Runtime fallback: `OPENROUTER_API_KEY=… python3 -m docs.toolbox.ai_toolbox.gui_app`. `python3 -m docs.toolbox.ai_toolbox status` prints the exact reason + command |
-| `Daily budget cap exceeded` | Budget guardrail blocked the call | Raise the cap via `budget set` or `config-ui` |
+| `Daily budget cap exceeded` | Budget guardrail blocked the call (only when a cap is configured) | Caps are opt-in — the former $15 cap is removed (F-200). Raise or clear the cap via `budget set` or `config-ui` |
 | `Provider request failed: HTTP 401` | Invalid/expired key | Re-enter the key in `config-ui` |
 | `Pillow is required` | `optimize` without Pillow | `pip install pillow` in the venv |
 | Config Popup does not open | No display (headless) | Console fallback appears automatically |

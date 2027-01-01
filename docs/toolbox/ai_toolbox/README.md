@@ -2,10 +2,25 @@
 
 > Universal, standalone Python CLI & package for AI-generated media assets
 > (images, video, voice, sound, music) with **cinema-ready presets**, **secure
-> manual API-key configuration**, **budget guardrails**, and optional **direct
+> manual API-key configuration**, **optional budget guardrails**, and **direct
 > import** into the CINEHAUS cinema media pool.
 >
 > **Dev/Test only.** No API key is ever harvested automatically.
+> **Rev. 123:** the $15 cap is removed — media assets are created manually on
+> demand in the user's AI chat and imported into the media slots (F-198/F-200).
+
+## Contents
+
+- [Multi-modal, multi-model & parallel execution (Rev. 116)](#multi-modal-multi-model--parallel-execution-rev-116)
+- [Studio engine & CustomTkinter GUI (Rev. 118)](#studio-engine--customtkinter-gui-rev-118)
+- [Quick start](#quick-start)
+- [Graphical user interface (GUI)](#graphical-user-interface-gui)
+- [Command reference](#command-reference) · [generate flags](#generate--generate-parallel-flags-rev-116)
+- [Cinema presets](#cinema-presets)
+- [Security model](#security-model)
+- [Configuration files (JSON)](#configuration-files-json)
+- [Performance notes](#performance-notes)
+- [See also](#see-also)
 
 ## Multi-modal, multi-model & parallel execution (Rev. 116)
 
@@ -120,66 +135,43 @@ Generate); **right:** Live Preview + queue status + slim active-jobs status
 strip. All long-running actions run in a background worker thread, so the
 window never freezes.
 
-**Unified single + parallel UI (Rev. 116f):** the mode toggle was removed —
-three collapsible accordion sections (collapsed by default, live counts in
-the titles) are always available in the Generation column:
-**Reference files** (up to 10 files, ✓/✗ validation badges), **Model slots**
-(10 editable rows — checkbox, model ID entry, provider dropdown, *Save slots*;
-model IDs are entered directly, no Config detour) and **Parallel options**
-(media types Image/Video/Voice/Sound/Music · presets · output formats).
-*Config → Model Slots* remains the persistent editor for the same slots
-(10 rows: enabled toggle, model ID, provider mapping, label). As soon as model slots or parallel options are ticked the request runs
-auto-parallel; otherwise it is a single-stream run. Parallel runs
-report per-task results in the Queue status table under the preview.
+**Unified single + parallel UI (Rev. 116f):** three collapsible accordion
+sections in the Generation column — **Reference files** (≤10, ✓/✗ validation
+badges), **Model slots** (10 editable rows: checkbox, model ID, provider,
+*Save slots*) and **Parallel options** (media types · presets · formats).
+Ticked slots/options run auto-parallel; per-task results land in the Queue
+status table. *Config → Model Slots* stays the persistent editor.
 
 - **Menu:** File → Config… | Reload JSON | Exit · **Tools →** Status… |
-  Optimise image to WebP… | Publish to Cinema… | Batch generate from prompts
-  file… · Help → About. Everything else — project config, schema file,
-  requirements editor — lives in **Config → Output**.
+  Optimise to WebP… | Publish to Cinema… | Batch generate… · Help → About.
+  Project config, schema file and requirements editor live in **Config → Output**.
 - **Full CLI parity in the GUI:** `status`, `optimize`, `import` /
-  `--publish-to-cinema`, `generate-batch` and `budget set daily|monthly`
-  are all available as **Tools** menu entries and in *Config → Budget Caps*;
-  long-running work runs in the background worker with Cancel support.
-- **Project title:** the left column shows **Project: …** (from `project_name` in the
-  loaded JSON; also appended to the window title). New asset types / presets
-  written in the JSON appear automatically in the dropdowns when loaded;
-  *Reload JSON* re-reads **both** `configproject.confproject.json` AND
-  `configproject.schema.json` from disk (fresh validation).
-- **File → Config…:** provider dropdown + *Enabled for generation* toggle +
-  masked API key (Save to System Keyring),
-  **Output** tab — output directory, project config with **Load / Unload**
-  buttons and the **project schema file** (`.json`, default
-  `config/configproject.schema.json`; paths are shown and stored relative,
-  e.g. `config/configproject.confproject.json` — never `/home/...`),
-  **Defaults & Budget** — two optional fixed values: *Variants per generation*
-  (batch 1–4, pinned when set) and *Budget for generation* (USD, overall cap
-  enforced by the `BudgetTracker` before every paid call; empty = unlimited),
-  and **Budget Caps** — per-provider daily/monthly caps + current spend.
-  The main window reloads / unloads the project config when the dialog closes.
-- **Config → Output → Project Requirements…:** GUI editor for the project requirements JSON
-  (**Asset Types** e.g. poster, banner, card, promo video, sound/music, letter,
-  postcard + **File Formats** e.g. jpg, png, svg, mp4, mp3, wav, Microsoft/OpenOffice
-  documents, pdf) — free-form and always extendable.
-- **Smart JSON loading:** the *Browse… / Load / Unload* buttons in
-  **Config → Output** and the preset *Change…* button open in the `config/`
-  folder and route by content automatically — combined project config
-  (`configproject.confproject.json`), presets JSON, requirements JSON and
-  **JSON Schema files** (a chosen schema, e.g. `configproject.schema.json`,
-  becomes the active validation schema via `project_schema` and the project
-  config is re-validated immediately).
-- **Strict config validation:** the GUI loads the project config through
-  `config_manager.ConfigManager` — **nothing** appears in the Asset Type /
-  Project Preset dropdowns (both disabled, Generate disabled) until BOTH
-  `configproject.confproject.json` AND `configproject.schema.json` are loaded
-  and the document validates against the schema (`Bitte Projekt-JSON &
-  Schema-JSON laden.`).
-- **Advanced Options:** structured prompt builder (Style / system prompt,
-  Negative prompt), Temperature slider (0.0–1.5), Seed + Random button,
-  Batch count (1–4), Output format, aspect ratio per media type, plus a live
-  cost/token preview under Generate.
-- **Agent mode:** checkbox *Als strukturierten AI-Agent ausführen* (enabled only
-  with valid config **and** a key in the SecretVault) runs the 3-step pipeline
-  `plan → synthesize → execute` (`agent.py`); the API key never leaves the vault.
+  `--publish-to-cinema`, `generate-batch`, `budget set` — as **Tools** menu
+  entries / *Config → Budget Caps*, with background worker + Cancel.
+- **Project title:** left column shows **Project: …** (from `project_name`,
+  also in the window title). New asset types/presets appear automatically;
+  *Reload JSON* re-reads the project config AND schema from disk.
+- **File → Config…:** provider dropdown + *Enabled for generation* + masked
+  API key (Save to System Keyring); **Output** tab — output dir, project
+  config **Load / Unload**, schema file (paths stored relative, e.g.
+  `config/configproject.confproject.json` — never `/home/...`);
+  **Defaults & Budget** — optional *Variants per generation* (1–4) and
+  *Budget for generation* (USD; empty = unlimited); **Budget Caps** —
+  per-provider daily/monthly caps + spend. Reload happens on dialog close.
+- **Config → Output → Project Requirements…:** free-form editor for
+  **Asset Types** (poster, banner, card, promo video, sound/music, …) and
+  **File Formats** (jpg, png, svg, mp4, mp3, wav, office docs, pdf).
+- **Smart JSON loading:** Browse/Load route by content — combined project
+  config, presets, requirements and schema files; a chosen schema becomes
+  the active `project_schema` and re-validates immediately.
+- **Strict config validation:** nothing appears in the dropdowns (Generate
+  disabled) until BOTH project JSON and schema JSON are loaded and valid
+  (`Bitte Projekt-JSON & Schema-JSON laden.`).
+- **Advanced Options:** prompt builder (Style / Negative prompt), Temperature
+  (0.0–1.5), Seed + Random, Batch count (1–4), format, aspect ratio + live
+  cost preview.
+- **Agent mode:** *Als strukturierten AI-Agent ausführen* (needs valid config
+  + SecretVault key) runs `plan → synthesize → execute` (`agent.py`).
 
 The CLI commands below remain fully functional and unchanged.
 Architecture details: [`GUI_ARCHITECTURE.md`](GUI_ARCHITECTURE.md).
@@ -201,9 +193,10 @@ Architecture details: [`GUI_ARCHITECTURE.md`](GUI_ARCHITECTURE.md).
 | `config show\|set KEY VALUE` | Show/set the toolbox config (GUI parity): active_provider, output_dir, project paths, defaults.batch_count, budget.total |
 | `slots list\|set N\|clear N` | List/set/clear the 10 model slots (same data as the GUI slots matrix) |
 | `keys status\|set PROV\|remove PROV` | API keys: masked prompt or `--stdin`, status labels only — the key value is never printed (agent-safe) |
-| `budget show\|set` | Daily/monthly budget caps per provider |
+| `budget show\|set` | Optional daily/monthly budget caps per provider (no default cap — F-200 removed the $15 cap; media assets are created manually in the AI chat and imported, F-198) |
 | `optimize --input FILE` | Optimise image to WebP (downscale-only, metadata stripped) |
 | `import FILE…` | Register generated file(s) into the cinema media pool |
+| `python3 -m docs.toolbox.ai_toolbox.cinema_import FILE… --slot <preset> [--dry-run]` | Manual chat-to-media-slot import (F-198/F-200): assets created on demand in the user's AI chat are validated against the slot preset (`movie_poster`/`display_landscape`/`display_portrait`/`marketing_banner`) and registered — no $15 cap, no automated paid pipeline |
 
 ### `generate` / `generate-parallel` flags (Rev. 116)
 
@@ -332,10 +325,9 @@ The `.desktop` files in `assets/` are portable templates (`@LAUNCHER@` /
 ## Performance notes
 
 - Persistent HTTP connection pools per provider (httpx, HTTP/2 when available)
-- 64 KB chunked streaming downloads (large videos never fully in RAM)
-- 10-minute TTL model-list cache (no repeated metadata calls)
-- Concurrent batch generation via `asyncio.gather`
-- Default output format WebP for fast display delivery
+- 64 KB chunked streaming downloads (large videos never fully in RAM) and a
+  10-minute TTL model-list cache
+- Concurrent batch generation via `asyncio.gather` · WebP default output
 - Lazy imports for fast CLI start-up
 
 ## See also

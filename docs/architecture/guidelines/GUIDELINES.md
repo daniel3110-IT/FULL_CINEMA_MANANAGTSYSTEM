@@ -15,7 +15,7 @@
 | Rank | Source | Binding for |
 |:-:|---|---|
 | 1 | [`../../AGENT.md`](../../../AGENT.md) | Agent behaviour, output contract, DoD |
-| 2 | [`archive/architecture_v2/07_code_style_guide.md`](../../archive/architecture_v2/07_code_style_guide.md) | Code style (gate-enforced) |
+| 2 | [`code-style-guide.md`](../code-style-guide.md) | Code style (gate-enforced) |
 | 3 | [`CODING_GUIDELINES.md`](CODING_GUIDELINES.md) | Condensed hard rules — subset of #2, never a contradiction |
 | 4 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Stack, entry points, flows (as-built) |
 | 5 | [`../project/topics/`](../../project/topics) | What a revision must deliver (active hub; `project/requirements/` retired) |
@@ -68,14 +68,14 @@ Rules: one `H1` · paragraphs ≤ 3 lines · a table beats prose · one topic = 
 
 | Content | Folder | Naming |
 |---|---|---|
-| Requirement not yet implemented | `00_future_project/` | `requirement_<topic>.md` |
-| Requirement delivered in Rev. N | `project/requirements/` | `requirement_revN_<topic>.md` |
-| Architecture, data model, API, design, style | `archive/architecture_v2/` | `NN_<topic>.md` |
-| Operating instructions | `03_guides/` | `GUIDE_<topic>.md` |
+| Requirement not yet implemented | `project/topics/` (intake queue) | `requirement_<topic>.md` |
+| Requirement delivered in Rev. N | `completed/requirements/` | `requirement_revN_<topic>.md` |
+| Architecture, data model, API, design, style | `project/topics/` (9-domain hub) | `NN_<topic>.md` |
+| Operating instructions | `guides/03_guides/` | `GUIDE_<topic>.md` |
 | Status, history, estimates | `reference/status_history/` | `<topic>.md` |
-| Machine-readable spec | `05_openapi/` | `<api>.yaml` |
-| Reusable project template | `blueprint/` | `PROJECT_BLUEPRINT.md` + `templates/` |
-| Superseded content | `legacy/` | unchanged name |
+| Machine-readable spec | `reference/openapi/` | `<api>.yaml` |
+| Reusable project template | `templates/` | `00_README.md` + `_project-templates/` |
+| Superseded content | `archive/` (SUMMARY.md only) | unchanged name |
 
 Lowercase snake_case, English, revision prefix when it belongs to one revision.
 
@@ -85,10 +85,10 @@ Lowercase snake_case, English, revision prefix when it belongs to one revision.
 |---|---|
 | Behaviour, route, page, schema changed | `reference/status_history/current_state.md` chapter 3x |
 | New / renamed / deleted doc file | `README.md` (this index) |
-| Requirement implemented | move file `00_future_project/` → `project/requirements/`, rename with `revN_` |
+| Requirement implemented | move folder → `completed/requirements/` + `completion_report.md` |
 | Client-visible feature | root `README.md` feature highlight (Rev. N) |
-| Style rule changed | `archive/architecture_v2/07_code_style_guide.md` **and** `CODING_GUIDELINES.md` |
-| New integration or flag | `archive/architecture_v2/06_integration_decoupling_rev39.md` + `ARCHITECTURE.md` §5 |
+| Style rule changed | `code-style-guide.md` **and** `CODING_GUIDELINES.md` |
+| New integration or flag | `ARCHITECTURE.md` §5 + `project/topics/02_Architecture_and_SystemDesign/04_integration_architecture.md` |
 
 ## 7. Documentation gates
 

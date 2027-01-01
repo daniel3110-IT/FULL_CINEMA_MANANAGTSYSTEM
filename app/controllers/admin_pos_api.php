@@ -23,6 +23,8 @@ require_once __DIR__ . '/../includes/pos_booking.php';
 require_once __DIR__ . '/../includes/seats_lock.php';
 require_once __DIR__ . '/../includes/pos_tse_sim.php';   // Phase "POS": simulated TSE signing
 
+requireRecht('pos.use');   // defense in depth: direct file access is denied
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 

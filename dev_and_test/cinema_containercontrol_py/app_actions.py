@@ -50,6 +50,31 @@ class ActionsMixin:
         self.top_bar.refresh()
         self.request_refresh()
 
+    # ------------------------------------ simulation modes (F-201) ---
+
+    def set_sim_mode(self, mode: str) -> None:
+        """Switch Test/Chaos <-> Continuous Guest & Event mode (F-201)."""
+        from core import sim_mode as sim_mode_mod
+
+        ok, detail = sim_mode_mod.set_mode(mode)
+        if not ok:
+            self.set_status(f"sim mode: {detail}")
+            return
+        self.set_status(detail)
+        self.request_refresh()
+
+    def sim_mode_status(self) -> dict:
+        """Current dual-mode state (mode, guard scope, guest scenarios)."""
+        from core import sim_mode as sim_mode_mod
+
+        return sim_mode_mod.status()
+
+    def sim_event_guard(self, event_count: int) -> tuple[bool, str]:
+        """10-event guard — active in Test/Chaos mode only (F-180/F-201)."""
+        from core import sim_mode as sim_mode_mod
+
+        return sim_mode_mod.event_guard(event_count)
+
     # ------------------------------------------- endpoint and tooltip ---
 
     def open_endpoint(self, sid: str) -> None:

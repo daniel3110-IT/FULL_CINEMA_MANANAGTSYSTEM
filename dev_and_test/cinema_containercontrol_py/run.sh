@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Cinema ContainerControl — Python/CustomTkinter launcher (Bash 3.2+ safe).
 # Starts WITHOUT a virtual environment whenever the system Python already has
-# customtkinter; otherwise tries a user-site install, then falls back to .venv.
+# customtkinter; otherwise installs user-site into ~/.local (on PEP 668
+# externally-managed Pythons with the --break-system-packages override, which
+# with --user writes nothing outside your home); .venv only as last resort.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -32,17 +34,22 @@ if [[ -x "${VENV_DIR}/bin/python" ]] && has_ctk "${VENV_DIR}/bin/python"; then
   exec "${VENV_DIR}/bin/python" "${SCRIPT_DIR}/main.py" "$@"
 fi
 
-# 3) Try a user-site install (still no venv) — skipped on externally-managed Pythons.
-# Rev. 112: bound pip install attempts (max 25 s) so a slow network never delays
-# the GUI start for minutes.
+# 3) Try a user-site install (still no venv). On externally-managed Pythons
+#    (PEP 668, Debian/Ubuntu) plain --user is refused, so the install is retried
+#    with --break-system-packages: combined with --user it only lifts the marker
+#    and writes to ~/.local — never /usr, never sudo (Rev. 113).
+# Rev. 112: bound pip install attempts (max 25 s each) so a slow network never
+# delays the GUI start for minutes.
 PIP_TIMEOUT=""
 if command -v timeout >/dev/null 2>&1; then PIP_TIMEOUT="timeout 25"; fi
 echo "[run.sh] customtkinter not found — trying user-site install (no venv) …"
-if ${PIP_TIMEOUT} "${PYTHON_BIN}" -m pip install --quiet --disable-pip-version-check \
-     --user -r "${REQ_FILE}" >/dev/null 2>&1 \
-   && has_ctk "${PYTHON_BIN}"; then
-  exec "${PYTHON_BIN}" "${SCRIPT_DIR}/main.py" "$@"
-fi
+for extra in "" "--break-system-packages"; do
+  if ${PIP_TIMEOUT} "${PYTHON_BIN}" -m pip install --quiet --disable-pip-version-check \
+       --user ${extra} -r "${REQ_FILE}" >/dev/null 2>&1 \
+     && has_ctk "${PYTHON_BIN}"; then
+    exec "${PYTHON_BIN}" "${SCRIPT_DIR}/main.py" "$@"
+  fi
+done
 
 # 4) Fallback: create/refresh the project venv.
 echo "[run.sh] user-site install unavailable — using virtual environment ${VENV_DIR} …"

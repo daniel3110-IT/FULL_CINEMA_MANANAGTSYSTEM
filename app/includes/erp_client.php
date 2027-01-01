@@ -68,22 +68,27 @@ function erp_client_request(string $provider, string $method, string $path,
 {
     $base = erp_provider_base($provider);
     if ($base === '') {
+        // Rev. 122 (F-120): 4-key contract — disabled=true when the flag is OFF.
+        $flag = erp_provider_flag($provider);
+        $off = $flag !== '' && !integration_enabled($flag);
         return ['ok' => false, 'data' => null,
-                'error' => "ERP provider '" . $provider . "' is switched off."];
+                'error' => "ERP provider '" . $provider . "' is switched off.",
+                'disabled' => $off];
     }
     // Rev. 83 (S17): real provider auth — Dolibarr needs the DOLAPIKEY header
     // (Home > Setup > API/Web services), Invoice Ninja the X-API-TOKEN header.
     $authHeaders = erp_provider_auth_headers($provider);
     if ($authHeaders === null) {
         return ['ok' => false, 'data' => null,
-                'error' => "API key for ERP provider '" . $provider . "' is not configured."];
+                'error' => "API key for ERP provider '" . $provider . "' is not configured.",
+                'disabled' => false];
     }
     if (!function_exists('curl_init')) {
-        return ['ok' => false, 'data' => null, 'error' => 'curl unavailable'];
+        return ['ok' => false, 'data' => null, 'error' => 'curl unavailable', 'disabled' => false];
     }
     $ch = curl_init($base . $path);
     if ($ch === false) {
-        return ['ok' => false, 'data' => null, 'error' => 'curl init failed'];
+        return ['ok' => false, 'data' => null, 'error' => 'curl init failed', 'disabled' => false];
     }
     $opts = [
         CURLOPT_RETURNTRANSFER => true,
@@ -102,11 +107,13 @@ function erp_client_request(string $provider, string $method, string $path,
     $body = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     if ($body === false) {
-        return ['ok' => false, 'data' => null, 'error' => (string)curl_error($ch)];
+        return ['ok' => false, 'data' => null, 'error' => (string)curl_error($ch),
+                'disabled' => false];
     }
     return [
-        'ok'    => $code >= 200 && $code < 300,
-        'data'  => json_decode((string)$body, true),
-        'error' => $code >= 200 && $code < 300 ? '' : ('HTTP ' . $code),
+        'ok'       => $code >= 200 && $code < 300,
+        'data'     => json_decode((string)$body, true),
+        'error'    => $code >= 200 && $code < 300 ? '' : ('HTTP ' . $code),
+        'disabled' => false,
     ];
 }

@@ -1,6 +1,8 @@
 <?php
 /** Rev. 85 admin_organizations: B2B/school organizations. */
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/auth.php';
+requireRecht('organization.manage');   // defense in depth: direct file access is denied
 require_once __DIR__ . '/../includes/i18n.php';
 $rows = pdo()->query('SELECT organization_id, customer_number, name, kind, contact_email, is_active FROM organizations ORDER BY organization_id')->fetchAll(PDO::FETCH_ASSOC);
 ?>

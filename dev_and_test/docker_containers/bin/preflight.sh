@@ -122,11 +122,57 @@ else
     info "docker compose config: uebersprungen (docker oder docker-compose.yml fehlt)."
 fi
 
+# --- 2e) Container inventory (Rev. 123, F-182) -------------------------------
+# Every compose service counts: system stack + sim bundles. Hard budget:
+# <= 15 simulation containers (SIMULATION_CONTROLLER_PROTOCOL.md §5).
+if command -v python3 >/dev/null 2>&1 && [ -f docker-compose.yml ]; then
+    if python3 - <<'PY'
+import os
+import re
+import sys
+
+
+def count_services(text: str) -> int:
+    count, in_services = 0, False
+    for line in text.splitlines():
+        if line.strip() == "services:":
+            in_services = True
+            continue
+        if not in_services:
+            continue
+        if re.match(r"^  [a-z0-9][a-z0-9-]*:\s*$", line):
+            count += 1
+        elif line and not line.startswith(" ") and ":" in line:
+            in_services = False
+    return count
+
+
+system = count_services(open("docker-compose.yml", encoding="utf-8").read())
+sim = 0
+sim_file = "docker-compose.sim-bundles.yml"
+if os.path.isfile(sim_file):
+    sim = count_services(open(sim_file, encoding="utf-8").read())
+print(f"[preflight] container inventory: {system} system + {sim} sim bundles = {system + sim} containers")
+if sim > 15:
+    print(f"[preflight] FEHLER: simulation container budget exceeded ({sim} > 15)")
+    sys.exit(1)
+print("[preflight] simulation container budget ok (<= 15)")
+PY
+    then
+        :
+    else
+        fehl "Container-Inventar ungueltig (Sim-Budget ueberschritten oder Compose unlesbar)."
+    fi
+else
+    info "Container-Inventar uebersprungen (python3 oder docker-compose.yml fehlt)."
+fi
+
 # --- 3) Host-Ports ----------------------------------------------------------
 # 8081 web · 8082 phpMyAdmin · 8080 Nextcloud · 8085 phpLDAPadmin
 # 8181-8183 Zahlungs-Simulatoren · 8184 Mail-Simulator
 # Rev. 50: 8091 Stalwart Web-Admin · 25/465/587/993 Stalwart SMTP/IMAP (Loopback)
-PRUEF_PORTS=(8080 8081 8082 8085 8091 8181 8182 8183 8184 9000 25 465 587 993)
+# Rev. 123 (F-182): sim bundle health ports 9006-9037 + payment 9090 checked too.
+PRUEF_PORTS=(8080 8081 8082 8085 8091 8181 8182 8183 8184 9000 25 465 587 993 9006 9012 9013 9017 9022 9033 9034 9035 9090)
 if command -v ss >/dev/null 2>&1; then
     for port in "${PRUEF_PORTS[@]}"; do
         if ss -ltnH "sport = :${port}" 2>/dev/null | grep -q .; then

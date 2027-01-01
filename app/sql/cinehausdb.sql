@@ -2216,10 +2216,10 @@ SET @sql = (SELECT IF(
   'SELECT 1'));
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- Rev. 57: single-tenant deployment — the multi-tenant (Mandant), staff shift
--- (shifts), analytics (TagesKPI) and AI forecasting (Prognose) extensions were
--- removed. Existing databases keep their old tables harmlessly; no new data is
--- written to them.
+-- Rev. 57: single-tenant deployment — the former organisation-level extension,
+-- the staff shift (shifts), analytics (TagesKPI) and AI forecasting (Prognose)
+-- extensions were removed. Existing databases keep their old tables harmlessly;
+-- no new data is written to them.
 
 -- ===========================================================================
 -- Rev. 60A (T2.5): standalone Kassensystem — register tables + Kasse permission
@@ -4430,7 +4430,94 @@ INSERT IGNORE INTO `configurations` (`key_name`,`value`,`description`) VALUES
   ('marketing_trigger_last_run','','Rev. Marketing-Unified: last trigger cron run (datetime)');
 INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
   (1,'marketing.manage'),(5,'marketing.manage'),(6,'marketing.manage'),(14,'marketing.manage');
+
+-- ---------------------------------------------------------------------------
+-- Rev. 122 (Roadmap 04, F-103..F-136): Integration / IAM / ERP / Mail schema.
+--   sync_logs              – ERP sync audit trail (F-110/F-112/F-113)
+--   idempotency_keys       – dedupe keys for ERP order/invoice pushes (F-111/F-113)
+--   device_tokens          – device API v2 scoped pairing tokens (F-131)
+--   external_health_checks – SaaS link health check results (F-133)
+-- Guarded + idempotent; runs on MySQL 5.7+ / MariaDB 10+.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `sync_logs` (
+  `id`            bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `integration`   varchar(40) NOT NULL,               -- dolibarr | invoice_ninja
+  `entity_type`   varchar(60) NOT NULL,               -- product | order | invoice | client
+  `entity_id`     varchar(80) DEFAULT NULL,
+  `action`        varchar(40) NOT NULL DEFAULT 'sync',-- create | update | resync | delete
+  `direction`     enum('push','pull') NOT NULL DEFAULT 'push',
+  `status`        enum('success','failed','partial','skipped') NOT NULL,
+  `details_json`  json DEFAULT NULL,
+  `error_message` varchar(1000) DEFAULT NULL,
+  `duration_ms`   int UNSIGNED DEFAULT NULL,
+  `created_at`    datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_sync_logs_integration` (`integration`, `entity_type`),
+  KEY `idx_sync_logs_status` (`status`),
+  KEY `idx_sync_logs_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `idempotency_keys` (
+  `id`          bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `key_hash`    char(64) NOT NULL,                    -- SHA-256 of source_type|source_id|integration
+  `source_type` varchar(40) NOT NULL,                 -- fanshop_order | booking
+  `source_id`   varchar(80) NOT NULL,
+  `integration` varchar(40) NOT NULL,                 -- dolibarr | invoice_ninja
+  `remote_id`   varchar(80) DEFAULT NULL,             -- ERP-side entity ID
+  `created_at`  datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_idempotency_key_hash` (`key_hash`),
+  KEY `idx_idempotency_source` (`source_type`, `source_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `device_tokens` (
+  `id`         bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `token_hash` char(64) NOT NULL,                     -- SHA-256 of the raw pairing token
+  `device_id`  bigint(20) UNSIGNED NOT NULL,
+  `scope`      varchar(40) NOT NULL DEFAULT 'read_only',
+  `expires_at` datetime NOT NULL,
+  `rotated_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_device_token_hash` (`token_hash`),
+  KEY `idx_device_token_device` (`device_id`),
+  KEY `idx_device_token_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `external_health_checks` (
+  `id`               bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `link_id`          bigint(20) UNSIGNED DEFAULT NULL,
+  `url`              varchar(500) NOT NULL,
+  `http_code`        int UNSIGNED DEFAULT NULL,
+  `response_time_ms` int UNSIGNED DEFAULT NULL,
+  `is_reachable`     tinyint(1) DEFAULT NULL,
+  `error_detail`     varchar(500) DEFAULT NULL,
+  `checked_at`       datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_health_link` (`link_id`),
+  KEY `idx_health_checked` (`checked_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- F-115: transactional mail templates (order / ticket / cancellation), DE+EN.
+INSERT IGNORE INTO `document_templates`
+  (`template_key`,`kind`,`locale`,`name`,`subject`,`body_html`,`brand_color`,`placeholders_json`,`is_active`) VALUES
+('order_confirmation','email','de','Bestellbestätigung (DE)','Ihre Bestellung {{orderNumber}}','<h1>Bestellbestätigung</h1><p>Hallo {{customerName}},</p><p>Bestellung: {{orderNumber}} · Summe: {{total}}</p>','#FF2A5F','["customerName","orderNumber","total"]',1),
+('order_confirmation','email','en','Order Confirmation (EN)','Your order {{orderNumber}}','<h1>Order confirmation</h1><p>Hello {{customerName}},</p><p>Order: {{orderNumber}} · Total: {{total}}</p>','#FF2A5F','["customerName","orderNumber","total"]',1),
+('ticket_issued','email','de','Ticketausstellung (DE)','Ihr Ticket {{ticketCode}}','<h1>Ihr Ticket</h1><p>Hallo {{customerName}},</p><p>Ticket: {{ticketCode}} · Vorstellung: {{showtime}} · Saal: {{hall}}</p>','#FF2A5F','["customerName","ticketCode","showtime","hall"]',1),
+('ticket_issued','email','en','Ticket Issued (EN)','Your ticket {{ticketCode}}','<h1>Your ticket</h1><p>Hello {{customerName}},</p><p>Ticket: {{ticketCode}} · Showtime: {{showtime}} · Hall: {{hall}}</p>','#FF2A5F','["customerName","ticketCode","showtime","hall"]',1),
+('cancellation','email','de','Stornierung (DE)','Stornierung Ihrer Buchung {{bookingNumber}}','<h1>Stornierung</h1><p>Hallo {{customerName}},</p><p>Ihre Buchung {{bookingNumber}} wurde storniert. Erstattung: {{refundAmount}}</p>','#FF8C00','["customerName","bookingNumber","refundAmount"]',1),
+('cancellation','email','en','Cancellation (EN)','Cancellation of your booking {{bookingNumber}}','<h1>Cancellation</h1><p>Hello {{customerName}},</p><p>Your booking {{bookingNumber}} was cancelled. Refund: {{refundAmount}}</p>','#FF8C00','["customerName","bookingNumber","refundAmount"]',1)
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`),`subject`=VALUES(`subject`),`body_html`=VALUES(`body_html`),`placeholders_json`=VALUES(`placeholders_json`),`is_active`=VALUES(`is_active`);
+
+-- Rev. 122: new permission keys seeded to the consolidated roles.
+INSERT IGNORE INTO `role_permissions` (`role_id`,`permission`) VALUES
+  (1,'mail.manage'),(4,'mail.manage'),          -- F-115/F-116/F-114
+  (1,'office.manage'),(4,'office.manage'),      -- F-109
+  (1,'finance.manage'),(3,'finance.manage'),    -- F-121/F-122
+  (1,'sim.manage'),(4,'sim.manage'),(14,'sim.manage');  -- F-130
+
 SELECT 'cinehausdb.sql OK (Rev. Marketing-Unified F-103..F-114)' AS status;
+SELECT 'Rev. 122 OK (Roadmap 04 F-103..F-136)' AS status;
 
 
 

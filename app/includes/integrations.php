@@ -89,7 +89,10 @@ function integration_enabled(string $name): bool
  * Nutzung am Methodenanfang:
  *   if ($off = integration_guard('ldap')) { return $off; }
  *
- * @return array{ok:bool,data:mixed,error:string}|null
+ * Rev. 122 (F-120): the guard result now carries the 4-key contract
+ * ['ok'=>false,'data'=>null,'error'=>...,'disabled'=>true].
+ *
+ * @return array{ok:bool,data:mixed,error:string,disabled:bool}|null
  */
 function integration_guard(string $name): ?array
 {
@@ -97,9 +100,10 @@ function integration_guard(string $name): ?array
         return null;
     }
     return [
-        'ok'    => false,
-        'data'  => null,
-        'error' => "Integration '" . strtolower($name) . "' is switched off.",
+        'ok'       => false,
+        'data'     => null,
+        'error'    => "Integration '" . strtolower($name) . "' is switched off.",
+        'disabled' => true,
     ];
 }
 

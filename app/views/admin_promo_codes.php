@@ -22,7 +22,7 @@ $types = ['discount_pct', 'discount_fixed', 'combo_deal', 'free_item', 'event_pa
     <section class="ch-card">
         <h2 class="ch-subtitle"><?= e(__t('Neuer Promo-Code', 'New promo code')) ?></h2>
         <form method="post" class="ch-stack">
-            <?= csrf_token() ?><input type="hidden" name="aktion" value="create">
+            <?= csrf_field() ?><input type="hidden" name="aktion" value="create">
             <label><?= e(__t('Code (leer = automatisch)', 'Code (empty = auto)')) ?>
                 <input class="ch-input" type="text" name="code" placeholder="CH-MKT-XXXXXXXX" maxlength="32"></label>
             <label><?= e(__t('Typ', 'Type')) ?>

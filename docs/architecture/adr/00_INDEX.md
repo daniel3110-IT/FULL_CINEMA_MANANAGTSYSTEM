@@ -1,6 +1,6 @@
 # ADR Index (project-local decision records)
 
-> Prior ADRs: `docs/archive/architecture_v2/ADR-001-mail-stack.md` and the Rev. 83 set
+> Prior ADRs: `docs/archive/architecture_v2/SUMMARY.md` and the Rev. 83 set
 > (`docs/project/topics/00_OPEN_TOPICS/Rev83_Unified_Luxury/05_DECISIONS_ADR.md`).
 > Rev. 84 decisions were approved by the human owner on 2026-12-24 (all option A).
 

@@ -195,6 +195,66 @@ function hall_update(int $id, array $data): void
 }
 
 /**
+ * Rev. 124: usage facts for the hard-delete guard. Screenings reference the
+ * hall with a RESTRICT FK (blocking); seat definitions belong to the hall and
+ * are removed with it.
+ *
+ * @return array{screenings:int,seats:int}
+ */
+function hall_usage(int $id): array
+{
+    $out = ['screenings' => 0, 'seats' => 0];
+    try {
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM screenings WHERE hall_id = ?');
+        $stmt->execute([$id]);
+        $out['screenings'] = (int)$stmt->fetchColumn();
+        $stmt = pdo()->prepare('SELECT COUNT(*) FROM seats WHERE hall_id = ?');
+        $stmt->execute([$id]);
+        $out['seats'] = (int)$stmt->fetchColumn();
+    } catch (Throwable) {
+        // Schema drift — report as blocking (conservative).
+        $out['screenings'] = max(1, $out['screenings']);
+    }
+    return $out;
+}
+
+/**
+ * Rev. 124 (client order 2026-12-31): hard-delete an UNUSED hall. Blocked
+ * while screenings reference the hall (archive instead). Seat definitions
+ * belonging to the hall are removed in the same transaction; CASCADE FKs
+ * (pricing_rules, seat_preferences, signage_admission_state) clean up
+ * automatically and SET NULL FKs (member_preferences …) detach.
+ *
+ * @return array{ok:bool,error:string}
+ */
+function hall_delete(int $id): array
+{
+    $hall = hall_get_by_id($id);
+    if ($hall === null) {
+        return ['ok' => false, 'error' => __t('Saal nicht gefunden.', 'Hall not found.')];
+    }
+    $usage = hall_usage($id);
+    if ($usage['screenings'] > 0) {
+        return ['ok' => false, 'error' => sprintf(__t(
+            'Saal ist in %d Vorstellung(en) verwendet – bitte archivieren statt löschen.',
+            'Hall is used by %d screening(s) – archive it instead of deleting.'
+        ), $usage['screenings'])];
+    }
+    try {
+        pdo()->beginTransaction();
+        pdo()->prepare('DELETE FROM seats WHERE hall_id = ?')->execute([$id]);
+        pdo()->prepare('DELETE FROM halls WHERE hall_id = ?')->execute([$id]);
+        pdo()->commit();
+    } catch (Throwable) {
+        if (pdo()->inTransaction()) {
+            pdo()->rollBack();
+        }
+        return ['ok' => false, 'error' => __t('Löschen fehlgeschlagen.', 'Delete failed.')];
+    }
+    return ['ok' => true, 'error' => ''];
+}
+
+/**
  * Structured conflict check for a screening slot (F-041 ready).
  * Returns list of ['type', 'severity' (blocking|warning), 'message'] entries.
  */

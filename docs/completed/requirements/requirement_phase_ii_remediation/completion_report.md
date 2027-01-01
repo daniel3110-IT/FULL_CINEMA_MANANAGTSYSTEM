@@ -14,7 +14,7 @@
 | S3 | Design-system rollout: page anatomy, ch-kit components, feedback merges (S3-001…S3-006) | done — 64 views + manual trio |
 | S4 | Asset generation ≤ $15 + POS/Control/Public/Display wiring (S4-001…S4-010) | done — 23 assets, $0.096 est. |
 | S5 | Quality gates, English standardization, handover (S5-001…S5-003) | done — see §Gates |
-| S6 | docs/AUDIT + docs/toolbox updates (S6-001…S6-002) | done — all files < 350 lines |
+| S6 | docs/reference/audit + docs/toolbox updates (S6-001…S6-002) | done — all files < 350 lines |
 | S7 | Docs sync & docs/assets cleanup (S7-001…S7-003) | done — 0 `docs/assets` refs, 0 broken roadmap links |
 
 ## Phase II highlights

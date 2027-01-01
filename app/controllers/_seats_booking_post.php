@@ -281,7 +281,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
             // Rev. 47 (H-4): PDOException extends RuntimeException – this catch has
             // to come first, otherwise the 1062 duplicate-seat handling is dead.
-            pdo()->rollBack();
+            if (pdo()->inTransaction()) {
+                pdo()->rollBack();
+            }
             // UNIQUE(UQ_Sitz_belegt) → 1062 means: seat was just booked by someone else
             // Rev. 52 (B-04): pdo_mysql returns the SQLSTATE as getCode()
             // '23000'; driver code 1062 is in errorInfo[1].
@@ -292,7 +294,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } catch (RuntimeException $e) {
             // e.g. voucher was redeemed by someone else in the meantime
-            pdo()->rollBack();
+            if (pdo()->inTransaction()) {
+                pdo()->rollBack();
+            }
             $fehler[] = $e->getMessage();
         }
     }

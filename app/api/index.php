@@ -73,6 +73,26 @@ function api_t(string $de, string $en): string
     return function_exists('__t') ? __t($de, $en) : $de;
 }
 
+// ---------------------------------------------------------------------------
+// Phase II F-158: unauthenticated health probe for container/monitoring.
+// Runs before lockout/token checks so probes work even when the API token
+// is not configured yet. Response: standard health snapshot (JSON).
+// ---------------------------------------------------------------------------
+$healthProbe = strtolower(trim((string)($_GET['endpunkt'] ?? '')));
+if ($healthProbe === '' && isset($_SERVER['PATH_INFO'])) {
+    $healthProbe = strtolower(trim((string)$_SERVER['PATH_INFO'], '/'));
+}
+if (str_starts_with($healthProbe, 'v1/')) {
+    $healthProbe = substr($healthProbe, 3);
+}
+if ($healthProbe === 'health') {
+    require_once __DIR__ . '/../core/http/health_check.php';
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    $healthSnapshot = health_snapshot('api');
+    header('X-Correlation-Id: ' . (string)$healthSnapshot['correlation_id']);
+    api_out($healthSnapshot['status'] === 'ok' ? 200 : 503, $healthSnapshot);
+}
+
 /** Zugriff protokollieren (darf nie brechen). */
 function api_loggen(string $ip, string $endpunkt, bool $erfolg): void
 {

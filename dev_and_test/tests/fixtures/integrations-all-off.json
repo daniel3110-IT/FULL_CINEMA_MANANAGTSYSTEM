@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "flags": {
+    "authentik": false,
+    "collabora": false,
+    "erp_dolibarr": false,
+    "erp_invoiceninja": false,
+    "hw_telemetry": false,
+    "ldap": false,
+    "llm": false,
+    "mail_sim": false,
+    "mqtt_bus": false,
+    "nc_bulk_provision": false,
+    "nc_calendar_sync": false,
+    "nc_deck_sync": false,
+    "nextcloud": false,
+    "office": false,
+    "payment_sim": false,
+    "sim_a11y": false,
+    "sim_chaos_engine": false,
+    "sim_cinema_control": false,
+    "sim_foyer": false,
+    "sim_gate": false,
+    "sim_map_transit": false,
+    "sim_pos_hw": false,
+    "sso": false,
+    "stalwart": false,
+    "talk": false
+  }
+}

@@ -6,7 +6,7 @@
 > was corrected to `cinema_assets`).
 > **Related:** [`quick_start.md`](quick_start.md) · [`seed_dev_test.md`](seed_dev_test.md) ·
 > [`../operations/production_runbook.md`](../operations/production_runbook.md) ·
-> [`../../dev_and_test/assets/dev_test_media/README.md`](../../dev_and_test/assets/dev_test_media/README.md)
+> [`dev_and_test/test_assets_media/README.md`](../../../dev_and_test/test_assets_media/README.md)
 
 ---
 

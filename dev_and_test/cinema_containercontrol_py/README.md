@@ -9,6 +9,52 @@ sources plus one pip dependency).
 
 **Dev/Test only** — production stays AI-free and simulator-free (AGENTS.md §2e).
 
+## Quick start (copy-paste — each block starts with the navigation line)
+
+> **Step 0 is the navigation line:** it puts you in the repository root
+> `FULL_CINEMA_MANANAGTSYSTEM/` (the parent of `dev_and_test/`) no matter where
+> you start — repo root, any sub-folder, or the sibling template library
+> `00_AI_PROJECT_TEMPLATES`. Every block below begins with it, so a block only
+> fails if you paste it without that first line.
+
+```bash
+# 0) repository root — works from the repo root, any sub-folder and 00_AI_PROJECT_TEMPLATES
+cd ../FULL_CINEMA_MANANAGTSYSTEM 2>/dev/null || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+
+# 1) one-time: Tk bindings for the GUI toolkit
+sudo apt install python3-tk
+
+# 2) start — no venv: uses the system Python when it has customtkinter,
+#    otherwise installs user-site into ~/.local (PEP 668 override included);
+#    .venv only as last resort; as your own user — never sudo
+bash dev_and_test/cinema_containercontrol_py/run.sh
+
+# headless diagnostics (no display, no customtkinter needed)
+python3 dev_and_test/cinema_containercontrol_py/main.py --self-check
+```
+
+Fully manual — also **no venv** (installs into `~/.local` only):
+
+```bash
+# 0) repository root (same navigation line as above)
+cd ../FULL_CINEMA_MANANAGTSYSTEM 2>/dev/null || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+cd dev_and_test/cinema_containercontrol_py
+
+# 1) one-time: Debian/Ubuntu's PEP 668 Python refuses a plain --user install;
+#    --break-system-packages together with --user only lifts that marker and
+#    writes to ~/.local (never /usr, no sudo). Without the marker, drop the flag.
+python3 -m pip install --user --break-system-packages -r requirements.txt
+
+# 2) start
+python3 main.py
+```
+
+> `error: externally-managed-environment` from `pip install --user` is the
+> PEP 668 marker — add `--break-system-packages` (only ever together with
+> `--user`, never with `sudo`), or just use `run.sh`, which does that
+> automatically. A `.venv` still works if you ever want full isolation
+> (`python3 -m venv .venv` — gitignored).
+
 ## 1. What it does
 
 - **3 main container groups with collapsible subgroups**
@@ -45,24 +91,32 @@ sources plus one pip dependency).
 
 `python3-venv` is required for the virtual environment (`sudo apt install python3-venv`).
 
-## 3. Installation (no venv needed)
+## 3. Installation (no venv)
 
-`./run.sh` starts **without a virtual environment** whenever your system Python
-can already import `customtkinter`. If it cannot, the launcher first tries a
-user-site install (`pip install --user`, still no venv) and only falls back to a
-project `.venv` on externally-managed Pythons (PEP 668).
+`./run.sh` starts **without a virtual environment**: it uses the system Python
+when it can already import `customtkinter`, otherwise it installs user-site into
+`~/.local` — on externally-managed Pythons (PEP 668, Debian/Ubuntu) by adding
+`--break-system-packages` to the `--user` call, which only lifts the marker and
+writes nothing outside your home directory. A project `.venv` is created only
+when the user-site install fails (no network, or pip too old for the flag).
 
 ```bash
+# repository root (works from the repo root, sub-folders and 00_AI_PROJECT_TEMPLATES)
+cd ../FULL_CINEMA_MANANAGTSYSTEM 2>/dev/null || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
 cd dev_and_test/cinema_containercontrol_py
 
-# minimal setup without a venv (one-time)
-python3 -m pip install --user -r requirements.txt
-python3 main.py
+# recommended: launcher decides (system Python → user-site ~/.local → .venv)
+./run.sh
 
-# optional isolated venv (excluded via .gitignore) — only if you prefer it
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+# manual, no venv (one-time) — Debian/Ubuntu needs the PEP 668 override:
+python3 -m pip install --user --break-system-packages -r requirements.txt
+python3 main.py
 ```
+
+> `error: externally-managed-environment` from a plain `pip install --user` is
+> the PEP 668 marker. Together with `--user` the `--break-system-packages`
+> override is safe (writes only to `~/.local/lib/python3.x/site-packages`) —
+> never run it with `sudo` or without `--user`.
 
 `requirements.txt` contains only `customtkinter` — everything else (docker CLI
 transports, HTTP probes, PTY shell, registry/state handling) uses the Python
@@ -71,15 +125,23 @@ standard library.
 ## 4. Startup commands
 
 ```bash
+# repository root, then the package directory (works from anywhere in the tree
+# and from 00_AI_PROJECT_TEMPLATES)
+cd ../FULL_CINEMA_MANANAGTSYSTEM 2>/dev/null || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+cd dev_and_test/cinema_containercontrol_py
+
 # easiest start — no venv needed when the system Python has customtkinter;
-# otherwise auto-installs (user-site, then .venv) and starts the GUI
-# (as your own user — never sudo)
+# otherwise auto-installs user-site into ~/.local (PEP 668 override included),
+# .venv only as last resort; as your own user — never sudo
 ./run.sh
 
-# equivalent manual start (no venv)
+# manual start (no venv — customtkinter installed user-site, see §3)
 python3 main.py
 
-# headless diagnostics (no display needed)
+# optional isolated interpreter, if a .venv exists
+.venv/bin/python main.py
+
+# headless diagnostics (no display, no customtkinter needed)
 python3 main.py --self-check
 ```
 
@@ -233,7 +295,9 @@ Environment overrides: `CINEHAUS_COMPOSE_DIR`, `CINEHAUS_CC_CONFIG_DIR`,
 | Symptom | Fix |
 |---|---|
 | `ModuleNotFoundError: No module named 'tkinter'` | install `python3-tk` (Debian/Ubuntu) or `python3-tkinter` (Fedora) |
-| `ERROR: GUI dependencies missing` | `python3 -m pip install --user -r requirements.txt` or just `./run.sh` (auto-installs) |
+| `ERROR: GUI dependencies missing` | `./run.sh` (auto-installs) or the `.venv` path in §3 |
+| `error: externally-managed-environment` from `pip install --user` | Debian/Ubuntu PEP 668 — add `--break-system-packages` **together with `--user`** (§3) or just run `./run.sh` (does it automatically) |
+| `cd: dev_and_test/cinema_containercontrol_py: No such file or directory` | commands are relative to the repository root `FULL_CINEMA_MANANAGTSYSTEM/` — `cd` there first (see Quick start) |
 | badge red: *permission denied* | `sudo usermod -aG docker $USER`, then log out and in |
 | badge red: *docker CLI not found* | install Docker Engine (`docker version`) |
 | `docker compose plugin unavailable` | install the compose plugin (`docker compose version --short`) |
@@ -245,6 +309,8 @@ Environment overrides: `CINEHAUS_COMPOSE_DIR`, `CINEHAUS_CC_CONFIG_DIR`,
 ## 12. Quality gates
 
 ```bash
+# repository root (works from the repo root, sub-folders and 00_AI_PROJECT_TEMPLATES)
+cd ../FULL_CINEMA_MANANAGTSYSTEM 2>/dev/null || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
 cd dev_and_test/cinema_containercontrol_py
 python3 -m py_compile main.py app*.py core/*.py ui/*.py tests/*.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v

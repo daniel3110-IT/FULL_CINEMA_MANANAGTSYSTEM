@@ -7,8 +7,8 @@
 
 > One-screen architecture summary for agents. Deep detail:
 > [`SYSTEM_INFRASTRUCTURE.md`](SYSTEM_INFRASTRUCTURE.md) ·
-> [`archive/architecture_v2/06_integration_decoupling_rev39.md`](../../archive/architecture_v2/06_integration_decoupling_rev39.md) ·
-> [`flach/ARCHITECTURE.md`](../../archive/flach/ARCHITECTURE.md).
+> [`archive/architecture_v2/06_integration_decoupling_rev39.md`](../../archive/architecture_v2/SUMMARY.md) ·
+> [`flach/ARCHITECTURE.md`](../../archive/flach/SUMMARY.md).
 > Measured 14.12.2026: 381 files / 48 851 lines · 117 PHP files / 20 902 lines · 48 pages · 23 CLIs.
 
 ## 1. Stack
@@ -87,7 +87,7 @@ flowchart LR
 | Realtime & SaaS (Rev. 53) | `Sitzsperre` (seat holds), `Preisregel` (dynamic pricing), `TreuePunkte` (loyalty) |
 
 Source of truth: `app/sql/cinehausdb.sql` (idempotent, guarded `ALTER`s via `information_schema`).
-ER diagram: [`archive/architecture_v2/02_data_model.md`](../../archive/architecture_v2/02_data_model.md).
+ER diagram: [`archive/architecture_v2/02_data_model.md`](../../archive/architecture_v2/SUMMARY.md).
 
 ## 7. Ports
 
@@ -105,8 +105,8 @@ ER diagram: [`archive/architecture_v2/02_data_model.md`](../../archive/architect
 ## 8. Deeper references
 
 [`SYSTEM_INFRASTRUCTURE.md`](SYSTEM_INFRASTRUCTURE.md) (tech matrix, env vars) ·
-[`06_integration_decoupling_rev39.md`](../../archive/architecture_v2/06_integration_decoupling_rev39.md) (flags, IAM/RBAC, network plan) ·
-[`02_data_model.md`](../../archive/architecture_v2/02_data_model.md) · [`flach/ARCHITECTURE.md`](../../archive/flach/ARCHITECTURE.md) (C4 + ADRs).
+[`06_integration_decoupling_rev39.md`](../../archive/architecture_v2/SUMMARY.md) (flags, IAM/RBAC, network plan) ·
+[`02_data_model.md`](../../archive/architecture_v2/SUMMARY.md) · [`flach/ARCHITECTURE.md`](../../archive/flach/SUMMARY.md) (C4 + ADRs).
 
 ## 9. Rev. 53 — SaaS extensions (added 20.12.2026)
 

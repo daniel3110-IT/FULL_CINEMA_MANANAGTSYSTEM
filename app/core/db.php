@@ -61,13 +61,20 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
+/** Hidden CSRF form field for POST forms (HTML-safe; pairs with csrf_verify()). */
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
 /** Verify the CSRF token of a form POST; abort on failure. */
 function csrf_verify(?string $token): void
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
-    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
+    $expected = (string)($_SESSION['csrf_token'] ?? '');
+    if ($expected === '' || !is_string($token) || $token === '' || !hash_equals($expected, $token)) {
         http_response_code(400);
         exit('Ungültige Formularübersicht (CSRF). Bitte Seite neu laden und erneut versuchen.');
     }

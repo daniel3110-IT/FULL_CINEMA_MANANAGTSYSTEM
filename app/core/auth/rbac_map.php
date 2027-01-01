@@ -154,6 +154,20 @@ function seiten_recht_map(): array
         'admin_display_config'      => 'displays.configure',
         // Rev. F069: dynamic hall & venue management (fail-closed, halls.manage).
         'admin_halls'               => 'halls.manage',
+        // Rev. 122 (Roadmap 04, F-103..F-136): Integration / IAM / ERP / Mail admin.
+        'admin_integrations'        => 'system.manage',   // F-119
+        'admin_dolibarr_sync'       => 'erp.manage',      // F-110
+        'admin_invoiceninja_sync'   => 'erp.manage',      // F-112
+        'admin_mail_templates'      => 'mail.manage',     // F-115
+        'admin_mail_outbox'         => 'mail.manage',     // F-116
+        'admin_iam_roles'           => 'iam.manage',      // F-103
+        'admin_sso_telemetry'       => 'sso.manage',      // F-106
+        'admin_nc_status'           => 'nextcloud.manage',// F-107
+        'admin_fanshop_mirror'      => 'erp.manage',      // F-111
+        'admin_invoice_trigger'     => 'erp.manage',      // F-113
+        'admin_mailbox_lifecycle'   => 'mail.manage',     // F-114
+        'admin_erp_cache'           => 'erp.manage',      // F-118
+        'admin_device_tokens'       => 'api.manage',      // F-131
     ];
 }
 

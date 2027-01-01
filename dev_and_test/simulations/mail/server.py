@@ -128,8 +128,10 @@ class MailHttpHandler(BaseHTTPRequestHandler):
         pfad = self.path.split("?", 1)[0]
         with _lock:
             snapshot = [dict(m) for m in mails]
-        if pfad == "/api/health":
+        if pfad in ("/health", "/api/health"):  # Rev. 123: /health alias (F-167)
             self._json(200, {"status": "ok", "dienst": "mail"})
+        elif pfad == "/api/outbox":  # Rev. 123 (F-173): full outbox JSON for assertions
+            self._json(200, {"count": len(snapshot), "mails": snapshot})
         elif pfad == "/api/mails":
             meta = [{k: m.get(k) for k in ("id", "zeit", "von", "an", "betreff")} for m in snapshot]
             self._json(200, {"mails": meta})

@@ -85,7 +85,7 @@ compat ports during migration; est. −84 % containers, ≈ −73 % RAM. Migrati
 | 19 | `…/09_Testing…/04_implementation_status_tracker.md` | condensed **465 → 333** |
 | 20 | `docs/project/topics/_New_Topics.md` | condensed **361 → 348** |
 | 21 | `…/01_Vision…/05_topic_intake_queue.md` | condensed **373 → 272** |
-| 22 | `docs/archive/architecture_v2/02_data_model.md` | condensed **413 → 198** (+89-tables note) |
+| 22 | `docs/archive/architecture_v2/SUMMARY.md` | condensed **413 → 198** (+89-tables note) |
 | 23 | `docs/reference/deepdrift_reports/01_Executive_Summary_Baseline_and_DocSync.md` | export filename reference aligned |
 
 **Tier 2:** remaining active docs scanned via stale-string grep — hits only in archives / wave
